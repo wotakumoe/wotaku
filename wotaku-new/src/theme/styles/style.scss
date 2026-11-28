@@ -486,6 +486,12 @@ table tbody th[rowspan] {
     white-space: nowrap;
   }
 
+  // Keep the initial viewport stable before runtime adds each scroll container.
+  .wotaku-doc table:not(.scrape-table):not(.table-scroll > table) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   /* Scroll container injected by wrapTablesInRoot in Layout.vue, isolated from sibling content. */
   .table-scroll {
     overflow-x: auto;
@@ -1820,15 +1826,83 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
   border-top: 1px solid var(--wotaku-c-divider);
 }
 
-@media (max-width: 767px) {
-  // Keep the search owner mounted; only its teleported dialog is visible on phones.
-  .mobile-island-enabled .WotakuNav,
-  .mobile-island-enabled .WotakuLocalNav,
-  .mobile-island-enabled .WotakuSidebar {
+.mobile-navigation-classic .mobile-island {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .mobile-island {
     display: none !important;
   }
+}
 
-  .Layout.mobile-island-enabled {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+@media (max-width: 767px) {
+  // Keep the search owner mounted; only its teleported dialog is visible on phones.
+  html:not(.mobile-navigation-classic) {
+    .WotakuNav,
+    .WotakuLocalNav,
+    .WotakuSidebar {
+      display: none !important;
+    }
+
+    .Layout {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+  }
+
+  // Before hydration, actions still live in the navbar's SSR slot. Paint them
+  // in their final island position until Vue moves the same nodes there.
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) {
+    --mobile-island-actions-width: 120px;
+
+    &.mobile-announcements-disabled {
+      --mobile-island-actions-width: 80px;
+
+      .nav-action--announcement {
+        display: none;
+      }
+    }
+
+    .WotakuNav {
+      display: block !important;
+      position: absolute;
+      height: 0;
+      visibility: hidden;
+      z-index: 91 !important;
+    }
+
+    #mobile-island-actions {
+      width: var(--mobile-island-actions-width);
+    }
+
+    .WotakuNav .nav-actions-container .nav-actions {
+      visibility: visible;
+      position: fixed;
+      left: calc(50% - var(--mobile-island-actions-width) / 2);
+      bottom: calc(21px + env(safe-area-inset-bottom));
+      height: 40px;
+      padding: 0;
+      gap: 0;
+      border: 0;
+      border-radius: 0;
+      background: none !important;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .nav-action {
+      width: 40px;
+    }
+
+    .nav-action--appearance,
+    .nav-action--settings {
+      display: none;
+    }
+
+    .nav-action-btn,
+    .bookmarks-btn,
+    .ann-btn {
+      border-radius: 50%;
+    }
   }
 }

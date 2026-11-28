@@ -14,6 +14,7 @@ import {
   createSSRApp,
   defineComponent,
   h,
+  nextTick,
   onMounted,
   watchEffect
 } from 'vue'
@@ -168,6 +169,12 @@ if (inBrowser) {
         // dynamically update head tags
         useUpdateHead(router.route, data.site)
         app.mount('#app')
+        void nextTick(() => {
+          document.documentElement.classList.remove(
+            'mobile-navigation-pending',
+            'mobile-announcements-disabled'
+          )
+        })
 
         // scroll to hash on new tab during dev
         if (import.meta.env.DEV && location.hash) {

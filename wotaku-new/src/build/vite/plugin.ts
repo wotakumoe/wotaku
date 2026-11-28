@@ -472,7 +472,18 @@ if (import.meta.hot) {
         tags.push({
           tag: 'script',
           attrs: {},
-          children: `(()=>{try{const p=localStorage.getItem('wotaku-theme-appearance')||'auto';if(p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}})()`,
+          children: `(() => {
+  const root = document.documentElement;
+  root.classList.add('mobile-navigation-pending');
+
+  try {
+    const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto';
+    if (appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
+
+    root.classList.toggle('mobile-navigation-classic', localStorage.getItem('preference-mobile-navigation') === 'classic');
+    if (localStorage.getItem('preference-announcements') === 'off') root.classList.add('mobile-announcements-disabled');
+  } catch {}
+})();`,
           injectTo: 'head'
         })
         return { html, tags } as any

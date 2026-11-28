@@ -19,7 +19,9 @@ export type {
 
 export function useAnnouncements() {
   // on by default
-  const enabledPref = useStorage(AnnouncementsEnabledKey, 'on')
+  const enabledPref = useStorage(AnnouncementsEnabledKey, 'on', undefined, {
+    initOnMounted: true
+  })
   const enabled = computed(() => enabledPref.value !== 'off')
 
   const readIds = useStorage<string[]>(AnnouncementsReadKey, [])

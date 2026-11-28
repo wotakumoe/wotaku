@@ -346,11 +346,11 @@ onScopeDispose(finishResize)
   </MobileNavigationPage>
   <Teleport to="body">
     <div
-      v-show="enabled && island"
+      v-if="frontmatter.navbar !== false"
       class="mobile-island"
       :class="{ hidden: hidden || open }"
-      :inert="!enabled || !island || hidden || open"
-      :aria-hidden="!enabled || !island || hidden || open"
+      :inert="hidden || open"
+      :aria-hidden="hidden || open"
       aria-label="Mobile site controls"
       role="group"
       @focusin="hidden = false"
