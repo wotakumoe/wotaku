@@ -154,7 +154,7 @@ Some content may not be available depending on your region.
 | Websites | Library ==Library== | Tracking | Sources | Layout | Social |
 |----------|---------------------|----------|---------|--------|--------|
 | [Kagane](https://kagane.moe/) ==m:https://kagane.org/== ==Kagane== | ==l:kagane== | :msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
-| [MangaDot](https://mangadot.net/) ==MangaDot== | ==l:mangadotnet== | :sync::ie: | :ms::up: | :sp::dp::ls: | :cmnt::frm: |
+| [MangaDot](https://mangadot.net/) [:alt:](https://mangadot.to/) ==MangaDot== | ==l:mangadotnet== | :sync::ie: | :ms::up: | :sp::dp::ls: | :cmnt::frm: |
 | [Toonkotsu](https://toonkotsu.com/) | ==l:toonkotsu== | :sync::ie: | :ms: |  :sp::dp::ls: | :cmnt: |
 | [Weeb Central](https://weebcentral.com/) ==WeebCentral== | ==l:weebcentral== | :msync: | :ss: | :lsg: | :cmnt::frm: |
 | [Atsumaru](https://atsu.moe/) ==Atsumaru== | ==l:atsumaru== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt::frm: |
@@ -408,6 +408,7 @@ Some content may not be available depending on your region.
 
 == Portals
 
+- [The Tokusatsu Network](https://tokusatsunetwork.com/)
 - [Henshin Grid](https://henshingrid.blogspot.com/)
 - [JEFusion](https://jefusion.blogspot.com/) x||Spoilers||
 - [Kaiju & Tokusatsu Home Theatre](https://kaijuhometheatre.substack.com/)
@@ -467,6 +468,8 @@ Some content may not be available depending on your region.
 - [Grand Comics Database](https://www.comics.org/)
 - [League of Comic Geeks](https://leagueofcomicgeeks.com/)
 - [Metron](https://metron.cloud/)
+- [Mighty Avengers](https://mightyavengers.net/)
+- [Uncanny X-Men](https://uncannyxmen.net/)
 
 == Reading Guide
 - [Comic Book Herald](https://www.comicbookherald.com/)

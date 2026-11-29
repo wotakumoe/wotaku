@@ -16,9 +16,9 @@ og:
 
 | App | Source | Tracker | TV |
 |-|-|-|-|
-| [Animiru](https://github.com/quickdesh/Animiru)  [:e:](/ext/mihon) | :ddl::mag: | :mal::al::k::simkl: | :cast: |
+| [Animiru](https://github.com/quickdesh/Animiru)  [:e:](/ext/aniyomi) | :ddl::mag: | :mal::al::k::simkl: | :cast: |
 | [Hayase](https://hayase.watch/) [:src:](https://github.com/hayase-app) [:e:](/ext/hayase) | :mag::usnt: | :mal::al::k::simkl: | :tv::cast::dlna: |
-| [Anikku](https://anikku-app.github.io/) [:src:](https://github.com/komikku-app/anikku) [:n:](https://github.com/komikku-app/anikku-preview) [:e:](/ext/mihon) | :ddl::mag: | :mal::al::k::simkl: | :tv::cast: |
+| [Anikku](https://anikku-app.github.io/) [:src:](https://github.com/komikku-app/anikku) [:n:](https://github.com/komikku-app/anikku-preview) [:e:](/ext/aniyomi) | :ddl::mag: | :mal::al::k::simkl: | :tv::cast: |
 
 <more>
 
