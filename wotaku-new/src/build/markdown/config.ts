@@ -51,12 +51,13 @@ export function configureMarkdown(md: MarkdownRenderer) {
     aotolabel: true
   })
   md.use(compatiblePlugin(attrs))
-  renderMirrorTooltip(md)
+  const mirror = renderMirrorTooltip(md)
   renderLibrarySize(md)
-  renderTooltip(md)
+  const tooltip = renderTooltip(md)
   renderInlineTooltip(md)
   md.use(markdownSteps)
   md.use(tableMorePlugin)
+  groupSiteIcons(md, [mirror, tooltip])
   md.use(scrapeTablePlugin)
   md.use(extRepoPlugin)
   md.use(themeRepoPlugin)
@@ -87,49 +88,110 @@ function renderInlineTooltip(md: MarkdownRenderer) {
 }
 
 function renderMirrorTooltip(md: MarkdownRenderer) {
-  md.use(
-    MdReg(/==m:(.+?)==/, ([, cont]: string[]) => {
-      const id = cont.trim()
+  const rule = MdReg(/==m:(.+?)==/, ([, cont]: string[]) => {
+    const id = cont.trim()
 
-      if (/^https?:\/\/\S+$/i.test(id)) {
-        const safeUrl = id.replace(/"/g, '&quot;')
-        return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Mirrors" role="img" aria-label="Mirrors" tabindex="-1"><span class="i-material-symbols-directions-alt"></span></span></a>`
-      }
+    if (/^https?:\/\/\S+$/i.test(id)) {
+      const safeUrl = id.replace(/"/g, '&quot;')
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Mirrors" role="img" aria-label="Mirrors" tabindex="-1"><span class="i-material-symbols-directions-alt"></span></span></a>`
+    }
 
-      const item = getMirror(id)
+    const item = getMirror(id)
 
-      if (!item) return `No mirror found for ${id}`
+    if (!item) return `No mirror found for ${id}`
 
-      const title = (item.title || item.id).replace(/"/g, '&quot;')
-      const src = (item.src || '').replace(/"/g, '&quot;')
-      const note = (item.note || '').replace(/"/g, '&quot;')
-      const mirrorsAttr = JSON.stringify(item.mirrors).replace(/'/g, '&#39;')
+    const title = (item.title || item.id).replace(/"/g, '&quot;')
+    const src = (item.src || '').replace(/"/g, '&quot;')
+    const note = (item.note || '').replace(/"/g, '&quot;')
+    const mirrorsAttr = JSON.stringify(item.mirrors).replace(/'/g, '&#39;')
 
-      return `<MirrorTooltip id="${id}" title="${title}" src="${src}" note="${note}" note-type="${item.noteType}" mirrors='${mirrorsAttr}' />`
-    })
-  )
+    return `<MirrorTooltip id="${id}" title="${title}" src="${src}" note="${note}" note-type="${item.noteType}" mirrors='${mirrorsAttr}' />`
+  })
+  md.use(rule)
+  return rule.id
 }
 
 function renderTooltip(md: MarkdownRenderer) {
-  md.use(
-    MdReg(/==(.+?)==/, ([, cont]: string[]) => {
-      const item = getTooltip(cont)
+  const rule = MdReg(/==(.+?)==/, ([, cont]: string[]) => {
+    const item = getTooltip(cont)
 
-      if (!item) return `No tooltip found for ${cont}`
+    if (!item) return `No tooltip found for ${cont}`
 
-      const icon = item.frontmatter.icon ? `icon="${item.frontmatter.icon}"` : ''
+    const icon = item.frontmatter.icon ? `icon="${item.frontmatter.icon}"` : ''
 
-      const title = item.frontmatter.title
-        ? `title="${item.frontmatter.title}"`
-        : item.id
-          ? `title="${item.id}"`
-          : '' /** Impossible */
-      const props = icon + title
-      const renderedContent = md.render(item.content)
+    const title = item.frontmatter.title
+      ? `title="${item.frontmatter.title}"`
+      : item.id
+        ? `title="${item.id}"`
+        : '' /** Impossible */
+    const props = icon + title
+    const renderedContent = md.render(item.content)
 
-      return `<Tooltip ${props}>` + renderedContent + '</Tooltip>'
-    })
-  )
+    return `<Tooltip ${props}>` + renderedContent + '</Tooltip>'
+  })
+  md.use(rule)
+  return rule.id
+}
+
+function groupSiteIcons(md: MarkdownRenderer, iconRules: string[]) {
+  md.core.ruler.push('site_icons', ({ env, tokens, Token }) => {
+    if (env.relativePath !== 'websites.md') return
+
+    for (const [i, { children }] of tokens.entries()) {
+      if (tokens[i - 1]?.type !== 'td_open' || children?.[0]?.type !== 'link_open')
+        continue
+
+      // Website cells start with a named link. Other cells hold icons or data on their own.
+      const linkEnd = children.findIndex((token) => token.type === 'link_close')
+      if (
+        !children
+          .slice(1, linkEnd)
+          .some((token) => token.type === 'text' && token.content.trim())
+      )
+        continue
+
+      let start = linkEnd + 1
+      while (children[start]?.type === 'text' && !children[start].content.trim()) start++
+
+      let end = start
+      for (let j = start; j < children.length; j++) {
+        const token = children[j]
+        if (token.type === 'text' && !token.content.trim()) continue
+
+        if (
+          token.type === 'link_open' &&
+          children[j + 1]?.type === 'emoji' &&
+          children[j + 2]?.type === 'link_close'
+        ) {
+          j += 2
+        } else if (token.type === 'html_inline' && token.content === '<tooltip>') {
+          const close = children.findIndex(
+            (part, k) =>
+              k > j && part.type === 'html_inline' && part.content === '</tooltip>'
+          )
+          if (close === -1) break
+          j = close
+        } else if (token.type !== 'emoji' && !iconRules.includes(token.type)) {
+          break
+        }
+        end = j + 1
+      }
+
+      if (end === start) continue
+      children.splice(
+        end,
+        0,
+        Object.assign(new Token('html_inline', '', 0), { content: '</div>' })
+      )
+      children.splice(
+        start,
+        0,
+        Object.assign(new Token('html_inline', '', 0), {
+          content: '<div class="site-icons">'
+        })
+      )
+    }
+  })
 }
 
 function span(content: string, attrs?: Record<string, string>) {

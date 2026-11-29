@@ -168,18 +168,41 @@ afterAll(() => {
 describe(`exact published Markdown parity (${pages.length} actual pages)`, () => {
   test.each(pages.map((file) => [path.relative(pagesRoot, file), file]))(
     '%s',
-    async (_, file) => {
+    async (relativePath, file) => {
       const source = readFileSync(file, 'utf8')
       // Published docs presently have no includes; don't silently skip a new one.
       expect(source).not.toMatch(/<!--\s*@include:/)
       const expected = captured(source, file)
       const actual = await compiler.compile(source, file)
-      expect(withoutProseClass(actual.html)).toBe(expected.html)
+      // Only the Websites page adds a wrapper around its companion icons.
+      const unwrapSiteIcons = (html: string) =>
+        relativePath === 'websites.md'
+          ? html.replaceAll(/<div class="site-icons">([\s\S]*?)<\/div>/g, '$1')
+          : html
+      expect(unwrapSiteIcons(withoutProseClass(actual.html))).toBe(expected.html)
       expect(actual.pageData).toEqual(expected.pageData)
-      expect(withoutProseClass(actual.vueSrc)).toBe(expected.vueSrc)
+      expect(unwrapSiteIcons(withoutProseClass(actual.vueSrc))).toBe(expected.vueSrc)
       expect(actual.includes).toEqual(expected.includes)
     }
   )
+})
+
+test('Website cells group companion icons without grouping the name or Tracking column', async () => {
+  const file = path.join(pagesRoot, 'websites.md')
+  const { html } = await compiler.compile(readFileSync(file, 'utf8'), file)
+  const cells = [...html.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, cell]) => cell)
+  const ani = cells.findIndex((cell) => cell.includes('>ani.pm</a>'))
+  expect(cells[ani]).toMatch(
+    />ani\.pm<\/a> <div class="site-icons"><a href="https:\/\/ani\.nz\/"[^]*?<\/a> <Tooltip title="anipm">[^]*?<\/Tooltip><\/div>$/
+  )
+  expect(cells[ani + 2]).toContain('Built-in sync system w/ Tracker(s)')
+  expect(cells[ani + 2]).not.toContain('site-icons')
+
+  // The bare rows behind Show more go through the same treatment.
+  expect(cells.find((cell) => cell.includes('>Animotvslash</a>'))).toMatch(
+    />Animotvslash<\/a> <div class="site-icons"><a href="https:\/\/animotv\.ru"[^]*?<\/a> <Tooltip title="Animotvslash">[^]*?<\/Tooltip><\/div>$/
+  )
+  expect(cells.find((cell) => cell.includes('>AniZone</a>'))).not.toContain('site-icons')
 })
 
 const fixture = `---

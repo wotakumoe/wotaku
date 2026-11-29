@@ -1559,6 +1559,23 @@ const defaultTranslations: { modal: ModalTranslations } = {
 
 const translate = createSearchTranslate(defaultTranslations)
 
+// Wait until hydration before opening search from the URL.
+onMounted(() => {
+  watch(
+    [
+      () => router.route.path,
+      () => new URLSearchParams(router.route.query).get('q')?.trim()
+    ],
+    ([, query]) => {
+      if (!query) return
+
+      filterText.value = query
+      showSearch.value = true
+    },
+    { immediate: true }
+  )
+})
+
 // Back
 useEventListener('popstate', (event) => {
   event.preventDefault()

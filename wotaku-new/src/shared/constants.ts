@@ -951,6 +951,15 @@ export const siteConfig = {
     ['meta', { name: 'og:type', content: 'website' }],
     ['meta', { name: 'og:locale', content: 'en' }],
     ['link', { rel: 'icon', href: '/asset/fav.svg' }],
+    [
+      'link',
+      {
+        rel: 'search',
+        type: 'application/opensearchdescription+xml',
+        title: 'Wotaku',
+        href: '/opensearch.xml'
+      }
+    ],
     // PWA
     ['link', { rel: 'icon', href: '/asset/fav.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'alternate icon', href: '/asset/fav.svg' }],

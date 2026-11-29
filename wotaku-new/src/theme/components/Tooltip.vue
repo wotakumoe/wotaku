@@ -7,37 +7,43 @@
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { useId, useTemplateRef } from 'vue'
 
-const isOpen = ref(false)
+defineProps<{ title?: string }>()
 
-withDefaults(
-  defineProps<{
-    title: string
-  }>(),
-  {
-    title: 'Info'
-  }
-)
+const trigger = useTemplateRef<HTMLButtonElement>('trigger')
+const popperId = useId()
+
+function restoreTriggerFocus() {
+  if (document.getElementById(popperId)?.contains(document.activeElement))
+    trigger.value?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
-  <VTooltip theme="wotaku-tooltip" @show="isOpen = true" @hide="isOpen = false">
-    <button
-      aria-label="Tooltip"
-      class="size-3 p-0 select-none font-bold cursor-pointer"
-      style="color: var(--wotaku-custom-block-tip-text)"
-    >
-      <div
-        :class="isOpen ? 'i-ic-twotone-add-circle' : 'i-ic-twotone-add-circle-outline'"
-      />
-    </button>
+  <VTooltip :aria-id="popperId" theme="wotaku-tooltip" @hide="restoreTriggerFocus">
+    <template #default="{ hide, shown }">
+      <button
+        ref="trigger"
+        type="button"
+        :aria-label="title ? `More information about ${title}` : 'More information'"
+        :aria-expanded="shown"
+        class="size-3 p-0 select-none font-bold cursor-pointer"
+        style="color: var(--wotaku-custom-block-tip-text)"
+        @keydown.esc="hide()"
+      >
+        <span class="i-lucide-info" aria-hidden="true" />
+      </button>
+    </template>
 
     <template #popper>
       <div
         class="border-$wotaku-c-divider bg-$wotaku-c-bg-alt b-rd-4 max-w-md max-h-md border-2 border-solid p-4 transition-all"
       >
-        <h3 class="text-$wotaku-c-text-1 mb-2 text-lg font-semibold" v-text="title" />
+        <h3
+          class="text-$wotaku-c-text-1 mb-2 text-lg font-semibold"
+          v-text="title || 'Info'"
+        />
         <div class="text-$wotaku-c-text-2 text-sm content">
           <slot />
         </div>

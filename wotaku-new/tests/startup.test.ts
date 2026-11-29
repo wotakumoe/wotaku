@@ -121,3 +121,63 @@ test('production first paint respects mobile navigation preferences and hydrates
     }
   }
 })
+
+test('OpenSearch URLs open local search and follow browser history', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    await context.addInitScript(() => {
+      sessionStorage.setItem('wotaku:local-search-filter', 'saved query')
+    })
+    const page = await context.newPage()
+    const initialUrl = `${origin}/?q=%4BOReader`
+    await page.goto(initialUrl)
+
+    const discovery = page.locator(
+      'head link[rel="search"][type="application/opensearchdescription+xml"]'
+    )
+    const href = await discovery.getAttribute('href')
+    expect(href).toBe('/opensearch.xml')
+    const descriptor = await page.request.get(`${origin}${href}`)
+    expect(descriptor.ok()).toBe(true)
+    expect(await descriptor.text()).toContain(
+      'template="https://wotaku.wiki/?q={searchTerms}"'
+    )
+
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    expect(await search.inputValue()).toBe('KOReader')
+    await page.locator('#localsearch-item-1').waitFor()
+
+    await search.fill('typed query')
+    expect(page.url()).toBe(initialUrl)
+
+    const nextPath = '/?q=anime+%26+manga&source=browser'
+    await page.evaluate((href) => {
+      const link = document.createElement('a')
+      link.href = href
+      document.body.append(link)
+      link.click()
+      link.remove()
+    }, nextPath)
+    await expect.poll(() => search.inputValue()).toBe('anime & manga')
+    expect(page.url()).toBe(origin + nextPath)
+
+    await page.goBack()
+    await expect.poll(() => search.inputValue()).toBe('KOReader')
+    await page.goForward()
+    await expect.poll(() => search.inputValue()).toBe('anime & manga')
+
+    await page.goto(`${origin}/?q=+&source=browser`)
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    expect(await search.isVisible()).toBe(false)
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await search.waitFor()
+    expect(await search.inputValue()).toBe('saved query')
+  } finally {
+    await context.close()
+  }
+})

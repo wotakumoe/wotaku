@@ -12,3 +12,6 @@
 
 /manifest.webmanifest
     Content-Type: application/manifest+json
+
+/opensearch.xml
+    Content-Type: application/opensearchdescription+xml

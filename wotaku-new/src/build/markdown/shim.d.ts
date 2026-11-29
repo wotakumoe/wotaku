@@ -15,7 +15,7 @@ declare module 'markdown-it-regexp' {
       match: RegExpExecArray,
       utils: { escape: (html: unknown) => string }
     ) => string
-  ): PluginSimple
+  ): PluginSimple & { id: string }
 
   export = regexp
 }
