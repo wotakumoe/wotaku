@@ -89,36 +89,6 @@ export default { watch: ['./value.json'], load: () => JSON.parse(readFileSync(ne
     markdown,
     `---\ntitle: HMR probe\npageProperties: false\n---\n<script setup>\nimport { ref } from 'vue'\nimport Probe from './Probe.vue'\nconst count = ref(0)\n</script>\n\n# HMR probe\n\n<button id="counter" @click="count++">Count {{ count }}</button>\n\n<Probe />\n\nMarkdown before wotakuHmrBeforeNeedle\n\n<!--@include: ./include.md-->\n`
   )
-  writeFileSync(
-    resolve(directory, 'links.md'),
-    `# Link presentation
-
-Read the [Sentence link](/software) for help.
-
-- [Bare list link](/software) :s: [:src:](https://example.org/source)
-- [Described list link](/software) includes instructions.
-- [Tooltip list link](/software) <Tooltip title="Metadata">Native speaker metadata</Tooltip>
-- [**Formatted list link**](/software)
-- 日本語の[Sentence in Japanese](/software)を読む。
-
-- [Loose list link](/software)
-
-- [Other loose link](/software)
-
-| Name | Description |
-| --- | --- |
-| [Table link](/software) | A separate description |
-| Read [Table sentence link](/software) for help | A second description |
-
-::: tip Link guidance
-[Callout link](/software)
-:::
-
-<Block link="/software">Linked callout</Block>
-
-## See [Linked heading](/software)
-`
-  )
   server = await createServer({
     root,
     configFile: resolve(root, 'vite.config.ts'),
@@ -737,61 +707,6 @@ test('mobile navigation shows the active page TOC, preserves reading position an
   }
 }, 90000)
 
-test('sentence and callout links stay underlined while link-only entries stay quiet', async () => {
-  const origin = new URL(page.url()).origin
-
-  for (const colorScheme of ['light', 'dark'] as const) {
-    const context = await browser.newContext({ colorScheme, reducedMotion: 'reduce' })
-
-    try {
-      await context.route('https://**', (route) => route.abort())
-      const reader = await context.newPage()
-      await reader.goto(`${origin}/${id}/links`)
-
-      for (const name of [
-        'Sentence link',
-        'Described list link',
-        'Sentence in Japanese',
-        'Table sentence link',
-        'Callout link'
-      ]) {
-        const link = reader.getByRole('link', { name, exact: true })
-        await link.waitFor()
-        expect((await readableText(link)).decoration).toBe('underline')
-      }
-
-      for (const name of [
-        'Bare list link',
-        'Tooltip list link',
-        'Formatted list link',
-        'Loose list link',
-        'Table link',
-        'Linked heading'
-      ]) {
-        expect(
-          (await readableText(reader.getByRole('link', { name, exact: true }))).decoration
-        ).toBe('none')
-      }
-
-      expect(
-        (await readableText(reader.getByText('Linked callout', { exact: true })))
-          .decoration
-      ).toBe('underline')
-
-      const bare = reader.getByRole('link', { name: 'Bare list link', exact: true })
-      await bare.hover()
-      expect((await readableText(bare)).decoration).toBe('underline')
-      await reader.mouse.move(0, 0)
-      await reader.getByRole('link', { name: 'Sentence link', exact: true }).focus()
-      await reader.keyboard.press('Tab')
-      expect(await bare.evaluate((el) => el === document.activeElement)).toBe(true)
-      expect((await readableText(bare)).decoration).toBe('underline')
-    } finally {
-      await context.close()
-    }
-  }
-})
-
 test('reading typography loads Allo locally and keeps code monospace', async () => {
   const context = await browser.newContext()
 
@@ -824,7 +739,7 @@ test('reading typography loads Allo locally and keeps code monospace', async () 
   }
 })
 
-test('reading links and Install actions remain legible with appearance preferences', async () => {
+test('callouts, pager, guide code, and Install retain contrast across appearances', async () => {
   const origin = new URL(page.url()).origin
 
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -840,10 +755,6 @@ test('reading links and Install actions remain legible with appearance preferenc
         }, accent)
         const reader = await context.newPage()
         await reader.goto(origin + '/software')
-        const link = reader.getByRole('link', { name: 'KOReader', exact: true })
-        await link.waitFor()
-        const directoryLink = await readableText(link)
-        expect(directoryLink.decoration).toBe('none')
         const callout = reader
           .getByRole('link', {
             name: 'All the extensions can be found here',
@@ -881,11 +792,6 @@ test('reading links and Install actions remain legible with appearance preferenc
         })
         await warning.locator('summary').click()
         await readableText(warning.locator('summary'))
-        const guidance = warning.getByRole('link', { name: 'Nyaa', exact: true })
-        await guidance.waitFor()
-        await readableText(guidance)
-        await guidance.hover()
-        await readableText(guidance)
 
         await reader.goto(origin + '/guides/manga/madokami')
         await reader.getByRole('tab', { name: 'FMD 2', exact: true }).click()

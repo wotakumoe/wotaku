@@ -56,8 +56,6 @@ $ease-in-expo: cubic-bezier(0.7, 0, 0.84, 0);
   --wotaku-c-brand-soft: color-mix(in oklch, theme('colors.brand.400') 40%, transparent);
   --wotaku-c-link: var(--wotaku-c-brand-3);
   --wotaku-code-color: var(--wotaku-c-link);
-  --wotaku-code-link-color: var(--wotaku-c-link);
-  --wotaku-code-link-hover-color: var(--wotaku-c-link);
 
   /* Colors: Button */
   --wotaku-button-brand-bg: var(--wotaku-c-brand-3);
@@ -211,40 +209,38 @@ $ease-in-expo: cubic-bezier(0.7, 0, 0.84, 0);
   color: var(--wotaku-button-brand-text);
 }
 
-.wotaku-doc a {
-  color: var(--wotaku-c-link);
-  text-decoration: none;
+.wotaku-doc a:where(:not(.VButton)) {
+  color: var(--wotaku-c-brand-2);
+  text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-style: solid;
+  text-decoration-style: dashed;
   text-decoration-thickness: 1px;
-  text-decoration-color: currentColor;
+  text-decoration-color: transparent;
+  -webkit-text-decoration-color: transparent;
   transition: text-decoration-color 0.25s;
 
-  &:hover:where(:not(.header-anchor)),
-  &:focus-visible:where(:not(.header-anchor)) {
-    color: var(--wotaku-c-link);
-    text-decoration-line: underline;
-    text-decoration-thickness: 2px;
+  &:hover {
+    color: var(--wotaku-c-brand-2);
+    text-decoration-color: var(--wotaku-c-brand-2);
+    -webkit-text-decoration-color: var(--wotaku-c-brand-2);
+  }
+
+  .dark & {
+    color: var(--wotaku-c-brand-1);
+
+    &:hover {
+      color: var(--wotaku-c-brand-1);
+      text-decoration-color: var(--wotaku-c-brand-1);
+      -webkit-text-decoration-color: var(--wotaku-c-brand-1);
+    }
   }
 }
 
-.wotaku-doc a.prose-link {
-  text-decoration-line: underline;
-}
-
-.wotaku-doc .custom-block a:not(.header-anchor),
-.wotaku-doc .custom-block a:not(.header-anchor):hover {
-  color: inherit;
-  opacity: 1;
+.wotaku-doc .custom-block a {
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-style: solid;
+  text-decoration-style: dashed;
   text-decoration-thickness: 1px;
-  text-decoration-color: currentColor;
-}
-
-.wotaku-doc .custom-block a > code {
-  color: inherit;
 }
 
 ::selection {
@@ -370,6 +366,96 @@ main figure figcaption {
 
 .custom-block {
   --uno: 'rounded-xl border-2';
+}
+
+:root:not(.dark) .details.custom-block a {
+  color: var(--wotaku-c-brand-2);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+:root:not(.dark) .details.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-c-brand-1);
+}
+
+.info.custom-block a {
+  color: var(--wotaku-custom-block-info-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.info.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-info-text-deep);
+}
+
+.note.custom-block a {
+  color: var(--wotaku-custom-block-info-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.note.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-note-text-deep);
+}
+
+.tip.custom-block a {
+  color: var(--wotaku-custom-block-tip-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.tip.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-tip-text-deep);
+}
+
+.warning.custom-block a {
+  color: var(--wotaku-custom-block-warning-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.warning.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-warning-text-deep);
+}
+
+.danger.custom-block a {
+  color: var(--wotaku-custom-block-danger-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.danger.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-danger-text-deep);
 }
 
 .info.custom-block {

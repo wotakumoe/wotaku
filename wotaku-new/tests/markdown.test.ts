@@ -128,17 +128,6 @@ function captured(source: string, file: string): MarkdownCompileResult {
   return expected
 }
 
-function withoutProseClass(html: string) {
-  return html.replace(/ class="([^"]*)"/g, (attribute, value: string) => {
-    const classes = value.split(/\s+/)
-
-    if (!classes.includes('prose-link')) return attribute
-
-    const remaining = classes.filter((name) => name !== 'prose-link').join(' ')
-    return remaining ? ` class="${remaining}"` : ''
-  })
-}
-
 beforeAll(async () => {
   expect(pages).toHaveLength(89)
   expect(baseline).toHaveLength(97)
@@ -174,14 +163,14 @@ describe(`exact published Markdown parity (${pages.length} actual pages)`, () =>
       expect(source).not.toMatch(/<!--\s*@include:/)
       const expected = captured(source, file)
       const actual = await compiler.compile(source, file)
-      // Only the Websites page adds a wrapper around its companion icons.
+      // The Websites pill is the only intended change to the captured markup.
       const unwrapSiteIcons = (html: string) =>
         relativePath === 'websites.md'
           ? html.replaceAll(/<div class="site-icons">([\s\S]*?)<\/div>/g, '$1')
           : html
-      expect(unwrapSiteIcons(withoutProseClass(actual.html))).toBe(expected.html)
+      expect(unwrapSiteIcons(actual.html)).toBe(expected.html)
       expect(actual.pageData).toEqual(expected.pageData)
-      expect(unwrapSiteIcons(withoutProseClass(actual.vueSrc))).toBe(expected.vueSrc)
+      expect(unwrapSiteIcons(actual.vueSrc)).toBe(expected.vueSrc)
       expect(actual.includes).toEqual(expected.includes)
     }
   )
@@ -282,11 +271,7 @@ describe('asymmetric plugins and Vue SFC contract', () => {
     const file = path.join(pagesRoot, '__markdown-fixture.md')
     const expected = captured(fixture, file)
     const actual = await compiler.compile(fixture, file)
-    expect({
-      ...actual,
-      html: withoutProseClass(actual.html),
-      vueSrc: withoutProseClass(actual.vueSrc)
-    }).toEqual(expected)
+    expect(actual).toEqual(expected)
     expect(actual.html).not.toContain('[object Promise]')
     expect(actual.html).not.toContain('::wotaku-highlight::')
     expect(actual.vueSrc).toContain('export const ordinary')

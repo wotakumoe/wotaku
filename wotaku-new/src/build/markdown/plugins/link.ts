@@ -23,42 +23,6 @@ export const linkPlugin = (
   base: string,
   slugify: (str: string) => string
 ) => {
-  md.core.ruler.push('prose_links', ({ tokens }) => {
-    for (let i = 0; i < tokens.length; i++) {
-      const children = tokens[i].children
-
-      if (!children || tokens[i - 1]?.type === 'heading_open') continue
-
-      let linkDepth = 0
-      let tooltipDepth = 0
-      const prose = children.some((child) => {
-        if (child.type === 'link_open') linkDepth++
-        if (child.type === 'link_close') linkDepth--
-
-        if (child.type === 'html_inline') {
-          const tooltip = child.content.match(/^<(\/?)(?:tooltip|vtooltip)\b/i)
-
-          if (tooltip && !child.content.endsWith('/>')) {
-            tooltipDepth += tooltip[1] ? -1 : 1
-          }
-        }
-
-        return (
-          !linkDepth &&
-          !tooltipDepth &&
-          ['text', 'code_inline'].includes(child.type) &&
-          /[\p{L}\p{N}]/u.test(child.content)
-        )
-      })
-
-      if (prose) {
-        for (const child of children) {
-          if (child.type === 'link_open') child.attrJoin('class', 'prose-link')
-        }
-      }
-    }
-  })
-
   md.renderer.rules.link_open = (tokens, idx, options, renderEnv, self) => {
     const env = renderEnv as MarkdownEnv
     const token = tokens[idx]
