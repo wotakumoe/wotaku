@@ -63,7 +63,7 @@ outline: 2
 
 | Category | Websites |
 | :--- | :--- |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AniRena](https://www.anirena.com/) |
 | ^^ | [nekoBT](https://nekobt.to/) |
 | ^^ | [Shana Project](https://www.shanaproject.com/) |
@@ -181,7 +181,7 @@ Some content may not be available depending on your region.
 
 == Download
 
-- [Nyaa](https://nyaa.si/) :s::mag: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :s::mag:
 - [Madokami](https://manga.madokami.al) :s::acc: [:help:](/guides/manga/madokami)
 - [Anna's Archive](https://annas-archive.gl/) ==m:https://open-slum.org== [:js:](https://greasyfork.org/en/scripts/494262) ==AnnasArchive==
 - [Library Genesis+](https://libgen.li/) ==m:https://open-slum.org==
@@ -318,7 +318,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 
 | Category | Websites |
 | :--- | :--- |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
 | ^^ | [EXT Torrents](https://ext.to/) [:alt:](https://extto.com/) |
 | **Direct** :ddl: | [111477](https://i.wotaku.wiki/p/redirect) [:js:](https://greasyfork.org/en/scripts/585901) |
@@ -392,7 +392,7 @@ Some content may not be available depending on your region.
 | :--- | :--- |
 | **Direct** :ddl: | [Toku DDL](https://i.wotaku.wiki/p/redirect) |
 | ^^ | [KRDL.moe](https://krdl.moe/) :ded::acc: |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
 | ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 

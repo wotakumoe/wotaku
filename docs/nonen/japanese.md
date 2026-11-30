@@ -41,7 +41,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 ## Download
 
 ### Torrent
-- [Nyaa](https://nyaa.si/) :s: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :s:
 - [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/)
 
 ### Direct

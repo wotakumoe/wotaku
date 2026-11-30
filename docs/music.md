@@ -94,7 +94,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 | Format | Website | Type | Host |
 |-|-|-|-|
-| **FLAC + MP3** | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== | :mag: | :no: |
+| **FLAC + MP3** | [Nyaa](https://nyaa.si/) :s: | :mag: | :no: |
 | ^^ | [Sitting on Clouds](https://www.sittingonclouds.net/) :s: ==m:sitting-on-clouds== | :ddl: | :sm::smf: |
 | ^^ | [SquidBoard](https://www.squid-board.org/) :acc: | :ddl: | :sgd::sm::smf: |
 | **MP3** | [Nipponsei](https://nipponsei.minglong.org/tracker/) | :mag: | :no: |
@@ -126,7 +126,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 | Website | Type | Host |
 |-|-|-|
-| [Nyaa](https://nyaa.si/) ==m:nyaa== | :mag: | :no: |
+| [Nyaa](https://nyaa.si/) | :mag: | :no: |
 | [Sitting on Clouds](https://www.sittingonclouds.net/) ==m:sitting-on-clouds== | :ddl: | :sm::smf: |
 | [SquidBoard](https://www.squid-board.org/) :acc: | :ddl: | :sgd::sm::smf: |
 | [HCS VGM Archive](https://vgm.hcs64.com/) | :ddl: | own |
