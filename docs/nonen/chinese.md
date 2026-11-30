@@ -13,6 +13,7 @@ og:
 == Stream
 
 - [AGE](https://www.agedm.io/) ==m:https://github.com/agefanscom/website==
+- [BaiNiaoShe](https://bainiaoshe.com/) :acc: [:tg:](https://t.me/bainiaoshe_notice)
 - [Bimibimi](https://www.bimiacg14.net/)
 - [MoMoVod](https://momovod.app/show/30.html)
 - [XG Cartoon](https://www.xgcartoon.com/)
@@ -44,6 +45,7 @@ og:
 - [69xinshu](https://www.69shuba.com/)
 - [8Comic](https://www.8comic.com/)
 - [Antbyw](https://www.antbyw.com/plugin.php?id=jameson_manhua)
+- [BaiNiaoShe](https://bainiaoshe.com/) :acc: [:tg:](https://t.me/bainiaoshe_notice)
 - [Baozimh.com](https://www.baozimh.com/)
 - [Baozimh.org](https://baozimh.org/)
 - [Copymanga](https://www.copy20.com/) :ero: [:alt:](https://www.copy4000.com/)
@@ -56,6 +58,7 @@ og:
 
 ## Novels
 
+- [BaiNiaoShe](https://bainiaoshe.com/) :acc: [:tg:](https://t.me/bainiaoshe_notice)
 - [EPUB.moe](https://epub.moe/)
 - [ESJ Zone](https://www.esjzone.cc/)
 - [Light Novel](https://www.lightnovel.fun/)
@@ -63,8 +66,8 @@ og:
 
 ## NSFW
 
-- [Hanime1.me](https://hanime1.me/)
 - [55Comic](https://www.55comic.com/)
+- [Hanime1.me](https://hanime1.me/)
 - [PicACG](https://manhuabika.com/)
 - [WNACG](https://www.wnacg.com/)
 
