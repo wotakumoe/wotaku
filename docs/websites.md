@@ -208,6 +208,7 @@ Some of the series/services may not be available depending on your region.
 | :--- | :--- | :--- |
 | **General** | [MangaPlaza](https://mangaplaza.com/) | :free::coin::sub: |
 | ^^ | [Omoi](https://www.omoi.com/) | :free::paid::sub: |
+| ^^ | [Renta!](https://www.ebookrenta.com/) | :free::coin: |
 | ^^ | [Yen Press](https://yenpress.com/) | :paid: |
 | **Chapter** | [Comikey](https://comikey.com/) | :free::coin: |
 | ^^ | [Coolmic](https://coolmic.me/) | :free::coin::sub: |
@@ -255,6 +256,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | Category | Websites |
 | :--- | :--- |
 | **Official** | [cyrisia](https://cyrisia.com/?type=ln) |
+| ^^ | [LNori](https://lnori.com/) |
 | ^^ | [Ranobe](https://staging.ranobe.app/) :acc: ||AlpinDale|| |
 | **FanTL** | [Novel Updates](https://www.novelupdates.com/) |
 | ^^ | [Baka-tsuki](https://www.baka-tsuki.org/project/index.php?title=Main_Page) |
