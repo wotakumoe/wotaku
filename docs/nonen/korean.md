@@ -8,20 +8,20 @@ og:
 
 ## Comics
 
-- [BlackToon](https://b15.blacktoon.black/) ==m:https://korsite.net==
+- [BlackToon](https://b16.blacktoon.black/) ==m:https://korsite.net==
 - [Fox Comics](https://fxfx332.com/) ==m:https://xn--ph1bph0az41x.com==
 - [FreeToon](https://foc147.asia/) [:tg:](https://t.me/s/foclink)
-- [Funbe](https://011.funbe.org/) [:tg:](https://t.me/s/funbe_up)
+- [Funbe](https://012.funbe.org/) [:tg:](https://t.me/s/funbe_up)
 - [GoodToon](https://www.goodtoon013.com/?pg=1&mcat=all) [:tg:](https://t.me/s/goodtoon_url)
-- [MoneyToon](https://mtoon177.asia/)
+- [MoneyToon](https://mtoon178.asia/)
 - [NameeToon](https://namee136.asia/) [:tg:](https://t.me/s/nameetoonlink)
-- [NewToki](https://n15.newtoki.top/) ==m:https://korsite.net==
+- [NewToki](https://n16.newtoki.top/) ==m:https://korsite.net==
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
-- [TOONKOR](https://011.toonkor.net/) [:tg:](https://t.me/s/toonkor_net)
-- [Wolf](https://wfwf548.com/) ==m:https://xn--ph1bph0az41x.com==
+- [TOONKOR](https://012.toonkor.net/) [:tg:](https://t.me/s/toonkor_net)
+- [Wolf](https://wfwf550.com/) ==m:https://xn--ph1bph0az41x.com==
 - [Wolf 2](https://wftoon239.com/) ==m:https://xn--ph1bph0az41x.com==
 - [WToon](https://wtwt335.com/) ==m:https://xn--ph1bph0az41x.com==
-- [YaToon](https://yatoon279.asia/)
+- [YaToon](https://yatoon281.asia/)
 
 ## Anime
 
