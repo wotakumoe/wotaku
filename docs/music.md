@@ -363,7 +363,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | Category   | Links   |
 |------------|---------|
 | **General** | [Echo](https://github.com/brahmkshatriya/echo) :s::and: [:e:](/ext/echo) ==echo== |
-| ^^         | [Revanced](https://revanced.app/) :and: [:src:](https://github.com/revanced) |
 | ^^         | [Soundbound](https://soundbound.app/) :and::cs: |
 | **YouTube** | [Metrolist](https://metrolist.meowery.eu/) :and: [:src:](https://github.com/MetrolistGroup/Metrolist) |
 | ^^         | [SimpMusic](https://github.com/maxrave-dev/SimpMusic) :and: |
@@ -465,7 +464,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [Better Lyrics](https://betterlyrics.org/) [:src:](https://github.com/better-lyrics/better-lyrics) | :cr::ff: |
 | [Even Better RateYourMusic](https://github.com/kknq/even-better-rym) | :cr::ff: |
 | [Spotify Lyrics](https://github.com/mantou132/Spotify-Lyrics) | :cr::ff: |
-| [Spotify New Releases](https://spotify-new-releases.web.app/) :cs: | :cr: |
 | [Web Scrobbler](https://github.com/web-scrobbler/web-scrobbler) | :cr::ff: |
 
 == Script
