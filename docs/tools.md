@@ -300,14 +300,6 @@ og:
 
 ::: tabs
 
-== Anime
-
-- [animepahe Enhancer](https://github.com/abdullahkhfb/animepahe-enhancer) :cr::ff:
-- [Anime Skip Player](https://anime-skip.com/) :cr::ff: [:src:](https://github.com/anime-skip/player)
-- [Aniskip](https://github.com/aniskip/aniskip-extension) :cr::ff:
-- [Streaming enhanced](https://github.com/Dreamlinerm/Netflix-Prime-Auto-Skip) :cr::ff:
-- [Substital](https://substital.com/) :cs: :cr::ff:
-
 == Manga
 
 - [Image Max URL](https://github.com/qsniyg/maxurl) :ff:
