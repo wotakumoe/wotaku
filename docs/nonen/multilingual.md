@@ -10,7 +10,7 @@ og:
 
 | Websites | Library ==Library== | Tracking | Login | Sub/Dub | Social |
 |----------|---------------------|----------|-------|---------|--------|
-| [ani.pm](https://ani.pm/) [:alt:](https://ani.nz/) ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
+| [ani.pm](https://anipm.pk/) ==m:anipm== ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |
 | [AnimeStream](https://anime.uniquestream.net/) ==AnimeStream== | ==l:uniquestream== | :msync: | :yes: | :cc::mdub: | :no: |
 | [Anime Nexus](https://anime.nexus/) ==AnimeNexus== | ==l:animenexus== | :sync::ie::msync: | :yes: | :cc::mdub: | :cmnt: |
