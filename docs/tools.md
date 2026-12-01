@@ -36,7 +36,6 @@ og:
 | **Online** | [Grayjay](https://grayjay.app/) [:src:](https://gitlab.futo.org/videostreaming/grayjay) |
 | ^^ | [Libretube](https://libretube.dev/) [:src:](https://github.com/libre-tube/LibreTube) |
 | ^^ | [Morphe](https://morphe.software/) [:src:](https://github.com/MorpheApp/morphe-manager) |
-| ^^ | [Revanced](https://revanced.app/) [:src:](https://github.com/ReVanced/revanced-manager) |
 | ^^ | [Twire](https://github.com/twireapp/Twire) |
 
 == General
@@ -298,33 +297,15 @@ og:
 
 ## Extensions
 
-::: tabs
-
-== Manga
-
-- [Image Max URL](https://github.com/qsniyg/maxurl) :ff:
-
-== Tracker
-
-- [MALSync](https://malsync.moe/) :s::cr::ff: [:src:](https://github.com/MALSync/MALSync)
-- [Web Scrobbler](https://github.com/web-scrobbler/web-scrobbler) :cr::ff:
-
-== Image
-
 - [Betterviewer](https://github.com/Ademking/Betterviewer) :cr::ff:
-- [Search by Image](https://github.com/dessant/search-by-image) :s: :cr::ff:
-
-== General
-
-- [Buster](https://github.com/dessant/buster) :cr::ff:
+- [Image Max URL](https://github.com/qsniyg/maxurl) :ff:
 - [Indie Wiki Buddy](https://getindie.wiki/) :cr::ff: [:src:](https://github.com/KevinPayravi/indie-wiki-buddy)
 - [Live Stream Downloader](https://webextension.org/listing/hls-downloader.html) :cr::ff: [:src:](https://github.com/chandler-stimson/live-stream-downloader/)
-- [NopeCHA](https://nopecha.com/) :cr::ff:
+- [MALSync](https://malsync.moe/) :s::cr::ff: [:src:](https://github.com/MALSync/MALSync)
+- [Search by Image](https://github.com/dessant/search-by-image) :s: :cr::ff:
 - [Selection](https://github.com/emvaized/selecton-extension) :s: :cr::ff:
 - [Translate Web Pages](https://github.com/FilipePS/Traduzir-paginas-web) :s: :cr::ff:
 - [Violentmonkey](https://violentmonkey.github.io/) :s::cr::ff: [:src:](https://github.com/violentmonkey/violentmonkey)
-
-:::
 
 <Block link="/guides/tech/adblock">General adblock solution is added here</Block>
 
