@@ -297,15 +297,14 @@ og:
 
 ## Extensions
 
-- [Betterviewer](https://github.com/Ademking/Betterviewer) :cr::ff:
-- [Image Max URL](https://github.com/qsniyg/maxurl) :ff:
-- [Indie Wiki Buddy](https://getindie.wiki/) :cr::ff: [:src:](https://github.com/KevinPayravi/indie-wiki-buddy)
-- [Live Stream Downloader](https://webextension.org/listing/hls-downloader.html) :cr::ff: [:src:](https://github.com/chandler-stimson/live-stream-downloader/)
-- [MALSync](https://malsync.moe/) :s::cr::ff: [:src:](https://github.com/MALSync/MALSync)
-- [Search by Image](https://github.com/dessant/search-by-image) :s: :cr::ff:
-- [Selection](https://github.com/emvaized/selecton-extension) :s: :cr::ff:
-- [Translate Web Pages](https://github.com/FilipePS/Traduzir-paginas-web) :s: :cr::ff:
-- [Violentmonkey](https://violentmonkey.github.io/) :s::cr::ff: [:src:](https://github.com/violentmonkey/violentmonkey)
+- [Image Max URL](https://github.com/qsniyg/maxurl)
+- [Indie Wiki Buddy](https://getindie.wiki/) [:src:](https://github.com/KevinPayravi/indie-wiki-buddy)
+- [Live Stream Downloader](https://webextension.org/listing/hls-downloader.html) [:src:](https://github.com/chandler-stimson/live-stream-downloader/)
+- [MALSync](https://malsync.moe/) [:src:](https://github.com/MALSync/MALSync)
+- [Search by Image](https://github.com/dessant/search-by-image)
+- [Selection](https://github.com/emvaized/selecton-extension)
+- [Translate Web Pages](https://github.com/FilipePS/Traduzir-paginas-web)
+- [Violentmonkey](https://violentmonkey.github.io/) [:src:](https://github.com/violentmonkey/violentmonkey)
 
 <Block link="/guides/tech/adblock">General adblock solution is added here</Block>
 
@@ -353,19 +352,6 @@ og:
 - Game DL Links on [:gog:](https://greasyfork.org/en/scripts/481134) [:steam:](https://greasyfork.org/en/scripts/481139-steam-to-free-download-site)
 - [VN(db) Userscripts](https://github.com/MarvNC/vn-userscripts)
 - [VNDB:Re](https://userstyles.world/style/13179/)
-
-== Music
-
-- [Ame](https://gitlab.com/SuperSaltyGamer/ame)
-- [Discogs Scout](https://greasyfork.org/en/scripts/439452) [:src:](https://github.com/Purfview/Discogs-Scout)
-- [MusicBrainz Userscripts](https://musicbrainz.org/doc/Guides/Userscripts)
-
-== Misc
-
-- [Bypass All Shortlinks Debloated](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated)
-- [Fix Brave Bug for YouTube Live Chat](https://greasyfork.org/en/scripts/474214)
-- [Fandom Fixed](https://github.com/squabbled/FandomFixed)
-- [PKGA YouTube Theater Mode](https://greasyfork.org/en/scripts/442089)
 
 :::
 
