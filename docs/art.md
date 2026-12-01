@@ -229,9 +229,7 @@ og:
 - [Pixiv Toolkit Next](https://github.com/leoding86/webextension-pixiv-toolkit) :cr: :ff:
 
 == General
-- [Betterviewer](https://github.com/Ademking/Betterviewer)
 - [Control Panel for Twitter](https://soitis.dev/control-panel-for-twitter)
-- [Journey Buster 3](https://journeybuster.com/)
 - [KellyC Image Downloader](https://github.com/NC22/KellyC-Image-Downloader) :cr:
 - [Search by Image](https://github.com/dessant/search-by-image) :s:
 
