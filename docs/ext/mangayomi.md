@@ -12,18 +12,11 @@ og:
 
 ::: extrepo {scheme=mangayomi}
 
-== m2k3a
-- url: https://github.com/m2k3a/mangayomi-extensions
-- manga: https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/refs/heads/main/index.json
-- anime: https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/refs/heads/main/anime_index.json
-- novel: https://raw.githubusercontent.com/m2k3a/mangayomi-extensions/refs/heads/main/novel_index.json
-
 == Swakshan
 - url: https://github.com/Swakshan/mangayomi-swak-extensions
 - manga: https://raw.githubusercontent.com/Swakshan/mangayomi-swak-extensions/refs/heads/main/index.json
 - anime: https://raw.githubusercontent.com/Swakshan/mangayomi-swak-extensions/refs/heads/main/anime_index.json
 - novel: https://raw.githubusercontent.com/Swakshan/mangayomi-swak-extensions/refs/heads/main/novel_index.json
-
 
 == Mallyd11
 - url: https://github.com/Mallyd11/mangayomi-anime-extensions
