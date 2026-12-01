@@ -456,7 +456,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [TIDDL](https://github.com/oskvr37/tiddl) | :py: |
 | [Zotify](https://github.com/Googolplexed0/zotify) | :py: |
 
-
 == Extension
 | Extension | Platform |
 | :--- | :--- |
@@ -471,10 +470,10 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | :--- | :--- |
 | [Ame](https://gitlab.com/SuperSaltyGamer/ame) | **Various** |
 | [bleh](https://bleh.yuzu.pet/) | **Lastfm** |
+| [Discogs Scout](https://greasyfork.org/en/scripts/439452) [:src:](https://github.com/Purfview/Discogs-Scout) | **Discogs** |
 | [dzunlock](https://uhwotgit.fly.dev/uhwot/dzunlock) | **Deezer** |
 | [Gallery Mode for Lists](https://greasyfork.org/en/scripts/434865) | **RateYourMusic** |
 | [MusicBrainz Userscripts](https://musicbrainz.org/doc/Guides/Userscripts) | **MusicBrainz** |
-
 
 == Converter & Ripper
 | Category | Player | Platform |
