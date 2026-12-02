@@ -92,7 +92,6 @@ Rippers upload what they like, without following any specific schedule (even in 
 | **PC**    | Local     | [OpenComic](https://github.com/ollm/OpenComic) :s::win::app::lin: |
 | ^^        | ^^        | [CDisplayEx](https://www.cdisplayex.com/) :win::cs: |
 | ^^        | ^^        | [YACReader](https://www.yacreader.com/) :win::app::lin: |
-| ^^        | Online    | [Mangayomi](https://github.com/kodjodevf/mangayomi) :win::app::lin: |
 
 </Collapsible>
 

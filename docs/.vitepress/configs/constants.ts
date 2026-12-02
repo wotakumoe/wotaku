@@ -465,14 +465,6 @@ export const homeCards: HomeCard[] = [
     section: 'Extensions'
   },
   {
-    id: 'ext-mangayomi',
-    icon: ':lucide-puzzle:',
-    title: 'Mangayomi',
-    details: 'Manga, Anime, Novels & Live Action',
-    link: '/ext/mangayomi',
-    section: 'Extensions'
-  },
-  {
     id: 'ext-nuvio',
     icon: ':lucide-puzzle:',
     title: 'Nuvio',
