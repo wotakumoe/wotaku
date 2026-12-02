@@ -131,10 +131,10 @@ Some content may not be available depending on your region.
 | ^^ | [Unofficial Site](https://onepace.co/) |
 | ^^ | [Stremio Addon](https://stremio-addons.net/addons/one-pace-addon) |
 | ^^ | [Public Subtitles](https://github.com/one-pace/one-pace-public-subtitles) |
-| **Rerun Sites** :hd: | [BumpWorthy](https://www.bumpworthy.com/) |
+| **Rerun Sites** :hd: | [BackWhenTV](https://www.backwhentv.com/tv/) :iarch: |
+| ^^ | [BumpWorthy](https://www.bumpworthy.com/) |
 | ^^ | [Cartoons Network](https://cartooncartoons.thatsoretro.com/) |
-| ^^ | [RetroBlast](https://retroblast.tv/) |
-| ^^ | [Spelunkr](https://spelunkr.tv/) |
+| ^^ | [Spelunkr](https://spelunkr.tv/) :iarch: |
 | ^^ | [Toonami Aftermath](https://www.toonamiaftermath.com/) |
 | ^^ | [Toonami Remastered](https://www.toonamiremastered.com/) |
 | **Others** | [Gabby's Anime Edits](https://linktr.ee/gabby5202) |
