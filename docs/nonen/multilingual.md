@@ -29,7 +29,7 @@ Multi-sub/dub release groups include [**Erai-raws**](https://nyaa.si/user/Erai-r
 |----------|----------|---------|--------|--------|
 | [Kagane](https://kagane.moe/) ==m:https://kagane.org/== ==Kagane== | :msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [MangaDot](https://mangadot.net/) [:alt:](https://mangadot.to/) ==MangaDot== | :sync::ie: | :ms::up: | :sp::dp::ls: | :cmnt::frm: |
-| [MangaBall](https://mangaball.com/) | :msync: | :ps::up: | :ls: | :cmnt: |
+| [MangaBall](https://mangaball.net/) | :msync: | :ps::up: | :ls: | :cmnt: |
 | [MangaFire](https://mangafire.to/) ==MangaFire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
 | [XComic](https://xcomic.me/) [:alt:](https://comik.to/) ==XComic== | :no: | :ps: | :ls::lsg: | :no: |
 
