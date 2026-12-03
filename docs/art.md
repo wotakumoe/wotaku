@@ -32,7 +32,7 @@ og:
 - [Charaforio](https://charaforio.com/en)
 - [Instagram](https://www.instagram.com/)
 - [Newgrounds](https://www.newgrounds.com/art)
-- [Nico Nico Seiga](https://seiga.nicovideo.jp/) ==NicoNicoSeiga==
+- [Nico Nico Seiga](https://seiga.nicovideo.jp/) ==JPVPN==
 - [ShoulderPick](https://pick.shoulder.fan/)
 - [Tumblr](https://www.tumblr.com/)
 
@@ -56,7 +56,6 @@ og:
 | :--- | :--- |
 | **Booru** | [Booruview](https://booruview.com/) [:src:](https://codeberg.org/jessienyan/booruview) |
 | ^^ | [Danbooru Viewer](https://danbooru.defaultkavy.com/) [:src:](https://github.com/defaultkavy/danbooru-viewer) |
-| ^^ | [Gelbooru-Go](https://gel.nadeko.net/) [:src:](https://git.bloat.cat/vlnst/gelbooru-go) |
 | ^^ | [Moeview](https://moeview.app/) |
 | **Pixiv** | [LiteXiv](https://codeberg.org/LiteXiv/LiteXiv) |
 | ^^ | [PixivFE](https://pixiv.perennialte.ch/) :s: [:src:](https://codeberg.org/PixivFE/PixivFE) |

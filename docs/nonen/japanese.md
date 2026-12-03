@@ -17,19 +17,19 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 | [Dokiraw](https://dokiraw.site/) | ==l:dokiraw== |
 | [Free PDF Library](https://pdftoshokan.com/) | ==l:pdftoshokan== |
 | [Hachiraw](https://hachiraw.net/) | ==l:hachiraw== |
+| [JManga](https://jmanga.gripe/home/) | ==l:rawotaku== |
 | [KL Manga](https://old.klz9.com/) ==m:kl-manga== | ==l:klmanga== |
-| [MangaKuro](https://mangakuro.net/home) | ==l:mangakuro== |
 
 <more>
 
+| [MangaKuro](https://mangakuro.net/home) | ==l:mangakuro== |
 | [Manga Raw (.ad)](https://mangarawad.guru/) | ==l:mangarawad== |
 | [Manga Raw (.ai)](https://mangaraw.ai/) ==m:mangarawspoil== | ==l:mangarawlc== |
 | [Manga Raw (.best)](https://mangaraw.best/) | ==l:mangarawbest== |
 | [RAW 1001](https://raw1001.net/home) ==m:raw1001== | ==l:raw1001== |
 | [Rawkuma](https://rawkuma.net/) | ==l:rawkuma== |
-| [Raw FREE](https://rawfree.news/) | ==l:rawfree== |
+| [Raw FREE](https://rawfree.guru/) | ==l:rawfree== |
 | [RAW LAZY](https://rawlazy.io/) | ==l:rawlazy== |
-| [Raw Otaku](https://rawotaku.com/home/) [:alt:](https://jmanga.gripe/home/) | ==l:rawotaku== |
 | [RawUwU](https://rawuwu.net/) ==m:rawuwu== | ==l:rawuwu== |
 | [Soraraw](https://soraraw.com/) | ==l:soraraw== |
 

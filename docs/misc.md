@@ -181,11 +181,12 @@ outline: 2
 | ^^ | [English Dubbed Anime Lovers](https://english-dubbed.com/) | 
 | ^^ | [Kenny Stryker’s English dublist](https://myanimelist.net/forum/?topicid=1692966) |
 | **Japanese** | [Anime Hack](https://anime.eiga.com/) ==AnimeHack== |
-| ^^ | [Bangumi List](https://bgmlist.com/) :lcn: [:src:](https://github.com/wxt2005/bangumi-list-v3) ||OTT|| |  
+| ^^ | [Bangumi List](https://bgmlist.com/) :lcn: [:src:](https://github.com/wxt2005/bangumi-list-v3) ||OTT|| |
 | ^^ | [CoolJapan](https://cooljapanportal.com/) ||OTT|| |
 | ^^ | [Kansou](https://www.kansou.me/) ||General|| |
-| ^^ | [Moon Phase](https://m-p.sakura.ne.jp/) ||TV|| |  
-| ^^ | [Syoboi Calendar](https://cal.syoboi.jp/) [:rss:](https://docs.cal.syoboi.jp/spec/rss.php/) ||General|| |  
+| ^^ | [Moon Phase](https://m-p.sakura.ne.jp/) ||TV|| |
+| ^^ | [Rokuga Jigoku](https://rokugajigoku.sakura.ne.jp/blog/) [:x:](https://x.com/ginban_catalina) ||General|| |
+| ^^ | [Syoboi Calendar](https://cal.syoboi.jp/) [:rss:](https://docs.cal.syoboi.jp/spec/rss.php/) ||General|| |
 | **Others** | [Blu-ray.com](https://www.blu-ray.com/movies/movies.php?genre=Anime&sortby=releasetimestamp) |
 | ^^ | [TVmaze](https://www.tvmaze.com/) |
 | ^^ | [Yatta-Tachi Movie Schedule](https://yattatachi.com/2026-anime-japanese-films-coming-to-u-s-theaters-online) |

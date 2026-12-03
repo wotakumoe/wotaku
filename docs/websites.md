@@ -340,7 +340,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | ^^ | [LAMA](https://lama.watch/) |
 | ^^ | [MPAJ](https://www.eiren.org/) :ljp: |
 | ^^ | [MyDramaList](https://mydramalist.com/) |
-| ^^ | [TV Drama Database](http://www.tvdrama-db.com/) :ljp: |
+| ^^ | [TV Drama Database](http://www.tvdrama-db.com/) :ljp: ==JPVPN== |
 | **General** | [aniSearch](https://www.anisearch.com/movie) |
 | ^^ | [IMDb](https://www.imdb.com/) |
 | ^^ | [Kinorium](https://en.kinorium.com/) |
