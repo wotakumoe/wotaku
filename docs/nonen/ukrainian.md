@@ -11,7 +11,6 @@ og:
 - [ANIMEUA](https://animeua.club/)
 - [AniTube](https://anitube.in.ua/)
 - [Unimay Media](https://unimay.media/)
-- [HentaiUKR](https://hentaiukr.com/) :ero:
 
 ## Manga
 
