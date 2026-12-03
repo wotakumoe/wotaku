@@ -162,7 +162,7 @@ Some content may not be available depending on your region.
 <more>
 
 | [Comix](https://comix.to/) [:alt:](https://comix.ws/) ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
-| [MangaBall](https://mangaball.com/) ==m:mangaball== | ==l:mangaball== | :msync: | :ps::up: | :ls: | :cmnt: |
+| [MangaBall](https://mangaball.net/) ==m:mangaball== | ==l:mangaball== | :msync: | :ps::up: | :ls: | :cmnt: |
 | [MangaFire](https://mangafire.to/) ==MangaFire== | ==l:mangafire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
 | [OniSaga](https://onisaga.com/) ==OniSaga== | ==l:onisaga== | :ie: | :ss::up: | :sp::dp::ls: | :no: |
 | [MangaK](https://mangak.io/home) | ==l:mangak== | :no: | :ss: | :sp::ls: | :cmnt: |
