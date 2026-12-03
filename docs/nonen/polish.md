@@ -11,7 +11,6 @@ og:
 - [Animesub](http://animesub.info/)
 - [Anime Zone](https://animezone.pl/pl/)
 - [Desu Online](https://desu-online.pl/)
-- [Docchi](https://docchi.pl/)
 - [Frixy Subs](https://frixysubs.pl/)
 - [Grupa Mirai](https://www.grupa-mirai.pl/)
 - [Lycoris](https://www.lycoris.cafe/)
