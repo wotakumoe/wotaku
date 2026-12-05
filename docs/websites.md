@@ -132,7 +132,7 @@ Some content may not be available depending on your region.
 | ^^ | [Public Subtitles](https://github.com/one-pace/one-pace-public-subtitles) |
 | **Rerun Sites** :hd: | [BackWhenTV](https://www.backwhentv.com/tv/) :iarch: |
 | ^^ | [BumpWorthy](https://www.bumpworthy.com/) |
-| ^^ | [Cartoons Network](https://cartooncartoons.thatsoretro.com/) |
+| ^^ | [RetroBlast](https://retroblast.tv/) |
 | ^^ | [Spelunkr](https://spelunkr.tv/) :iarch: |
 | ^^ | [Toonami Aftermath](https://www.toonamiaftermath.com/) |
 | ^^ | [Toonami Remastered](https://www.toonamiremastered.com/) |
