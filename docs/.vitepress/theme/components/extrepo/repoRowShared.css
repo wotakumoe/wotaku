@@ -91,7 +91,7 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  cursor: help;
+  cursor: default;
   font-variant-numeric: tabular-nums;
 }
 .ext-updated:hover {
