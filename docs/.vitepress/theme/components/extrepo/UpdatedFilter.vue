@@ -58,7 +58,7 @@ const showUpdated = computed({
         <h4 text-md mb-1 font-semibold>Show Last Updated</h4>
         <p text="sm" mb-2 max-w-100>
           Shows how long ago each repository was last updated, in hours or days.
-          Hover or tap the clock for the exact date and time.
+          Hover the clock for the exact date and time.
         </p>
       </MenuHelp>
     </div>

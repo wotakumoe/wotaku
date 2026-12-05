@@ -124,7 +124,11 @@ async function copyHeaderVariantUrl() {
     <div class="ext-repo-row">
       <div class="ext-repo-main">
         <div class="ext-repo-name">
-          <span v-html="repo.name" />
+          <span
+            class="ext-repo-name-text"
+            :title="repoName"
+            v-html="repo.name"
+          />
           <span
             v-if="siteCount"
             class="ext-repo-count"
@@ -261,7 +265,7 @@ async function copyHeaderVariantUrl() {
 }
 .ext-repo-main {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 3px 8px;
   flex: 1 1 auto;
@@ -272,10 +276,18 @@ async function copyHeaderVariantUrl() {
   font-weight: 600;
   color: var(--vp-c-text-1);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
+}
+.ext-repo-name-text {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ext-repo-name :deep(a) {
   color: inherit;
