@@ -181,3 +181,47 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
     await context.close()
   }
 })
+
+test('homepage customization contains focus and persists button-based card ordering', async () => {
+  for (const width of [320, 1280]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 852 },
+      hasTouch: width < 768,
+      isMobile: width < 768,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin)
+      const customize = page.getByRole('button', { name: 'Customize cards' })
+      await customize.click()
+      const dialog = page.getByRole('dialog', { name: 'Customize cards' })
+      await dialog.waitFor()
+      for (let step = 0; step < 12; step++) {
+        await page.keyboard.press('Tab')
+        expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(
+          true
+        )
+      }
+      await page.getByRole('button', { name: 'Move Websites down', exact: true }).click()
+      await page.keyboard.press('Escape')
+      expect(await customize.evaluate((el) => el === document.activeElement)).toBe(true)
+      const titles = page.locator('.home-features .card h2')
+      expect((await titles.allTextContents()).slice(0, 3)).toEqual([
+        'Software',
+        'Websites',
+        'Misc-sites'
+      ])
+      await page.reload()
+      await page.locator('.home-features.is-mounted').waitFor()
+      expect((await titles.allTextContents()).slice(0, 3)).toEqual([
+        'Software',
+        'Websites',
+        'Misc-sites'
+      ])
+    } finally {
+      await context.close()
+    }
+  }
+})

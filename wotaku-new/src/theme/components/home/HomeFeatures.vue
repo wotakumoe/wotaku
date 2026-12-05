@@ -101,6 +101,7 @@ const panelGrid = computed(() => {
 })
 
 const panelOpen = ref(false)
+const panelDialog = ref<HTMLDialogElement>()
 const dropdownOpen = ref(false)
 
 type HelpSection = 'view' | 'columns'
@@ -182,8 +183,18 @@ function onHelpLeave() {
   closeHelpSection()
 }
 
-watch(panelOpen, (open) => {
-  if (typeof document !== 'undefined') document.body.style.overflow = open ? 'hidden' : ''
+let previousOverflow = ''
+watch(panelOpen, async (open) => {
+  if (open) {
+    previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = previousOverflow
+  }
+  await nextTick()
+  if (open) panelDialog.value?.showModal()
+  else panelDialog.value?.close()
+  if (!open) dropdownOpen.value = false
 })
 
 function onKeydown(e: KeyboardEvent) {
@@ -194,7 +205,10 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => document.addEventListener('keydown', onKeydown))
-onUnmounted(() => document.removeEventListener('keydown', onKeydown))
+onUnmounted(() => {
+  document.removeEventListener('keydown', onKeydown)
+  if (panelOpen.value) document.body.style.overflow = previousOverflow
+})
 
 function loadPrefs() {
   if (typeof window === 'undefined')
@@ -268,6 +282,17 @@ function resetDefaults() {
   state.value = defaultState()
   columnMode.value = 'default'
   viewMode.value = 'default'
+  save()
+}
+
+function moveCard(id: string, direction: number) {
+  const order = [...state.value.homepage]
+  const from = order.indexOf(id)
+  const to = from + direction
+  if (to < 0 || to >= order.length) return
+  order.splice(from, 1)
+  order.splice(to, 0, id)
+  state.value.homepage = order
   save()
 }
 
@@ -366,295 +391,310 @@ function onHandlePointerUp() {
   </div>
 
   <Teleport to="body">
-    <Transition name="fade">
-      <div v-if="panelOpen" class="backdrop" @click.self="panelOpen = false">
-        <Transition name="slide-up" appear>
-          <div
-            v-if="panelOpen"
-            class="panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Customize cards"
-          >
-            <div class="panel-head">
-              <button class="panel-back" aria-label="Back" @click="panelOpen = false">
-                <ArrowLeft :size="18" :stroke-width="2" />
-              </button>
-              <span class="panel-title">Customize Cards</span>
-              <button class="close-btn" aria-label="Close" @click="panelOpen = false">
-                <span class="i-lucide-x" />
-              </button>
-            </div>
+    <dialog
+      ref="panelDialog"
+      class="backdrop"
+      aria-label="Customize cards"
+      @click.self="panelOpen = false"
+      @cancel.prevent="panelOpen = false"
+      @close="panelOpen = false"
+    >
+      <Transition name="slide-up" appear>
+        <div v-if="panelOpen" class="panel">
+          <div class="panel-head">
+            <button class="panel-back" aria-label="Back" @click="panelOpen = false">
+              <ArrowLeft :size="18" :stroke-width="2" />
+            </button>
+            <span class="panel-title">Customize Cards</span>
+            <button class="close-btn" aria-label="Close" @click="panelOpen = false">
+              <span class="i-lucide-x" />
+            </button>
+          </div>
 
-            <div class="card-sections">
-              <!-- Homepage section (draggable) -->
-              <div class="section-label">Homepage</div>
-              <ul ref="cardListEl" class="card-list" :class="panelGrid">
-                <li v-if="homepageSectionCards.length === 0" class="empty-box">
-                  <span class="empty-hint">No cards have been selected</span>
+          <div class="card-sections">
+            <!-- Homepage section (draggable) -->
+            <div class="section-label">Homepage</div>
+            <ul ref="cardListEl" class="card-list" :class="panelGrid">
+              <li v-if="homepageSectionCards.length === 0" class="empty-box">
+                <span class="empty-hint">No cards have been selected</span>
+              </li>
+              <li
+                v-for="(card, index) in homepageSectionCards"
+                :key="card.id"
+                :data-card-id="card.id"
+                class="card-row"
+                @mouseenter="showCardTooltip($event, card.title)"
+                @mouseleave="hideCardTooltip"
+                :class="{
+                  'is-dragging': dragging === card.id,
+                  'is-over': dragTarget === card.id && dragging !== card.id
+                }"
+              >
+                <span
+                  class="row-handle"
+                  aria-hidden="true"
+                  @pointerdown="onHandlePointerDown($event, card.id)"
+                  @pointermove="onHandlePointerMove"
+                  @pointerup="onHandlePointerUp"
+                >
+                  <span class="i-lucide-grip-vertical" />
+                </span>
+                <span class="row-icon" v-html="renderCardIcon(card.icon)" />
+                <span class="row-name">{{ card.title }}</span>
+                <button
+                  class="row-toggle"
+                  :aria-label="`Move ${card.title} up`"
+                  :disabled="index === 0"
+                  @click="moveCard(card.id, -1)"
+                >
+                  <span class="i-lucide-chevron-up" />
+                </button>
+                <button
+                  class="row-toggle"
+                  :aria-label="`Move ${card.title} down`"
+                  :disabled="index === homepageSectionCards.length - 1"
+                  @click="moveCard(card.id, 1)"
+                >
+                  <span class="i-lucide-chevron-down" />
+                </button>
+                <button
+                  class="row-toggle active"
+                  :aria-label="`Remove ${card.title} from homepage`"
+                  @click="toggleCard(card.id)"
+                >
+                  <span class="i-lucide-eye" />
+                </button>
+              </li>
+            </ul>
+
+            <!-- Other sections (Pages, Extensions, Other…) -->
+            <template v-for="section in otherSections" :key="section.label">
+              <div class="section-label">{{ section.label }}</div>
+              <ul class="card-list" :class="panelGrid">
+                <li v-if="section.cards.length === 0" class="empty-box">
+                  <span class="empty-hint"
+                    >All cards from this section have been selected</span
+                  >
                 </li>
                 <li
-                  v-for="card in homepageSectionCards"
+                  v-for="card in section.cards"
                   :key="card.id"
-                  :data-card-id="card.id"
-                  class="card-row"
+                  class="card-row card-row-unselected"
                   @mouseenter="showCardTooltip($event, card.title)"
                   @mouseleave="hideCardTooltip"
-                  :class="{
-                    'is-dragging': dragging === card.id,
-                    'is-over': dragTarget === card.id && dragging !== card.id
-                  }"
                 >
-                  <span
-                    class="row-handle"
-                    aria-hidden="true"
-                    @pointerdown="onHandlePointerDown($event, card.id)"
-                    @pointermove="onHandlePointerMove"
-                    @pointerup="onHandlePointerUp"
-                  >
-                    <span class="i-lucide-grip-vertical" />
-                  </span>
+                  <span class="row-handle-spacer" aria-hidden="true" />
                   <span class="row-icon" v-html="renderCardIcon(card.icon)" />
                   <span class="row-name">{{ card.title }}</span>
                   <button
-                    class="row-toggle active"
-                    aria-label="Remove from homepage"
+                    class="row-toggle"
+                    :aria-label="`Add ${card.title} to homepage`"
                     @click="toggleCard(card.id)"
                   >
-                    <span class="i-lucide-eye" />
+                    <span class="i-lucide-eye-off" />
                   </button>
                 </li>
               </ul>
+            </template>
+          </div>
 
-              <!-- Other sections (Pages, Extensions, Other…) -->
-              <template v-for="section in otherSections" :key="section.label">
-                <div class="section-label">{{ section.label }}</div>
-                <ul class="card-list" :class="panelGrid">
-                  <li v-if="section.cards.length === 0" class="empty-box">
-                    <span class="empty-hint"
-                      >All cards from this section have been selected</span
-                    >
-                  </li>
-                  <li
-                    v-for="card in section.cards"
-                    :key="card.id"
-                    class="card-row card-row-unselected"
-                    @mouseenter="showCardTooltip($event, card.title)"
-                    @mouseleave="hideCardTooltip"
-                  >
-                    <span class="row-handle-spacer" aria-hidden="true" />
-                    <span class="row-icon" v-html="renderCardIcon(card.icon)" />
-                    <span class="row-name">{{ card.title }}</span>
-                    <button
-                      class="row-toggle"
-                      aria-label="Add to homepage"
-                      @click="toggleCard(card.id)"
-                    >
-                      <span class="i-lucide-eye-off" />
-                    </button>
-                  </li>
-                </ul>
-              </template>
+          <div class="panel-foot">
+            <div class="foot-group">
+              <button class="tool-btn" aria-label="Show all" @click="showAll">
+                <span class="i-lucide-eye" />
+              </button>
+              <button class="tool-btn" aria-label="Hide all" @click="hideAll">
+                <span class="i-lucide-eye-off" />
+              </button>
+              <button
+                class="tool-btn"
+                aria-label="Reset to default"
+                @click="resetDefaults"
+              >
+                <span class="i-lucide-refresh-ccw" />
+              </button>
             </div>
-
-            <div class="panel-foot">
-              <div class="foot-group">
-                <button class="tool-btn" aria-label="Show all" @click="showAll">
-                  <span class="i-lucide-eye" />
-                </button>
-                <button class="tool-btn" aria-label="Hide all" @click="hideAll">
-                  <span class="i-lucide-eye-off" />
-                </button>
-                <button
-                  class="tool-btn"
-                  aria-label="Reset to default"
-                  @click="resetDefaults"
+            <div class="foot-group">
+              <div class="settings-wrap">
+                <div
+                  v-if="dropdownOpen"
+                  class="dropdown-overlay"
+                  @click="dropdownOpen = false"
+                />
+                <div
+                  v-if="dropdownOpen"
+                  ref="settingsDropdownEl"
+                  class="settings-dropdown"
                 >
-                  <span class="i-lucide-refresh-ccw" />
-                </button>
-              </div>
-              <div class="foot-group">
-                <div class="settings-wrap">
-                  <div
-                    v-if="dropdownOpen"
-                    class="dropdown-overlay"
-                    @click="dropdownOpen = false"
-                  />
-                  <div
-                    v-if="dropdownOpen"
-                    ref="settingsDropdownEl"
-                    class="settings-dropdown"
-                  >
-                    <div class="dropdown-section">
-                      <div class="dropdown-section-header">
-                        <span class="dropdown-label">
-                          <span class="i-lucide-layout-list dropdown-label-icon" />
-                          View
-                        </span>
-                        <button
-                          type="button"
-                          class="settings-help-btn"
-                          :class="{ active: activeHelpSection === 'view' }"
-                          aria-label="View help"
-                          @click.stop="toggleHelpSection('view', $event)"
-                          @mouseenter="onHelpEnter('view', $event)"
-                          @mouseleave="onHelpLeave"
-                        >
-                          <CircleHelp class="settings-help-icon" aria-hidden="true" />
-                        </button>
-                      </div>
-                      <div
-                        class="dropdown-group"
-                        :class="{ 'is-highlighted': activeHelpSection === 'view' }"
+                  <div class="dropdown-section">
+                    <div class="dropdown-section-header">
+                      <span class="dropdown-label">
+                        <span class="i-lucide-layout-list dropdown-label-icon" />
+                        View
+                      </span>
+                      <button
+                        type="button"
+                        class="settings-help-btn"
+                        :class="{ active: activeHelpSection === 'view' }"
+                        aria-label="View help"
+                        @click.stop="toggleHelpSection('view', $event)"
+                        @mouseenter="onHelpEnter('view', $event)"
+                        @mouseleave="onHelpLeave"
                       >
-                        <button
-                          class="tool-btn"
-                          :class="{ 'is-active': viewMode === 'default' }"
-                          @click="viewMode = 'default'"
-                        >
-                          Default
-                        </button>
-                        <button
-                          class="tool-btn"
-                          :class="{ 'is-active': viewMode === 'mini' }"
-                          @click="viewMode = 'mini'"
-                        >
-                          Mini
-                        </button>
-                      </div>
+                        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+                      </button>
                     </div>
-                    <div class="dropdown-section">
-                      <div class="dropdown-section-header">
-                        <span class="dropdown-label">
-                          <span class="i-lucide-columns-3-cog dropdown-label-icon" />
-                          Columns
-                        </span>
-                        <button
-                          type="button"
-                          class="settings-help-btn"
-                          :class="{ active: activeHelpSection === 'columns' }"
-                          aria-label="Columns help"
-                          @click.stop="toggleHelpSection('columns', $event)"
-                          @mouseenter="onHelpEnter('columns', $event)"
-                          @mouseleave="onHelpLeave"
-                        >
-                          <CircleHelp class="settings-help-icon" aria-hidden="true" />
-                        </button>
-                      </div>
-                      <div
-                        class="dropdown-group"
-                        :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
+                    <div
+                      class="dropdown-group"
+                      :class="{ 'is-highlighted': activeHelpSection === 'view' }"
+                    >
+                      <button
+                        class="tool-btn"
+                        :class="{ 'is-active': viewMode === 'default' }"
+                        @click="viewMode = 'default'"
                       >
-                        <button
-                          class="tool-btn"
-                          :class="{ 'is-active': columnMode === 'default' }"
-                          @click="columnMode = 'default'"
-                        >
-                          Default
-                        </button>
-                        <button
-                          class="tool-btn"
-                          :class="{ 'is-active': columnMode === 'max' }"
-                          @click="columnMode = 'max'"
-                        >
-                          Max
-                        </button>
-                      </div>
+                        Default
+                      </button>
+                      <button
+                        class="tool-btn"
+                        :class="{ 'is-active': viewMode === 'mini' }"
+                        @click="viewMode = 'mini'"
+                      >
+                        Mini
+                      </button>
                     </div>
                   </div>
-                  <button
-                    class="tool-btn"
-                    :class="{ 'is-active': dropdownOpen }"
-                    aria-label="Display settings"
-                    @click.stop="dropdownOpen = !dropdownOpen"
-                  >
-                    <span class="i-lucide-settings" />
-                  </button>
+                  <div class="dropdown-section">
+                    <div class="dropdown-section-header">
+                      <span class="dropdown-label">
+                        <span class="i-lucide-columns-3-cog dropdown-label-icon" />
+                        Columns
+                      </span>
+                      <button
+                        type="button"
+                        class="settings-help-btn"
+                        :class="{ active: activeHelpSection === 'columns' }"
+                        aria-label="Columns help"
+                        @click.stop="toggleHelpSection('columns', $event)"
+                        @mouseenter="onHelpEnter('columns', $event)"
+                        @mouseleave="onHelpLeave"
+                      >
+                        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div
+                      class="dropdown-group"
+                      :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
+                    >
+                      <button
+                        class="tool-btn"
+                        :class="{ 'is-active': columnMode === 'default' }"
+                        @click="columnMode = 'default'"
+                      >
+                        Default
+                      </button>
+                      <button
+                        class="tool-btn"
+                        :class="{ 'is-active': columnMode === 'max' }"
+                        @click="columnMode = 'max'"
+                      >
+                        Max
+                      </button>
+                    </div>
+                  </div>
                 </div>
+                <button
+                  class="tool-btn"
+                  :class="{ 'is-active': dropdownOpen }"
+                  aria-label="Display settings"
+                  @click.stop="dropdownOpen = !dropdownOpen"
+                >
+                  <span class="i-lucide-settings" />
+                </button>
               </div>
             </div>
           </div>
-        </Transition>
-      </div>
-    </Transition>
+        </div>
+      </Transition>
 
-    <div
-      v-if="cardTooltip"
-      class="card-tooltip"
-      :style="{ left: cardTooltip.x + 'px', top: cardTooltip.y + 'px' }"
-    >
-      {{ cardTooltip.text }}
-    </div>
-
-    <Transition name="help-popup-fade">
       <div
-        v-if="activeHelpSection && dropdownOpen"
-        ref="helpPopupEl"
-        class="home-help-popup"
-        :style="{ top: helpPopupPos.top + 'px', left: helpPopupPos.left + 'px' }"
+        v-if="cardTooltip"
+        class="card-tooltip"
+        :style="{ left: cardTooltip.x + 'px', top: cardTooltip.y + 'px' }"
       >
-        <template v-if="activeHelpSection === 'view'">
-          <h4 class="sh-title">
-            <span class="i-lucide-layout-list sh-title-icon" />
-            View
-          </h4>
-          <p class="sh-desc">Controls how cards are displayed on the homepage.</p>
-          <div class="sh-options">
-            <div class="sh-option">
-              <strong>
-                <span class="i-lucide-layout-grid sh-option-icon" />
-                Default
-              </strong>
-              <span>Full card with icon, title, and description.</span>
-            </div>
-            <div class="sh-option">
-              <strong>
-                <span class="i-lucide-rows-3 sh-option-icon" />
-                Mini
-              </strong>
-              <span>Compact row with icon and title only.</span>
-            </div>
-          </div>
-        </template>
-        <template v-else-if="activeHelpSection === 'columns'">
-          <h4 class="sh-title">
-            <span class="i-lucide-columns-3-cog sh-title-icon" />
-            Columns
-          </h4>
-          <p class="sh-desc">Controls how many columns the card grid uses.</p>
-          <div class="sh-options">
-            <div class="sh-option">
-              <strong>
-                <span class="i-lucide-columns-2 sh-option-icon" />
-                Default
-              </strong>
-              <span>Adapts automatically based on the number of cards.</span>
-            </div>
-            <div class="sh-option">
-              <strong>
-                <span class="i-lucide-columns-3 sh-option-icon" />
-                Max
-              </strong>
-              <span
-                >Always uses the maximum number of columns based on screen
-                resolution.</span
-              >
-            </div>
-          </div>
-        </template>
+        {{ cardTooltip.text }}
       </div>
-    </Transition>
 
-    <Transition name="ghost-fade">
-      <div
-        v-if="dragging && ghostPos"
-        class="drag-ghost"
-        :style="{ left: ghostPos.x + 'px', top: ghostPos.y + 'px' }"
-      >
-        <span class="row-icon" v-html="renderCardIcon(cardMap.get(dragging)!.icon)" />
-        <span class="drag-ghost-name">{{ cardMap.get(dragging)?.title }}</span>
-      </div>
-    </Transition>
+      <Transition name="help-popup-fade">
+        <div
+          v-if="activeHelpSection && dropdownOpen"
+          ref="helpPopupEl"
+          class="home-help-popup"
+          :style="{ top: helpPopupPos.top + 'px', left: helpPopupPos.left + 'px' }"
+        >
+          <template v-if="activeHelpSection === 'view'">
+            <h4 class="sh-title">
+              <span class="i-lucide-layout-list sh-title-icon" />
+              View
+            </h4>
+            <p class="sh-desc">Controls how cards are displayed on the homepage.</p>
+            <div class="sh-options">
+              <div class="sh-option">
+                <strong>
+                  <span class="i-lucide-layout-grid sh-option-icon" />
+                  Default
+                </strong>
+                <span>Full card with icon, title, and description.</span>
+              </div>
+              <div class="sh-option">
+                <strong>
+                  <span class="i-lucide-rows-3 sh-option-icon" />
+                  Mini
+                </strong>
+                <span>Compact row with icon and title only.</span>
+              </div>
+            </div>
+          </template>
+          <template v-else-if="activeHelpSection === 'columns'">
+            <h4 class="sh-title">
+              <span class="i-lucide-columns-3-cog sh-title-icon" />
+              Columns
+            </h4>
+            <p class="sh-desc">Controls how many columns the card grid uses.</p>
+            <div class="sh-options">
+              <div class="sh-option">
+                <strong>
+                  <span class="i-lucide-columns-2 sh-option-icon" />
+                  Default
+                </strong>
+                <span>Adapts automatically based on the number of cards.</span>
+              </div>
+              <div class="sh-option">
+                <strong>
+                  <span class="i-lucide-columns-3 sh-option-icon" />
+                  Max
+                </strong>
+                <span
+                  >Always uses the maximum number of columns based on screen
+                  resolution.</span
+                >
+              </div>
+            </div>
+          </template>
+        </div>
+      </Transition>
+
+      <Transition name="ghost-fade">
+        <div
+          v-if="dragging && ghostPos"
+          class="drag-ghost"
+          :style="{ left: ghostPos.x + 'px', top: ghostPos.y + 'px' }"
+        >
+          <span class="row-icon" v-html="renderCardIcon(cardMap.get(dragging)!.icon)" />
+          <span class="drag-ghost-name">{{ cardMap.get(dragging)?.title }}</span>
+        </div>
+      </Transition>
+    </dialog>
   </Teleport>
 </template>
 
@@ -857,13 +897,25 @@ function onHandlePointerUp() {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
+  background: transparent;
   overscroll-behavior: none;
-  touch-action: none;
+}
+
+.backdrop[open] {
+  display: flex;
+}
+
+.backdrop::backdrop {
+  background: rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 767px) {
@@ -874,7 +926,7 @@ function onHandlePointerUp() {
 
 .panel {
   width: min(520px, calc(100vw - 32px));
-  max-height: 85vh;
+  max-height: 85dvh;
   display: flex;
   flex-direction: column;
   border-radius: 16px;
@@ -1052,14 +1104,14 @@ function onHandlePointerUp() {
   .card-list.grid-3,
   .card-list.grid-6,
   .card-list.grid-max {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
 @media (min-width: 960px) {
   .card-list.grid-4,
   .card-list.grid-max {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -1177,9 +1229,8 @@ function onHandlePointerUp() {
   font-size: 14px;
   font-weight: 500;
   color: var(--wotaku-c-text-1);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -1206,7 +1257,11 @@ function onHandlePointerUp() {
   color: var(--wotaku-c-text-1);
 }
 
-.row-toggle:active {
+.row-toggle:disabled {
+  opacity: 0.35;
+}
+
+.row-toggle:not(:disabled):active {
   transform: scale(0.94);
 }
 
