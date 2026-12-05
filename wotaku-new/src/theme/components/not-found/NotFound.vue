@@ -8,104 +8,133 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { openSearch } from '../../shared/search-state'
 
-const imageSize = ref('550px')
+const playing = ref(false)
 </script>
 
 <template>
-  <div class="NotFoundPage flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
-    <div class="text-center">
+  <div class="NotFoundPage">
+    <div class="not-found-content">
       <img
-        :style="{ width: imageSize, height: 'auto' }"
-        src="/asset/404.gif"
-        alt="404 Image"
-        class="mx-auto"
+        :src="playing ? '/asset/404.gif' : '/asset/404-poster.webp'"
+        alt=""
+        width="640"
+        height="360"
+        class="not-found-art"
       />
-      <p class="text-title-lg mt-4 font-bold leading-tight text-white">404</p>
-      <p
-        class="text-body-lg flex flex-wrap items-center justify-center leading-snug text-gray-400"
-      >
-        Umm.... you shouldn’t be here
-        <span class="icon-container mx-1">
-          <img class="icon-img" src="/asset/inahuh.png" alt="Inahuh Icon" />
-        </span>
-        If you got here from a link, please click
-        <span class="icon-container mx-1">
-          <svg
-            class="w-icon h-icon inline-block align-text-bottom"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-          >
-            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-            <path d="m22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-          </svg>
-        </span>
-        to report it.
+      <button class="animation-toggle" type="button" @click="playing = !playing">
+        {{ playing ? 'Pause animation' : 'Play animation' }}
+      </button>
+      <p class="error-code">404</p>
+      <h1>Umm… you shouldn’t be here</h1>
+      <p class="error-description">
+        This page may have moved, or the link may be incorrect.
       </p>
+      <div class="recovery-actions">
+        <a class="recovery-action primary" href="/">Back to home</a>
+        <button class="recovery-action" type="button" @click="openSearch()">
+          Search Wotaku
+        </button>
+      </div>
+      <a class="report-link" href="https://github.com/wotakumoe/wotaku/issues/new">
+        Report a broken link
+      </a>
     </div>
   </div>
 </template>
 
 <style scoped>
-.text-title-lg {
-  font-size: 1.5rem;
+.NotFoundPage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100svh - var(--wotaku-nav-height));
+  padding: 32px 24px 112px;
+  color: var(--wotaku-c-text-1);
 }
 
-.text-body-lg {
-  font-size: 1rem;
+.not-found-content {
+  width: 100%;
+  max-width: 550px;
+  text-align: center;
 }
 
-.w-icon {
-  width: 1em;
+.not-found-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
 }
 
-.h-icon {
-  height: 1.25em;
+.animation-toggle,
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--wotaku-c-text-2);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.icon-container {
+.error-code {
+  margin-top: 16px;
+  color: var(--wotaku-c-text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+h1 {
+  margin-top: 8px;
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.error-description {
+  margin-top: 16px;
+  color: var(--wotaku-c-text-2);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+
+.recovery-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1px solid var(--wotaku-c-divider);
+  border-radius: 12px;
+  background: var(--wotaku-c-bg-soft);
+  color: var(--wotaku-c-text-1);
+  font-weight: 600;
 }
 
-.icon-img {
-  width: 1em;
-  height: auto;
+.recovery-action.primary {
+  background: var(--wotaku-c-text-1);
+  color: var(--wotaku-c-bg);
 }
 
-.mx-1 {
-  margin-left: 0.25em;
-  margin-right: 0.25em;
-}
-
-@media (max-width: 640px) {
-  .text-title-lg {
-    font-size: 1.25rem;
-  }
-
-  .text-body-lg {
-    font-size: 0.875rem;
-  }
-
-  .mx-1 {
-    margin-left: 0.1em;
-    margin-right: 0.1em;
+@media (hover: hover) {
+  .recovery-action:hover {
+    border-color: var(--wotaku-c-text-2);
   }
 }
 
-p {
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-div {
-  max-height: 100vh;
-  overflow-y: hidden;
+@media (max-width: 480px) {
+  .recovery-actions {
+    flex-direction: column;
+  }
 }
 </style>
