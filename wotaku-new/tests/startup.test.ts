@@ -220,6 +220,21 @@ test('homepage customization contains focus and persists button-based card order
         'Websites',
         'Misc-sites'
       ])
+      await customize.click()
+      const findCards = page.getByRole('searchbox', { name: 'Find cards' })
+      await findCards.fill('  kOrEaN  ')
+      expect(await dialog.locator('.row-name').allTextContents()).toEqual(['Korean'])
+      await page.getByRole('button', { name: 'Add Korean to homepage' }).click()
+      await findCards.fill('no-such-card')
+      expect(await dialog.getByText('No cards match “no-such-card”.').isVisible()).toBe(
+        true
+      )
+      await dialog.getByRole('button', { name: 'Clear search', exact: true }).click()
+      expect(await findCards.inputValue()).toBe('')
+      await page.keyboard.press('Escape')
+      await page.reload()
+      await page.locator('.home-features.is-mounted').waitFor()
+      expect((await titles.allTextContents()).at(-1)).toBe('Korean')
     } finally {
       await context.close()
     }

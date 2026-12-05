@@ -103,6 +103,15 @@ const panelGrid = computed(() => {
 const panelOpen = ref(false)
 const panelDialog = ref<HTMLDialogElement>()
 const dropdownOpen = ref(false)
+const cardQuery = ref('')
+
+function matchesCard(card: HomeCard) {
+  return `${card.title} ${card.details} ${card.section ?? ''}`
+    .toLowerCase()
+    .includes(cardQuery.value.trim().toLowerCase())
+}
+
+const matchingCount = computed(() => props.cards.filter(matchesCard).length)
 
 type HelpSection = 'view' | 'columns'
 const activeHelpSection = ref<HelpSection | null>(null)
@@ -194,7 +203,10 @@ watch(panelOpen, async (open) => {
   await nextTick()
   if (open) panelDialog.value?.showModal()
   else panelDialog.value?.close()
-  if (!open) dropdownOpen.value = false
+  if (!open) {
+    dropdownOpen.value = false
+    cardQuery.value = ''
+  }
 })
 
 onUnmounted(() => {
@@ -230,7 +242,9 @@ watch([columnMode, viewMode], () => {
 })
 
 const homepageSectionCards = computed(() =>
-  state.value.homepage.map((id) => cardMap.value.get(id)!).filter(Boolean)
+  state.value.homepage
+    .map((id) => cardMap.value.get(id)!)
+    .filter((card) => card && matchesCard(card))
 )
 
 const otherSections = computed(() => {
@@ -241,10 +255,13 @@ const otherSections = computed(() => {
 
     if (!sectionMap.has(s)) sectionMap.set(s, [])
 
-    if (!homepageSet.value.has(card.id)) sectionMap.get(s)!.push(card)
+    if (!homepageSet.value.has(card.id) && matchesCard(card))
+      sectionMap.get(s)!.push(card)
   }
 
-  return Array.from(sectionMap.entries()).map(([label, cards]) => ({ label, cards }))
+  return Array.from(sectionMap.entries())
+    .map(([label, cards]) => ({ label, cards }))
+    .filter((section) => !cardQuery.value.trim() || section.cards.length)
 })
 
 function toggleCard(id: string) {
@@ -390,15 +407,56 @@ function onHandlePointerUp() {
             </button>
           </div>
 
+          <div class="card-search">
+            <label class="visually-hidden" for="home-card-search">Find cards</label>
+            <span class="i-lucide-search" aria-hidden="true" />
+            <input
+              id="home-card-search"
+              v-model="cardQuery"
+              type="search"
+              placeholder="Find cards"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              v-if="cardQuery"
+              class="row-toggle"
+              aria-label="Clear card search"
+              @click="cardQuery = ''"
+            >
+              <span class="i-lucide-x" aria-hidden="true" />
+            </button>
+          </div>
+          <p class="card-search-status" role="status">
+            {{
+              matchingCount === 1
+                ? '1 card available'
+                : `${matchingCount} cards available`
+            }}
+            <span v-if="cardQuery.trim() && matchingCount">
+              · Clear search to reorder cards.</span
+            >
+          </p>
+
           <div class="card-sections">
             <!-- Homepage section (draggable) -->
-            <div class="section-label">Homepage</div>
-            <ul ref="cardListEl" class="card-list" :class="panelGrid">
+            <div
+              v-if="homepageSectionCards.length || !cardQuery.trim()"
+              class="section-label"
+            >
+              Homepage
+            </div>
+            <ul
+              v-if="homepageSectionCards.length || !cardQuery.trim()"
+              ref="cardListEl"
+              class="card-list"
+              :class="panelGrid"
+            >
               <li v-if="homepageSectionCards.length === 0" class="empty-box">
                 <span class="empty-hint">No cards have been selected</span>
               </li>
               <li
-                v-for="(card, index) in homepageSectionCards"
+                v-for="card in homepageSectionCards"
                 :key="card.id"
                 :data-card-id="card.id"
                 class="card-row"
@@ -410,7 +468,7 @@ function onHandlePointerUp() {
                 <span
                   class="row-handle"
                   aria-hidden="true"
-                  @pointerdown="onHandlePointerDown($event, card.id)"
+                  @pointerdown="!cardQuery.trim() && onHandlePointerDown($event, card.id)"
                   @pointermove="onHandlePointerMove"
                   @pointerup="onHandlePointerUp"
                 >
@@ -421,7 +479,7 @@ function onHandlePointerUp() {
                 <button
                   class="row-toggle"
                   :aria-label="`Move ${card.title} up`"
-                  :disabled="index === 0"
+                  :disabled="!!cardQuery.trim() || state.homepage.indexOf(card.id) === 0"
                   @click="moveCard(card.id, -1)"
                 >
                   <span class="i-lucide-chevron-up" />
@@ -429,7 +487,10 @@ function onHandlePointerUp() {
                 <button
                   class="row-toggle"
                   :aria-label="`Move ${card.title} down`"
-                  :disabled="index === homepageSectionCards.length - 1"
+                  :disabled="
+                    !!cardQuery.trim() ||
+                    state.homepage.indexOf(card.id) === state.homepage.length - 1
+                  "
                   @click="moveCard(card.id, 1)"
                 >
                   <span class="i-lucide-chevron-down" />
@@ -471,6 +532,10 @@ function onHandlePointerUp() {
                 </li>
               </ul>
             </template>
+            <div v-if="matchingCount === 0" class="card-search-empty">
+              <p>No cards match “{{ cardQuery.trim() }}”.</p>
+              <button class="gear-btn" @click="cardQuery = ''">Clear search</button>
+            </div>
           </div>
 
           <div class="panel-foot">
@@ -1049,6 +1114,54 @@ function onHandlePointerUp() {
   gap: 2px;
   touch-action: pan-y;
   overscroll-behavior: contain;
+}
+
+.card-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin: 12px 16px 0;
+  padding: 4px 12px;
+  min-height: 44px;
+  border: 1px solid var(--wotaku-c-text-2);
+  border-radius: 8px;
+  color: var(--wotaku-c-text-2);
+}
+
+.card-search:focus-within {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: 2px;
+}
+
+.card-search input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--wotaku-c-text-1);
+}
+
+.card-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.card-search-status {
+  margin: 8px 16px 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--wotaku-c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-search-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--wotaku-c-text-2);
 }
 
 .section-label {
