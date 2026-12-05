@@ -1201,14 +1201,13 @@ export interface ExtensionRepoData {
   soraAuthors: Record<string, SoraAuthorRepo[]>
   echoAuthors: Record<string, EchoAuthorRepo[]>
   repoLists: Record<string, RepoListEntry[]>
+  repoUrls: Record<string, string>
   lastUpdated: Record<string, number>
 }
 
 export interface AssembleSchemeOptions {
   fetchLastUpdated?: FetchLastUpdated
   repoUrls?: Record<string, string>
-  // Extra repo URLs to timestamp directly (e.g. the parent repo of a grouped
-  // `--` build row that has no index URL of its own).
   sourceUrls?: string[]
 }
 
@@ -1223,6 +1222,7 @@ export async function assembleSchemeData(
   const soraAuthors: Record<string, SoraAuthorRepo[]> = {}
   const echoAuthors: Record<string, EchoAuthorRepo[]> = {}
   const repoLists: Record<string, RepoListEntry[]> = {}
+  const repoUrls: Record<string, string> = { ...options.repoUrls }
   const pendingByAuthor: Record<string, RepoData> = {}
   const lastUpdated: Record<string, number> = {}
   const authorTargets: { url: string; repoUrl?: string }[] = []
@@ -1368,5 +1368,5 @@ export async function assembleSchemeData(
     }
   }
   Object.assign(sites, pendingByAuthor)
-  return { sites, soraAuthors, echoAuthors, repoLists, lastUpdated }
+  return { sites, soraAuthors, echoAuthors, repoLists, repoUrls, lastUpdated }
 }

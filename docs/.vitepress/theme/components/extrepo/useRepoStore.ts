@@ -42,6 +42,7 @@ function emptyData(): ExtensionRepoData {
     soraAuthors: {},
     echoAuthors: {},
     repoLists: {},
+    repoUrls: {},
     lastUpdated: {}
   }
 }
@@ -58,7 +59,7 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
 }
 
 function collectRepoUrls(data: ExtensionRepoData): Record<string, string> {
-  const repoUrls: Record<string, string> = {}
+  const repoUrls: Record<string, string> = { ...data.repoUrls }
   const add = (indexUrl: string, repoUrl?: string) => {
     if (repoUrl) repoUrls[indexUrl] = repoUrl
   }
@@ -155,6 +156,7 @@ export function provideRepoStore(scheme: string): RepoStore {
         soraAuthors: { ...prev.soraAuthors, ...fresh.soraAuthors },
         echoAuthors: { ...prev.echoAuthors, ...fresh.echoAuthors },
         repoLists: { ...prev.repoLists, ...fresh.repoLists },
+        repoUrls: { ...prev.repoUrls, ...fresh.repoUrls },
         lastUpdated: { ...prev.lastUpdated, ...fresh.lastUpdated }
       }
       updatedAt.value = Date.now()
