@@ -64,11 +64,10 @@ outline: 2
 | Category | Websites |
 | :--- | :--- |
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
-| ^^ | [AniRena](https://www.anirena.com/) |
 | ^^ | [nekoBT](https://nekobt.to/) |
-| ^^ | [Shana Project](https://www.shanaproject.com/) |
-| ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | ^^ | [TsukiHime](https://tsukihime.org/) :ddl::usnt::cc: |
+| ^^ | [AniRena](https://www.anirena.com/) |
+| ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | **Reuploads** :ddl: | [Tokyo Insider](https://www.tokyoinsider.com/) [:alt:](https://www.tokyoinsider.net/) |
 | ^^ | [ChauThanh](https://chauthanh.info/) :acc: |
 | **BDMV** :ljp::host: | [JPFiles](https://jpfiles.net/) |
@@ -390,7 +389,7 @@ Some content may not be available depending on your region.
 
 | Category | Websites |
 | :--- | :--- |
-| **Direct** :ddl: | [Toku DDL](https://i.wotaku.wiki/p/redirect) |
+| **Direct** :ddl: | [Toku DDL](https://drive.google.com/drive/folders/19kSMvTKq4UvZqMP-Cye9r2H8TVsO4Xtc) :sm: |
 | ^^ | [KRDL.moe](https://krdl.moe/) :ded::acc: |
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
