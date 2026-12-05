@@ -20,7 +20,7 @@ og:
 | [KickAssAnime](https://kaa.lt/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
 
 ::: tip Torrents
-Multi-sub/dub release groups include [**Erai-raws**](https://nyaa.si/user/Erai-raws), [**ToonsHub**](https://www.toonshub.my.id/) & [**Varyg**](https://nyaa.si/user/varyg1001).
+Multi-sub/dub release groups: [**AnoZu**](https://nekobt.to/users/7252130668825), [**Erai-raws**](https://nyaa.si/user/Erai-raws), [**ToonsHub**](https://www.toonshub.my.id/) & [**Varyg**](https://nyaa.si/user/varyg1001).
 :::
 
 ## Manga
