@@ -8,6 +8,7 @@ import {
 } from './install'
 import SiteGrid from './SiteGrid.vue'
 import type { Repo, RepoVariant } from './types'
+import UpdatedBadge from './UpdatedBadge.vue'
 import { useCopy } from './useCopy'
 import { useRepoStore } from './useRepoStore'
 import { useTooltip } from './useTooltip'
@@ -24,6 +25,8 @@ const props = defineProps<{
   scheme: string
   showActions: boolean
   showBroken?: boolean
+  showUpdated?: boolean
+  now?: number
 }>()
 
 const open = ref(false)
@@ -43,6 +46,10 @@ const siteCountTitle = computed(
   () =>
     `${siteCount.value} extension${siteCount.value === 1 ? '' : 's'} available`
 )
+const lastUpdated = computed(() => {
+  const url = copyValue.value
+  return url ? store.value?.lastUpdated?.[url] : undefined
+})
 
 async function copyVariantUrl() {
   if (!copyValue.value) return
@@ -53,14 +60,27 @@ async function copyVariantUrl() {
 <template>
   <div class="ext-repo-variant">
     <div class="ext-repo-variant-row">
-      <span class="ext-repo-variant-label">
-        {{ variant.label }}
-        <span
-          v-if="siteCount"
-          class="ext-repo-count"
-          :title="siteCountTitle"
-        >{{ siteCount }}</span>
-      </span>
+      <div class="ext-repo-variant-main">
+        <span class="ext-repo-variant-label">
+          <a
+            v-if="variant.repoUrl"
+            :href="variant.repoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >{{ variant.label }}</a>
+          <template v-else>{{ variant.label }}</template>
+          <span
+            v-if="siteCount"
+            class="ext-repo-count"
+            :title="siteCountTitle"
+          >{{ siteCount }}</span>
+        </span>
+        <UpdatedBadge
+          v-if="showUpdated && lastUpdated"
+          :timestamp="lastUpdated"
+          :now="now"
+        />
+      </div>
       <div class="ext-repo-actions">
         <template v-if="showActions">
           <a class="ext-btn ext-btn-install" :href="installUrl">
@@ -127,11 +147,34 @@ async function copyVariantUrl() {
   padding: 8px 14px 8px 28px;
   border-top: 1px solid var(--vp-c-divider);
 }
+.ext-repo-variant-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .ext-repo-variant-label {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-size: 13px;
   color: var(--vp-c-text-2);
+}
+.ext-repo-variant-label :deep(a) {
+  color: inherit;
+}
+@media (max-width: 767px) {
+  .ext-repo-variant-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .ext-repo-variant-label {
+    width: 100%;
+  }
 }
 </style>

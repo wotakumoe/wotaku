@@ -465,14 +465,6 @@ export const homeCards: HomeCard[] = [
     section: 'Extensions'
   },
   {
-    id: 'ext-mangayomi',
-    icon: ':lucide-puzzle:',
-    title: 'Mangayomi',
-    details: 'Manga, Anime, Novels & Live Action',
-    link: '/ext/mangayomi',
-    section: 'Extensions'
-  },
-  {
     id: 'ext-nuvio',
     icon: ':lucide-puzzle:',
     title: 'Nuvio',
@@ -833,7 +825,6 @@ export const sidebar: DefaultTheme.Sidebar = [
         collapsed: true,
         items: [
           { text: 'Hayase', link: '/ext/hayase' },
-          { text: 'Mangayomi', link: '/ext/mangayomi' },
           { text: 'Nuvio', link: '/ext/nuvio' },
           { text: 'Seanime', link: '/ext/seanime' },
           { text: 'Stremio', link: '/ext/stremio' }

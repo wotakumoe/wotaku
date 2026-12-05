@@ -6,6 +6,7 @@ export interface RepoVariant {
   mangaUrl?: string
   animeUrl?: string
   novelUrl?: string
+  repoUrl?: string
 }
 
 export interface Repo {

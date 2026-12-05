@@ -27,7 +27,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 | [Manga Raw (.best)](https://mangaraw.best/) | ==l:mangarawbest== |
 | [RAW 1001](https://raw1001.net/home) ==m:raw1001== | ==l:raw1001== |
 | [Rawkuma](https://rawkuma.net/) | ==l:rawkuma== |
-| [Raw FREE](https://rawfree.news/) | ==l:rawfree== |
+| [Raw FREE](https://rawfree.guru/) | ==l:rawfree== |
 | [RAW LAZY](https://rawlazy.io/) | ==l:rawlazy== |
 | [Raw Otaku](https://rawotaku.com/home/) [:alt:](https://jmanga.gripe/home/) | ==l:rawotaku== |
 | [RawUwU](https://rawuwu.net/) ==m:rawuwu== | ==l:rawuwu== |
@@ -41,7 +41,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 ## Download
 
 ### Torrent
-- [Nyaa](https://nyaa.si/) :s: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :s:
 - [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/)
 
 ### Direct

@@ -1,0 +1,1 @@
+Compresses the images to AVIF.

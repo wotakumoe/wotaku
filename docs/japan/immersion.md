@@ -57,7 +57,7 @@ og:
 
 | Category | Websites |
 | :--- | :--- |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== <tooltip>Searching for anime with the 日 symbol will give results for uploads containing both chinese and japanese subs (usually statcked on top of each other). This trick works on both japanese and chinese trackers (found in the non-en section). The full nyaa link is: https://nyaa.si/?c=1_0&q=%E6%97%A5</tooltip> |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: <tooltip>Searching for anime with the 日 symbol will give results for uploads containing both chinese and japanese subs (usually statcked on top of each other). This trick works on both japanese and chinese trackers (found in the non-en section). The full nyaa link is: https://nyaa.si/?c=1_0&q=%E6%97%A5</tooltip> |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
 | **Direct** :ddl: | [DramaSuki](https://i.wotaku.wiki/p/redirect) :ded: |
 | ^^ | [Rare Doramas](https://www.raredoramas.com/) |
@@ -98,7 +98,7 @@ og:
 ::: tabs
 
 == General
-- [Nyaa](https://nyaa.si/) :mag: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :mag:
 
 == Manga
 - [Bilingual Manga](https://bilingualmanga.org/) :s: [||Backup||](https://github.com/B-M-dev/Bilingual_Manga-home-)
@@ -136,7 +136,7 @@ og:
 ::: tabs
 
 == Audiobooks
-- [Nyaa](https://nyaa.si/) :s::mag: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :s::mag:
 - [TMW Audiobook Collection](https://nyaa.si/?q=TMW+Audiobook) :mag: [||Index||](https://coreaudio.netlify.app/)
 - [Librivox](https://librivox.org/)
 - [Aozora Roudoku](https://aozoraroudoku.jp/index.html)

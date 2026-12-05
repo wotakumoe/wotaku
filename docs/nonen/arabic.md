@@ -9,7 +9,7 @@ og:
 ## Anime
 
 - [Anime3rb](https://anime3rb.com/)
-- [Anime4up](https://w1.anime4up.rest/home8/)
+- [Anime4up](https://animee4up.com/)
 - [Animeblkom](https://blkom.com/)
 - [Animerco](https://jet.animerco.org/)
 - [Animezid](https://animezid.org/)

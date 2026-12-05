@@ -11,12 +11,12 @@ og:
 - [AnimeSaturn](https://www.animesaturn.net/) ==m:https://www.animesaturn.me==
 - [AnimeUnity](https://animeunity.cx/)
 - [AnimeWorld](https://www.animeworld.ac/)
-- [One Piece Power](https://onepiecepower.com/anime18/lista-anime2)
+- [One Piece Power](https://onepiecepower.net/) :acc:
 
 ## Manga
 
 - [MangaWorld](https://www.mangaworld.me/)
-- [One Piece Power](https://onepiecepower.com/manga8/lista-manga3)
+- [One Piece Power](https://onepiecepower.net/) :acc:
 
 ## NSFW
 

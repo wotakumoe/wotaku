@@ -22,13 +22,13 @@ og:
 
 ## Hentai
 
-- [DuaLeoTruyen](https://dualeotruyentj.com/)
+- [DuaLeoTruyen](https://dualeotruyenxm.com/)
 - [HentaiCube](https://hentaicube.xyz/)
 
 ## Novels
 
 - [Hako](https://docln.net/)
-- [Metruyenhot](https://metruyenhotz.com/)
+- [Metruyenhot](https://metruyenhot.fit/)
 - [Sonako Light Novel Wiki](https://sonako.fandom.com/vi/wiki/Sonako_Light_Novel)
 - [TruyenFull](https://truyenfull.live/) :ero:
 - [Xalosach](https://xalosach.com/)

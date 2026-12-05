@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { refDebounced } from '@vueuse/core'
+import { refDebounced, useTimestamp } from '@vueuse/core'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { SEARCH_DEBOUNCE_MS, STATUS_TICK_MS } from './constants'
 import { groupSites } from './groupSites'
@@ -84,6 +84,7 @@ async function onStatusClick() {
   if (tickTimer) clearTimeout(tickTimer)
   await refresh()
   if (!refreshFailed.value) {
+    nowTick.value = Date.now()
     ticked.value = true
     tickTimer = setTimeout(() => {
       ticked.value = false
@@ -168,6 +169,13 @@ const langFilter = ref('')
 const ratingFilter = ref<RatingFilter>('all')
 const contentTypeFilter = ref('')
 const showBroken = ref(false)
+const showUpdated = ref(true)
+const nowTick = useTimestamp({ interval: 5 * 60_000 })
+const now = computed(() => showUpdated.value ? nowTick.value : undefined)
+
+const hasUpdated = computed(
+  () => Object.keys(store.value?.lastUpdated ?? {}).length > 0
+)
 
 const allSites = computed(() => {
   const sites: MatchedSite[] = []
@@ -253,6 +261,7 @@ const searchPlaceholder = computed(() => {
         v-model:rating-filter="ratingFilter"
         v-model:content-type-filter="contentTypeFilter"
         v-model:show-broken="showBroken"
+        v-model:show-updated="showUpdated"
         :available-langs="facets.availableLangs"
         :has-multi-language="facets.hasMultiLanguage"
         :has-ratings="facets.hasRatings"
@@ -261,6 +270,7 @@ const searchPlaceholder = computed(() => {
         :available-content-types="facets.availableContentTypes"
         :has-content-types="facets.availableContentTypes.length > 1"
         :has-broken="facets.hasBroken"
+        :has-updated="hasUpdated"
       />
     </div>
 
@@ -279,6 +289,8 @@ const searchPlaceholder = computed(() => {
         :repo="repo"
         :scheme="scheme"
         :show-broken="showBroken"
+        :show-updated="showUpdated"
+        :now="now"
       />
     </div>
   </div>

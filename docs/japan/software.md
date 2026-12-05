@@ -28,7 +28,6 @@ og:
 - [Anki with Add-ons on Android: Guide](https://github.com/1Selxo/the_ULTIMATE_android_mining_setup) 
 - [Kuri's Setup Guide](https://donkuri.github.io/learn-japanese/setup/#anki-setup) :s:
 - [jp-mining-note](https://arbyste.github.io/jp-mining-note/) [||Old||](https://aquafina-water-bottle.github.io/jp-mining-note/)
-- [Optimizing Anki For Language Learning](https://cademcniven.com/posts/20210410/)
 - [Xelieu's Modified Anime Card](https://lazyguidejp.github.io/jp-lazy-guide/)
 - [vladsperspective](https://vladsperspective.wordpress.com/2020/07/15/using-anime-decks-subs2srs-mediafire-premade-decks/)
 
@@ -213,8 +212,7 @@ og:
 | ^^ | [mpv subversive](https://github.com/nairyosangha/mpv-subversive) | |
 | **srs** | [subs2srs](https://subs2srs.sourceforge.net/) | :win: |
 | ^^ | [subtitles-rs](https://github.com/emk/subtitles-rs) | :app::lin: |
-| **Others** | [Subtitle Character Counter](https://cademcniven.com/subtitleCharacterCounter.html) | :web: |
-| ^^ | [Resource list for subtitle-related things](https://rentry.co/jpsub) | |
+| **Others** | [Resource list for subtitle-related things](https://rentry.co/jpsub) | |
 | ^^ | [General subtitle tools](/tools?t=video-2) | |
 
 == Others
