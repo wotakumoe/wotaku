@@ -7,6 +7,7 @@ interface ParsedRepoVariant {
   mangaUrl?: string
   animeUrl?: string
   novelUrl?: string
+  repoUrl?: string
 }
 
 interface ParsedRepoRow {
@@ -22,6 +23,7 @@ interface ParsedRepoRow {
 interface ParsedRepoBuild {
   label: string
   raw?: string
+  url?: string
 }
 
 interface ParsedRepoEntry {
@@ -92,6 +94,7 @@ function parseEntries(bodyLines: string[]): ParsedRepoEntry[] {
       const value = fieldMatch[2].trim()
       if (currentBuild) {
         if (key === 'raw') currentBuild.raw = value
+        else if (key === 'url' || key === 'src') currentBuild.url = value
         continue
       }
       if (FIELD_KEYS.has(key)) {
@@ -207,13 +210,20 @@ export function extRepoPlugin(md: MarkdownIt): void {
         // combined/"All-in-One" header, since these builds have nothing in common to combine.
         if (entry.builds?.length) {
           const groupVariants: ParsedRepoVariant[] = entry.builds
-            .filter((b): b is Required<ParsedRepoBuild> => Boolean(b.raw))
-            .map(b => ({ label: b.label, mangaUrl: b.raw }))
+            .filter(
+              (b): b is ParsedRepoBuild & { raw: string } => Boolean(b.raw)
+            )
+            .map(b => ({
+              label: b.label,
+              mangaUrl: b.raw,
+              repoUrl: b.url
+            }))
           if (groupVariants.length) {
             rows.push({
               name,
               indexUrl: groupVariants[0].mangaUrl!,
               note,
+              repoUrl: entry.src ?? entry.url,
               data: entry.data,
               variants: groupVariants
             })

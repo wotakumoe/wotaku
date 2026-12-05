@@ -10,6 +10,15 @@ import {
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseExtRepoAttrs } from './attrs'
+import {
+  codebergTargets,
+  fetchCodebergUpdated,
+  fetchGitlabUpdated,
+  fetchLastModified,
+  githubTargets,
+  gitlabTargets,
+  LAST_UPDATED_DISABLED
+} from './lastUpdated'
 import { assembleSchemeData, type ExtensionRepoData } from './parsers'
 
 export type { ExtensionRepoData } from './parsers'
@@ -40,27 +49,50 @@ function findMarkdownFiles(dir: string): string[] {
 // Single scan of all md files, collecting urls for one scheme only.
 function collectScheme(
   scheme: string
-): { indexUrls: string[]; listUrls: string[] } {
+): {
+  indexUrls: string[]
+  listUrls: string[]
+  repoUrls: Record<string, string>
+  sourceUrls: string[]
+} {
   const indexUrls = new Set<string>()
   const listUrls = new Set<string>()
+  const repoUrls: Record<string, string> = {}
+  // Repo URLs for grouped `--` build rows. The parent row isn't backed by a
+  // single index URL, so its own repo timestamp has to be fetched separately.
+  const sourceUrls = new Set<string>()
   const blockRe = /:::\s*extrepo([^\n]*)\n([\s\S]*?)\n\s*:::/g
   const rowRe =
     /^\s*-\s*(raw|manga|anime|novel|data)\s*:\s*(https?:\/\/\S+)\s*$/i
+  const repoUrlRe = /^\s*-\s*(url|src)\s*:\s*(https?:\/\/\S+)\s*$/i
   const headingRe = /^\s*==\s+.+$/
   const buildRe = /^\s*--\s+.+$/
+
+  interface BuildEntry {
+    raw?: string
+    repoUrl?: string
+  }
 
   function flushEntry(
     plainRaws: string[],
     variantUrls: string[],
-    buildRaws: string[],
-    dataUrls: string[]
+    builds: BuildEntry[],
+    dataUrls: string[],
+    repoUrl: string | undefined
   ): void {
-    for (const url of variantUrls) indexUrls.add(url)
-    for (const url of buildRaws) indexUrls.add(url)
-    for (const url of dataUrls) indexUrls.add(url)
-    if (dataUrls.length === 0) {
-      for (const url of plainRaws) indexUrls.add(url)
+    const urls = [...variantUrls, ...dataUrls]
+    if (dataUrls.length === 0) urls.push(...plainRaws)
+    for (const url of urls) {
+      indexUrls.add(url)
+      if (repoUrl) repoUrls[url] = repoUrl
     }
+    for (const build of builds) {
+      if (!build.raw) continue
+      indexUrls.add(build.raw)
+      const resolved = build.repoUrl ?? repoUrl
+      if (resolved) repoUrls[build.raw] = resolved
+    }
+    if (builds.length > 0 && repoUrl) sourceUrls.add(repoUrl)
   }
 
   for (const file of findMarkdownFiles(DOCS_DIR)) {
@@ -73,23 +105,52 @@ function collectScheme(
       if (headerAttrs.from) listUrls.add(headerAttrs.from)
       let plainRaws: string[] = []
       let variantUrls: string[] = []
-      let buildRaws: string[] = []
+      let builds: BuildEntry[] = []
       let dataUrls: string[] = []
+      let entrySrc: string | undefined
+      let entryUrl: string | undefined
+      let currentBuild: BuildEntry | undefined
       let inEntry = false
       let inBuild = false
       for (const line of block[2].split('\n')) {
         if (headingRe.test(line)) {
-          if (inEntry) flushEntry(plainRaws, variantUrls, buildRaws, dataUrls)
+          if (inEntry) {
+            flushEntry(
+              plainRaws,
+              variantUrls,
+              builds,
+              dataUrls,
+              entrySrc ?? entryUrl
+            )
+          }
           plainRaws = []
           variantUrls = []
-          buildRaws = []
+          builds = []
           dataUrls = []
+          entrySrc = undefined
+          entryUrl = undefined
+          currentBuild = undefined
           inEntry = true
           inBuild = false
           continue
         }
         if (buildRe.test(line)) {
+          currentBuild = {}
+          builds.push(currentBuild)
           inBuild = true
+          continue
+        }
+        const repoUrlRow = repoUrlRe.exec(line)
+        if (repoUrlRow && inEntry) {
+          const url = repoUrlRow[2].trim()
+          const isSrc = repoUrlRow[1].toLowerCase() === 'src'
+          if (inBuild && currentBuild) {
+            if (isSrc || !currentBuild.repoUrl) currentBuild.repoUrl = url
+          } else if (isSrc) {
+            entrySrc = url
+          } else {
+            entryUrl = url
+          }
           continue
         }
         const row = rowRe.exec(line)
@@ -97,14 +158,29 @@ function collectScheme(
           const key = row[1].toLowerCase()
           const url = row[2].trim()
           if (key === 'data') dataUrls.push(url)
-          else if (key === 'raw') (inBuild ? buildRaws : plainRaws).push(url)
-          else variantUrls.push(url)
+          else if (key === 'raw') {
+            if (inBuild && currentBuild) currentBuild.raw = url
+            else plainRaws.push(url)
+          } else variantUrls.push(url)
         }
       }
-      if (inEntry) flushEntry(plainRaws, variantUrls, buildRaws, dataUrls)
+      if (inEntry) {
+        flushEntry(
+          plainRaws,
+          variantUrls,
+          builds,
+          dataUrls,
+          entrySrc ?? entryUrl
+        )
+      }
     }
   }
-  return { indexUrls: [...indexUrls], listUrls: [...listUrls] }
+  return {
+    indexUrls: [...indexUrls],
+    listUrls: [...listUrls],
+    repoUrls,
+    sourceUrls: [...sourceUrls]
+  }
 }
 
 function parseBlockAttrs(header: string): { scheme?: string; from?: string } {
@@ -170,9 +246,148 @@ function fetchIndex(url: string): Promise<unknown> {
   return p
 }
 
+async function fetchAtomUpdated(feedUrl: string): Promise<number | undefined> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS)
+  try {
+    const res = await fetch(feedUrl, {
+      signal: ctrl.signal,
+      headers: { accept: 'application/atom+xml, application/xml, text/xml' }
+    })
+    if (!res.ok) return undefined
+    const text = await res.text()
+    const match = /<updated>([^<]+)<\/updated>/.exec(text)
+    if (!match) return undefined
+    const ts = Date.parse(match[1])
+    return Number.isFinite(ts) ? ts : undefined
+  } catch {
+    return undefined
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const LAST_UPDATED_DIR = join(CACHE_DIR, 'last-updated')
+
+function lastUpdatedCachePath(url: string): string {
+  return join(
+    LAST_UPDATED_DIR,
+    `${Buffer.from(url).toString('base64url')}.txt`
+  )
+}
+
+function readLastUpdatedCache(
+  url: string,
+  repoUrl?: string
+): { ts: number; fresh: boolean } | undefined {
+  const path = lastUpdatedCachePath(url)
+  if (!existsSync(path)) return undefined
+  try {
+    const raw = readFileSync(path, 'utf-8')
+    let ts: number
+    let cachedRepoUrl: string | undefined
+    try {
+      const parsed = JSON.parse(raw) as unknown
+      if (parsed && typeof parsed === 'object') {
+        const entry = parsed as { ts?: unknown; repoUrl?: unknown }
+        ts = typeof entry.ts === 'number' ? entry.ts : Number.NaN
+        cachedRepoUrl = typeof entry.repoUrl === 'string'
+          ? entry.repoUrl
+          : undefined
+      } else {
+        // Legacy plain-number cache entries have no source repo attached.
+        ts = Number(raw)
+        cachedRepoUrl = undefined
+      }
+    } catch {
+      // Legacy plain-number cache entries have no source repo attached.
+      ts = Number(raw)
+      cachedRepoUrl = undefined
+    }
+    if (!Number.isFinite(ts)) return undefined
+    // Invalidate when the resolved source repo changes (e.g. a sub-repo
+    // gains or changes its `url` field).
+    if (cachedRepoUrl !== repoUrl) return undefined
+    return {
+      ts,
+      fresh: Date.now() - statSync(path).mtimeMs < CACHE_TTL_MS
+    }
+  } catch {
+    return undefined
+  }
+}
+
+function writeLastUpdatedCache(
+  url: string,
+  ts: number,
+  repoUrl?: string
+): void {
+  try {
+    mkdirSync(LAST_UPDATED_DIR, { recursive: true })
+    const path = lastUpdatedCachePath(url)
+    const tmp = `${path}.${process.pid}.tmp`
+    writeFileSync(tmp, JSON.stringify({ ts, repoUrl }))
+    renameSync(tmp, path)
+  } catch {
+    // cache is best-effort
+  }
+}
+
+const lastUpdatedInflight = new Map<string, Promise<number | undefined>>()
+
+function fetchLastUpdated(
+  url: string,
+  repoUrl?: string
+): Promise<number | undefined> {
+  const cacheKey = `${url}\n${repoUrl ?? ''}`
+  const hit = lastUpdatedInflight.get(cacheKey)
+  if (hit) return hit
+  const p = (async () => {
+    const cached = readLastUpdatedCache(url, repoUrl)
+    if (cached?.fresh) return cached.ts
+    let ts: number | undefined
+    for (const target of githubTargets(url, repoUrl)) {
+      ts = await fetchAtomUpdated(
+        `https://github.com/${target.owner}/${target.repo}/commits.atom`
+      )
+      if (ts !== undefined) break
+    }
+    if (ts === undefined) {
+      for (const target of gitlabTargets(url, repoUrl)) {
+        ts = await fetchGitlabUpdated(target)
+        if (ts !== undefined) break
+      }
+    }
+    if (ts === undefined) {
+      for (const target of codebergTargets(url, repoUrl)) {
+        ts = await fetchCodebergUpdated(target)
+        if (ts !== undefined) break
+      }
+    }
+    if (ts === undefined) ts = await fetchLastModified(url)
+    if (ts !== undefined) writeLastUpdatedCache(url, ts, repoUrl)
+    return ts ?? cached?.ts
+  })()
+  lastUpdatedInflight.set(cacheKey, p)
+  void p.finally(() => {
+    if (lastUpdatedInflight.get(cacheKey) === p) {
+      lastUpdatedInflight.delete(cacheKey)
+    }
+  })
+  return p
+}
+
 export async function loadScheme(
   scheme: string
 ): Promise<ExtensionRepoData> {
-  const { indexUrls, listUrls } = collectScheme(scheme)
-  return assembleSchemeData(indexUrls, listUrls, fetchIndex)
+  const { indexUrls, listUrls, repoUrls, sourceUrls } = collectScheme(scheme)
+  return assembleSchemeData(indexUrls, listUrls, fetchIndex, {
+    sourceUrls,
+    // These schemes aggregate authors/addons into rows, so a single index
+    // timestamp would be misleading for every row.
+    fetchLastUpdated: LAST_UPDATED_DISABLED.has(scheme)
+      ? undefined
+      : fetchLastUpdated,
+    repoUrls
+  })
 }
