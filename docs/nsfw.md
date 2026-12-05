@@ -19,7 +19,7 @@ og:
 - [AmateurSubs](https://amateursubs.com/) :ddl: [||Nyaa||](https://sukebei.nyaa.si/user/denis18312)
 - [Hanime](https://hanime.tv/home) :hd:
 - [Hanime1](https://hanime1.me/) :ljp::lcn:
-- [Hentai.tv](https://hentai.tv/)
+- [Hanimu](https://hanimu.tv/) [:alt:](https://hanimu.com/)
 - [Hentai AHO Streaming](https://haho.moe/) :ded:
 - [Hentai Bros](https://hentaibros.net/)
 - [Hentai Mama](https://hentaimama.io/)
