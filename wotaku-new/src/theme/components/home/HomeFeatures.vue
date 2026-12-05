@@ -197,16 +197,7 @@ watch(panelOpen, async (open) => {
   if (!open) dropdownOpen.value = false
 })
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    panelOpen.value = false
-    cardTooltip.value = null
-  }
-}
-
-onMounted(() => document.addEventListener('keydown', onKeydown))
 onUnmounted(() => {
-  document.removeEventListener('keydown', onKeydown)
   if (panelOpen.value) document.body.style.overflow = previousOverflow
 })
 
@@ -296,19 +287,6 @@ function moveCard(id: string, direction: number) {
   save()
 }
 
-const cardTooltip = ref<{ text: string; x: number; y: number } | null>(null)
-
-function showCardTooltip(e: MouseEvent, title: string) {
-  if (!window.matchMedia('(hover: hover)').matches) return
-
-  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  cardTooltip.value = { text: title, x: rect.left + rect.width / 2, y: rect.top }
-}
-
-function hideCardTooltip() {
-  cardTooltip.value = null
-}
-
 const dragging = ref<string | null>(null)
 const dragTarget = ref<string | null>(null)
 const cardListEl = ref<HTMLElement | null>(null)
@@ -373,7 +351,8 @@ function onHandlePointerUp() {
     <div class="container">
       <div class="card-toolbar">
         <button class="gear-btn" aria-label="Customize cards" @click="panelOpen = true">
-          <span class="i-lucide-ellipsis" />
+          <span class="i-lucide-sliders-horizontal" aria-hidden="true" />
+          <span>Customize</span>
         </button>
       </div>
       <div class="items" :class="{ 'view-mini': viewMode === 'mini' }">
@@ -423,8 +402,6 @@ function onHandlePointerUp() {
                 :key="card.id"
                 :data-card-id="card.id"
                 class="card-row"
-                @mouseenter="showCardTooltip($event, card.title)"
-                @mouseleave="hideCardTooltip"
                 :class="{
                   'is-dragging': dragging === card.id,
                   'is-over': dragTarget === card.id && dragging !== card.id
@@ -480,8 +457,6 @@ function onHandlePointerUp() {
                   v-for="card in section.cards"
                   :key="card.id"
                   class="card-row card-row-unselected"
-                  @mouseenter="showCardTooltip($event, card.title)"
-                  @mouseleave="hideCardTooltip"
                 >
                   <span class="row-handle-spacer" aria-hidden="true" />
                   <span class="row-icon" v-html="renderCardIcon(card.icon)" />
@@ -616,14 +591,6 @@ function onHandlePointerUp() {
           </div>
         </div>
       </Transition>
-
-      <div
-        v-if="cardTooltip"
-        class="card-tooltip"
-        :style="{ left: cardTooltip.x + 'px', top: cardTooltip.y + 'px' }"
-      >
-        {{ cardTooltip.text }}
-      </div>
 
       <Transition name="help-popup-fade">
         <div
@@ -787,19 +754,27 @@ function onHandlePointerUp() {
 
 .card {
   display: block;
-  border: 2px solid #3d3d3d;
-  border-radius: 12px;
+  border: 1px solid var(--wotaku-c-divider);
+  border-radius: 16px;
   height: 100%;
   background-color: var(--wotaku-c-bg-soft);
   transition:
-    border-color 0.25s,
-    background-color 0.25s;
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
   text-decoration: none;
   color: inherit;
 }
 
-.card:hover {
-  border-color: var(--wotaku-c-brand-1);
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--wotaku-c-brand-1);
+    background-color: var(--wotaku-c-bg-alt);
+  }
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: 3px;
 }
 
 .card:active {
@@ -827,17 +802,17 @@ function onHandlePointerUp() {
 }
 
 .title {
-  line-height: 24px;
-  font-size: 16px;
+  line-height: 1.4;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .details {
   flex-grow: 1;
   padding-top: 8px;
-  line-height: 24px;
-  font-size: 14px;
-  font-weight: 500;
+  line-height: 1.6;
+  font-size: 0.875rem;
+  font-weight: 400;
   color: var(--wotaku-c-text-2);
 }
 
@@ -868,29 +843,35 @@ function onHandlePointerUp() {
 .card-toolbar {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 
 .gear-btn {
   background: none;
   border: none;
-  padding: 4px;
+  padding: 8px 12px;
+  min-height: 40px;
+  gap: 8px;
+  border-radius: 8px;
   color: var(--wotaku-c-text-2);
-  font-size: 18px;
+  font-size: 0.875rem;
   cursor: pointer;
   transition:
-    color 0.2s,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    color 0.15s ease-out,
+    background-color 0.15s ease-out;
   display: flex;
   align-items: center;
 }
 
-.gear-btn:hover {
-  color: var(--wotaku-c-text-1);
+@media (hover: hover) {
+  .gear-btn:hover {
+    color: var(--wotaku-c-text-1);
+    background: var(--wotaku-c-default-soft);
+  }
 }
 
 .gear-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 
 .backdrop {
@@ -930,7 +911,8 @@ function onHandlePointerUp() {
   display: flex;
   flex-direction: column;
   border-radius: 16px;
-  border: 2px solid #3d3d3d;
+  border: 1px solid var(--wotaku-c-divider);
+  box-shadow: var(--wotaku-shadow-3);
   background: var(--wotaku-c-bg);
 }
 
@@ -1070,11 +1052,11 @@ function onHandlePointerUp() {
 }
 
 .section-label {
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--wotaku-c-text-3, var(--wotaku-c-text-2));
+  color: var(--wotaku-c-text-2);
   padding: 8px 10px 2px;
 }
 
@@ -1128,16 +1110,14 @@ function onHandlePointerUp() {
   min-width: 0;
 }
 
-.card-row:hover {
-  background: var(--wotaku-c-bg-soft);
+@media (hover: hover) {
+  .card-row:hover {
+    background: var(--wotaku-c-bg-soft);
+  }
 }
 
-.card-row-unselected {
-  opacity: 0.45;
-}
-
-.card-row-unselected:hover {
-  opacity: 1;
+.card-row-unselected :is(.row-name, .row-icon) {
+  color: var(--wotaku-c-text-2);
 }
 
 .empty-box {
@@ -1170,20 +1150,6 @@ function onHandlePointerUp() {
   font-size: 13px;
   color: var(--wotaku-c-text-3, var(--wotaku-c-text-2));
   font-style: italic;
-}
-
-.card-tooltip {
-  position: fixed;
-  z-index: 9999;
-  transform: translate(-50%, calc(-100% - 6px));
-  background: var(--wotaku-c-bg-soft);
-  color: var(--wotaku-c-text-1);
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 5px;
-  padding: 3px 8px;
-  font-size: 11px;
-  white-space: nowrap;
-  pointer-events: none;
 }
 
 .card-row.is-dragging {
@@ -1319,6 +1285,17 @@ function onHandlePointerUp() {
   z-index: 10;
 }
 
+.foot-group:first-child .tool-btn:first-child::after {
+  left: 0;
+  transform: none;
+}
+
+.foot-group:last-child .tool-btn[aria-label]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 @media (hover: hover) {
   .tool-btn[aria-label]:hover::after {
     opacity: 1;
@@ -1336,17 +1313,17 @@ function onHandlePointerUp() {
 }
 
 /* Respect the "effects off" preference */
-html.effects-disabled .gear-btn,
-html.effects-disabled .close-btn,
-html.effects-disabled .tool-btn,
-html.effects-disabled .row-toggle {
+:global(html.effects-disabled) .gear-btn,
+:global(html.effects-disabled) .close-btn,
+:global(html.effects-disabled) .tool-btn,
+:global(html.effects-disabled) .row-toggle {
   transition: none;
 }
 
-html.effects-disabled .gear-btn:active,
-html.effects-disabled .close-btn:active,
-html.effects-disabled .tool-btn:active,
-html.effects-disabled .row-toggle:active {
+:global(html.effects-disabled) .gear-btn:active,
+:global(html.effects-disabled) .close-btn:active,
+:global(html.effects-disabled) .tool-btn:active,
+:global(html.effects-disabled) .row-toggle:active {
   transform: none;
 }
 
@@ -1605,15 +1582,6 @@ html.effects-disabled .row-toggle:active {
   opacity: 0;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
 .slide-up-enter-active {
   transition:
     transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1631,5 +1599,29 @@ html.effects-disabled .row-toggle:active {
 .slide-up-leave-to {
   transform: translateY(10px);
   opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .row-toggle,
+  .tool-btn,
+  .panel-back {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .panel-foot {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+:global(html.effects-disabled) .slide-up-enter-active,
+:global(html.effects-disabled) .slide-up-leave-active {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-up-enter-from,
+  .slide-up-leave-to {
+    transform: none;
+  }
 }
 </style>
