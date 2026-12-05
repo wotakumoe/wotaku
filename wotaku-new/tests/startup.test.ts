@@ -174,9 +174,26 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
       () => !document.documentElement.classList.contains('mobile-navigation-pending')
     )
     expect(await search.isVisible()).toBe(false)
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    const trigger = page.getByRole('button', { name: 'Search', exact: true })
+    await trigger.click()
     await search.waitFor()
     expect(await search.inputValue()).toBe('saved query')
+    const dialog = page.getByRole('dialog', { name: 'Search', exact: true })
+    const settings = dialog.getByRole('button', { name: 'Search settings' })
+    await settings.click()
+    expect(await settings.getAttribute('aria-expanded')).toBe('true')
+    await page.keyboard.press('Escape')
+    expect(await settings.getAttribute('aria-expanded')).toBe('false')
+    for (let step = 0; step < 10; step++) {
+      await page.keyboard.press('Tab')
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(
+        true
+      )
+    }
+    await page.keyboard.press('Escape')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
   } finally {
     await context.close()
   }

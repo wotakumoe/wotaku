@@ -140,8 +140,8 @@ const wotakuData = useData()
 const { activate, deactivate } = useFocusTrap(el, {
   allowOutsideClick: true,
   clickOutsideDeactivates: true,
-  escapeDeactivates: true,
-  returnFocusOnDeactivate: false,
+  escapeDeactivates: false,
+  returnFocusOnDeactivate: true,
   initialFocus: () => searchInput.value
 })
 const { localeIndex, theme } = wotakuData
@@ -1627,11 +1627,11 @@ function onMouseMove(e: MouseEvent) {
   <Teleport to="body">
     <div
       ref="el"
-      role="button"
-      :aria-owns="results?.length ? 'localsearch-list' : undefined"
-      aria-expanded="true"
-      aria-haspopup="listbox"
-      aria-labelledby="localsearch-label"
+      :role="showSearch ? 'dialog' : undefined"
+      :aria-modal="showSearch ? true : undefined"
+      :aria-label="buttonText"
+      :aria-hidden="!showSearch"
+      :inert="!showSearch"
       class="WotakuLocalSearchBox"
       :class="{ 'pointer-events-none': !showSearch }"
     >
@@ -1901,8 +1901,6 @@ function onMouseMove(e: MouseEvent) {
         v-model:show-settings-popup="showSettingsPopup"
         :settings-button-ref="settingsButtonRef"
       />
-
-      <button v-if="!showSearch" />
     </div>
   </Teleport>
 </template>

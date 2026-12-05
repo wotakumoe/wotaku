@@ -50,10 +50,12 @@ defineExpose({ searchInput, settingsButtonRef })
     <div class="search-actions before">
       <button
         class="back-button"
+        type="button"
         :title="translate('modal.backButtonTitle')"
+        :aria-label="translate('modal.backButtonTitle')"
         @click="emit('close')"
       >
-        <span class="wotaku-icon-arrow-left local-search-icon" />
+        <span aria-hidden="true" class="wotaku-icon-arrow-left local-search-icon" />
       </button>
     </div>
     <input
@@ -74,9 +76,10 @@ defineExpose({ searchInput, settingsButtonRef })
       type="search"
     />
     <div class="search-actions">
-      <button v-if="searchLoading" class="search-loading-button" type="button">
-        <img class="search-loading-bubba" src="/bubba.webp" alt="Bubba loading" />
-      </button>
+      <span role="status">
+        <span class="visually-hidden">{{ searchLoading ? 'Searching…' : '' }}</span>
+        <img v-if="searchLoading" class="search-loading-bubba" src="/bubba.webp" alt="" />
+      </span>
 
       <button
         ref="settingsButtonRef"
@@ -84,18 +87,22 @@ defineExpose({ searchInput, settingsButtonRef })
         class="mode-btn settings-toggle-btn"
         :class="{ 'mode-active': showSettingsPopup }"
         title="Search settings"
+        aria-label="Search settings"
+        :aria-expanded="showSettingsPopup"
+        aria-controls="search-settings-popup"
         @click.stop="emit('toggleSettings')"
       >
-        <Settings :size="18" stroke-width="2" />
+        <Settings aria-hidden="true" :size="18" stroke-width="2" />
       </button>
       <button
         class="clear-button"
         type="reset"
         :disabled="disableReset"
         :title="translate('modal.resetButtonTitle')"
+        :aria-label="translate('modal.resetButtonTitle')"
         @click="emit('resetSearch')"
       >
-        <X :size="18" stroke-width="2" />
+        <X aria-hidden="true" :size="18" stroke-width="2" />
       </button>
     </div>
   </component>
@@ -164,18 +171,9 @@ defineExpose({ searchInput, settingsButtonRef })
   gap: 4px;
 }
 
-.search-loading-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 !important;
-  margin-inline-end: 6px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
 .search-loading-bubba {
+  display: block;
+  margin-inline-end: 6px;
   width: 32px;
   height: 28px;
   object-fit: contain;

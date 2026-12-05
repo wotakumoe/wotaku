@@ -171,6 +171,7 @@ function setSearchMode(mode: string) {
     <div
       v-if="showSettingsPopup"
       ref="settingsPopupRef"
+      id="search-settings-popup"
       class="search-settings-popup"
       :style="settingsPopupStyle"
       @scroll.passive="onSettingsScroll"
