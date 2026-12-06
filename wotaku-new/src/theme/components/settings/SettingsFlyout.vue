@@ -48,13 +48,23 @@ function onResize() {
   if (open.value) updateMenuPosition()
 }
 
+function onKeydown(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.key !== 'Escape' || !open.value) return
+
+  event.preventDefault()
+  open.value = false
+  button.value?.focus({ preventScroll: true })
+}
+
 onMounted(() => {
   document.addEventListener('click', onDocClick, true)
+  document.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', onResize)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', onDocClick, true)
+  document.removeEventListener('keydown', onKeydown)
   window.removeEventListener('resize', onResize)
 })
 </script>
@@ -65,7 +75,6 @@ onUnmounted(() => {
       ref="button"
       type="button"
       class="button"
-      aria-haspopup="true"
       :aria-expanded="open"
       aria-label="Settings"
       @click="toggle"

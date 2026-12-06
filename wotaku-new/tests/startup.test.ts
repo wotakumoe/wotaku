@@ -224,6 +224,14 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
     await expect
       .poll(() => trigger.evaluate((el) => el === document.activeElement))
       .toBe(true)
+    const siteSettings = page.getByRole('button', { name: 'Settings', exact: true })
+    await siteSettings.click()
+    await page.getByRole('button', { name: 'About Effects', exact: true }).click()
+    await page.keyboard.press('Escape')
+    expect(await siteSettings.getAttribute('aria-expanded')).toBe('true')
+    await page.keyboard.press('Escape')
+    expect(await siteSettings.getAttribute('aria-expanded')).toBe('false')
+    expect(await siteSettings.evaluate((el) => el === document.activeElement)).toBe(true)
   } finally {
     await context.close()
   }
