@@ -1616,7 +1616,8 @@ html.effects-disabled {
   margin-left: 0.25em;
 }
 
-.wotaku-doc .site-icons {
+.wotaku-doc :is(.site-icons, .site-tools) {
+  --wotaku-custom-block-tip-text: var(--wotaku-c-text-1);
   --site-icons-bg: color-mix(in oklab, var(--wotaku-c-text-1) 8%, var(--wotaku-c-bg));
   --site-icons-border: color-mix(
     in oklab,
@@ -1637,6 +1638,15 @@ html.effects-disabled {
   border-radius: 999px;
   background: var(--site-icons-bg);
 
+  > a {
+    color: var(--wotaku-c-text-1);
+    text-decoration: none;
+  }
+
+  > :is(.mirror-wrapper, .v-popper) > button {
+    color: var(--wotaku-c-text-1);
+  }
+
   > * {
     position: relative;
   }
@@ -1654,7 +1664,7 @@ html.effects-disabled {
     margin: 0;
   }
 
-  > :is(a, .icon, .icon-tip),
+  > a,
   > :is(.mirror-wrapper, .v-popper) > button {
     display: inline-flex;
     align-items: center;

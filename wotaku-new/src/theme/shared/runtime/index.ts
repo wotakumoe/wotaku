@@ -25,6 +25,7 @@ import { useCopyCode } from '../../composables/runtime/copy-code'
 import { useUpdateHead } from '../../composables/runtime/head'
 import { usePrefetch } from '../../composables/runtime/pre-fetch'
 import { dataSymbol, initData, siteDataRef, useData } from './data'
+import { registerPWA } from './pwa'
 import { createRouter, type Router, RouterSymbol, scrollTo } from './router'
 import { inBrowser, pathToFile } from './utils'
 import type { Theme as ThemeDefinition } from './theme'
@@ -169,6 +170,7 @@ if (inBrowser) {
         // dynamically update head tags
         useUpdateHead(router.route, data.site)
         app.mount('#app')
+        if (import.meta.env.PROD) registerPWA()
         void nextTick(() => {
           document.documentElement.classList.remove(
             'mobile-navigation-pending',

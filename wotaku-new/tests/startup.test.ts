@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { type Browser, chromium } from 'playwright'
@@ -399,6 +400,186 @@ test('homepage customization contains focus and persists button-based card order
       await page.reload()
       await page.locator('.home-features.is-mounted').waitFor()
       expect((await titles.allTextContents()).at(-1)).toBe('Korean')
+    } finally {
+      await context.close()
+    }
+  }
+})
+
+test('PWA updates reload all tabs without stale pages, and offline recovery keeps the route', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const workerPath = resolve(root, 'dist/sw.js')
+  const documentPath = resolve(root, 'dist/software.html')
+  const worker = readFileSync(workerPath, 'utf8')
+  const renderedDocument = readFileSync(documentPath, 'utf8')
+  expect(worker).not.toContain('__WOTAKU_BUILD__')
+  const pages = await Promise.all([context.newPage(), context.newPage()])
+  const errors: string[] = []
+  const navigations = [0, 0]
+
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('preference-effects', 'off')
+    })
+    for (const [index, page] of pages.entries()) {
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (/hydration.*mismatch/i.test(message.text())) errors.push(message.text())
+      })
+      page.on('domcontentloaded', () => {
+        navigations[index]++
+      })
+      await page.goto(`${origin}/software?source=pwa#software`)
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+    }
+    expect(navigations).toEqual([1, 1])
+
+    const manifestHref = await pages[0]
+      .locator('head link[rel="manifest"]')
+      .getAttribute('href')
+    const manifest = await (await pages[0].request.get(origin + manifestHref)).json()
+    expect(manifest).toMatchObject({
+      id: '/',
+      scope: '/',
+      start_url: '/',
+      display: 'standalone'
+    })
+    for (const icon of manifest.icons) {
+      const response = await pages[0].request.get(origin + icon.src)
+      expect(response.ok()).toBe(true)
+      expect(response.headers()['content-type']).toContain('image/png')
+    }
+
+    // Simulate two consecutive content-only deployments. The HTML marker is
+    // deliberately absent from application JS: only a full reload can see it.
+    for (const release of [1, 2]) {
+      writeFileSync(
+        documentPath,
+        renderedDocument.replace(
+          '</head>',
+          `<meta name="test-release" content="${release}"></head>`
+        )
+      )
+      writeFileSync(
+        workerPath,
+        worker.replace('wotaku-offline-', `wotaku-offline-${release}-`)
+      )
+      await pages[0].bringToFront()
+      await pages[0].evaluate(() => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      for (const page of pages) {
+        await page.waitForFunction(
+          (release) =>
+            document
+              .querySelector('meta[name="test-release"]')
+              ?.getAttribute('content') === String(release),
+          release
+        )
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('mobile-navigation-pending')
+        )
+        expect(page.url()).toBe(`${origin}/software?source=pwa#software`)
+        expect(await page.title()).toBe('Software • Wotaku.wiki by Duck')
+        expect(await page.locator('main').innerText()).toContain('Anime')
+        expect(
+          await page.evaluate(() => localStorage.getItem('preference-effects'))
+        ).toBe('off')
+      }
+      expect(navigations).toEqual([release + 1, release + 1])
+    }
+
+    const cached = await pages[0].evaluate(async () => {
+      const names = (await caches.keys()).filter((name) =>
+        name.startsWith('wotaku-offline-')
+      )
+      const cache = await caches.open(names[0])
+      return {
+        count: names.length,
+        paths: (await cache.keys()).map((request) => new URL(request.url).pathname)
+      }
+    })
+    expect(cached).toEqual({ count: 1, paths: ['/offline.html'] })
+
+    await context.setOffline(true)
+    const offline = await pages[0].reload()
+    expect(offline?.status()).toBe(503)
+    expect(await pages[0].locator('h1').innerText()).toBe("You're offline")
+    expect(pages[0].url()).toBe(`${origin}/software?source=pwa#software`)
+    await context.setOffline(false)
+    await pages[0].getByRole('button', { name: 'Try again' }).click()
+    await expect.poll(() => pages[0].title()).toBe('Software • Wotaku.wiki by Duck')
+    await pages[0].getByRole('button', { name: 'Search', exact: true }).click()
+    await pages[0].getByRole('searchbox').waitFor()
+    const missing = await pages[1].goto(origin + '/missing-pwa-page')
+    expect(missing?.status()).toBe(404)
+    expect(await pages[1].title()).not.toBe("You're offline • Wotaku")
+    expect(errors).toEqual([])
+  } finally {
+    writeFileSync(workerPath, worker)
+    writeFileSync(documentPath, renderedDocument)
+    await context.close()
+  }
+})
+
+test('ordinary website works when service workers are unavailable', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  try {
+    const page = await context.newPage()
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(origin + '/software')
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await page.getByRole('searchbox').waitFor()
+    expect(await page.title()).toBe('Software • Wotaku.wiki by Duck')
+    expect(await page.locator('main').innerText()).toContain('Anime')
+    expect(errors).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
+test('table icon links and separate information controls use neutral colors in both themes', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const context = await browser.newContext({ colorScheme, serviceWorkers: 'block' })
+    try {
+      const page = await context.newPage()
+      await context.route('https://**', (route) => route.abort())
+      for (const path of ['/websites', '/software']) {
+        await page.goto(origin + path)
+        const neutral = await page
+          .locator('.wotaku-doc')
+          .evaluate((element) => getComputedStyle(element).color)
+        const icons = page.locator('.site-icons')
+        expect(await icons.count()).toBeGreaterThan(0)
+        expect(await icons.locator('button').count()).toBe(0)
+        expect(
+          await icons.evaluateAll((groups) =>
+            groups.every((group) =>
+              [...group.children].every((child) => child.tagName === 'A')
+            )
+          )
+        ).toBe(true)
+        const actions = page.locator(
+          '.site-icons > a, .site-tools > a, .site-tools button'
+        )
+        const colors = await actions.evaluateAll((elements) =>
+          elements.map((element) => getComputedStyle(element).color)
+        )
+        expect(
+          colors.every((color) => color === neutral),
+          `${path} ${colorScheme}`
+        ).toBe(true)
+        if (path === '/websites') {
+          const info = page.getByRole('button', { name: 'More information about anipm' })
+          expect(await page.locator('.site-tools').filter({ has: info }).count()).toBe(1)
+          await info.focus()
+          await info.press('Enter')
+          await page.getByRole('heading', { name: 'anipm', exact: true }).waitFor()
+          await info.press('Escape')
+          await expect.poll(() => info.getAttribute('aria-expanded')).toBe('false')
+        }
+      }
     } finally {
       await context.close()
     }

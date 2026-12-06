@@ -961,6 +961,8 @@ export const siteConfig = {
       }
     ],
     // PWA
+    ['link', { rel: 'manifest', href: '/manifest.webmanifest' }],
+    ['link', { rel: 'apple-touch-icon', href: '/asset/apple-touch-icon.png' }],
     ['link', { rel: 'icon', href: '/asset/fav.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'alternate icon', href: '/asset/fav.svg' }],
     ['link', { rel: 'mask-icon', href: '/asset/fav.svg', color: '#56b4fc' }],

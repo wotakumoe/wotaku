@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#56b4fc" />
+    <title>You're offline • Wotaku</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #fff; color: #3c3c43; }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; }
+      main { max-width: 28rem; padding: 2rem; }
+      .brand { color: #3451b2; font-weight: 700; }
+      h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.15; letter-spacing: -.03em; }
+      p { line-height: 1.7; }
+      button { margin-top: 1rem; padding: .75rem 1.25rem; border: 0; border-radius: 8px; background: #3451b2; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+      button:hover { background: #3a5ccc; }
+      button:focus-visible { outline: 3px solid #56b4fc; outline-offset: 4px; }
+      @media (prefers-color-scheme: dark) {
+        :root { background: #1b1b1f; color: #dfdfe5; }
+        .brand { color: #a8b1ff; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">Wotaku</p>
+      <h1>You're offline</h1>
+      <p>Connect to the internet to read the latest wiki. Pages aren't saved offline, so you won't be shown outdated content.</p>
+      <button type="button">Try again</button>
+    </main>
+    <script>
+      document.querySelector('button').addEventListener('click', () => location.reload())
+    </script>
+  </body>
+</html>

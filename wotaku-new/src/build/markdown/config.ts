@@ -135,61 +135,63 @@ function renderTooltip(md: MarkdownRenderer) {
 
 function groupSiteIcons(md: MarkdownRenderer, iconRules: string[]) {
   md.core.ruler.push('site_icons', ({ env, tokens, Token }) => {
-    if (env.relativePath !== 'websites.md') return
+    if (!['websites.md', 'software.md'].includes(env.relativePath)) return
 
     for (const [i, { children }] of tokens.entries()) {
-      if (tokens[i - 1]?.type !== 'td_open' || children?.[0]?.type !== 'link_open')
-        continue
+      if (tokens[i - 1]?.type !== 'td_open' || !children) continue
 
-      // Website cells start with a named link. Other cells hold icons or data on their own.
-      const linkEnd = children.findIndex((token) => token.type === 'link_close')
-      if (
-        !children
-          .slice(1, linkEnd)
-          .some((token) => token.type === 'text' && token.content.trim())
-      )
-        continue
-
-      let start = linkEnd + 1
-      while (children[start]?.type === 'text' && !children[start].content.trim()) start++
-
-      let end = start
-      for (let j = start; j < children.length; j++) {
+      const groups: { start: number; end: number; className: string }[] = []
+      let group: (typeof groups)[number] | undefined
+      for (let j = 0; j < children.length; j++) {
         const token = children[j]
         if (token.type === 'text' && !token.content.trim()) continue
 
+        const start = j
+        let className: string
         if (
           token.type === 'link_open' &&
           children[j + 1]?.type === 'emoji' &&
           children[j + 2]?.type === 'link_close'
         ) {
+          className = 'site-icons'
           j += 2
+        } else if (iconRules.includes(token.type)) {
+          className = 'site-tools'
         } else if (token.type === 'html_inline' && token.content === '<tooltip>') {
           const close = children.findIndex(
             (part, k) =>
               k > j && part.type === 'html_inline' && part.content === '</tooltip>'
           )
-          if (close === -1) break
+          if (close === -1) {
+            group = undefined
+            continue
+          }
+          className = 'site-tools'
           j = close
-        } else if (token.type !== 'emoji' && !iconRules.includes(token.type)) {
-          break
+        } else {
+          // Named links and unlinked status icons are not action buttons.
+          group = undefined
+          continue
         }
-        end = j + 1
+
+        if (group?.className === className) group.end = j + 1
+        else groups.push((group = { start, end: j + 1, className }))
       }
 
-      if (end === start) continue
-      children.splice(
-        end,
-        0,
-        Object.assign(new Token('html_inline', '', 0), { content: '</div>' })
-      )
-      children.splice(
-        start,
-        0,
-        Object.assign(new Token('html_inline', '', 0), {
-          content: '<div class="site-icons">'
-        })
-      )
+      for (const { start, end, className } of groups.reverse()) {
+        children.splice(
+          end,
+          0,
+          Object.assign(new Token('html_inline', '', 0), { content: '</div>' })
+        )
+        children.splice(
+          start,
+          0,
+          Object.assign(new Token('html_inline', '', 0), {
+            content: `<div class="${className}">`
+          })
+        )
+      }
     }
   })
 }

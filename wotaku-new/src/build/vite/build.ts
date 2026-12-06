@@ -7,7 +7,8 @@
  */
 
 import { getIconsCSS } from '@iconify/utils'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -217,6 +218,21 @@ writeFileSync(
   headersFile,
   readFileSync(headersFile, 'utf8') +
     '\n/assets/*\n    Cache-Control: public, max-age=31536000, immutable\n/hashmap.json\n    Cache-Control: public, max-age=0, must-revalidate\n/wotaku-icons.css\n    Cache-Control: public, max-age=0, must-revalidate\n'
+)
+
+// Hash the completed release, not just Git HEAD: edits to wiki content and
+// dirty/local builds must invalidate the worker too. No app files are precached.
+const release = createHash('sha256')
+const dist = join(root, 'dist')
+for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' }).sort()) {
+  if (/\.(?:html|js|css|json|webmanifest)$/.test(file)) {
+    release.update(file).update(readFileSync(join(dist, file)))
+  }
+}
+const worker = readFileSync(join(dist, 'sw.js'), 'utf8')
+writeFileSync(
+  join(dist, 'sw.js'),
+  worker.replace('__WOTAKU_BUILD__', release.digest('hex'))
 )
 console.log(
   `[wotaku] prerendered ${pages.length} pages in ${(

@@ -12,6 +12,13 @@
 
 /manifest.webmanifest
     Content-Type: application/manifest+json
+    Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+    Cache-Control: no-cache
+
+/offline.html
+    Cache-Control: no-cache
 
 /opensearch.xml
     Content-Type: application/opensearchdescription+xml
