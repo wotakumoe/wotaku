@@ -24,7 +24,7 @@ const { bookmarks, remove } = useBookmarks()
 const isOpen = ref(false)
 const wrapperRef = ref<HTMLElement>()
 const buttonRef = ref<HTMLElement>()
-const panelRef = ref<HTMLElement>()
+const panelRef = ref<HTMLDialogElement>()
 const scrollRef = ref<HTMLElement>()
 const showFade = ref(true)
 const panelStyle = ref<Record<string, string>>({})
@@ -70,15 +70,36 @@ function updatePanelPosition() {
 }
 
 watch(isOpen, async (open) => {
-  if (!open) return
+  if (!open) {
+    panelRef.value?.close()
+    return
+  }
 
   await nextTick()
+  if (!isOpen.value) return
+
+  openPanel()
   updatePanelPosition()
   onScroll()
 })
 
+function openPanel() {
+  const panel = panelRef.value
+  if (!panel) return
+
+  const modal = window.innerWidth <= 767
+  if (panel.open && panel.matches(':modal') === modal) return
+
+  panel.close()
+  if (modal) panel.showModal()
+  else panel.show()
+}
+
 useEventListener(inBrowser ? window : undefined, 'resize', () => {
-  if (isOpen.value) updatePanelPosition()
+  if (isOpen.value) {
+    openPanel()
+    updatePanelPosition()
+  }
 })
 
 useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
@@ -239,13 +260,13 @@ const grouped = computed((): GroupEntry[] => {
     </button>
 
     <Transition name="bookmarks-panel">
-      <div
+      <dialog
         v-if="isOpen"
         ref="panelRef"
         class="bookmarks-panel"
         :style="panelStyle"
-        role="dialog"
         aria-label="Bookmarks"
+        @cancel.prevent="isOpen = false"
       >
         <div class="bookmarks-mobile-header">
           <button
@@ -399,7 +420,7 @@ const grouped = computed((): GroupEntry[] => {
         <Transition name="bookmarks-fade">
           <div v-if="showFade && bookmarks.length > 0" class="bookmarks-fade-overlay" />
         </Transition>
-      </div>
+      </dialog>
     </Transition>
   </div>
 </template>
@@ -436,6 +457,10 @@ const grouped = computed((): GroupEntry[] => {
 
 .bookmarks-panel {
   position: absolute;
+  margin: 0;
+  padding: 0;
+  max-height: none;
+  color: var(--wotaku-c-text-1);
   top: calc(var(--wotaku-nav-height) / 2 + 20px);
   left: var(--bookmarks-panel-left, 50%);
   z-index: 100;

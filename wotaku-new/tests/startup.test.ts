@@ -113,6 +113,19 @@ test('production first paint respects mobile navigation preferences and hydrates
       ).toBe(true)
 
       if (island) {
+        const bookmarks = controls.getByRole('button', { name: 'Bookmarks', exact: true })
+        await bookmarks.tap()
+        const bookmarkPanel = page.getByRole('dialog', { name: 'Bookmarks', exact: true })
+        await bookmarkPanel.waitFor()
+        expect(
+          await bookmarkPanel.evaluate((el) => el.contains(document.activeElement))
+        ).toBe(true)
+        await bookmarks.evaluate((el) => el.focus())
+        expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(
+          false
+        )
+        await bookmarkPanel.getByRole('button', { name: 'Close bookmarks' }).tap()
+        expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(true)
         await controls.getByRole('button', { name: 'Navigation', exact: true }).tap()
         await page.getByRole('dialog', { name: 'Site menu', exact: true }).waitFor()
         await page.getByRole('button', { name: 'Close menu', exact: true }).tap()
