@@ -16,10 +16,9 @@ og:
 |-------------|----------|
 | **General** | [Nyaa](https://nyaa.si/) :s: |
 | ^^          | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
-| **Anime**   | [AniRena](https://www.anirena.com/) |
-| ^^          | [nekoBT](https://nekobt.to/) |
-| ^^          | [Shana Project](https://www.shanaproject.com/) |
+| **Anime**   | [nekoBT](https://nekobt.to/) |
 | ^^          | [TsukiHime](https://tsukihime.org/) :ddl::usnt: |
+| ^^          | [AniRena](https://www.anirena.com/) |
 | **NSFW**    | [Sukebei](https://sukebei.nyaa.si/) |
 
 == Private Trackers
@@ -76,8 +75,7 @@ og:
 | **Catalan** | [TotsRucs](http://forum.totsrucs.cat/) |
 | **German** | [AnimeWorld](https://animeworld.cx/) ||Private|| |
 | ^^ | [RocketHD](https://rocket-hd.cc/) ||Private|| |
-| **Greek** | [AnimeClipse](http://www.animeclipse.com/index.php) |
-| ^^ | [Sick-Fansubs](https://sickfansubs.com/) |
+| **Greek** | [Sick-Fansubs](https://sickfansubs.com/) |
 | **Portuguese** | [DarkMahou](https://darkmahou.io/) |
 | **Russian** | [Animelayer](http://animelayer.ru/) :acc: |
 | **Spanish** | [Union Fansub](https://foro.unionfansub.com/) :acc: |
