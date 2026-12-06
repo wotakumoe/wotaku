@@ -58,6 +58,7 @@ test('production first paint respects mobile navigation preferences and hydrates
       ({ style, announcements }) => {
         localStorage.setItem('preference-mobile-navigation', style)
         localStorage.setItem('preference-announcements', announcements)
+        localStorage.setItem('preference-effects', 'on')
       },
       { style, announcements }
     )
@@ -105,6 +106,11 @@ test('production first paint respects mobile navigation preferences and hydrates
       )
       expect(await controls.isVisible()).toBe(island)
       expect(await page.locator('.WotakuNav').isVisible()).toBe(!island)
+      expect(
+        await page.evaluate(() =>
+          document.documentElement.classList.contains('effects-disabled')
+        )
+      ).toBe(true)
 
       if (island) {
         await controls.getByRole('button', { name: 'Navigation', exact: true }).tap()
@@ -112,7 +118,18 @@ test('production first paint respects mobile navigation preferences and hydrates
         await page.getByRole('button', { name: 'Close menu', exact: true }).tap()
         await controls.getByRole('button', { name: 'Search', exact: true }).tap()
         await page.getByRole('searchbox').waitFor()
+        expect(
+          await page.locator('.shell').evaluate((el) => getComputedStyle(el).transform)
+        ).toBe('none')
       }
+
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('effects-disabled')
+      )
+      expect(await page.evaluate(() => localStorage.getItem('preference-effects'))).toBe(
+        'on'
+      )
 
       expect(errors).toEqual([])
     } finally {

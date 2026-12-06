@@ -54,7 +54,8 @@ const fieldOptions = computed(() => [
         <h4 text-md mb-1 font-semibold>Effects</h4>
         <p text="sm" mb-2 max-w-100>
           Adds backdrop blur, smooth page transitions, and scaling animations. Keep off
-          for the best performance on slower devices.
+          for the best performance on slower devices. Your device’s reduced motion setting
+          takes priority.
         </p>
       </MenuHelp>
     </div>
