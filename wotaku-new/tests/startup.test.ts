@@ -237,6 +237,115 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
   }
 })
 
+test('documentation tabs, disclosures, wide tables and outline bookmarks work with a keyboard', async () => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 852 },
+      hasTouch: width < 768,
+      isMobile: width < 768,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.route('https://**', (route) => route.abort())
+      await context.addInitScript((tabbed) => {
+        localStorage.setItem('preference-mobile-menu-tabs', String(tabbed))
+      }, width === 320)
+      const page = await context.newPage()
+      await page.goto(origin + '/guides/tech/adblock')
+      const extension = page.getByRole('tab', { name: 'Extension', exact: true })
+      const selfHosted = page.getByRole('tab', { name: 'Self-Hosted DNS', exact: true })
+      await extension.focus()
+      await page.keyboard.press('End')
+      await expect.poll(() => selfHosted.getAttribute('aria-selected')).toBe('true')
+      await expect
+        .poll(() => new URL(page.url()).searchParams.get('t'))
+        .toBe('self-hosted-dns')
+      expect(await selfHosted.evaluate((el) => el === document.activeElement)).toBe(true)
+      expect(
+        await page.getByRole('link', { name: 'Pi-hole', exact: true }).isVisible()
+      ).toBe(true)
+      await page.keyboard.press('Home')
+      await expect.poll(() => extension.getAttribute('aria-selected')).toBe('true')
+      await expect.poll(() => new URL(page.url()).searchParams.get('t')).toBe('extension')
+      await page.keyboard.press('ArrowLeft')
+      await expect.poll(() => selfHosted.getAttribute('aria-selected')).toBe('true')
+      await expect
+        .poll(() => new URL(page.url()).searchParams.get('t'))
+        .toBe('self-hosted-dns')
+      await page.reload()
+      await expect.poll(() => selfHosted.getAttribute('aria-selected')).toBe('true')
+
+      await page.getByRole('tab', { name: 'Cloud DNS', exact: true }).click()
+      const details = page.locator('details').filter({ hasText: 'Extra DNS info' })
+      const dns = details.getByRole('link', { name: 'DNS.SB', exact: true })
+      expect(await dns.isVisible()).toBe(false)
+      await details.locator('summary').focus()
+      await page.keyboard.press('Enter')
+      expect(await dns.isVisible()).toBe(true)
+      await page.keyboard.press('Space')
+      expect(await dns.isVisible()).toBe(false)
+
+      if (width < 768) {
+        const table = page.getByRole('region', { name: 'Scrollable table' }).first()
+        await table.focus()
+        const before = await table.evaluate((el) => el.scrollLeft)
+        await page.keyboard.press('ArrowRight')
+        await expect
+          .poll(() => table.evaluate((el) => el.scrollLeft))
+          .toBeGreaterThan(before)
+        await page.getByRole('button', { name: 'Navigation', exact: true }).click()
+        if (width === 320) {
+          await page.getByRole('tab', { name: 'On this page', exact: true }).click()
+        }
+      } else if (width < 1280) {
+        await page.getByRole('button', { name: 'On this page', exact: true }).click()
+      }
+
+      const outline =
+        width < 768
+          ? page.getByRole('dialog', { name: 'Site menu', exact: true })
+          : page.getByRole('navigation', { name: 'On this page', exact: true })
+      const bookmark = outline.getByRole('button', {
+        name: 'Bookmark "Browser"',
+        exact: true
+      })
+      await bookmark.focus()
+      expect(await bookmark.evaluate((el) => el.closest('a'))).toBeNull()
+      const url = page.url()
+      await page.keyboard.press('Space')
+      expect(await bookmark.getAttribute('aria-pressed')).toBe('true')
+      expect(page.url()).toBe(url)
+      await page.keyboard.press('Space')
+      expect(await bookmark.getAttribute('aria-pressed')).toBe('false')
+      if (width >= 768 && width < 1280) {
+        const trigger = page.getByRole('button', { name: 'On this page', exact: true })
+        await page.keyboard.press('Escape')
+        expect(await trigger.evaluate((el) => el === document.activeElement)).toBe(true)
+        await trigger.click()
+        await outline.getByRole('link', { name: 'VPN', exact: true }).click()
+        await page.waitForURL('**#vpn')
+        await expect
+          .poll(() =>
+            page.locator('#vpn').evaluate((el) => el === document.activeElement)
+          )
+          .toBe(true)
+        expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (width === 320) {
+        await page.goto(origin + '/websites')
+        await page.getByRole('link', { name: 'ani.pm', exact: true }).waitFor()
+        await page.getByRole('region', { name: 'Scrollable table' }).first().waitFor()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+          width
+        )
+      }
+    } finally {
+      await context.close()
+    }
+  }
+})
+
 test('homepage customization contains focus and persists button-based card ordering', async () => {
   for (const width of [320, 1280]) {
     const context = await browser.newContext({

@@ -77,6 +77,10 @@ async function onKeydown(e: KeyboardEvent) {
     selectIndex = currentIndex >= 1 ? currentIndex - 1 : tabItems.value.length - 1
   } else if (e.key === 'ArrowRight') {
     selectIndex = currentIndex < tabItems.value.length - 1 ? currentIndex + 1 : 0
+  } else if (e.key === 'Home') {
+    selectIndex = 0
+  } else if (e.key === 'End') {
+    selectIndex = tabItems.value.length - 1
   }
 
   if (selectIndex === undefined || !tabItems.value[selectIndex]) return

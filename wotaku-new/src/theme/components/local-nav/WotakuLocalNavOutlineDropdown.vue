@@ -10,17 +10,20 @@
 import { onClickOutside, onKeyStroke, useWindowScroll } from '@vueuse/core'
 import { getScrollOffset, onContentUpdated } from '@/theme/shared/client'
 import type * as DefaultTheme from '@/shared/types/default-theme'
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { useData } from '../../composables/base/data'
 import { resolveTitle } from '../../composables/base/outline'
+import { useEffects } from '../../composables/use-effects'
 import WotakuDocOutlineItem from '../doc/WotakuDocOutlineItem.vue'
 
 const props = defineProps<{ headers: DefaultTheme.OutlineItem[] }>()
 const { theme } = useData()
+const { effectsEnabled } = useEffects()
 const { y } = useWindowScroll()
 const open = ref(false)
 const main = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
+const outlineId = useId()
 
 onClickOutside(main, () => {
   open.value = false
@@ -38,7 +41,7 @@ onContentUpdated(() => {
 
 function scrollToTop() {
   open.value = false
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  window.scrollTo({ top: 0, behavior: effectsEnabled.value ? 'smooth' : 'auto' })
 }
 
 // Restore the classic dropdown's reading-position highlight, only while mounted.
@@ -83,7 +86,7 @@ watch(
       ref="trigger"
       type="button"
       :aria-expanded="open"
-      aria-controls="classic-page-outline"
+      :aria-controls="outlineId"
       @click="open = !open"
     >
       {{ resolveTitle(theme) }}
@@ -94,7 +97,7 @@ watch(
     </button>
     <nav
       v-if="open"
-      id="classic-page-outline"
+      :id="outlineId"
       class="items"
       :aria-label="resolveTitle(theme)"
       @click="

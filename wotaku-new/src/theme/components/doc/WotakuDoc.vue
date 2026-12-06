@@ -13,11 +13,12 @@ import { useData } from '../../composables/base/data'
 import { useLayout } from '../../composables/base/layout'
 import WotakuDocAside from './WotakuDocAside.vue'
 import WotakuDocFooter from './WotakuDocFooter.vue'
+import WotakuLocalNavOutlineDropdown from '../local-nav/WotakuLocalNavOutlineDropdown.vue'
 
 const { theme } = useData()
 
 const route = useRoute()
-const { hasSidebar, hasAside, leftAside } = useLayout()
+const { hasSidebar, hasAside, leftAside, headers } = useLayout()
 
 const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html$/, ''))
 </script>
@@ -47,6 +48,9 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
       <div class="content">
         <div class="content-container">
           <slot name="doc-before" />
+          <div v-if="headers.length" class="reading-tools">
+            <WotakuLocalNavOutlineDropdown :headers="[...headers]" />
+          </div>
           <main class="main">
             <Content
               class="wotaku-doc"
@@ -193,6 +197,23 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
 
 .content-container {
   margin: 0 auto;
+}
+
+.reading-tools {
+  display: none;
+  position: relative;
+  margin-bottom: 16px;
+  z-index: 1;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .reading-tools {
+    display: flex;
+  }
+
+  .reading-tools :deep(button) {
+    min-height: 40px;
+  }
 }
 
 .WotakuDoc.has-aside .content-container {

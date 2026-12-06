@@ -7,15 +7,11 @@
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
-
-const props = defineProps<{
+defineProps<{
   title?: string
   type?: 'tip' | 'warning' | 'danger'
   anchor?: string
 }>()
-
-const open = ref(false)
 </script>
 
 <template>
@@ -23,12 +19,9 @@ const open = ref(false)
     class="details custom-block"
     :class="type"
     :data-collapsible-anchor="anchor || undefined"
-    :open="open || undefined"
-    @toggle="open = ($event.target as HTMLDetailsElement).open"
   >
     <summary>
-      <span v-if="open" class="i-iconoir-nav-arrow-down collapsible-icon" />
-      <span v-else class="i-iconoir-nav-arrow-right collapsible-icon" />
+      <span class="i-iconoir-nav-arrow-right collapsible-icon" aria-hidden="true" />
       <span class="collapsible-title">{{ title || 'Details' }}</span>
     </summary>
     <slot />
@@ -40,8 +33,29 @@ summary {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 0.4em;
+  gap: 8px;
   cursor: pointer;
+}
+
+.details.custom-block > summary {
+  min-height: 48px;
+  margin: -16px -16px -8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+.details.custom-block[open] > summary {
+  margin-bottom: 8px;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  border-bottom: 1px solid var(--wotaku-c-divider);
+}
+
+summary:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: -2px;
 }
 
 summary::-webkit-details-marker {
@@ -52,6 +66,16 @@ summary::-webkit-details-marker {
   width: 1em;
   height: 1em;
   flex-shrink: 0;
+}
+
+[open] > summary .collapsible-icon {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not(.effects-disabled)) .collapsible-icon {
+    transition: transform 0.15s ease-out;
+  }
 }
 
 /* keeps the header element in one line in excerpts */

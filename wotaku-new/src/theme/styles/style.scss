@@ -358,14 +358,10 @@ main figure figcaption {
     --wotaku-layout-max-width: 100% !important;
     --wotaku-sidebar-width: 300px !important;
   }
-
-  .content-container {
-    max-width: 70% !important;
-  }
 }
 
 .custom-block {
-  --uno: 'rounded-xl border-2';
+  --uno: 'rounded-xl';
 }
 
 :root:not(.dark) .details.custom-block a {
@@ -497,23 +493,42 @@ main figure figcaption {
 }
 
 .wotaku-doc h3 {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .wotaku-doc h1 {
   font-size: 2.25rem;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .wotaku-doc h2 {
   font-size: 1.75rem;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 .wotaku-doc h3 {
   font-size: 1.4rem;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
 .wotaku-doc h4 {
   font-size: 1.2rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.wotaku-doc p {
+  line-height: 1.75;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.wotaku-doc .custom-block,
+.wotaku-doc .custom-block p {
+  line-height: 1.6;
 }
 
 .wotaku-doc h1 {
@@ -524,7 +539,7 @@ main figure figcaption {
 .wotaku-doc h2 {
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
-  border-top-color: #525252;
+  border-top-color: var(--wotaku-c-divider);
 }
 
 .wotaku-doc h4 {
@@ -558,7 +573,7 @@ table tbody th[rowspan] {
 .wotaku-doc table tr,
 .wotaku-doc table td,
 .wotaku-doc table th {
-  border-color: #3d3d3d;
+  border-color: var(--wotaku-c-divider);
 }
 
 /* width: max-content forces exact column sizing so favicon toggling doesn't shrink the right-side gap. */
@@ -577,11 +592,39 @@ table tbody th[rowspan] {
     max-width: 100%;
     overflow-x: auto;
   }
+}
 
-  /* Scroll container injected by wrapTablesInRoot in Layout.vue, isolated from sibling content. */
-  .table-scroll {
-    overflow-x: auto;
-  }
+/* Scroll container injected by wrapTablesInRoot in Layout.vue. */
+.wotaku-doc .table-scroll {
+  position: relative;
+  margin: 20px 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border-radius: 8px;
+}
+
+.wotaku-doc .table-scroll > table {
+  display: table;
+  margin: 0;
+  overflow: visible;
+}
+
+.wotaku-doc .table-scroll.is-scrollable::before {
+  content: '↔ Scroll to see all columns';
+  position: sticky;
+  inset-inline-start: 0;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 0 8px;
+  color: var(--wotaku-c-text-2);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.wotaku-doc .table-scroll:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: 2px;
 }
 
 .tip.custom-block table tr,
@@ -1133,39 +1176,43 @@ table tbody th[rowspan] {
 
     .WotakuDocOutlineItem.root > li {
       &:hover .toc-bookmark-btn,
+      &:focus-within .toc-bookmark-btn,
       & .toc-bookmark-btn.is-bookmarked {
         opacity: 1;
       }
 
       & > .outline-link {
-        position: relative;
-        padding-right: 20px;
-        @apply text-neutral-600/80 dark:text-neutral-300/80 transition-all
-          dark:hover:text-neutral-300 dark:focus:text-neutral-300;
+        padding-inline-end: 36px;
+        color: var(--wotaku-c-text-2);
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+        padding-block: 6px;
+        min-height: 32px;
 
         &:hover,
         &:focus,
         &.active {
           @apply font-semibold;
-          color: var(--wotaku-c-brand-1) !important;
-          transition-timing-function: $ease-out-expo;
-          transition-duration: 0.35s;
+          color: var(--wotaku-c-link) !important;
         }
       }
 
       & > ul {
         & > li {
           & > a {
-            @apply leading-7 opacity-60 dark:opacity-70 transition-all;
+            color: var(--wotaku-c-text-2);
             font-size: 0.825rem;
+            line-height: 1.5;
+            padding-block: 6px;
+            white-space: normal;
+            overflow-wrap: anywhere;
 
             &:hover,
             &:focus,
             &.active {
-              @apply opacity-100 font-semibold;
-              color: var(--wotaku-c-brand-1) !important;
-              transition-timing-function: $ease-out-expo;
-              transition-duration: 0.35s;
+              @apply font-semibold;
+              color: var(--wotaku-c-link) !important;
             }
           }
         }
@@ -1174,13 +1221,14 @@ table tbody th[rowspan] {
 
     .toc-bookmark-btn {
       position: absolute;
-      right: 2px;
-      top: 0;
+      inset-inline-end: 0;
+      inset-block-start: 0;
       height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 16px;
+      width: 32px;
+      border-radius: 8px;
       padding: 0;
       opacity: 0;
       border: none;
@@ -1860,45 +1908,51 @@ html.effects-disabled {
 .plugin-tabs {
   margin: 16px 0;
   background-color: var(--wotaku-plugin-tabs-tab-bg);
-  border: 2px solid #3d3d3d;
+  border: 1px solid var(--wotaku-plugin-tabs-tab-divider);
   border-radius: var(--radius-xl);
 }
 
 .plugin-tabs--tab-list {
-  position: relative;
-  padding: 0 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.plugin-tabs--tab-list::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background-color: var(--wotaku-plugin-tabs-tab-divider);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--wotaku-plugin-tabs-tab-divider);
 }
 
 .plugin-tabs--tab {
   position: relative;
-  padding: 0 12px;
-  border-bottom: 2px solid transparent;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
   color: var(--wotaku-plugin-tabs-tab-text-color);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
-  line-height: 48px;
-  white-space: nowrap;
-  transition: color 0.25s;
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: anywhere;
+  transition:
+    color 0.15s ease-out,
+    background-color 0.15s ease-out;
 }
 
 .plugin-tabs--tab[aria-selected='true'] {
   color: var(--wotaku-plugin-tabs-tab-active-text-color);
+  background: var(--wotaku-c-bg);
 }
 
-.plugin-tabs--tab:hover {
-  color: var(--wotaku-plugin-tabs-tab-hover-text-color);
+@media (hover: hover) {
+  .plugin-tabs--tab:hover {
+    color: var(--wotaku-plugin-tabs-tab-hover-text-color);
+    background: var(--wotaku-c-bg);
+  }
+}
+
+.plugin-tabs--tab:focus-visible,
+.plugin-tabs--content:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: -2px;
 }
 
 .plugin-tabs--tab::after {
@@ -1906,11 +1960,11 @@ html.effects-disabled {
   position: absolute;
   z-index: 1;
   right: 8px;
-  bottom: -2px;
+  bottom: 4px;
   left: 8px;
   height: 2px;
   background-color: transparent;
-  transition: background-color 0.25s;
+  transition: background-color 0.15s ease-out;
 }
 
 .plugin-tabs--tab[aria-selected='true']::after {

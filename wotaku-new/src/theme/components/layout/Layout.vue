@@ -1080,7 +1080,9 @@ function syncTocBookmarkStates() {
   const path = route.path
   document.querySelectorAll<HTMLElement>('.toc-bookmark-btn').forEach((btn) => {
     const anchor = btn.dataset.anchor ?? ''
-    btn.classList.toggle('is-bookmarked', isBookmarked(anchor, path))
+    const bookmarked = isBookmarked(anchor, path)
+    btn.classList.toggle('is-bookmarked', bookmarked)
+    btn.setAttribute('aria-pressed', String(bookmarked))
   })
 }
 
@@ -1103,16 +1105,18 @@ function addBookmarkBtnToLi(li: HTMLElement, path: string) {
   btn.dataset.anchor = anchor
   btn.innerHTML = BOOKMARK_SVG
 
-  if (isBookmarked(anchor, path)) btn.classList.add('is-bookmarked')
+  const bookmarked = isBookmarked(anchor, path)
+  btn.classList.toggle('is-bookmarked', bookmarked)
+  btn.setAttribute('aria-pressed', String(bookmarked))
 
   btn.addEventListener('click', (e) => {
     e.preventDefault()
     e.stopPropagation()
     bookmarkToggle({ anchor, title, path })
-    btn.classList.toggle('is-bookmarked', isBookmarked(anchor, path))
+    syncTocBookmarkStates()
   })
 
-  link.appendChild(btn)
+  link.after(btn)
 }
 
 let tocMutationObserver: MutationObserver | null = null
@@ -1461,6 +1465,8 @@ function resetTableMoreInRoot(root: ParentNode) {
 }
 
 // Wrap bare tables in their own scroll container so they scroll independently of sibling content.
+let tableResizeObserver: ResizeObserver | null = null
+
 function wrapTablesInRoot(root: ParentNode) {
   root.querySelectorAll<HTMLTableElement>('table:not(.scrape-table)').forEach((table) => {
     if (table.parentElement?.classList.contains('table-scroll')) return
@@ -1469,6 +1475,8 @@ function wrapTablesInRoot(root: ParentNode) {
     wrapper.className = 'table-scroll'
     table.replaceWith(wrapper)
     wrapper.appendChild(table)
+    tableResizeObserver?.observe(wrapper)
+    tableResizeObserver?.observe(table)
   })
 }
 
@@ -1557,6 +1565,30 @@ function initCopyButtonsInRoot(root: ParentNode) {
 let copyButtonObserver: MutationObserver | null = null
 
 function setupManualCopyButtons() {
+  tableResizeObserver?.disconnect()
+  tableResizeObserver = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const wrapper = target.classList.contains('table-scroll')
+        ? target
+        : target.parentElement!
+      const table = wrapper.querySelector('table')!
+      const scrollable = table.scrollWidth > wrapper.clientWidth + 1
+      wrapper.classList.toggle('is-scrollable', scrollable)
+
+      if (scrollable) {
+        wrapper.setAttribute('tabindex', '0')
+        wrapper.setAttribute('role', 'region')
+        wrapper.setAttribute('aria-label', 'Scrollable table')
+      } else {
+        wrapper.removeAttribute('tabindex')
+        wrapper.removeAttribute('role')
+        wrapper.removeAttribute('aria-label')
+      }
+    }
+  })
+  document.querySelectorAll('.table-scroll, .table-scroll > table').forEach((el) => {
+    tableResizeObserver!.observe(el)
+  })
   wrapTablesInRoot(document)
   resetTableMoreInRoot(document)
   initCopyButtonsInRoot(document)
@@ -1564,6 +1596,14 @@ function setupManualCopyButtons() {
   copyButtonObserver?.disconnect()
   copyButtonObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
+      for (const node of mutation.removedNodes) {
+        if (!(node instanceof HTMLElement) || node.isConnected) continue
+
+        tableResizeObserver?.unobserve(node)
+        node.querySelectorAll('.table-scroll, table').forEach((el) => {
+          tableResizeObserver?.unobserve(el)
+        })
+      }
       for (const node of mutation.addedNodes) {
         if (!(node instanceof HTMLElement)) continue
 
@@ -1779,7 +1819,8 @@ onMounted(() => {
     if (!hash) return
 
     e.preventDefault()
-    e.stopImmediatePropagation()
+    // Outline handlers still need to focus the heading and close their dropdown.
+    if (!link.classList.contains('outline-link')) e.stopImmediatePropagation()
     window.history.pushState(null, '', `${window.location.pathname}#${hash}`)
     rewriteAnchorLinks()
     void tryOpenAnchoredContent()
@@ -1801,7 +1842,7 @@ onMounted(() => {
   })
 
   useEventListener(document, 'keydown', (e: KeyboardEvent) => {
-    if (!e.isTrusted || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) {
+    if (!e.isTrusted || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
       return
     }
 
@@ -1904,6 +1945,7 @@ onMounted(() => {
 onUnmounted(() => {
   outlineFollowObserver?.disconnect()
   copyButtonObserver?.disconnect()
+  tableResizeObserver?.disconnect()
   tocMutationObserver?.disconnect()
   faviconObserver?.disconnect()
   cancelAnimationFrame(outlineFollowRaf)

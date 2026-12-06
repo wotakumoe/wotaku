@@ -14,9 +14,10 @@ defineProps<{
   root?: boolean
 }>()
 
-function onClick({ target: el }: Event) {
+function onClick({ currentTarget: el }: Event) {
   const id = (el as HTMLAnchorElement).href!.split('#')[1]
   const heading = document.getElementById(decodeURIComponent(id))
+  heading?.setAttribute('tabindex', '-1')
   heading?.focus({ preventScroll: true })
 }
 </script>
@@ -38,6 +39,31 @@ function onClick({ target: el }: Event) {
 .root {
   position: relative;
   z-index: 1;
+}
+
+.root > li {
+  position: relative;
+}
+
+.root > li > .outline-link {
+  padding-inline-end: 44px;
+}
+
+:deep(.toc-bookmark-btn) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  color: var(--wotaku-c-text-2);
+}
+
+:deep(.toc-bookmark-btn[aria-pressed='true']) {
+  color: var(--wotaku-c-link);
+}
+
+:deep(.toc-bookmark-btn:focus-visible),
+.outline-link:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: -2px;
 }
 
 .nested {
