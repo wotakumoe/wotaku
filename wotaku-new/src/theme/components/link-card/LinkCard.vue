@@ -69,12 +69,9 @@ const isImageIcon = computed(() => {
 </template>
 
 <style scoped>
-.wotaku-card,
-.wotaku-card:hover,
-.wotaku-card:focus,
-.wotaku-card:visited {
+.wotaku-card {
   display: block;
-  border: 2px solid #3d3d3d;
+  border: 1px solid var(--wotaku-c-divider);
   border-radius: var(--radius-xl);
   height: 100%;
   background-color: var(--wotaku-c-bg-soft);
@@ -85,8 +82,15 @@ const isImageIcon = computed(() => {
   color: inherit !important;
 }
 
-.wotaku-card:hover {
-  border-color: var(--wotaku-c-brand-1, #1473e6);
+.wotaku-card:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .wotaku-card:hover {
+    border-color: var(--wotaku-c-brand-1);
+  }
 }
 
 .wotaku-card-container {
@@ -128,7 +132,7 @@ const isImageIcon = computed(() => {
 .wotaku-card-title {
   margin: 0 0 8px;
   padding: 0;
-  line-height: 24px;
+  line-height: 1.5;
   font-size: 16px;
   font-weight: 600;
   color: var(--wotaku-c-text-1);
@@ -138,9 +142,9 @@ const isImageIcon = computed(() => {
 
 .wotaku-card-details {
   margin: 0;
-  line-height: 24px;
+  line-height: 1.6;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--wotaku-c-text-2);
 }
 
