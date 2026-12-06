@@ -10,11 +10,11 @@ og:
 
 - [BlackToon](https://b17.blacktoon.black/) ==m:https://korsite.net==
 - [Fox Comics](https://fxfx332.com/) ==m:https://xn--ph1bph0az41x.com==
-- [FreeToon](https://foc149.asia/) [:tg:](https://t.me/s/foclink)
+- [FreeToon](https://foc150.asia/) [:tg:](https://t.me/s/foclink)
 - [Funbe](https://013.funbe.org/) [:tg:](https://t.me/s/funbe_up)
 - [GoodToon](https://www.goodtoon014.com/?pg=1&mcat=all) [:tg:](https://t.me/s/goodtoon_url)
 - [MoneyToon](https://mtoon180.asia/)
-- [NameeToon](https://namee138.asia/) [:tg:](https://t.me/s/nameetoonlink)
+- [NameeToon](https://namee139.asia/) [:tg:](https://t.me/s/nameetoonlink)
 - [NewToki](https://n17.newtoki.top/) ==m:https://korsite.net==
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
 - [TOONKOR](https://013.toonkor.net/) [:tg:](https://t.me/s/toonkor_net)
