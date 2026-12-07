@@ -18,10 +18,10 @@ og:
 - [NewToki](https://n17.newtoki.top/) ==m:https://korsite.net==
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
 - [TOONKOR](https://013.toonkor.net/) [:tg:](https://t.me/s/toonkor_net)
-- [Wolf](https://wfwf553.com/) ==m:https://xn--ph1bph0az41x.com==
+- [Wolf](https://wfwf554.com/) ==m:https://xn--ph1bph0az41x.com==
 - [Wolf 2](https://wftoon240.com/) ==m:https://xn--ph1bph0az41x.com==
 - [WToon](https://wtwt335.com/) ==m:https://xn--ph1bph0az41x.com==
-- [YaToon](https://yatoon282.asia/)
+- [YaToon](https://yatoon283.asia/)
 
 ## Anime
 
