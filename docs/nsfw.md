@@ -78,7 +78,6 @@ og:
 | [ManhwaH](https://manhwah.com/) | :no: | :yes: |
 | [ManhwaRead](https://manhwaread.com/) | :yes: | :no: |
 | [Omega Scans](https://omegascans.org/) :sub: ||Scan|| | :no: | :no: |
-| [RawDEX](https://rawdex.net/) :lkr: | :no: | :yes: |
 | [The Blank](https://theblank.net/) :sub: ||Scan|| | :no: | :no: |
 | [Toonily](https://toonily.com/) | :yes: | :no: |
 | [ToonTop](https://toontop.io/home) | :no: | :yes: |
@@ -184,7 +183,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 - [DLsite](https://www.dlsite.com/index.html)
 - :prev: [DLwatcher](https://dlwatcher.com/)
 - [FAKKU](https://www.fakku.net/games)
-- [JAST](https://jaststore.com/)
+- [JAST](https://jaststore.com/en)
 - [Johren](https://www.johren.games/)
 - [MangaGamer](https://www.mangagamer.com/)
 
