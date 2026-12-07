@@ -66,7 +66,6 @@ outline: 2
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [nekoBT](https://nekobt.to/) |
 | ^^ | [TsukiHime](https://tsukihime.org/) :ddl::usnt::cc: |
-| ^^ | [AniRena](https://www.anirena.com/) |
 | ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | **Reuploads** :ddl: | [Tokyo Insider](https://www.tokyoinsider.com/) [:alt:](https://www.tokyoinsider.net/) |
 | ^^ | [ChauThanh](https://chauthanh.info/) :acc: |
