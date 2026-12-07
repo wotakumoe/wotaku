@@ -18,7 +18,6 @@ og:
 | ^^          | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | **Anime**   | [nekoBT](https://nekobt.to/) |
 | ^^          | [TsukiHime](https://tsukihime.org/) :ddl::usnt: |
-| ^^          | [AniRena](https://www.anirena.com/) |
 | **NSFW**    | [Sukebei](https://sukebei.nyaa.si/) |
 
 == Private Trackers
