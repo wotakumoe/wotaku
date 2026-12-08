@@ -41,7 +41,9 @@ og:
 
 == Suwayomi
 - url: https://github.com/Suwayomi/tachiyomi-extension
-- raw: https://raw.githubusercontent.com/Suwayomi/tachiyomi-extension/repo/index.pb
+- raw: https://raw.githubusercontent.com/Suwayomi/tachiyomi-extension/repo/index.min.json
+- data:
+https://raw.githubusercontent.com/Suwayomi/tachiyomi-extension/repo/index.pb
 
 :::
 
