@@ -1,2 +1,2 @@
-Compresses the images to shitty AVIF.
-Doesn't add scanlations if an official release exists.
+- Compresses images to shitty AVIF.
+- Won't add scanlations if an official release exists.
