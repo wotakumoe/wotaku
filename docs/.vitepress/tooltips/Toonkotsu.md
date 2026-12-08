@@ -1,3 +1,3 @@
 - Uses badly compressed AVIF images.
 - Doesn't host scanlations if an official release exists.
-- Going steadily downhill, just like Comix.
+- Steadily going downhill, just like Comix.
