@@ -1,37 +1,20 @@
 {
   "compilerOptions": {
-    "verbatimModuleSyntax": true,
-    "baseUrl": ".",
-    "module": "esnext",
-    "target": "esnext",
-    "lib": [
-      "DOM",
-      "ESNext"
-    ],
-    "strict": true,
-    "jsx": "preserve",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
+    "module": "ESNext",
+    "target": "ESNext",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
     "resolveJsonModule": true,
-    "strictNullChecks": true,
-    "forceConsistentCasingInFileNames": true,
-    "types": [
-      "vitepress/client"
-    ]
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
-  "include": [
-    "docs/.vitepress/**/*.ts",
-    "docs/.vitepress/**/*.mts",
-    "docs/.vitepress/**/*.vue",
-    "docs/**/*.md"
-  ],
-  "exclude": [
-    "node_modules"
-  ],
-  "vueCompilerOptions": {
-    "vitePressExtensions": [
-      ".md"
-    ]
-  }
+  "include": ["*.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tools/**/*.ts"]
 }

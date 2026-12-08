@@ -1,7 +1,7 @@
 node_modules
-**/.vitepress/dist
-**/.vitepress/cache
-**/.vitepress/.temp
+docs/.vitepress/dist
+benchmark-results/
+.wrangler/
 dev-dist
 *.log*
 .nitro

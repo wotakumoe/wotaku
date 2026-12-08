@@ -1,0 +1,652 @@
+import { execFile } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { promisify } from 'node:util'
+import { type Browser, chromium } from 'playwright'
+import { preview, type PreviewServer } from 'vite'
+import { afterAll, beforeAll, expect, test } from 'vitest'
+
+const root = resolve(import.meta.dirname, '..')
+let browser: Browser
+let server: PreviewServer
+let origin: string
+let outDir: string
+
+beforeAll(async () => {
+  const scratch = resolve(root, 'node_modules/.tests')
+  mkdirSync(scratch, { recursive: true })
+  outDir = mkdtempSync(resolve(scratch, 'startup-'))
+  await promisify(execFile)(process.execPath, ['src/build/vite/build.ts'], {
+    cwd: root,
+    env: { ...process.env, CI: '1', WOTAKU_OUT_DIR: outDir },
+    maxBuffer: 16 * 1024 * 1024
+  })
+  server = await preview({
+    root,
+    configFile: resolve(root, 'vite.config.ts'),
+    build: { outDir },
+    environments: { client: { build: { outDir } } },
+    preview: { host: '127.0.0.1', port: 0 }
+  })
+  const address = server.httpServer.address()
+
+  if (!address || typeof address === 'string') throw new Error('No preview port')
+
+  origin = `http://127.0.0.1:${address.port}`
+  browser = await chromium.launch()
+})
+
+afterAll(async () => {
+  await browser?.close()
+
+  if (server) {
+    await new Promise<void>((resolve, reject) => {
+      server.httpServer.close((error) => (error ? reject(error) : resolve()))
+    })
+  }
+  if (outDir) rmSync(outDir, { recursive: true, force: true })
+})
+
+test('production first paint respects mobile navigation preferences and hydrates working controls', async () => {
+  for (const [width, style, colorScheme, announcements] of [
+    [393, 'island', 'light', 'on'],
+    [393, 'island', 'dark', 'off'],
+    [320, 'island', 'light', 'on'],
+    [393, 'classic', 'light', 'on'],
+    [1280, 'island', 'light', 'on']
+  ] as const) {
+    const context = await browser.newContext({
+      viewport: { width, height: 852 },
+      hasTouch: width < 768,
+      isMobile: width < 768,
+      colorScheme,
+      reducedMotion: 'reduce'
+    })
+    await context.addInitScript(
+      ({ style, announcements }) => {
+        localStorage.setItem('preference-mobile-navigation', style)
+        localStorage.setItem('preference-announcements', announcements)
+        localStorage.setItem('preference-effects', 'on')
+      },
+      { style, announcements }
+    )
+    let release!: () => void
+    const hydration = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    try {
+      await context.route('https://**', (route) => route.abort())
+      await context.route('**/*', async (route) => {
+        if (route.request().resourceType() === 'script') await hydration
+
+        await route.continue()
+      })
+      const page = await context.newPage()
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(origin + '/software', { waitUntil: 'commit' })
+      const controls = page.getByRole('group', {
+        name: 'Mobile site controls',
+        includeHidden: true
+      })
+      await controls.waitFor({ state: 'attached' })
+      await page.evaluate(() => document.fonts.ready)
+      const island = width < 768 && style === 'island'
+      expect(await controls.isVisible()).toBe(island)
+      expect(await page.locator('.WotakuNav').isVisible()).toBe(!island)
+      expect(await page.evaluate(() => innerWidth)).toBe(width)
+
+      if (island) {
+        expect(
+          await page.getByRole('button', { name: 'Search', exact: true }).isVisible()
+        ).toBe(true)
+        expect(
+          await page
+            .getByRole('button', { name: 'Announcements', exact: true })
+            .isVisible()
+        ).toBe(announcements === 'on')
+      }
+
+      release()
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      expect(await controls.isVisible()).toBe(island)
+      expect(await page.locator('.WotakuNav').isVisible()).toBe(!island)
+      expect(
+        await page.evaluate(() =>
+          document.documentElement.classList.contains('effects-disabled')
+        )
+      ).toBe(true)
+
+      if (island) {
+        const bookmarks = controls.getByRole('button', { name: 'Bookmarks', exact: true })
+        await bookmarks.tap()
+        const bookmarkPanel = page.getByRole('dialog', { name: 'Bookmarks', exact: true })
+        await bookmarkPanel.waitFor()
+        expect(
+          await bookmarkPanel.evaluate((el) => el.contains(document.activeElement))
+        ).toBe(true)
+        await bookmarks.evaluate((el) => el.focus())
+        expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(
+          false
+        )
+        await bookmarkPanel.getByRole('button', { name: 'Close bookmarks' }).tap()
+        expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(true)
+        await controls.getByRole('button', { name: 'Navigation', exact: true }).tap()
+        await page.getByRole('dialog', { name: 'Site menu', exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Close menu', exact: true }).tap()
+        await controls.getByRole('button', { name: 'Search', exact: true }).tap()
+        await page.getByRole('searchbox').waitFor()
+        expect(
+          await page.locator('.shell').evaluate((el) => getComputedStyle(el).transform)
+        ).toBe('none')
+      }
+
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('effects-disabled')
+      )
+      expect(await page.evaluate(() => localStorage.getItem('preference-effects'))).toBe(
+        'on'
+      )
+
+      expect(errors).toEqual([])
+    } finally {
+      release()
+      await context.close()
+    }
+  }
+})
+
+test('OpenSearch URLs open local search and follow browser history', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    await context.addInitScript(() => {
+      sessionStorage.setItem('wotaku:local-search-filter', 'saved query')
+    })
+    const page = await context.newPage()
+    const initialUrl = `${origin}/?q=%4BOReader`
+    await page.goto(initialUrl)
+
+    const discovery = page.locator(
+      'head link[rel="search"][type="application/opensearchdescription+xml"]'
+    )
+    const href = await discovery.getAttribute('href')
+    expect(href).toBe('/opensearch.xml')
+    const descriptor = await page.request.get(`${origin}${href}`)
+    expect(descriptor.ok()).toBe(true)
+    expect(await descriptor.text()).toContain(
+      'template="https://wotaku.wiki/?q={searchTerms}"'
+    )
+
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    expect(await search.inputValue()).toBe('KOReader')
+    await page.locator('#localsearch-item-1').waitFor()
+
+    await search.fill('typed query')
+    expect(page.url()).toBe(initialUrl)
+
+    const nextPath = '/?q=anime+%26+manga&source=browser'
+    await page.evaluate((href) => {
+      const link = document.createElement('a')
+      link.href = href
+      document.body.append(link)
+      link.click()
+      link.remove()
+    }, nextPath)
+    await expect.poll(() => search.inputValue()).toBe('anime & manga')
+    expect(page.url()).toBe(origin + nextPath)
+
+    await page.goBack()
+    await expect.poll(() => search.inputValue()).toBe('KOReader')
+    await page.goForward()
+    await expect.poll(() => search.inputValue()).toBe('anime & manga')
+
+    await page.goto(`${origin}/?q=+&source=browser`)
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    expect(await search.isVisible()).toBe(false)
+    const trigger = page.getByRole('button', { name: 'Search', exact: true })
+    await trigger.click()
+    await search.waitFor()
+    expect(await search.inputValue()).toBe('saved query')
+    const dialog = page.getByRole('dialog', { name: 'Search', exact: true })
+    const settings = dialog.getByRole('button', { name: 'Search settings' })
+    await settings.click()
+    expect(await settings.getAttribute('aria-expanded')).toBe('true')
+    await page.keyboard.press('Escape')
+    expect(await settings.getAttribute('aria-expanded')).toBe('false')
+    for (let step = 0; step < 10; step++) {
+      await page.keyboard.press('Tab')
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(
+        true
+      )
+    }
+    await page.keyboard.press('Escape')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    const siteSettings = page.getByRole('button', { name: 'Settings', exact: true })
+    await siteSettings.click()
+    await page.getByRole('button', { name: 'About Effects', exact: true }).click()
+    await page.keyboard.press('Escape')
+    expect(await siteSettings.getAttribute('aria-expanded')).toBe('true')
+    await page.keyboard.press('Escape')
+    expect(await siteSettings.getAttribute('aria-expanded')).toBe('false')
+    expect(await siteSettings.evaluate((el) => el === document.activeElement)).toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('documentation tabs, disclosures, wide tables and outline bookmarks work with a keyboard', async () => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 852 },
+      hasTouch: width < 768,
+      isMobile: width < 768,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.route('https://**', (route) => route.abort())
+      await context.addInitScript((tabbed) => {
+        localStorage.setItem('preference-mobile-menu-tabs', String(tabbed))
+      }, width === 320)
+      const page = await context.newPage()
+      await page.goto(origin + '/guides/tech/adblock')
+      const extension = page.getByRole('tab', { name: 'Extension', exact: true })
+      const selfHosted = page.getByRole('tab', { name: 'Self-Hosted DNS', exact: true })
+      await extension.focus()
+      await page.keyboard.press('End')
+      await expect.poll(() => selfHosted.getAttribute('aria-selected')).toBe('true')
+      await expect
+        .poll(() => new URL(page.url()).searchParams.get('t'))
+        .toBe('self-hosted-dns')
+      expect(await selfHosted.evaluate((el) => el === document.activeElement)).toBe(true)
+      expect(
+        await page.getByRole('link', { name: 'Pi-hole', exact: true }).isVisible()
+      ).toBe(true)
+      await page.keyboard.press('Home')
+      await expect.poll(() => extension.getAttribute('aria-selected')).toBe('true')
+      await expect.poll(() => new URL(page.url()).searchParams.get('t')).toBe('extension')
+      await page.keyboard.press('ArrowLeft')
+      await expect.poll(() => selfHosted.getAttribute('aria-selected')).toBe('true')
+      await expect
+        .poll(() => new URL(page.url()).searchParams.get('t'))
+        .toBe('self-hosted-dns')
+      await page.reload()
+      await expect.poll(() => selfHosted.getAttribute('aria-selected')).toBe('true')
+
+      await page.getByRole('tab', { name: 'Cloud DNS', exact: true }).click()
+      const details = page.locator('details').filter({ hasText: 'Extra DNS info' })
+      const dns = details.getByRole('link', { name: 'DNS.SB', exact: true })
+      expect(await dns.isVisible()).toBe(false)
+      await details.locator('summary').focus()
+      await page.keyboard.press('Enter')
+      expect(await dns.isVisible()).toBe(true)
+      await page.keyboard.press('Space')
+      expect(await dns.isVisible()).toBe(false)
+
+      if (width < 768) {
+        const table = page.getByRole('region', { name: 'Scrollable table' }).first()
+        await table.focus()
+        const before = await table.evaluate((el) => el.scrollLeft)
+        await page.keyboard.press('ArrowRight')
+        await expect
+          .poll(() => table.evaluate((el) => el.scrollLeft))
+          .toBeGreaterThan(before)
+        await page.getByRole('button', { name: 'Navigation', exact: true }).click()
+        if (width === 320) {
+          await page.getByRole('tab', { name: 'On this page', exact: true }).click()
+        }
+      } else if (width < 1280) {
+        await page.getByRole('button', { name: 'On this page', exact: true }).click()
+      }
+
+      const outline =
+        width < 768
+          ? page.getByRole('dialog', { name: 'Site menu', exact: true })
+          : page.getByRole('navigation', { name: 'On this page', exact: true })
+      const bookmark = outline.getByRole('button', {
+        name: 'Bookmark "Browser"',
+        exact: true
+      })
+      await bookmark.focus()
+      expect(await bookmark.evaluate((el) => el.closest('a'))).toBeNull()
+      const url = page.url()
+      await page.keyboard.press('Space')
+      expect(await bookmark.getAttribute('aria-pressed')).toBe('true')
+      expect(page.url()).toBe(url)
+      await page.keyboard.press('Space')
+      expect(await bookmark.getAttribute('aria-pressed')).toBe('false')
+      if (width >= 768 && width < 1280) {
+        const trigger = page.getByRole('button', { name: 'On this page', exact: true })
+        await page.keyboard.press('Escape')
+        expect(await trigger.evaluate((el) => el === document.activeElement)).toBe(true)
+        await trigger.click()
+        await outline.getByRole('link', { name: 'VPN', exact: true }).click()
+        await page.waitForURL('**#vpn')
+        await expect
+          .poll(() =>
+            page.locator('#vpn').evaluate((el) => el === document.activeElement)
+          )
+          .toBe(true)
+        expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (width === 320) {
+        await page.goto(origin + '/websites')
+        await page.getByRole('link', { name: 'ani.pm', exact: true }).waitFor()
+        await page.getByRole('region', { name: 'Scrollable table' }).first().waitFor()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+          width
+        )
+      }
+    } finally {
+      await context.close()
+    }
+  }
+})
+
+test('homepage customization contains focus and persists button-based card ordering', async () => {
+  for (const width of [320, 1280]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 852 },
+      hasTouch: width < 768,
+      isMobile: width < 768,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin)
+      const customize = page.getByRole('button', { name: 'Customize cards' })
+      await customize.click()
+      const dialog = page.getByRole('dialog', { name: 'Customize cards' })
+      await dialog.waitFor()
+      for (let step = 0; step < 12; step++) {
+        await page.keyboard.press('Tab')
+        expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(
+          true
+        )
+      }
+      await page.getByRole('button', { name: 'Move Websites down', exact: true }).click()
+      await page.keyboard.press('Escape')
+      expect(await customize.evaluate((el) => el === document.activeElement)).toBe(true)
+      const titles = page.locator('.home-features .card h2')
+      expect((await titles.allTextContents()).slice(0, 3)).toEqual([
+        'Software',
+        'Websites',
+        'Misc-sites'
+      ])
+      await page.reload()
+      await page.locator('.home-features.is-mounted').waitFor()
+      expect((await titles.allTextContents()).slice(0, 3)).toEqual([
+        'Software',
+        'Websites',
+        'Misc-sites'
+      ])
+      await customize.click()
+      const findCards = page.getByRole('searchbox', { name: 'Find cards' })
+      await findCards.fill('  kOrEaN  ')
+      expect(await dialog.locator('.row-name').allTextContents()).toEqual(['Korean'])
+      await page.getByRole('button', { name: 'Add Korean to homepage' }).click()
+      await findCards.fill('no-such-card')
+      expect(await dialog.getByText('No cards match “no-such-card”.').isVisible()).toBe(
+        true
+      )
+      await dialog.getByRole('button', { name: 'Clear search', exact: true }).click()
+      expect(await findCards.inputValue()).toBe('')
+      await page.keyboard.press('Escape')
+      await page.reload()
+      await page.locator('.home-features.is-mounted').waitFor()
+      expect((await titles.allTextContents()).at(-1)).toBe('Korean')
+    } finally {
+      await context.close()
+    }
+  }
+})
+
+test('PWA updates reload all tabs without stale pages, and offline recovery keeps the route', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const workerPath = resolve(outDir, 'sw.js')
+  const documentPath = resolve(outDir, 'software.html')
+  const worker = readFileSync(workerPath, 'utf8')
+  const renderedDocument = readFileSync(documentPath, 'utf8')
+  expect(worker).not.toContain('__WOTAKU_BUILD__')
+  const pages = await Promise.all([context.newPage(), context.newPage()])
+  const errors: string[] = []
+  const navigations = [0, 0]
+
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('preference-effects', 'off')
+    })
+    for (const [index, page] of pages.entries()) {
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (/hydration.*mismatch/i.test(message.text())) errors.push(message.text())
+      })
+      page.on('domcontentloaded', () => {
+        navigations[index]++
+      })
+      await page.goto(`${origin}/software?source=pwa#software`)
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+    }
+    expect(navigations).toEqual([1, 1])
+
+    const manifestHref = await pages[0]
+      .locator('head link[rel="manifest"]')
+      .getAttribute('href')
+    const manifest = await (await pages[0].request.get(origin + manifestHref)).json()
+    expect(manifest).toMatchObject({
+      id: '/',
+      scope: '/',
+      start_url: '/',
+      display: 'standalone'
+    })
+    for (const icon of manifest.icons) {
+      const response = await pages[0].request.get(origin + icon.src)
+      expect(response.ok()).toBe(true)
+      expect(response.headers()['content-type']).toContain('image/png')
+    }
+
+    // Simulate two consecutive content-only deployments. The HTML marker is
+    // deliberately absent from application JS: only a full reload can see it.
+    for (const release of [1, 2]) {
+      writeFileSync(
+        documentPath,
+        renderedDocument.replace(
+          '</head>',
+          `<meta name="test-release" content="${release}"></head>`
+        )
+      )
+      writeFileSync(
+        workerPath,
+        worker.replace('wotaku-offline-', `wotaku-offline-${release}-`)
+      )
+      await pages[0].bringToFront()
+      await pages[0].evaluate(() => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      for (const page of pages) {
+        await page.waitForFunction(
+          (release) =>
+            document
+              .querySelector('meta[name="test-release"]')
+              ?.getAttribute('content') === String(release),
+          release
+        )
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('mobile-navigation-pending')
+        )
+        expect(page.url()).toBe(`${origin}/software?source=pwa#software`)
+        expect(await page.title()).toBe('Software • Wotaku.wiki by Duck')
+        expect(await page.locator('main').innerText()).toContain('Anime')
+        expect(
+          await page.evaluate(() => localStorage.getItem('preference-effects'))
+        ).toBe('off')
+      }
+      expect(navigations).toEqual([release + 1, release + 1])
+    }
+
+    const cached = await pages[0].evaluate(async () => {
+      const names = (await caches.keys()).filter((name) =>
+        name.startsWith('wotaku-offline-')
+      )
+      const cache = await caches.open(names[0])
+      return {
+        count: names.length,
+        paths: (await cache.keys()).map((request) => new URL(request.url).pathname)
+      }
+    })
+    expect(cached).toEqual({ count: 1, paths: ['/offline.html'] })
+
+    await context.setOffline(true)
+    const offline = await pages[0].reload()
+    expect(offline?.status()).toBe(503)
+    expect(await pages[0].locator('h1').innerText()).toBe("You're offline")
+    expect(pages[0].url()).toBe(`${origin}/software?source=pwa#software`)
+    await context.setOffline(false)
+    await pages[0].getByRole('button', { name: 'Try again' }).click()
+    await expect.poll(() => pages[0].title()).toBe('Software • Wotaku.wiki by Duck')
+    await pages[0].getByRole('button', { name: 'Search', exact: true }).click()
+    await pages[0].getByRole('searchbox').waitFor()
+    const missing = await pages[1].goto(origin + '/missing-pwa-page')
+    expect(missing?.status()).toBe(404)
+    expect(await pages[1].title()).not.toBe("You're offline • Wotaku")
+    expect(errors).toEqual([])
+  } finally {
+    writeFileSync(workerPath, worker)
+    writeFileSync(documentPath, renderedDocument)
+    await context.close()
+  }
+})
+
+test('ordinary website works when service workers are unavailable', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  try {
+    const page = await context.newPage()
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(origin + '/software')
+    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await page.getByRole('searchbox').waitFor()
+    expect(await page.title()).toBe('Software • Wotaku.wiki by Duck')
+    expect(await page.locator('main').innerText()).toContain('Anime')
+    expect(errors).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
+test('extension directory stays wide and missing pages autoplay the original artwork', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 2048, height: 1062 },
+    serviceWorkers: 'block'
+  })
+  try {
+    const page = await context.newPage()
+    await context.route('https://**', (route) => route.abort())
+    await page.goto(origin + '/ext/')
+    const directory = page.locator('.wotaku-doc')
+    expect(
+      await directory.evaluate((el) => el.getBoundingClientRect().width)
+    ).toBeGreaterThan(800)
+    const card = directory.getByRole('link', { name: 'Mihon', exact: true })
+    expect(await card.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('2px')
+    await card.click()
+    await page.waitForURL('**/ext/mihon')
+    const missing = await page.goto(origin + '/missing-artwork-probe')
+    expect(missing?.status()).toBe(404)
+    const art = page.locator('.not-found-art')
+    expect(await art.getAttribute('src')).toBe('/asset/404.gif')
+    await expect
+      .poll(() => art.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0)
+    const ina = page.getByRole('heading').getByRole('img', { name: 'Inahuh' })
+    expect(await ina.getAttribute('src')).toBe('/asset/inahuh.png')
+    expect(await page.getByRole('button', { name: /animation/i }).count()).toBe(0)
+    await page.getByRole('button', { name: 'Search Wotaku' }).click()
+    await page.getByRole('searchbox').waitFor()
+  } finally {
+    await context.close()
+  }
+})
+
+test('reading-order pager navigates and disables missing destinations without overflowing', async () => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 852 } })
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/software')
+    const pager = page.getByRole('navigation', { name: 'Pager', exact: true })
+    const previous = pager.getByRole('link', { name: 'Previous Websites' })
+    const next = pager.getByRole('link', { name: 'Misc-sites Next' })
+    expect(await previous.getAttribute('href')).toBe('/websites')
+    expect(await previous.getAttribute('rel')).toBe('prev')
+    expect(await next.getAttribute('href')).toBe('/misc')
+    expect(await next.getAttribute('rel')).toBe('next')
+    await previous.focus()
+    await previous.press('Tab')
+    expect(await next.evaluate((element) => document.activeElement === element)).toBe(
+      true
+    )
+    await next.press('Enter')
+    await page.waitForURL(origin + '/misc')
+    await page.goto(origin + '/websites')
+    expect(await pager.locator('[aria-disabled="true"]').innerText()).toBe('Previous')
+    expect(await pager.locator('a[rel="prev"]').count()).toBe(0)
+    await pager.scrollIntoViewIfNeeded()
+    expect(
+      await pager.evaluate((element) => element.scrollWidth <= element.clientWidth)
+    ).toBe(true)
+    // Credits explicitly disables its previous link and has no next destination.
+    await page.goto(origin + '/credits')
+    expect(await pager.count()).toBe(0)
+  } finally {
+    await context.close()
+  }
+})
+
+test('table icon links and information tooltips work in both themes', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const context = await browser.newContext({ colorScheme, serviceWorkers: 'block' })
+    try {
+      const page = await context.newPage()
+      await context.route('https://**', (route) => route.abort())
+      await page.goto(origin + '/websites')
+      const ani = page.locator('td').filter({
+        has: page.getByRole('link', { name: 'ani.pm', exact: true })
+      })
+      expect(await ani.locator('a[href="https://ani.nz/"]').count()).toBe(1)
+      const elscione = page.locator('td').filter({
+        has: page.getByRole('link', { name: "Elscione's Library", exact: true })
+      })
+      expect(
+        await elscione.getByRole('img', { name: 'Direct / HTTP(S) Download' }).count()
+      ).toBe(1)
+      expect(await elscione.locator('a[href="https://server.elsci.one/"]').count()).toBe(
+        1
+      )
+      for (const title of ['anipm', 'Kagane']) {
+        const trigger = page.getByRole('button', {
+          name: `More information about ${title}`
+        })
+        await trigger.focus()
+        await trigger.press('Enter')
+        await page.getByRole('heading', { name: title, exact: true }).waitFor()
+        await trigger.press('Escape')
+        await expect.poll(() => trigger.getAttribute('aria-expanded')).toBe('false')
+      }
+    } finally {
+      await context.close()
+    }
+  }
+})

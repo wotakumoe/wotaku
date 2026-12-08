@@ -1,0 +1,2454 @@
+/**
+ * All Rights Reserved
+ *
+ * Copyright (c) 2026 taskylizard
+ *
+ * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
+ */
+
+:root {
+  --wotaku-c-bg: #fefbff;
+  --wotaku-c-bg-alt: #f2f0f4;
+  --wotaku-c-bg-elv: #f2f0f4;
+  --wotaku-c-bg-soft: #f2f0f4;
+  --wotaku-c-border: #c2c2c4;
+  --wotaku-c-divider: #c4c6d0;
+  --wotaku-c-gutter: #e2e2e3;
+  --wotaku-c-text-1: #1b1b1f;
+  --wotaku-c-text-2: #2f3033;
+  --wotaku-c-text-3: #46464a;
+  /* Divider under the mobile full-screen header bars. */
+  --wk-fs-header-divider: rgba(163, 163, 163, 0.25);
+  /* Flat menu/option surfaces (settings menu, search help cards). */
+  --wk-c-menu-bg: #e8e6ec;
+  /* Solid nav-pill segment background when effects (blur) are off. */
+  --wk-c-nav-solid-bg: var(--wotaku-c-bg);
+}
+
+.dark {
+  --wotaku-c-bg: #121316;
+  --wotaku-c-bg-alt: #0d0e11;
+  --wotaku-c-bg-elv: #1b1b1f;
+  --wotaku-c-bg-soft: #1b1b1f;
+  --wotaku-c-border: #77777a;
+  --wotaku-c-divider: #222429;
+  --wotaku-c-gutter: #000000;
+  --wotaku-c-text-1: #e3e2e6;
+  --wotaku-c-text-2: #ababaf;
+  --wotaku-c-text-3: #919094;
+  --wk-fs-header-divider: rgba(82, 82, 82, 0.65);
+  --wk-c-menu-bg: #2c2c31;
+  --wk-c-nav-solid-bg: #151617;
+}
+
+:root {
+  --wotaku-layout-max-width: 1490px;
+  --wotaku-sidebar-width: 280px;
+  --wotaku-nav-logo-height: 36px;
+  /* Colors: Brand */
+  --wotaku-c-brand-1: theme('colors.brand.500');
+  --wotaku-c-brand-2: theme('colors.brand.600');
+  --wotaku-c-brand-3: theme('colors.brand.800');
+  --wotaku-c-brand-soft: color-mix(in oklch, theme('colors.brand.400') 40%, transparent);
+  --wotaku-c-link: var(--wotaku-c-brand-3);
+  --wotaku-code-color: var(--wotaku-c-link);
+  /* Colors: Button */
+  --wotaku-button-brand-bg: var(--wotaku-c-brand-3);
+  --wotaku-button-brand-border: var(--wotaku-c-brand-soft);
+  --wotaku-button-brand-text: var(--wotaku-c-bg);
+  --wotaku-button-brand-hover-border: var(--wotaku-c-brand-soft);
+  --wotaku-button-brand-hover-text: var(--wotaku-button-brand-text);
+  --wotaku-button-brand-hover-bg: var(--wotaku-button-brand-bg);
+  --wotaku-button-brand-active-border: var(--wotaku-c-brand-soft);
+  --wotaku-button-brand-active-text: var(--wotaku-button-brand-text);
+  --wotaku-button-brand-active-bg: var(--wotaku-button-brand-bg);
+  --wotaku-button-alt-bg: #484848;
+  --wotaku-button-alt-text: #f0eeee;
+  --wotaku-button-alt-hover-bg: #484848;
+  --wotaku-button-alt-hover-text: #f0eeee;
+  /* Colors: Custom Block */
+  /** Info */
+  --wotaku-custom-block-info-bg: theme('colors.swarm.200');
+  --wotaku-custom-block-info-border: theme('colors.swarm.800');
+  --wotaku-custom-block-info-text: theme('colors.swarm.800');
+  --wotaku-custom-block-info-text-deep: theme('colors.swarm.900');
+  /** Tip */
+  --wotaku-custom-block-tip-bg: theme('colors.meadow.200');
+  --wotaku-custom-block-tip-border: theme('colors.meadow.800');
+  --wotaku-custom-block-tip-text: theme('colors.meadow.800');
+  --wotaku-custom-block-tip-text-deep: theme('colors.meadow.900');
+  /** Warning */
+  --wotaku-custom-block-warning-bg: theme('colors.merlin.200');
+  --wotaku-custom-block-warning-border: theme('colors.merlin.800');
+  --wotaku-custom-block-warning-text: theme('colors.merlin.900');
+  --wotaku-custom-block-warning-text-deep: theme('colors.merlin.900');
+  /** Danger */
+  --wotaku-custom-block-danger-bg: theme('colors.carnation.200');
+  --wotaku-custom-block-danger-border: theme('colors.carnation.800');
+  --wotaku-custom-block-danger-text: theme('colors.carnation.800');
+  --wotaku-custom-block-danger-text-deep: theme('colors.carnation.900');
+  /** Collapsible */
+  --wotaku-collapsible-bg: color-mix(in srgb, var(--wotaku-c-brand-1) 15%, transparent);
+  --wotaku-collapsible-border: var(--wotaku-c-brand-3);
+  --wotaku-collapsible-text: var(--wotaku-c-brand-3);
+  --wotaku-badge-info-text: theme('colors.brand.200');
+  --wotaku-badge-info-bg: theme('colors.brand.800');
+  --wotaku-badge-tip-text: theme('colors.meadow.200');
+  --wotaku-badge-tip-bg: theme('colors.meadow.800');
+  --wotaku-badge-warning-text: theme('colors.merlin.200');
+  --wotaku-badge-warning-bg: theme('colors.merlin.800');
+  --wotaku-badge-danger-text: theme('colors.carnation.200');
+  --wotaku-badge-danger-bg: theme('colors.carnation.800');
+  --wotaku-c-brand-nav-active: color-mix(
+    in srgb,
+    var(--wotaku-c-brand-soft) 15%,
+    transparent 100%
+  );
+  --nav-pill-height: 2.5rem;
+  --nav-pill-radius: 1.5rem;
+  --nav-pill-item-size: 1.875rem;
+  --nav-pill-gap: 0.125rem;
+  --nav-pill-pad: 0.125rem;
+  --nav-pill-icon-size: 18px;
+  --nav-pill-blur: 12px;
+  --nav-pill-bg: rgb(255 255 255 / 0.8);
+  --nav-pill-border: rgb(64 64 64 / 0.08);
+}
+
+.dark {
+  --nav-pill-bg: rgb(23 23 23 / 0.7);
+  --nav-pill-border: rgb(212 212 212 / 0.1);
+}
+
+/* Wotaku sliders hardcode #fff / #e1e2da for the thumb and progress fill;
+   use theme tokens (like the radio pills) so they follow the theme. */
+.wotaku-ui-slider {
+  --wotaku-ui-slider-thumb-color: var(--wotaku-c-bg);
+  --wotaku-ui-slider-track-color: var(--wotaku-c-bg);
+  --wotaku-ui-slider-track-progress-color: var(--wotaku-c-bg);
+}
+
+.dark .wotaku-ui-slider {
+  --wotaku-ui-slider-thumb-color: var(--wotaku-c-text-1);
+  --wotaku-ui-slider-track-color: var(--wotaku-c-text-1);
+  --wotaku-ui-slider-track-progress-color: var(--wotaku-c-text-1);
+}
+
+.dark {
+  /* Colors: Brand */
+  --wotaku-c-brand-1: theme('colors.brand.400');
+  --wotaku-c-brand-2: theme('colors.brand.500');
+  --wotaku-c-brand-3: theme('colors.brand.700');
+  --wotaku-c-brand-soft: color-mix(in oklch, theme('colors.brand.500') 20%, transparent);
+  --wotaku-c-link: var(--wotaku-c-brand-1);
+  --wotaku-button-brand-bg: var(--wotaku-c-brand-1);
+  /* Colors: Custom Block */
+  /** Info */
+  --wotaku-custom-block-info-bg: theme('colors.swarm.950');
+  --wotaku-custom-block-info-border: theme('colors.swarm.800');
+  --wotaku-custom-block-info-text: theme('colors.swarm.200');
+  --wotaku-custom-block-info-text-deep: theme('colors.swarm.200');
+  /** Tip */
+  --wotaku-custom-block-tip-bg: theme('colors.meadow.950');
+  --wotaku-custom-block-tip-border: theme('colors.meadow.800');
+  --wotaku-custom-block-tip-text: theme('colors.meadow.200');
+  --wotaku-custom-block-tip-text-deep: theme('colors.meadow.200');
+  /** Warning */
+  --wotaku-custom-block-warning-bg: theme('colors.merlin.950');
+  --wotaku-custom-block-warning-border: theme('colors.merlin.800');
+  --wotaku-custom-block-warning-text: theme('colors.merlin.200');
+  --wotaku-custom-block-warning-text-deep: theme('colors.merlin.200');
+  /** Danger */
+  --wotaku-custom-block-danger-bg: theme('colors.carnation.950');
+  --wotaku-custom-block-danger-border: theme('colors.carnation.800');
+  --wotaku-custom-block-danger-text: theme('colors.carnation.200');
+  --wotaku-custom-block-danger-text-deep: theme('colors.carnation.200');
+  /** Collapsible */
+  --wotaku-collapsible-bg: color-mix(in srgb, var(--wotaku-c-brand-1) 10%, transparent);
+  --wotaku-collapsible-border: var(--wotaku-c-brand-3);
+  --wotaku-collapsible-text: var(--wotaku-c-brand-1);
+  --wotaku-badge-info-text: theme('colors.brand.200');
+  --wotaku-badge-info-bg: theme('colors.brand.950');
+  --wotaku-badge-tip-text: theme('colors.meadow.200');
+  --wotaku-badge-tip-bg: theme('colors.meadow.950');
+  --wotaku-badge-warning-text: theme('colors.merlin.200');
+  --wotaku-badge-warning-bg: theme('colors.merlin.950');
+  --wotaku-badge-danger-text: theme('colors.carnation.200');
+  --wotaku-badge-danger-bg: theme('colors.carnation.950');
+}
+
+.search-result-highlight {
+  display: inline;
+  position: relative;
+  padding: 0 0.25em;
+  border: 1px solid var(--wotaku-c-brand-1);
+  border-radius: 4px;
+  background-color: var(--wotaku-collapsible-bg);
+  color: var(--wotaku-c-link);
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+  vertical-align: baseline;
+}
+
+.search-result-highlight--solid {
+  border: none;
+  background-color: var(--wotaku-button-brand-bg);
+  color: var(--wotaku-button-brand-text);
+}
+
+.wotaku-doc a:where(:not(.VButton)) {
+  color: var(--wotaku-c-brand-2);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  -webkit-text-decoration-color: transparent;
+  transition: text-decoration-color 0.25s;
+}
+.wotaku-doc a:where(:not(.VButton)):hover {
+  color: var(--wotaku-c-brand-2);
+  text-decoration-color: var(--wotaku-c-brand-2);
+  -webkit-text-decoration-color: var(--wotaku-c-brand-2);
+}
+.dark .wotaku-doc a:where(:not(.VButton)) {
+  color: var(--wotaku-c-brand-1);
+}
+.dark .wotaku-doc a:where(:not(.VButton)):hover {
+  color: var(--wotaku-c-brand-1);
+  text-decoration-color: var(--wotaku-c-brand-1);
+  -webkit-text-decoration-color: var(--wotaku-c-brand-1);
+}
+
+.wotaku-doc .custom-block a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+}
+
+::selection {
+  background-color: theme('colors.brand.400');
+}
+.dark ::selection {
+  background-color: theme('colors.brand.800');
+}
+
+:root {
+  --wotaku-home-hero-name-color: transparent;
+  --wotaku-home-hero-name-background: -webkit-linear-gradient(-30deg, #62cff4, #1473e6);
+  --wotaku-home-hero-image-background-image: none;
+  --wotaku-home-hero-image-filter: none;
+}
+
+.WotakuNavBarTitle .title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.breadcrumb ol,
+.breadcrumb li,
+.breadcrumb a,
+.breadcrumb li > span {
+  align-items: center;
+}
+
+.breadcrumb a,
+.breadcrumb li > span {
+  display: inline-flex;
+  min-height: 1.25rem;
+  gap: 0.375rem;
+  line-height: 1.25rem;
+  vertical-align: middle;
+}
+
+.breadcrumb [class*='i-'] {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.medium-zoom-overlay {
+  background-color: var(--wotaku-c-bg) !important;
+  z-index: 100;
+}
+
+.medium-zoom-overlay ~ img {
+  z-index: 101;
+}
+
+.medium-zoom--opened .medium-zoom-overlay {
+  opacity: 0.98 !important;
+}
+
+.video_wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+}
+
+iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+main figure {
+  margin: 2rem 0;
+  transition: transform var(--wotaku-tt);
+}
+
+.wotaku-doc > div > p > img {
+  @apply rounded-lg;
+}
+
+main figure img {
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+main figure figcaption {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--wotaku-c-text-2);
+}
+
+.WotakuHero .image-src {
+  width: unset !important;
+  height: unset !important;
+  object-fit: contain !important;
+}
+
+@media (min-width: 960px) {
+  .WotakuContent.has-sidebar:has(> .NotFoundPage) {
+    padding-left: 0;
+  }
+}
+@media (min-width: 1440px) {
+  .WotakuContent.has-sidebar:has(> .NotFoundPage) {
+    padding-right: 0;
+  }
+}
+@media (min-width: 1440px) {
+  :root {
+    --wotaku-layout-max-width: 100% !important;
+    --wotaku-sidebar-width: 300px !important;
+  }
+}
+.custom-block {
+  --uno: 'rounded-xl';
+}
+
+:root:not(.dark) .details.custom-block a {
+  color: var(--wotaku-c-brand-2);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+:root:not(.dark) .details.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-c-brand-1);
+}
+
+.info.custom-block a {
+  color: var(--wotaku-custom-block-info-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.info.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-info-text-deep);
+}
+
+.note.custom-block a {
+  color: var(--wotaku-custom-block-info-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.note.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-note-text-deep);
+}
+
+.tip.custom-block a {
+  color: var(--wotaku-custom-block-tip-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.tip.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-tip-text-deep);
+}
+
+.warning.custom-block a {
+  color: var(--wotaku-custom-block-warning-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.warning.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-warning-text-deep);
+}
+
+.danger.custom-block a {
+  color: var(--wotaku-custom-block-danger-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.danger.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-danger-text-deep);
+}
+
+.info.custom-block {
+  --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWluZm8iPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIi8+PHBhdGggZD0iTTEyIDE2di00Ii8+PHBhdGggZD0iTTEyIDhoLjAxIi8+PC9zdmc+');
+}
+
+.note.custom-block {
+  --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWluZm8iPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIi8+PHBhdGggZD0iTTEyIDE2di00Ii8+PHBhdGggZD0iTTEyIDhoLjAxIi8+PC9zdmc+');
+}
+
+.tip.custom-block {
+  --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWxpZ2h0YnVsYiI+PHBhdGggZD0iTTE1IDE0Yy4yLTEgLjctMS43IDEuNS0yLjUgMS0uOSAxLjUtMi4yIDEuNS0zLjVBNiA2IDAgMCAwIDYgOGMwIDEgLjIgMi4yIDEuNSAzLjUuNy43IDEuMyAxLjUgMS41IDIuNSIvPjxwYXRoIGQ9Ik05IDE4aDYiLz48cGF0aCBkPSJNMTAgMjJoNCIvPjwvc3ZnPg==');
+}
+
+.warning.custom-block {
+  --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWFsZXJ0LXRyaWFuZ2xlIj48cGF0aCBkPSJtMjEuNzMgMTgtOC0xNGEyIDIgMCAwIDAtMy40OCAwbC04IDE0QTIgMiAwIDAgMCA0IDIxaDE2YTIgMiAwIDAgMCAxLjczLTNaIi8+PHBhdGggZD0iTTEyIDl2NCIvPjxwYXRoIGQ9Ik0xMiAxN2guMDEiLz48L3N2Zz4=');
+}
+
+.danger.custom-block {
+  --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNrdWxsIj48Y2lyY2xlIGN4PSI5IiBjeT0iMTIiIHI9IjEiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjEyIiByPSIxIi8+PHBhdGggZD0iTTggMjB2Mmg4di0yIi8+PHBhdGggZD0ibTEyLjUgMTctLjUtMS0uNSAxaDF6Ii8+PHBhdGggZD0iTTE2IDIwYTIgMiAwIDAgMCAxLjU2LTMuMjUgOCA4IDAgMSAwLTExLjEyIDBBMiAyIDAgMCAwIDggMjAiLz48L3N2Zz4=');
+}
+
+.custom-block-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-block-title::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  -webkit-mask: var(--icon) no-repeat;
+  mask: var(--icon) no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background-color: currentColor;
+  color: inherit;
+}
+
+.wotaku-doc h3 {
+  text-decoration: none;
+}
+
+.wotaku-doc h1 {
+  font-size: 2.25rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.wotaku-doc h2 {
+  font-size: 1.75rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.wotaku-doc h3 {
+  font-size: 1.4rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.wotaku-doc h4 {
+  font-size: 1.2rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.wotaku-doc p {
+  line-height: 1.75;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.wotaku-doc .custom-block,
+.wotaku-doc .custom-block p {
+  line-height: 1.6;
+}
+
+.wotaku-doc h1 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.wotaku-doc h2 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  border-top-color: var(--wotaku-c-divider);
+}
+
+.wotaku-doc h4 {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Make the page half the width for class `sandbox` */
+.sandbox {
+  max-width: 50%;
+  width: 50%;
+  margin: 0 auto;
+}
+
+.v-popper__arrow-container {
+  display: none;
+}
+
+/** Two-tone rows, applied per-cell so rowspan cells keep the default color */
+.wotaku-doc table tbody tr:nth-child(even) td:not([rowspan]),
+table tbody tr:nth-child(even) td:not([rowspan]) {
+  background-color: var(--wotaku-c-bg-soft);
+}
+
+.wotaku-doc table tbody td[rowspan],
+.wotaku-doc table tbody th[rowspan],
+table tbody td[rowspan],
+table tbody th[rowspan] {
+  background-color: var(--wotaku-c-bg);
+}
+
+.wotaku-doc table tr,
+.wotaku-doc table,
+.wotaku-doc table td,
+.wotaku-doc table th {
+  border-color: var(--wotaku-c-divider);
+}
+
+/* width: max-content forces exact column sizing so favicon toggling doesn't shrink the right-side gap. */
+@media (max-width: 767px) {
+  .wotaku-doc table:not(.scrape-table) {
+    width: max-content;
+  }
+  .wotaku-doc table:not(.scrape-table) th,
+  .wotaku-doc table:not(.scrape-table) td {
+    white-space: nowrap;
+  }
+  .wotaku-doc table:not(.scrape-table):not(.table-scroll > table) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+/* Scroll container injected by wrapTablesInRoot in Layout.vue. */
+.wotaku-doc .table-scroll {
+  position: relative;
+  margin: 20px 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 1px;
+}
+
+.wotaku-doc .table-scroll > table {
+  position: relative;
+  display: table;
+  margin: 0;
+  overflow: visible;
+  clip-path: inset(0 round 4px);
+}
+
+.wotaku-doc .table-scroll > table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--wotaku-c-divider);
+  border-color: inherit;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.wotaku-doc .table-scroll.is-scrollable::before {
+  content: '↔ Scroll to see all columns';
+  position: sticky;
+  inset-inline-start: 0;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 0 8px;
+  color: var(--wotaku-c-text-2);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.wotaku-doc .table-scroll:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: 2px;
+}
+
+.tip.custom-block table,
+.tip.custom-block table tr,
+.tip.custom-block table td,
+.tip.custom-block table th {
+  border-color: theme('colors.meadow.800') !important;
+}
+
+.info.custom-block table,
+.info.custom-block table tr,
+.info.custom-block table td,
+.info.custom-block table th {
+  border-color: var(--wotaku-c-brand-3) !important;
+}
+
+.warning.custom-block table,
+.warning.custom-block table tr,
+.warning.custom-block table td,
+.warning.custom-block table th {
+  border-color: theme('colors.merlin.800') !important;
+}
+
+.danger.custom-block table,
+.danger.custom-block table tr,
+.danger.custom-block table td,
+.danger.custom-block table th {
+  border-color: theme('colors.carnation.800') !important;
+}
+
+.details.custom-block table:not(.scrape-table),
+.details.custom-block table:not(.scrape-table) tr,
+.details.custom-block table:not(.scrape-table) td,
+.details.custom-block table:not(.scrape-table) th {
+  border-color: var(--wotaku-c-brand-3) !important;
+}
+
+/** Changelog links */
+.wotaku-git-changelog a {
+  text-decoration: none !important;
+}
+
+/** New Styles */
+::view-transition-group(root) {
+  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  z-index: 100;
+}
+
+::view-transition-new(root) {
+  animation: var(--switch-name) var(--switch-duration);
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+::view-transition-old(root),
+.dark::view-transition-old(root) {
+  animation: var(--switch-name) var(--switch-duration);
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@keyframes scale {
+  0% {
+    mask-size: 0;
+  }
+  10% {
+    mask-size: 25vmax;
+  }
+  90% {
+    mask-size: 25vmax;
+  }
+  100% {
+    mask-size: 750vmax;
+  }
+}
+@keyframes scale-fast {
+  0% {
+    mask-size: 0;
+  }
+  10% {
+    mask-size: 25vmax;
+  }
+  87.5% {
+    mask-size: 25vmax;
+  }
+  100% {
+    mask-size: 750vmax;
+  }
+}
+/* auto-height */
+.WotakuSidebarItem {
+  @apply relative;
+}
+.WotakuSidebarItem .is-link:hover {
+  background-color: var(--wotaku-c-sidebar-active) !important;
+}
+.WotakuSidebarItem .is-link.has-active {
+  background-color: var(--wotaku-c-sidebar-active) !important;
+}
+.WotakuSidebarItem.collapsible {
+  @apply relative grid w-full pl-0 border-0 motion-reduce:transition-none;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.WotakuSidebarItem.collapsible.collapsed {
+  @apply motion-reduce:transition-none;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.WotakuSidebarItem.collapsible.collapsed > .items {
+  @apply block;
+}
+.WotakuSidebarItem.collapsible > .item {
+  @apply absolute;
+}
+.WotakuSidebarItem.collapsible > .items {
+  @apply overflow-hidden pt-9;
+}
+.WotakuSidebarItem.collapsible > .items > .WotakuSidebarItem {
+  @apply cursor-pointer;
+}
+.WotakuSidebarItem {
+  /* nested accordian */
+}
+.WotakuSidebarItem .level-1.collapsible {
+  @apply min-h-8;
+  transition: grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.WotakuSidebarItem .level-1.collapsible.collapsed {
+  @apply motion-reduce:transition-none;
+  transition: grid-template-rows 0.325s cubic-bezier(0.5, 0, 0.75, 0) !important;
+}
+.WotakuSidebarItem .level-1.collapsible > .item {
+  @apply pl-4;
+}
+.WotakuSidebarItem .level-1.collapsible > .items {
+  @apply pt-8;
+}
+.WotakuSidebarItem .level-1.collapsible > .items > .WotakuSidebarItem {
+  @apply cursor-pointer;
+}
+
+#WotakuSidebarNav > .group,
+#WotakuSidebarNavMobile > .group {
+  @apply border-t-0 min-h-11 pt-2.25;
+}
+#WotakuSidebarNav > .group > .WotakuSidebarItem,
+#WotakuSidebarNavMobile > .group > .WotakuSidebarItem {
+  @apply pb-1;
+}
+#WotakuSidebarNav > .group > .WotakuSidebarItem > .item,
+#WotakuSidebarNavMobile > .group > .WotakuSidebarItem > .item {
+  @apply hover:scale-[1.03] focus:scale-[1.03] active:scale-[0.98]
+        transition-all! opacity-85;
+}
+#WotakuSidebarNav > .group > .WotakuSidebarItem > .item > .text,
+#WotakuSidebarNavMobile > .group > .WotakuSidebarItem > .item > .text {
+  @apply flex items-center text-base font-medium py-1.5;
+}
+#WotakuSidebarNav > .group > .WotakuSidebarItem > .item > .text::before,
+#WotakuSidebarNavMobile > .group > .WotakuSidebarItem > .item > .text::before {
+  @apply mr-2.5 opacity-70;
+  --uno-translate-y: calc(0.25rem * 0.175);
+  translate: var(--uno-translate-x) var(--uno-translate-y);
+}
+#WotakuSidebarNav > .group > .WotakuSidebarItem > .item > .caret,
+#WotakuSidebarNavMobile > .group > .WotakuSidebarItem > .item > .caret {
+  @apply scale-90 translate-y-0.5;
+}
+#WotakuSidebarNav > .group > .WotakuSidebarItem > .items > .WotakuSidebarItem,
+#WotakuSidebarNavMobile > .group > .WotakuSidebarItem > .items > .WotakuSidebarItem {
+  @apply pl-4 border-l dark:border-l-neutral-600 rounded-none
+          transition-all duration-100 ease-out;
+  /* Separation between nested table of content */
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):hover,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):focus,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible).is-active.has-active,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:hover,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:focus,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem.is-active.has-active,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):hover,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):focus,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible).is-active.has-active,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:hover,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:focus,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem.is-active.has-active {
+  @apply rounded-lg border-transparent;
+  background-color: var(--wotaku-c-brand-nav-active);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):hover
+  > .item
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):focus
+  > .item
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible).is-active.has-active
+  > .item
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:hover
+  > .item
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:focus
+  > .item
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem.is-active.has-active
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):hover
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible):focus
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem:not(.collapsible).is-active.has-active
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:hover
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem:focus
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem.is-active.has-active
+  > .item
+  > .indicator {
+  background-color: var(--wotaku-c-brand-1);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible:not(.is-active)
+  > .item:has(.link):hover
+  > .caret,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible:not(.is-active)
+  > .item:has(.link):focus
+  > .caret,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible:not(.is-active)
+  > .item:has(.link):hover
+  > .caret,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible:not(.is-active)
+  > .item:has(.link):focus
+  > .caret {
+  @apply -translate-x-2;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item {
+  @apply rounded-lg transition-all duration-100 ease-out;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:hover,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:focus,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:hover,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:focus {
+  background-color: var(--wotaku-c-brand-nav-active);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:hover
+  > h3,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:focus
+  > h3,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:hover
+  > h3,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:focus
+  > h3 {
+  color: var(--wotaku-c-brand) !important;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:hover
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:focus
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:hover
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:focus
+  > .indicator {
+  background-color: var(--wotaku-c-brand);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item
+  > .indicator {
+  @apply translate-x-4;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item
+  > h3,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item
+  > h3 {
+  @apply font-normal;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):hover,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):focus,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):hover,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):focus {
+  background-color: var(--wotaku-c-brand-nav-active);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):hover
+  > .indicator,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):focus
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):hover
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):focus
+  > .indicator {
+  background-color: var(--wotaku-c-brand);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):hover
+  > .link
+  > h3,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):focus
+  > .link
+  > h3,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):hover
+  > .link
+  > h3,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .item:has(.link):focus
+  > .link
+  > h3 {
+  color: var(--wotaku-c-brand) !important;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible.is-active
+  > .item,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible.is-active
+  > .item {
+  @apply pr-2;
+  background-color: var(--wotaku-c-brand-nav-active);
+  border-color: var(--wotaku-c-brand-nav-active) !important;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible.is-active
+  > .item
+  > .indicator,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible.is-active
+  > .item
+  > .indicator {
+  @apply translate-x-4;
+  background-color: var(--wotaku-c-brand);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible.is-active
+  > .item
+  > div
+  > .caret-icon,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible.is-active
+  > .item
+  > div
+  > .caret-icon {
+  color: var(--wotaku-c-brand);
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items {
+  @apply grid border-0 pl-0;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem {
+  @apply border-l pl-4 dark:border-l-neutral-600;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .caret:hover,
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .caret:focus,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .caret:hover,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .caret:focus {
+  background-color: transparent;
+}
+#WotakuSidebarNav
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem,
+#WotakuSidebarNavMobile
+  > .group
+  > .WotakuSidebarItem
+  > .items
+  > .WotakuSidebarItem.collapsible
+  > .items
+  > .WotakuSidebarItem {
+  @apply min-h-8;
+}
+
+.WotakuLocalNav {
+  @apply bg-transparent! border-0!;
+  pointer-events: none;
+}
+.WotakuLocalNav > .container {
+  @apply relative flex bg-transparent mx-auto px-4 sm:px-6 md:px-0 lg:px-0
+      py-0 mt-2;
+  max-width: 688px;
+  pointer-events: none;
+}
+.WotakuLocalNav > .container > .menu {
+  @apply p-0;
+  pointer-events: auto;
+}
+.WotakuLocalNav > .container > .menu {
+  @apply bg-white/80! dark:bg-neutral-800/80! px-2 py-0.75 rounded-xl border
+        border-neutral-700/10 dark:border-neutral-300/10 backdrop-blur-md;
+}
+
+@media (max-width: 1280px) {
+  .WotakuNav {
+    z-index: 40 !important;
+  }
+}
+.WotakuNav > .WotakuNavBar {
+  @apply bg-transparent!;
+  /* Doc layout */
+}
+.WotakuNav > .WotakuNavBar > .wrapper > .container > .content > .content-body {
+  @apply bg-transparent gap-0;
+  pointer-events: none;
+}
+.WotakuNav
+  > .WotakuNavBar
+  > .wrapper
+  > .container
+  > .content
+  > .content-body
+  > *:not(.WotakuNavBarSearch) {
+  pointer-events: auto;
+}
+.WotakuNav
+  > .WotakuNavBar
+  > .wrapper
+  > .container
+  > .content
+  > .content-body
+  > .WotakuNavBarSearch {
+  pointer-events: none;
+}
+.WotakuNav > .WotakuNavBar > .divider {
+  @apply hidden;
+}
+
+.WotakuNavBar {
+  @apply border-0 bg-white/60 dark:bg-neutral-900/60 transition-colors;
+}
+.WotakuNavBar > .container > .content,
+.WotakuNavBar > .container > .title {
+  background: color-mix(in srgb, var(--wotaku-c-bg) 80%, transparent);
+}
+
+#contributors,
+#changelog,
+.wotaku-git-changelog,
+.wotaku-git-changelog-history {
+  @apply max-w-2xl w-full mx-auto my-4;
+}
+
+.wotaku-git-changelog-contributors-list {
+  @apply gap-2 mb-4;
+}
+.wotaku-git-changelog-contributors-list > a,
+.wotaku-git-changelog-contributors-list > div {
+  font-size: 0;
+  gap: 0;
+}
+.wotaku-git-changelog-contributors-list > a > img,
+.wotaku-git-changelog-contributors-list > div > img {
+  @apply w-10 h-10;
+}
+
+#changelog {
+  @apply h-0 p-0 m-0 border-0;
+  font-size: 0;
+}
+
+.wotaku-git-changelog-history {
+  @apply mt-0;
+}
+
+.wotaku-git-changelog-history-list {
+  @apply bg-neutral-50 dark:bg-neutral-800;
+}
+
+.WotakuSidebar {
+  @apply pb-6! overflow-y-auto;
+  /* Custom scrollbar */
+  scrollbar-width: thin;
+}
+.WotakuSidebar::-webkit-scrollbar {
+  width: 8px;
+}
+.WotakuSidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.WotakuSidebar::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+}
+@media (max-width: 959.9px) {
+  .WotakuSidebar {
+    @apply max-w-68 translate-x-2 translate-y-2 p-1! bg-white/85
+      dark:bg-neutral-800/85 border dark:border-neutral-700 border-neutral-200
+      rounded-3xl backdrop-blur shadow-lg overflow-x-hidden overflow-y-auto
+      max-h-dvh;
+    height: calc(100dvh - 1rem);
+  }
+  .WotakuSidebar > .nav {
+    @apply w-full p-4 pt-2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .WotakuBackdrop.backdrop {
+    @apply bg-black/5!;
+  }
+}
+
+#WotakuSidebarNav {
+  @apply flex flex-col min-h-full;
+}
+
+.WotakuLocalSearchBox > .backdrop {
+  @apply bg-black/7.5!;
+}
+.WotakuLocalSearchBox > .shell {
+  /* 688px is the max-width of the content (Wotaku default) */
+  --uno: 'gap-0! md:max-w-[688px] px-0! pt-0.5! md:translate-x-2 bg-white! md:bg-white/70! dark:bg-neutral-900! md:dark:bg-neutral-900/90! md:backdrop-blur-xl md:rounded-2xl! md:border dark:border-neutral-700 md:shadow-xl shadow-black/5';
+}
+.WotakuLocalSearchBox > .shell > .search-bar {
+  --uno: 'w-full py-1.5 px-2 border-0 border-b border-neutral-400/25! dark:border-neutral-600/65! rounded-none';
+}
+.WotakuLocalSearchBox > .shell > .search-bar > #localsearch-label {
+  @apply opacity-50!;
+}
+.WotakuLocalSearchBox > .shell > .search-bar > .search-input {
+  @apply pl-0;
+}
+.WotakuLocalSearchBox > .shell > .search-bar > .search-actions {
+  @apply gap-0;
+}
+.WotakuLocalSearchBox > .shell > .results {
+  @apply relative gap-1 pb-4 px-3 min-h-full md:min-h-60;
+}
+.WotakuLocalSearchBox > .shell > .results:has(li)::before {
+  @apply hidden;
+}
+.WotakuLocalSearchBox > .shell > .results > li {
+  @apply z-10 scroll-pt-2;
+}
+.WotakuLocalSearchBox > .shell > .results > li:first-child {
+  @apply mt-2;
+}
+.WotakuLocalSearchBox > .shell > .results > li > .result {
+  @apply rounded-xl! py-0.5 border-0;
+}
+.WotakuLocalSearchBox > .shell > .results > li > .result.selected {
+  @apply bg-brand-500/5! dark:bg-brand-300/5!;
+}
+.WotakuLocalSearchBox > .shell > .search-keyboard-shortcuts {
+  @apply z-30 pt-2.5 px-3;
+}
+.WotakuLocalSearchBox > .shell > .search-keyboard-shortcuts > span > kbd {
+  @apply rounded-lg dark:bg-neutral-700!;
+}
+
+.excerpt-wrapper > .excerpt-gradient-bottom,
+.excerpt-wrapper > .excerpt-gradient-top {
+  @apply hidden;
+}
+.excerpt-wrapper > .excerpt > .wotaku-doc {
+  @apply bg-transparent!;
+}
+
+#local-search > .nav-search-button {
+  @apply hover:scale-[1.03] focus:scale-[1.03] active:scale-[0.98]
+      h-10 rounded-xl backdrop-blur-sm lg:ml-2;
+  transition: scale 150ms ease !important;
+  color: var(--wotaku-c-text-2);
+}
+#local-search > .nav-search-button > .nav-search-content > .nav-search-label {
+  @apply hidden!;
+}
+#local-search > .nav-search-button > .nav-search-shortcut {
+  @apply hidden!;
+}
+
+.WotakuSidebarItem.is-link:not(.collapsible),
+.WotakuSidebarItem.is-link.collapsible > .item {
+  @apply active:scale-[0.98] transition-all!;
+}
+
+.WotakuDocAside > .WotakuDocAsideOutline > .content {
+  @apply pl-0 border-l-0;
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content > .outline-marker {
+  @apply z-10 w-0.75;
+  background-color: var(--wotaku-c-brand-1);
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 0.3s;
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content > .outline-title {
+  @apply flex items-center font-medium text-neutral-700
+        dark:text-neutral-100;
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content > .outline-title::before {
+  @apply inline-block size-3.5 bg-cover mr-1.5;
+  content: '';
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-align-start-icon lucide-text-align-start"><path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/></svg>');
+}
+.dark .WotakuDocAside > .WotakuDocAsideOutline > .content > .outline-title::before {
+  @apply invert-100;
+}
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li:hover
+  .toc-bookmark-btn,
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li:focus-within
+  .toc-bookmark-btn,
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  .toc-bookmark-btn.is-bookmarked {
+  opacity: 1;
+}
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > .outline-link {
+  padding-inline-end: 36px;
+  color: var(--wotaku-c-text-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  padding-block: 6px;
+  min-height: 32px;
+}
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > .outline-link:hover,
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > .outline-link:focus,
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > .outline-link.active {
+  @apply font-semibold;
+  color: var(--wotaku-c-link) !important;
+}
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > ul
+  > li
+  > a {
+  color: var(--wotaku-c-text-2);
+  font-size: 0.825rem;
+  line-height: 1.5;
+  padding-block: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > ul
+  > li
+  > a:hover,
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > ul
+  > li
+  > a:focus,
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .WotakuDocOutlineItem.root
+  > li
+  > ul
+  > li
+  > a.active {
+  @apply font-semibold;
+  color: var(--wotaku-c-link) !important;
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content .toc-bookmark-btn {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  border-radius: 8px;
+  padding: 0;
+  opacity: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--wotaku-c-text-2);
+  line-height: 0;
+  transition:
+    opacity 0.2s,
+    color 0.15s;
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content .toc-bookmark-btn.is-bookmarked {
+  color: var(--wotaku-c-brand-1);
+}
+.WotakuDocAside
+  > .WotakuDocAsideOutline
+  > .content
+  .toc-bookmark-btn.is-bookmarked
+  svg
+  path {
+  fill: currentColor;
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content .toc-bookmark-btn:hover {
+  color: var(--wotaku-c-brand-1);
+}
+.WotakuDocAside > .WotakuDocAsideOutline > .content > .WotakuDocOutlineItem {
+  --uno: 'border-l-2! border-neutral-100 dark:border-neutral-600 pl-4';
+}
+
+@media (min-width: 1440px) {
+  .WotakuDoc:has(.wotaku-doc._ext_) .content-container {
+    max-width: 70%;
+  }
+}
+
+.wotaku-doc._ext_ .wotaku-card {
+  border: 2px solid #3d3d3d;
+}
+
+.wotaku-doc._ext_ .wotaku-card:hover {
+  border-color: var(--wotaku-c-brand-1);
+}
+
+@media (hover: none) {
+  .WotakuDocAside .toc-bookmark-btn {
+    opacity: 1;
+  }
+}
+.aside-container {
+  padding-top: calc(
+    var(--wotaku-nav-height) + var(--wotaku-layout-top-height, 0px) +
+      var(--wotaku-doc-top-height, 0px) + 24px
+  ) !important;
+}
+
+.WotakuNavBarSearch.search {
+  @apply ml-2 pl-0!;
+}
+
+#local-search {
+  @apply hidden!;
+  pointer-events: auto;
+}
+
+.WotakuNavBarHamburger {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .WotakuNavBar .wrapper {
+    padding-right: 24px !important;
+  }
+}
+.home-sidebar {
+  scrollbar-width: thin;
+}
+.home-sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+.home-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.home-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+}
+
+.WotakuNavScreen:has(.home-screen-nav) {
+  scrollbar-width: thin;
+}
+.WotakuNavScreen:has(.home-screen-nav)::-webkit-scrollbar {
+  width: 6px;
+}
+.WotakuNavScreen:has(.home-screen-nav)::-webkit-scrollbar-track {
+  background: transparent;
+}
+.WotakuNavScreen:has(.home-screen-nav)::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background-color: var(--wotaku-c-divider);
+}
+
+/* Home sidebar menu button in navbar */
+.home-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  color: var(--wotaku-c-text-2);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.home-menu-btn:hover {
+  color: var(--wotaku-c-text-1);
+}
+@media (min-width: 960px) {
+  .home-menu-btn {
+    display: inline-flex;
+  }
+}
+
+.home-menu-icon {
+  font-size: 20px;
+}
+
+.home-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--wotaku-z-index-backdrop, 100);
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Home desktop sidebar (left slideout) */
+.home-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: calc(var(--wotaku-z-index-backdrop, 100) + 1);
+  padding: 0 32px 32px;
+  width: var(--wotaku-sidebar-width);
+  max-width: calc(100vw - 64px);
+  background-color: var(--wotaku-sidebar-bg-color);
+  box-shadow: var(--wotaku-c-shadow-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dark .home-sidebar {
+  box-shadow: var(--wotaku-shadow-1);
+}
+
+.home-sidebar-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--wotaku-nav-height);
+  display: flex;
+  align-items: center;
+  background-color: var(--wotaku-sidebar-bg-color);
+  border-bottom: 1px solid var(--wotaku-c-divider);
+}
+
+.home-sidebar-logo {
+  display: flex;
+  align-items: center;
+  height: var(--wotaku-nav-height);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--wotaku-c-text-1);
+  text-decoration: none;
+}
+
+.home-sidebar-logo-img {
+  margin-right: 8px;
+  height: var(--wotaku-nav-logo-height);
+}
+
+.home-sidebar-nav {
+  padding-top: 10px;
+}
+
+/* Desktop sidebar transitions */
+.home-fade-enter-active,
+.home-fade-leave-active {
+  transition: opacity 0.25s;
+}
+
+.home-fade-enter-from,
+.home-fade-leave-to {
+  opacity: 0;
+}
+
+.home-slide-enter-active {
+  transition:
+    transform 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.25s;
+}
+
+.home-slide-leave-active {
+  transition:
+    transform 0.25s ease,
+    opacity 0.5s;
+}
+
+.home-slide-enter-from,
+.home-slide-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+/* Hide navbar border when home NavScreen is open */
+.WotakuNavBar.home.screen-open {
+  border-bottom: none !important;
+}
+
+/* Home NavScreen: restyle as left-aligned floating panel matching WotakuSidebar */
+.WotakuNavScreen:has(.home-screen-nav) {
+  @apply bg-white/85 dark:bg-neutral-800/85 border dark:border-neutral-700
+    border-neutral-200 rounded-3xl backdrop-blur shadow-lg;
+  padding: 0 !important;
+  left: 0.5rem !important;
+  right: auto !important;
+  top: 0.5rem !important;
+  bottom: 0.5rem !important;
+  width: calc(100vw - 64px) !important;
+  max-width: 320px !important;
+  overflow-x: hidden !important;
+}
+.WotakuNavScreen:has(.home-screen-nav) > * {
+  max-width: 100% !important;
+  padding: 16px 16px 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100%;
+}
+.WotakuNavScreen:has(.home-screen-nav) .WotakuNavScreenAppearance {
+  margin-top: 24px !important;
+}
+.WotakuNavScreen:has(.home-screen-nav) .WotakuNavScreenSocialLinks {
+  margin-top: auto !important;
+  padding: 16px 0 !important;
+  display: flex;
+  justify-content: center;
+}
+
+.home-screen-nav {
+  padding-top: 8px;
+}
+
+/* Override NavScreen fade transition to slide-from-left on home */
+.WotakuNavScreen:has(.home-screen-nav).fade-enter-active,
+.WotakuNavScreen:has(.home-screen-nav).fade-leave-active {
+  transition:
+    transform 0.3s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.25s !important;
+}
+.WotakuNavScreen:has(.home-screen-nav).fade-enter-active .container,
+.WotakuNavScreen:has(.home-screen-nav).fade-leave-active .container {
+  transform: none !important;
+}
+.WotakuNavScreen:has(.home-screen-nav).fade-enter-from,
+.WotakuNavScreen:has(.home-screen-nav).fade-leave-to {
+  transform: translateX(-100%) !important;
+  opacity: 0 !important;
+}
+
+.settings-menu {
+  --wotaku-menu-background-color: var(--wk-c-menu-bg);
+  --wotaku-menu-text-color: var(--wotaku-c-text-1);
+}
+
+html.effects-disabled::view-transition-group(root),
+html.effects-disabled::view-transition-new(root),
+html.effects-disabled::view-transition-old(root) {
+  animation: none !important;
+}
+html.effects-disabled .WotakuLocalSearchBox,
+html.effects-disabled .WotakuLocalSearchBox * {
+  animation: none !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0s !important;
+}
+html.effects-disabled .WotakuLocalNav > .container > .menu,
+html.effects-disabled .WotakuSidebar,
+html.effects-disabled .WotakuLocalSearchBox > .shell,
+html.effects-disabled #local-search > .nav-search-button,
+html.effects-disabled .settings-menu-flyout,
+html.effects-disabled .nav-actions,
+html.effects-disabled .WotakuNavScreen:has(.home-screen-nav) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.effects-disabled .WotakuLocalNav > .container > .menu,
+html.effects-disabled .WotakuLocalSearchBox > .shell,
+html.effects-disabled .settings-menu-flyout,
+html.effects-disabled .nav-actions:not(.mobile-island .nav-actions),
+html.effects-disabled .WotakuNavScreen:has(.home-screen-nav) {
+  background-color: var(--wotaku-c-bg) !important;
+}
+html.effects-disabled.dark .nav-actions:not(.mobile-island .nav-actions),
+html.effects-disabled.dark .settings-menu-flyout {
+  background-color: var(--wk-c-nav-solid-bg) !important;
+}
+@media (max-width: 959.9px) {
+  html.effects-disabled .WotakuSidebar {
+    background-color: var(--wotaku-sidebar-bg-color) !important;
+  }
+}
+html.effects-disabled #WotakuSidebarNav > .group > .WotakuSidebarItem > .item,
+html.effects-disabled #WotakuSidebarNavMobile > .group > .WotakuSidebarItem > .item,
+html.effects-disabled .WotakuSidebarItem.is-link:not(.collapsible),
+html.effects-disabled .WotakuSidebarItem.is-link.collapsible > .item,
+html.effects-disabled #local-search > .nav-search-button {
+  scale: none !important;
+  transition: none !important;
+}
+html.effects-disabled .WotakuDocAsideOutline a.outline-link {
+  font-weight: normal !important;
+  transition: none !important;
+}
+html.effects-disabled .nav-action-btn:active,
+html.effects-disabled .nav-actions .WotakuSocialLink:active,
+html.effects-disabled .settings-menu-flyout .button:active,
+html.effects-disabled .bookmarks-btn:active,
+html.effects-disabled .bookmarks-panel-enter-from,
+html.effects-disabled .bookmarks-panel-leave-to,
+html.effects-disabled .settings-popup-enter-from,
+html.effects-disabled .settings-popup-leave-to {
+  transform: none !important;
+}
+
+.wk-favicon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 0.3em 0 0.1em;
+  vertical-align: -2px;
+  border-radius: 3px;
+  background: var(--wotaku-c-default-soft);
+}
+
+.wk-favicon-fallback {
+  background: none;
+  color: var(--wotaku-c-text-3);
+  position: relative;
+  top: 2px;
+}
+
+/* Informational icons; linked icons also show tooltips on keyboard focus. */
+.icon-tip {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.125em;
+  cursor: help;
+}
+
+/* Base icon wrapper for consistent alignment */
+.icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+}
+
+/* adds space betn mirror and tooltip button */
+.mirror-wrapper + .v-popper.v-popper--theme-wotaku-tooltip,
+.v-popper.v-popper--theme-wotaku-tooltip + .mirror-wrapper {
+  margin-left: 0.25em;
+}
+
+/* Fixed-position tooltip rendered into <body> by JS to escape table overflow clipping */
+.icon-tip-popup {
+  position: fixed;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--wotaku-c-bg-elv);
+  color: var(--wotaku-c-text-1);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.icon-tip-popup.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Manual column copy button */
+.wotaku-doc table td.has-manual-copy {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.manual-copy-btn {
+  vertical-align: -0.2em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--wotaku-c-text-3);
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.15s;
+}
+.manual-copy-btn:hover {
+  color: var(--wotaku-c-text-1);
+}
+.manual-copy-btn.copied {
+  color: var(--wotaku-c-green-1);
+}
+
+/* ScrapeTable */
+:root {
+  --scrape-cell-bg: #ebedf0;
+  --scrape-cell-active: #56d364;
+  --scrape-cell-active-sd: #ff4d4f;
+}
+
+.dark {
+  --scrape-cell-bg: #151b23;
+}
+
+/* Override Wotaku .wotaku-doc table/tr/th/td defaults */
+.scrape-table {
+  display: table !important;
+  table-layout: fixed;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  white-space: nowrap;
+  width: max-content;
+  overflow: visible !important;
+  margin: 0 !important;
+  margin-right: 1px !important;
+}
+.scrape-table .col-cell {
+  width: 34px;
+}
+.scrape-table tr {
+  background: transparent !important;
+  border: none !important;
+}
+.scrape-table th,
+.scrape-table td {
+  background: var(--wotaku-c-bg) !important;
+  padding: 0 !important;
+  border: none !important;
+}
+.scrape-table .corner,
+.scrape-table .source-header {
+  border: 1px solid var(--wotaku-c-divider) !important;
+  border-left: none !important;
+}
+.scrape-table .corner {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  padding: 0 12px !important;
+  height: var(--scrape-header-height, 140px);
+  background-color: var(--wotaku-c-bg-soft) !important;
+  border-left: 1px solid var(--wotaku-c-divider) !important;
+  color: var(--wotaku-c-text-1) !important;
+  font-weight: 600;
+  font-size: 13px;
+  vertical-align: middle;
+  text-align: center;
+}
+.scrape-table .source-header {
+  vertical-align: bottom;
+  height: var(--scrape-header-height, 140px);
+  text-align: center;
+  background: var(--wotaku-c-bg) !important;
+}
+.scrape-table .source-header span {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  display: inline-block;
+  font-weight: 600;
+  color: var(--wotaku-c-text-1);
+  font-size: 12px;
+}
+.scrape-table .site-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 4px 12px !important;
+  background: var(--wotaku-c-bg) !important;
+  border: 1px solid var(--wotaku-c-divider) !important;
+  border-top: none !important;
+  color: var(--wotaku-c-text-1);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+}
+.scrape-table .cell {
+  border: 2px solid transparent !important;
+  height: 34px;
+  position: relative;
+}
+.scrape-table .cell::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--scrape-cell-bg);
+}
+.scrape-table .cell.active::before {
+  background: var(--scrape-cell-active);
+}
+.scrape-table .cell.active-sd::before {
+  background: var(--scrape-cell-active-sd);
+}
+.scrape-table .cell.active[title]:hover::after {
+  content: attr(title);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--wotaku-c-bg-elv);
+  color: var(--wotaku-c-text-1);
+  font-size: 11px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.wotaku-doc .wotaku-card,
+.wotaku-doc .wotaku-card:hover,
+.wotaku-doc .wotaku-card:focus,
+.wotaku-doc .wotaku-card:visited {
+  text-decoration: none !important;
+}
+
+.WotakuFeature {
+  border: 2px solid #3d3d3d !important;
+  transition: border-color 0.25s !important;
+}
+.WotakuFeature:hover {
+  border-color: var(--wotaku-c-brand-1) !important;
+}
+
+.wotaku-doc .wotaku-card .wotaku-card-title {
+  text-decoration: none !important;
+  border-top: none !important;
+}
+
+:root {
+  --wotaku-plugin-tabs-tab-text-color: var(--wotaku-c-text-2);
+  --wotaku-plugin-tabs-tab-active-text-color: var(--wotaku-c-text-1);
+  --wotaku-plugin-tabs-tab-hover-text-color: var(--wotaku-c-text-1);
+  --wotaku-plugin-tabs-tab-bg: var(--wotaku-c-bg-soft);
+  --wotaku-plugin-tabs-tab-divider: var(--wotaku-c-divider);
+  --wotaku-plugin-tabs-tab-active-bar-color: var(--wotaku-c-brand-1);
+}
+
+.plugin-tabs {
+  margin: 16px 0;
+  background-color: var(--wotaku-plugin-tabs-tab-bg);
+  border: 2px solid #3d3d3d;
+  border-radius: var(--radius-xl);
+}
+
+.plugin-tabs--tab-list {
+  position: relative;
+  padding: 0 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.plugin-tabs--tab-list::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--wotaku-plugin-tabs-tab-divider);
+}
+
+.plugin-tabs--tab {
+  position: relative;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--wotaku-plugin-tabs-tab-text-color);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 48px;
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+
+.plugin-tabs--tab[aria-selected='true'] {
+  color: var(--wotaku-plugin-tabs-tab-active-text-color);
+}
+
+.plugin-tabs--tab:hover {
+  color: var(--wotaku-plugin-tabs-tab-hover-text-color);
+}
+
+.plugin-tabs--tab:focus-visible,
+.plugin-tabs--content:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: -2px;
+}
+
+.plugin-tabs--tab::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: -2px;
+  left: 8px;
+  height: 2px;
+  background-color: transparent;
+  transition: background-color 0.25s;
+}
+
+.plugin-tabs--tab[aria-selected='true']::after {
+  background-color: var(--wotaku-plugin-tabs-tab-active-bar-color);
+}
+
+.plugin-tabs--content {
+  padding: 16px;
+}
+
+.plugin-tabs--content[data-is-print='true']:not(:last-child) {
+  border-bottom: 2px solid var(--wotaku-plugin-tabs-tab-divider);
+}
+
+.plugin-tabs--content > :first-child:first-child {
+  margin-top: 0;
+}
+
+.plugin-tabs--content > :last-child:last-child {
+  margin-bottom: 0;
+}
+
+.plugin-tabs--content > div[class*='language-'] {
+  margin: 16px 0;
+  border-radius: 8px;
+}
+
+:root:not(.dark) .plugin-tabs--content div[class*='language-'] {
+  background-color: var(--wotaku-c-bg);
+}
+
+.wotaku-doc .collapsible-search-heading,
+.wotaku-doc .tab-search-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* noteblock icon shrinking and top-bottom padding fix */
+.wotaku-doc .custom-block-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.wotaku-doc .custom-block-title::before {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* so that the gap only applies to title only blocks. check Layout.vue for initTitleOnly() */
+.wotaku-doc .custom-block.title-only {
+  padding-bottom: 16px;
+}
+
+html:not(.dark) .wotaku-ui-input-horizontal-option {
+  --wotaku-ui-input-horizontal-option-active-bg: var(--wotaku-c-bg);
+  --wotaku-ui-input-horizontal-option-active-text: var(--wotaku-c-text-1);
+}
+
+/* Hide the default Wotaku mobile appearance toggle and social links — we render them ourselves in ScreenMenu */
+#WotakuNavScreen .WotakuNavScreenAppearance,
+#WotakuNavScreen .WotakuNavScreenSocialLinks {
+  display: none;
+}
+
+.screen-menu-social-links {
+  padding-top: 8px;
+  border-top: 1px solid var(--wotaku-c-divider);
+}
+
+.mobile-navigation-classic .mobile-island {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .mobile-island {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  html:not(.mobile-navigation-classic) .WotakuNav,
+  html:not(.mobile-navigation-classic) .WotakuLocalNav,
+  html:not(.mobile-navigation-classic) .WotakuSidebar {
+    display: none !important;
+  }
+  html:not(.mobile-navigation-classic) .Layout {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  html:not(.mobile-navigation-classic) .Layout:has(> .site-footer) {
+    padding-bottom: 0;
+  }
+  html:not(.mobile-navigation-classic) .site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) {
+    --mobile-island-actions-width: 120px;
+  }
+  html.mobile-navigation-pending:not(
+      .mobile-navigation-classic
+    ).mobile-announcements-disabled {
+    --mobile-island-actions-width: 80px;
+  }
+  html.mobile-navigation-pending:not(
+      .mobile-navigation-classic
+    ).mobile-announcements-disabled
+    .nav-action--announcement {
+    display: none;
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .WotakuNav {
+    display: block !important;
+    position: absolute;
+    height: 0;
+    visibility: hidden;
+    z-index: 91 !important;
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) #mobile-island-actions {
+    width: var(--mobile-island-actions-width);
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic)
+    .WotakuNav
+    .nav-actions-container
+    .nav-actions {
+    visibility: visible;
+    position: fixed;
+    left: calc(50% - var(--mobile-island-actions-width) / 2);
+    bottom: calc(21px + env(safe-area-inset-bottom));
+    height: 40px;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-radius: 0;
+    background: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .nav-action {
+    width: 40px;
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .nav-action--appearance,
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .nav-action--settings {
+    display: none;
+  }
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .nav-action-btn,
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .bookmarks-btn,
+  html.mobile-navigation-pending:not(.mobile-navigation-classic) .ann-btn {
+    border-radius: 50%;
+  }
+}

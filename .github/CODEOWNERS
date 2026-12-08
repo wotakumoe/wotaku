@@ -1,2 +1,3 @@
-docs/.vitepress/**/* @taskylizard
+src/build/**/* @taskylizard
+src/theme/**/* @taskylizard
 api/**/* @taskylizard

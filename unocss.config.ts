@@ -1,28 +1,26 @@
 /**
  *  All Rights Reserved
  *
- *  Copyright (c) 2025 taskylizard
+ *  Copyright (c) 2026 taskylizard
  *
  *  All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
 import { colors } from '@taskylizard/colors'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import {
   defineConfig,
   presetAttributify,
   presetIcons,
-  presetUno,
   presetWebFonts,
   presetWind4,
   transformerDirectives
 } from 'unocss'
-import { aliases } from './docs/.vitepress/configs/markdown/emoji'
-import {
-  LANG_FLAG_FALLBACK,
-  LANG_FLAG_ICONS
-} from './docs/.vitepress/configs/markdown/langFlags'
+import { aliases } from './src/build/markdown/emoji.ts'
+import { LANG_FLAG_FALLBACK, LANG_FLAG_ICONS } from './src/build/markdown/lang-flags.ts'
 
+const require = createRequire(import.meta.url)
 const iconPrefixes = [
   'octicon-',
   'logos-',
@@ -46,6 +44,7 @@ const emojiShortcodeExtractor = {
   name: 'emoji-shortcode',
   extract({ code }: { code: string }) {
     const tokens = new Set<string>()
+
     for (const [, markup] of code.matchAll(/:([A-Za-z0-9_+-]+):/g)) {
       if (aliases[markup]) {
         tokens.add(`i-${aliases[markup]}`)
@@ -53,27 +52,18 @@ const emojiShortcodeExtractor = {
         tokens.add(`i-${markup}`)
       }
     }
+
     return tokens
   }
 }
 
 // Custom icons collection
 const customIcons = {
-  circle:
-    '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"></circle></svg>'
+  circle: '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"></circle></svg>'
   // Add more custom icons here as needed
 }
 
-const platformIcons = [
-  'and',
-  'ios',
-  'win',
-  'app',
-  'lin',
-  'bsd',
-  'cmd',
-  'web'
-]
+const platformIcons = ['and', 'ios', 'win', 'app', 'lin', 'bsd', 'cmd', 'web']
   .map((token) => aliases[token])
   .filter(Boolean)
   .map((icon) => `i-${icon}`)
@@ -121,19 +111,24 @@ const safelist = [
   'i-twemoji-folded-hands',
   'i-twemoji-glowing-star',
   'i-twemoji-flag-united-arab-emirates',
-  ...Array.from(
-    new Set([...Object.values(LANG_FLAG_ICONS), LANG_FLAG_FALLBACK])
-  ).map(
+  ...Array.from(new Set([...Object.values(LANG_FLAG_ICONS), LANG_FLAG_FALLBACK])).map(
     (icon) => `i-twemoji-${icon}`
   )
 ]
 
 export default defineConfig({
   content: {
-    filesystem: ['.vitepress/configs/constants.ts', 'docs/index.md']
+    filesystem: [
+      './src/shared/constants.ts',
+      './src/content/pages/**/*.md',
+      './src/theme/**/*.{vue,ts}'
+    ]
   },
   extractors: [emojiShortcodeExtractor],
   safelist,
+  // Wind4's newer directive ordering lets border-0 erase border-b. Keep the
+  // original utility contract: only the bottom edge becomes one pixel wide.
+  rules: [['border-b', { 'border-bottom-width': '1px' }]],
   theme: {
     easing: {
       'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
@@ -141,15 +136,15 @@ export default defineConfig({
     },
     colors: {
       ...colors,
-      primary: 'var(--vp-c-brand-1)',
-      bg: 'var(--vp-c-bg)',
-      'bg-alt': 'var(--vp-c-bg-alt)',
-      'bg-elv': 'var(--vp-c-bg-elv)',
-      text: 'var(--vp-c-text-1)',
-      'text-2': 'var(--vp-c-text-2)',
-      div: 'var(--vp-c-divider)',
+      primary: 'var(--wotaku-c-brand-1)',
+      bg: 'var(--wotaku-c-bg)',
+      'bg-alt': 'var(--wotaku-c-bg-alt)',
+      'bg-elv': 'var(--wotaku-c-bg-elv)',
+      text: 'var(--wotaku-c-text-1)',
+      'text-2': 'var(--wotaku-c-text-2)',
+      div: 'var(--wotaku-c-divider)',
       // Ayanami Blue
-      'brand': {
+      brand: {
         '50': 'oklch(0.965 0.011 256.71)',
         '100': 'oklch(0.93 0.024 256.1)',
         '200': 'oklch(0.861 0.048 253.25)',
@@ -190,7 +185,14 @@ export default defineConfig({
       },
       warn: false,
       collections: {
-        custom: FileSystemIconLoader(resolve(__dirname, 'docs/public/custom')),
+        ...Object.fromEntries(
+          [...iconPrefixes.map((prefix) => prefix.slice(0, -1)), 'twemoji'].map(
+            (pack) => [pack, () => require(`@iconify-json/${pack}/icons.json`)]
+          )
+        ),
+        custom: FileSystemIconLoader(
+          resolve(import.meta.dirname, './src/content/pages/public/custom')
+        ) as (name: string) => Promise<string | undefined>,
         inline: customIcons
       }
     })
