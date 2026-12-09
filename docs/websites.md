@@ -67,7 +67,7 @@ outline: 2
 | ^^ | [nekoBT](https://nekobt.to/) |
 | ^^ | [TsukiHime](https://tsukihime.org/) :ddl::usnt::cc: |
 | ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
-| **Reuploads** :ddl: | [Tokyo Insider](https://www.tokyoinsider.com/) [:alt:](https://www.tokyoinsider.net/) |
+| **Reuploads** :ddl: | [Tokyo Insider](https://www.tokyoinsider.com/) |
 | ^^ | [ChauThanh](https://chauthanh.info/) :acc: |
 | **BDMV** :ljp::host: | [JPFiles](https://jpfiles.net/) |
 | ^^ | [AnimeRSS](https://animerss.com/) |
@@ -158,7 +158,7 @@ Some content may not be available depending on your region.
 
 <more>
 
-| [Comix](https://comix.to/) [:alt:](https://comix.ws/) ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
+| [Comix](https://comix.li/) ==m:https://mycomix.info/== ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [Toonkotsu](https://toonkotsu.com/) ==Toonkotsu== | ==l:toonkotsu== | :sync::ie: | :ss: |  :sp::dp::ls: | :cmnt: |
 | [MangaBall](https://mangaball.net/) ==m:mangaball== | ==l:mangaball== | :msync: | :ps::up: | :ls: | :cmnt: |
 | [MangaFire](https://mangafire.to/) ==MangaFire== | ==l:mangafire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
