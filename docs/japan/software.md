@@ -229,15 +229,13 @@ og:
 
 ## Immersion Tools
 
-::: info WIP
-:::
-
 ::: tabs
 
 == General
 
 | Software | Platforms |
 | :--- | :--- |
+| [Chimahon](https://github.com/sohilsayed/chimahon) :s: | :and: |
 | [Fushi](https://fushi.moe/) [:src:](https://github.com/hajisensai/Fushi) | :and::ios::win::app: |
 | [shiroikumanojisho](https://github.com/ShiroiKuma0/shiroikumanojisho) | :and: |
 | [Niratan](https://github.com/W1ght/Niratan) | :app: |
@@ -266,7 +264,6 @@ og:
 | :--- | :--- |
 | [Aidoku](https://aidoku.app/) [:src:](https://github.com/Aidoku/Aidoku) [:e:](/ext/aidoku) | :ios: |
 | [Capture2text](https://capture2text.sourceforge.net/) | :win: |
-| [Chimahon](https://github.com/sohilsayed/chimahon) :s: | :and: |
 | [Hoshi Reader Android](https://github.com/HuangAntimony/Hoshi-Reader-Android) | :and: |
 | [Hoshi Reader Desktop](https://github.com/Manhhao/Hoshi-Reader-Desktop) | :win::app: |
 | [Hoshi Reader iOS](https://github.com/Manhhao/Hoshi-Reader) | :ios: |
