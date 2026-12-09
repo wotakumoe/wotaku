@@ -223,7 +223,7 @@ og:
 | [GenkiYoshi](https://github.com/FragozoLeonardo/Genki-Yoshi) | |
 | [imajin.py](https://github.com/YonKuma/imajin.py) | |
 | [LN Readability](https://colab.research.google.com/github/Gilfaro/ln-recommender/blob/main/LNReadability.ipynb) | |
-| [Supermemo](https://super-memory.com/) !||Trialware|| [||Wiki||](https://www.supermemo.wiki/en/home) | |
+| [Supermemo](https://super-memory.org/) !||Trialware|| [||Wiki||](https://www.supermemo.wiki/en/home) | |
 
 :::
 
