@@ -170,8 +170,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 | ^^           | [Otraku](https://github.com/lotusprey/otraku) |
 | ^^           | [Risuto](https://apps.apple.com/app/id6455685990) :cs: |
 | ^^           | [Ryuusei](https://apps.apple.com/app/id1347721581) :cs::fm::sub: |
-| **MyAnimeList** | [Kitsune](https://apps.apple.com/app/id6466716447) :cs::fm: |
-| ^^           | [ManGo](https://apps.apple.com/app/id1604385869) :cs::fm::sub: |
+| **MyAnimeList** | [ManGo](https://apps.apple.com/app/id1604385869) :cs::fm::sub: |
 | ^^           | [MyAnimeList Official](https://apps.apple.com/app/id1469330778) :cs: |
 
 :::
