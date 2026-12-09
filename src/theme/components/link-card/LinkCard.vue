@@ -71,7 +71,7 @@ const isImageIcon = computed(() => {
 <style scoped>
 .wotaku-card {
   display: block;
-  border: 1px solid var(--wotaku-c-divider);
+  border: 2px solid #3d3d3d;
   border-radius: var(--radius-xl);
   height: 100%;
   background-color: var(--wotaku-c-bg-soft);
