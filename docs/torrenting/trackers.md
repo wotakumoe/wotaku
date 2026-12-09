@@ -74,7 +74,8 @@ og:
 | **Catalan** | [TotsRucs](http://forum.totsrucs.cat/) |
 | **German** | [AnimeWorld](https://animeworld.cx/) ||Private|| |
 | ^^ | [RocketHD](https://rocket-hd.cc/) ||Private|| |
-| **Greek** | [Sick-Fansubs](https://sickfansubs.com/) |
+| **Greek** | [AnimeClipse](http://www.animeclipse.com/index.php) |
+| ^^ | [Sick-Fansubs](https://sickfansubs.com/) |
 | **Portuguese** | [DarkMahou](https://darkmahou.io/) |
 | **Russian** | [Animelayer](http://animelayer.ru/) :acc: |
 | **Spanish** | [Union Fansub](https://foro.unionfansub.com/) :acc: |
