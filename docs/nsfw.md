@@ -79,7 +79,6 @@ og:
 | [ManhwaRead](https://manhwaread.com/) | :yes: | :no: |
 | [Omega Scans](https://omegascans.org/) :sub: ||Scan|| | :no: | :no: |
 | [RawDEX](https://rawdex.net/) :lkr: | :no: | :yes: |
-| [The Blank](https://theblank.net/) :sub: ||Scan|| | :no: | :no: |
 | [Toonily](https://toonily.com/) | :yes: | :no: |
 | [ToonTop](https://toontop.io/home) | :no: | :yes: |
 
