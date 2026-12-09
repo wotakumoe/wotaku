@@ -70,14 +70,14 @@ og:
 | [Hentai20](https://hentai20.io/home1/) | :no: | :no: |
 | [Heytoon](https://toonhey.com/) :free::sub: | :no: | :no: |
 | [Hiperdex](https://hiperdex.tv/) | :yes: | :yes: |
-| [HotComics](https://w1.hotcomics.me/) :free::sub: | :yes: | :no: |
+| [HotComics](https://hotcomics.io/en) :free::sub: | :yes: | :no: |
 | [Kagane](https://kagane.org/) :s: ==Kagane== | :yes: | :no: |
 | [Manga District](https://mangadistrict.com/) ==MangaDistrict== | :yes: | :no: |
 | [Manga18](https://manga18.club/) | :no: | :no: |
 | [Manga18fx](https://manga18fx.com/) | :yes: | :yes: |
 | [ManhwaH](https://manhwah.com/) | :no: | :yes: |
 | [ManhwaRead](https://manhwaread.com/) | :yes: | :no: |
-| [Omega Scans](https://omegascans.org/) :sub: ||Scan|| | :no: | :no: |
+| [Omega Scans](https://omegascans.org/) :free::coin::sub: | :no: | :no: |
 | [RawDEX](https://rawdex.net/) :lkr: | :no: | :yes: |
 | [Toonily](https://toonily.com/) | :yes: | :no: |
 | [ToonTop](https://toontop.io/home) | :no: | :yes: |
