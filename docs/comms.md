@@ -116,6 +116,7 @@ customDescription: Explore a wide array of otaku communities! From forums and Di
 - [Qobuz-DL](https://discord.gg/rhUUKQagjA)
 - [Rhythmax](https://discord.gg/PAKgD6Jhfm)
 - [Sitting on Clouds](https://discord.gg/x23SFbE)
+- [SquidBoard](https://discord.gg/P2QcxTqdFv)
 - [UtaTime](https://discord.gg/8dspgw2pBX)
 
 == Games
