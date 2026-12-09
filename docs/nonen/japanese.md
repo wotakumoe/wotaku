@@ -22,7 +22,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 
 <more>
 
-| [Manga Raw (.ad)](https://mangarawad.guru/) | ==l:mangarawad== |
+| [Manga Raw (.ad)](https://mangarawad.online/) | ==l:mangarawad== |
 | [Manga Raw (.ai)](https://mangaraw.ai/) ==m:mangarawspoil== | ==l:mangarawlc== |
 | [Manga Raw (.best)](https://mangaraw.best/) | ==l:mangarawbest== |
 | [RAW 1001](https://raw1001.net/home) ==m:raw1001== | ==l:raw1001== |
