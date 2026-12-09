@@ -86,6 +86,7 @@ summary::-webkit-details-marker {
 .details {
   background-color: var(--wotaku-collapsible-bg);
   color: var(--wotaku-collapsible-text);
+  border-width: 2px;
   border-color: var(--wotaku-collapsible-border);
 }
 
