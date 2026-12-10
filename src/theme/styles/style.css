@@ -605,17 +605,30 @@ table tbody th[rowspan] {
   pointer-events: none;
 }
 
-.wotaku-doc .table-scroll.is-scrollable::before {
-  content: '↔ Scroll to see all columns';
-  position: sticky;
-  inset-inline-start: 0;
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0 0 8px;
+.table-scroll-hint {
+  display: none;
+}
+
+.wotaku-doc .table-scroll + .table-scroll-hint {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 0;
   color: var(--wotaku-c-text-2);
   font-size: 0.75rem;
   line-height: 1.5;
+  text-align: center;
+}
+
+.wotaku-doc .table-scroll.is-scrollable + .table-scroll-hint {
+  display: flex;
+}
+
+.wotaku-doc .table-scroll-hint .i-lucide-arrow-right-to-line {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  min-width: 0;
 }
 
 .wotaku-doc .table-scroll:focus-visible {

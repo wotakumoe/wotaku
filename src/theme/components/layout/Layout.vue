@@ -1475,6 +1475,17 @@ function wrapTablesInRoot(root: ParentNode) {
     wrapper.className = 'table-scroll'
     table.replaceWith(wrapper)
     wrapper.appendChild(table)
+
+    const hint = document.createElement('p')
+    hint.className = 'table-scroll-hint'
+    const hintIcon = document.createElement('span')
+    hintIcon.className = 'i-lucide-arrow-right-to-line'
+    hintIcon.setAttribute('aria-hidden', 'true')
+    const hintLabel = document.createElement('span')
+    hintLabel.textContent = 'Scroll to see all columns'
+    hint.append(hintIcon, hintLabel)
+    wrapper.after(hint)
+
     tableResizeObserver?.observe(wrapper)
     tableResizeObserver?.observe(table)
   })
