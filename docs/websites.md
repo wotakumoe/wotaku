@@ -51,10 +51,10 @@ outline: 2
 
 <more>
 
-| [Donghua Stream](https://donghuastream.org/) | ==l:donghuastream== | [:d:](https://discord.gg/4zrUguAakG) [:tg:](https://t.me/DonghuaStream_com) |
-| [Dongsub](https://www.dongsub.net/) | ==l:dongsub== | [:tg:](https://t.me/dongsub) |
+| [Donghua Stream](https://donghuastream.org/) | ==l:donghuastream== | [:d:](https://discord.gg/4zrUguAakG) |
+| [Dongsub](https://www.dongsub.net/) | ==l:dongsub== | [:tg:](https://t.me/s/dongsub) |
 | [LM Anime](https://lmanime.com/) | ==l:lmanime== | :no: |
-| [Lucifer Donghua](https://luciferdonghua.in/) | ==l:luciferdonghua== | [:tg:](https://t.me/luciferdonghuaz) |
+| [Lucifer Donghua](https://luciferdonghua.in/) [:alt:](https://misterdonghua.com/) | ==l:luciferdonghua== | [:tg:](https://t.me/s/luciferdonghuaz) |
 | [Narul Donghua](https://naruldonghua.com/) | ==l:naruldonghua== | [:tg:](https://t.me/Narudonghuachat) |
 | [WowTopix](https://wowtopix.com/) | ==l:wowtopix== | :no: |
 
