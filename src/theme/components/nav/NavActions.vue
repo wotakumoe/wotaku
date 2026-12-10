@@ -37,10 +37,7 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
       <div class="nav-actions" role="group" aria-label="Site actions">
         <template v-for="(action, i) in navActions" :key="i">
           <div
-            v-if="
-              (action.type !== 'appearance' || !mobile) &&
-              (action.type !== 'settings' || !island)
-            "
+            v-if="action.type !== 'appearance' || !mobile"
             class="nav-action"
             :class="`nav-action--${action.type}`"
           >

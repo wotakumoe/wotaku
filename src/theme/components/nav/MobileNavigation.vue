@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { useEventListener, usePreferredReducedMotion, useWindowSize } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
-import { List, ListTree, Maximize2, Search, Settings, X } from 'lucide-vue-next'
+import { List, ListTree } from 'lucide-vue-next'
 import {
   DialogContent,
   DialogOverlay,
@@ -26,7 +26,7 @@ import { useLayout } from '../../composables/base/layout'
 import { useEffects } from '../../composables/use-effects'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import { getSidebarGroups } from '../../shared/base/sidebar'
-import { openSearch, searchOpen } from '../../shared/search-state'
+import { searchOpen } from '../../shared/search-state'
 import { settingsOpen } from '../../shared/settings-state'
 import WotakuDocOutlineItem from '../doc/WotakuDocOutlineItem.vue'
 import WotakuLink from '../link/WotakuLink.vue'
@@ -41,6 +41,7 @@ const enabled = computed(
   () => mounted.value && mobile.value && frontmatter.value.navbar !== false
 )
 const tabbed = computed(() => island.value && tabs.value)
+// Classic mode has no island, so its menu is always presented full screen.
 const fullscreen = computed(() => !island.value || presentation.value === 'fullscreen')
 const underlay = computed(() => island.value && presentation.value === 'underlay')
 const { sidebar, headers, isHome } = useLayout()
@@ -60,17 +61,19 @@ const hidden = ref(false)
 const panel = ref<HTMLElement>()
 const dialog = ref<InstanceType<typeof DialogContent>>()
 const navigationButton = ref<HTMLButtonElement>()
-const settingsButton = ref<HTMLButtonElement>()
 let returnFocus: HTMLElement | undefined
 const { height: viewportHeight } = useWindowSize({ type: 'visual' })
 const heightRatio = ref(0.5)
-const sheetHeight = computed(() =>
-  fullscreen.value
-    ? viewportHeight.value
-    : Math.min(
-        Math.max(256, viewportHeight.value * heightRatio.value),
-        viewportHeight.value - 16
-      )
+const sheetHeight = computed(() => {
+  if (fullscreen.value) return viewportHeight.value
+
+  const max =
+    presentation.value === 'floating' ? viewportHeight.value : viewportHeight.value - 16
+
+  return Math.min(Math.max(256, viewportHeight.value * heightRatio.value), max)
+})
+const expanded = computed(
+  () => !fullscreen.value && presentation.value === 'floating' && heightRatio.value >= 1
 )
 const viewportBottom = ref(0)
 const reducedMotion = usePreferredReducedMotion()
@@ -171,17 +174,15 @@ function onNavigate(event: MouseEvent) {
   open.value = false
 }
 
-async function openAction(action: () => void) {
-  open.value = false
-  await nextTick()
-  action()
-}
-
 function focusNavigation(event: Event) {
   event.preventDefault()
   void nextTick(() => {
     if (view.value === 'settings') {
-      settingsButton.value?.focus({ preventScroll: true })
+      dialog.value?.$el
+        .querySelector<HTMLElement>(
+          '#mobile-navigation-settings button, #mobile-navigation-settings a[href], #mobile-navigation-settings input'
+        )
+        ?.focus({ preventScroll: true })
       return
     }
 
@@ -384,7 +385,7 @@ onScopeDispose(finishResize)
         ref="dialog"
         id="mobile-navigation-panel"
         class="mobile-navigation-panel"
-        :class="{ floating: !underlay && !fullscreen, fullscreen }"
+        :class="{ floating: !underlay && !fullscreen, fullscreen, expanded }"
         :aria-describedby="undefined"
         :style="{
           height: `${sheetHeight}px`,
@@ -398,6 +399,9 @@ onScopeDispose(finishResize)
         @close-auto-focus="restoreFocus"
       >
         <div class="mobile-navigation-header">
+          <DialogTitle class="mobile-navigation-title">{{
+            view === 'settings' ? 'Settings' : 'Site menu'
+          }}</DialogTitle>
           <button
             v-if="!fullscreen"
             type="button"
@@ -411,26 +415,19 @@ onScopeDispose(finishResize)
             @click="toggleHeight"
             @keydown="resizeKey"
           >
-            <Maximize2 :size="16" :stroke-width="1.5" />
-          </button>
-          <DialogTitle class="mobile-navigation-title">{{
-            view === 'settings' ? 'Settings' : 'Site menu'
-          }}</DialogTitle>
-          <button type="button" aria-label="Search" @click="openAction(openSearch)">
-            <Search :size="18" :stroke-width="1.5" />
+            <span
+              class="mobile-navigation-resize-icon"
+              :class="heightRatio > 0.5 ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+              aria-hidden="true"
+            />
           </button>
           <button
-            ref="settingsButton"
             type="button"
-            aria-label="Settings"
-            :aria-pressed="view === 'settings'"
-            aria-controls="mobile-navigation-settings"
-            @click="view = view === 'settings' ? navigationView : 'settings'"
+            class="mobile-navigation-close"
+            aria-label="Close menu"
+            @click="open = false"
           >
-            <Settings :size="18" :stroke-width="1.5" />
-          </button>
-          <button type="button" aria-label="Close menu" @click="open = false">
-            <X :size="18" :stroke-width="1.5" />
+            <span class="i-lucide:x mobile-navigation-close-icon" aria-hidden="true" />
           </button>
         </div>
         <TabsRoot
@@ -615,27 +612,32 @@ onScopeDispose(finishResize)
   padding-top: env(safe-area-inset-top);
 }
 .mobile-navigation-panel.floating {
-  inset-inline: 8px;
-  margin-bottom: 8px;
+  inset-inline: 0;
+  margin-bottom: 0;
   border: 1px solid var(--wotaku-c-divider);
-  border-radius: 24px;
-  background: var(--wotaku-c-bg-alt);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--wotaku-c-bg-elv);
   box-shadow: var(--wotaku-shadow-3);
   overflow: hidden;
 }
+.mobile-navigation-panel.floating.expanded {
+  max-height: 100dvh;
+  border-top: 0;
+  border-radius: 0;
+}
 .mobile-navigation-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 4px 12px 8px;
+  gap: 8px;
+  padding: 4px 15px 10px;
   flex: none;
 }
 .mobile-navigation-title {
   flex: 1;
-  min-width: min-content;
-  padding-inline: 4px;
-  font-size: 1rem;
+  min-width: 0;
+  margin-inline-start: 18px;
+  font-size: 1.0625rem;
   line-height: 1.4;
   font-weight: 600;
   color: var(--wotaku-c-text-1);
@@ -645,11 +647,24 @@ onScopeDispose(finishResize)
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: none;
   border-radius: 50%;
   color: var(--wotaku-c-text-2);
+}
+.mobile-navigation-close-icon {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+}
+.mobile-navigation-resize-icon {
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+}
+.mobile-navigation-close {
+  margin-inline-start: -8px;
 }
 .mobile-navigation-resize {
   touch-action: none;

@@ -15,7 +15,7 @@ export function useMobileNavigation() {
   const style = useStorage<'island' | 'classic'>('preference-mobile-navigation', 'island')
   const presentation = useStorage<'underlay' | 'floating' | 'fullscreen'>(
     'preference-mobile-menu-presentation',
-    'underlay'
+    'floating'
   )
   const tabs = useStorage('preference-mobile-menu-tabs', false)
   const island = computed(() => mounted.value && mobile.value && style.value === 'island')
