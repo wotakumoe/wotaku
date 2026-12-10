@@ -21,7 +21,7 @@ defineProps<{
     :data-collapsible-anchor="anchor || undefined"
   >
     <summary>
-      <span class="i-iconoir-nav-arrow-right collapsible-icon" aria-hidden="true" />
+      <span class="wotaku-icon-chevron-right collapsible-icon" aria-hidden="true" />
       <span class="collapsible-title">{{ title || 'Details' }}</span>
     </summary>
     <slot />
@@ -63,6 +63,7 @@ summary::-webkit-details-marker {
 }
 
 .collapsible-icon {
+  font-size: 18px;
   width: 1em;
   height: 1em;
   flex-shrink: 0;
@@ -73,8 +74,12 @@ summary::-webkit-details-marker {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not(.effects-disabled)) .collapsible-icon {
-    transition: transform 0.15s ease-out;
+  .collapsible-icon {
+    transition: transform 0.25s;
+  }
+
+  html.effects-disabled .collapsible-icon {
+    transition: none;
   }
 }
 
