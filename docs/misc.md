@@ -228,21 +228,22 @@ outline: 2
 
 == General
 
-| Category | Websites |  
-|----------|----------|  
+| Category | Websites |
+|----------|----------|
 | **General** | [animate Times](https://www.animatetimes.com/) :ljp: |
-| ^^ | [Anime News Network](https://www.animenewsnetwork.com/) :s: [:x:](https://x.com/anime) [:rss:](https://www.animenewsnetwork.com/newsfeed/) |  
-| ^^ | [Anime UK News](https://animeuknews.net/) :cuk: |  
-| ^^ | [Crunchyroll News](https://www.crunchyroll.com/news) |  
-| ^^ | [GUNDAM.INFO](https://en.gundam-official.com/) |  
-| ^^ | [Kanzenshuu](https://www.kanzenshuu.com/) [:rss:](https://www.kanzenshuu.com/feed/) ||Dragon Ball|| |  
-| ^^ | [MAL News](https://myanimelist.net/news) [:x:](https://x.com/myanimelist) [:rss:](https://myanimelist.net/rss/news.xml) |  
-| ^^ |[ORICON NEWS](https://www.oricon.co.jp/) :s: :ljp: |  
-| ^^ | :prev: [Japan Anime News](https://us.oricon-group.com/) [:x:](https://x.com/JapanAnimeNews_) |  
-| ^^ | [Otaku News](https://www.otakunews.com/) :cuk: [:rss:](https://www.otakunews.com/Rss) |  
-| **Blog / Interview** | [Anime Blog Tracker](https://aniblogtracker.app/index.php) :s: [:src:](https://github.com/AniBlogTracker) ||Aggregator|| |  
-| ^^ | [Anime Nano](https://www.animenano.com/) ||Aggregator|| |  
-| ^^ | [Halcyon Realms](https://halcyonrealms.com/) :s: [:rss:](https://halcyonrealms.com/subscribe/) |  
+| ^^ | [Anime News Network](https://www.animenewsnetwork.com/) :s: [:x:](https://x.com/anime) [:rss:](https://www.animenewsnetwork.com/newsfeed/) |
+| ^^ | [Anime UK News](https://animeuknews.net/) :cuk: |
+| ^^ | [Crunchyroll News](https://www.crunchyroll.com/news) |
+| ^^ | [GUNDAM.INFO](https://en.gundam-official.com/) |
+| ^^ | [Kanzenshuu](https://www.kanzenshuu.com/) [:rss:](https://www.kanzenshuu.com/feed/) ||Dragon Ball|| |
+| ^^ | [MAL News](https://myanimelist.net/news) [:x:](https://x.com/myanimelist) [:rss:](https://myanimelist.net/rss/news.xml) |
+| ^^ | [milyom](https://milyom.media/) [:x:](https://x.com/milyom_media) |
+| ^^ | [ORICON NEWS](https://www.oricon.co.jp/) :s: :ljp: |
+| ^^ | :prev: [Japan Anime News](https://us.oricon-group.com/) [:x:](https://x.com/JapanAnimeNews_) |
+| ^^ | [Otaku News](https://www.otakunews.com/) :cuk: [:rss:](https://www.otakunews.com/Rss) |
+| **Blog / Interview** | [Anime Blog Tracker](https://aniblogtracker.app/index.php) :s: [:src:](https://github.com/AniBlogTracker) ||Aggregator|| |
+| ^^ | [Anime Nano](https://www.animenano.com/) ||Aggregator|| |
+| ^^ | [Halcyon Realms](https://halcyonrealms.com/) :s: [:rss:](https://halcyonrealms.com/subscribe/) |
 | ^^ | [Rumic World](https://www.furinkan.com/) [:x:](https://x.com/rumicworld1) [:yt:](https://www.youtube.com/@TheRumicWorld) ||Rumiko Takahashi|| |
 
 == Anime
