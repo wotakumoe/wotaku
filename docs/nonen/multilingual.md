@@ -29,9 +29,9 @@ Multi-sub/dub release groups: [**AnoZu**](https://nekobt.to/users/7252130668825)
 |----------|----------|---------|--------|--------|
 | [Kagane](https://kagane.moe/) ==m:https://kagane.org/== ==Kagane== | :msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [MangaDot](https://mangadot.net/) [:alt:](https://mangadot.to/) ==MangaDot== | :sync::ie: | :ms::up: | :sp::dp::ls: | :cmnt::frm: |
-| [MangaBall](https://mangaball.net/) | :msync: | :ps::up: | :ls: | :cmnt: |
 | [MangaFire](https://mangafire.to/) ==MangaFire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
 | [XComic](https://xcomic.me/) [:alt:](https://comik.to/) ==XComic== | :no: | :ps: | :ls::lsg: | :no: |
+| [MangaBall](https://mangaball.net/) | :msync: | :ps::up: | :ls: | :cmnt: |
 
 ::: tip Apps
 Most apps in [**software**](/software) support multilingual sources.
