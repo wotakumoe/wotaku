@@ -291,7 +291,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Discovery
 
-| Category     | Links |
+| Category    | Links |
 |-------------|-------|
 | **General** | [Every Noise at Once](https://everynoise.com/) :s: |
 | ^^          | [Rate Your Music](https://rateyourmusic.com/) :s: |
@@ -311,13 +311,13 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Portal
 
-| Category              | Links |
+| Category             | Links |
 |----------------------|-------|
 | **Release**         | [Japanese Music Calendar](https://docs.google.com/spreadsheets/d/1VcrXXQKn_wuwtiExqZK9Ahj2R4jqwDIgL4O7xPBKAIs/edit) |
 | ^^                  | [ORICON](https://www.oricon.co.jp/release/album/) |
 | **General**         | [Billboard JAPAN](https://www.billboard-japan.com/d_news/jpn/) :ljp: |
 | ^^                  | [JaME](https://www.jame-world.com/en/) :s: |
-| ^^                  | [Natalie](https://natalie.mu/music/news/) |
+| ^^                  | [Natalie](https://natalie.mu/music/news/) :ljp: |
 | ^^                  | [Uta-Net](https://www.uta-net.com/) :ljp: |
 | ^^                  | [UtaTen](https://utaten.com/) :ljp: |
 | ^^                  | [Make Believe Mailer](https://mbmelodies.substack.com/) :s: |
@@ -327,7 +327,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Others
 
-| Category  | Links   |
+| Category | Links  |
 |----------|--------|
 | **Ranking**  | [Kworb](https://kworb.net/) :s: |
 | ^^          | [ORICON](https://www.oricon.co.jp/music/rankinglab/) :s: [:alt:](https://www.oricon.co.jp/rank/) |
