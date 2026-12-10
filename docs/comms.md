@@ -127,6 +127,7 @@ customDescription: Explore a wide array of otaku communities! From forums and Di
 - [r/Pokémon](https://discord.gg/pokemon)
 - [r/UmaMusume](https://discord.gg/umamusume)
 - [r/Yugioh](https://discord.gg/yugioh)
+- [YGOrganization](https://discord.gg/theorganization)
 
 == NSFW
 - [FAKKU](https://discord.gg/SCjbSWkMHB)
@@ -134,7 +135,7 @@ customDescription: Explore a wide array of otaku communities! From forums and Di
 - [hanime.tv](https://discord.gg/hanime-tv)
 - [HenTalk](https://discord.gg/jUv3a6EHeY)
 - [Pornhwa Database](https://discord.gg/pjsHcU8Tah)
-- [r/pornhwa](https://discord.gg/KPBMAGrJv)
+- [r/pornhwa](https://discord.gg/hwJ7kWf94)
 - [r/rule34](https://discord.gg/zMrMhpZ)
 - [r/wholesomehentai](https://discord.gg/aqttTca)
 - [Rule34.xxx](https://discord.gg/rule34xxx)
