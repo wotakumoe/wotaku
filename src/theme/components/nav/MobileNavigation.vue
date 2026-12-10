@@ -368,7 +368,6 @@ onScopeDispose(finishResize)
         aria-haspopup="dialog"
         :aria-expanded="open"
         aria-controls="mobile-navigation-panel"
-        title="Navigation"
         @click="openNavigation()"
       >
         <List :size="20" :stroke-width="1.5" />
@@ -555,10 +554,19 @@ onScopeDispose(finishResize)
   object-fit: contain;
 }
 .mobile-island-navigation {
-  color: var(--wotaku-c-text-2);
+  color: var(--wotaku-c-text-1);
+  opacity: 0.55;
+  transition:
+    opacity 0.25s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.mobile-island-logo:hover,
 .mobile-island-navigation:hover {
+  opacity: 1;
+}
+.mobile-island-navigation:active {
+  transform: scale(0.94);
+}
+.mobile-island-logo:hover {
   background: var(--wotaku-c-default-soft);
 }
 /* A filtered or transformed ancestor would trap the existing full-screen action panels. */
@@ -795,5 +803,11 @@ html.effects-disabled .mobile-navigation-panel {
 }
 html.effects-disabled .mobile-island {
   transition: none;
+}
+html.effects-disabled .mobile-island-navigation {
+  transition: none;
+}
+html.effects-disabled .mobile-island-navigation:active {
+  transform: none;
 }
 </style>
