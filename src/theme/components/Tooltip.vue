@@ -7,12 +7,19 @@
 -->
 
 <script setup lang="ts">
-import { useId, useTemplateRef } from 'vue'
+import { useMediaQuery, useMounted } from '@vueuse/core'
+import { computed, ref, useId, useTemplateRef } from 'vue'
+
+import MobileSheet from './MobileSheet.vue'
 
 defineProps<{ title?: string }>()
 
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const popperId = useId()
+const sheetOpen = ref(false)
 
 function restoreTriggerFocus() {
   if (document.getElementById(popperId)?.contains(document.activeElement))
@@ -21,7 +28,26 @@ function restoreTriggerFocus() {
 </script>
 
 <template>
-  <VTooltip :aria-id="popperId" theme="wotaku-tooltip" @hide="restoreTriggerFocus">
+  <span v-if="isMobile" class="tooltip-mobile">
+    <button
+      ref="trigger"
+      type="button"
+      :aria-label="title ? `More information about ${title}` : 'More information'"
+      :aria-expanded="sheetOpen"
+      aria-haspopup="dialog"
+      class="size-3 p-0 select-none font-bold cursor-pointer"
+      style="color: var(--wotaku-custom-block-tip-text)"
+      @click="sheetOpen = !sheetOpen"
+    >
+      <span class="i-lucide-info" aria-hidden="true" />
+    </button>
+    <MobileSheet v-model:open="sheetOpen" :title="title || 'Info'">
+      <div class="content text-sm">
+        <slot />
+      </div>
+    </MobileSheet>
+  </span>
+  <VTooltip v-else :aria-id="popperId" theme="wotaku-tooltip" @hide="restoreTriggerFocus">
     <template #default="{ hide, shown }">
       <button
         ref="trigger"
@@ -53,6 +79,11 @@ function restoreTriggerFocus() {
 </template>
 
 <style>
+.tooltip-mobile {
+  display: inline-flex;
+  vertical-align: -0.125em;
+}
+
 .v-popper__popper {
   --uno: z-9999;
 }
@@ -62,17 +93,20 @@ function restoreTriggerFocus() {
   vertical-align: -0.125em;
 }
 
-.v-popper__popper .content ol {
+.v-popper__popper .content ol,
+.mobile-sheet-card .content ol {
   list-style: decimal !important;
 }
 
-.v-popper__popper .content ul {
+.v-popper__popper .content ul,
+.mobile-sheet-card .content ul {
   --uno: ml-4;
   color: var(--wotaku-c-text-2);
   list-style: disc !important;
 }
 
-.v-popper__popper .content table {
+.v-popper__popper .content table,
+.mobile-sheet-card .content table {
   width: 100%;
   border-collapse: collapse;
   background-color: var(--wotaku-c-bg-soft);
@@ -80,7 +114,8 @@ function restoreTriggerFocus() {
   --uno: text-sm;
 }
 
-.v-popper__popper .content thead th {
+.v-popper__popper .content thead th,
+.mobile-sheet-card .content thead th {
   background-color: var(--wotaku-c-bg-soft);
   color: var(--wotaku-c-text-1);
   font-weight: 600;
@@ -88,7 +123,8 @@ function restoreTriggerFocus() {
   border-bottom: 1px solid var(--wotaku-c-divider);
 }
 
-.v-popper__popper .content tbody td {
+.v-popper__popper .content tbody td,
+.mobile-sheet-card .content tbody td {
   padding: 6px 8px;
   border-bottom: 1px solid var(--wotaku-c-divider);
 }

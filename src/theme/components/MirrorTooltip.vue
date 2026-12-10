@@ -7,7 +7,8 @@
 -->
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { useMediaQuery, useMounted } from '@vueuse/core'
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { resolveFaviconUrl, useFavicons } from '../composables/use-favicons'
 
 const props = withDefaults(
@@ -51,10 +52,16 @@ function renderNoteLinks(text: string): string {
 
 const noteHtml = computed(() => renderNoteLinks(props.note))
 
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 const isOpen = ref(false)
+const expanded = ref(false)
 const buttonRef = ref<HTMLElement>()
 const panelRef = ref<HTMLElement>()
 const panelStyle = ref<Record<string, string>>({})
+let previousOverflow = ''
+let bodyLocked = false
 
 const mirrorList = computed<string[]>(() => {
   const raw = props.mirrors
@@ -213,11 +220,29 @@ function onResize() {
 }
 
 watch(isOpen, (open) => {
+  expanded.value = false
+
   if (!open) {
     document.removeEventListener('click', onDocumentClick, true)
     document.removeEventListener('scroll', onScroll, true)
     window.removeEventListener('keydown', onKey)
     window.removeEventListener('resize', onResize)
+
+    if (bodyLocked) {
+      document.body.style.overflow = previousOverflow
+      bodyLocked = false
+    }
+
+    return
+  }
+
+  // Phones present the mirrors as a bottom sheet that dismisses itself.
+  if (isMobile.value) {
+    previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    bodyLocked = true
+    window.addEventListener('keydown', onKey)
+    void loadFavicons()
     return
   }
 
@@ -233,6 +258,10 @@ watch(isOpen, (open) => {
 
 watch(faviconsEnabled, (enabled) => {
   if (enabled && isOpen.value) void loadFavicons()
+})
+
+onScopeDispose(() => {
+  if (bodyLocked) document.body.style.overflow = previousOverflow
 })
 </script>
 
@@ -250,18 +279,45 @@ watch(faviconsEnabled, (enabled) => {
   </span>
 
   <Teleport to="body">
-    <Transition name="mirror-panel">
+    <Transition :name="isMobile ? 'mirror-sheet' : 'mirror-panel'">
       <div
         v-if="isOpen"
         ref="panelRef"
         class="mirror-panel"
-        :style="panelStyle"
+        :class="{
+          'mirror-panel--sheet': isMobile,
+          'mirror-panel--expanded': isMobile && expanded
+        }"
+        :style="isMobile ? undefined : panelStyle"
         role="dialog"
+        :aria-modal="isMobile ? 'true' : undefined"
         :aria-label="`Mirrors for ${title}`"
       >
         <div class="mirror-head">
           <span class="mirror-head-title">{{ title }}</span>
           <span class="mirror-head-count">{{ rows.length }}</span>
+          <button
+            v-if="isMobile"
+            type="button"
+            class="mirror-sheet-maximize"
+            :aria-label="expanded ? 'Restore mirrors' : 'Maximize mirrors'"
+            :aria-pressed="expanded"
+            @click="expanded = !expanded"
+          >
+            <span
+              :class="expanded ? 'i-lucide-minimize' : 'i-lucide-maximize'"
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            v-if="isMobile"
+            type="button"
+            class="mirror-sheet-close"
+            aria-label="Close mirrors"
+            @click="isOpen = false"
+          >
+            <span class="i-lucide:x" aria-hidden="true" />
+          </button>
         </div>
         <p v-if="note" class="mirror-note" :class="noteClass" v-html="noteHtml" />
         <div class="mirror-scroll">
@@ -273,6 +329,7 @@ watch(faviconsEnabled, (enabled) => {
                 rel="noopener noreferrer"
                 class="mirror-link"
                 :title="row.key"
+                @click="isOpen = false"
               >
                 <img
                   v-if="faviconsEnabled && !row.isOnion && faviconMap[row.key]"
@@ -302,6 +359,9 @@ watch(faviconsEnabled, (enabled) => {
         </div>
       </div>
     </Transition>
+    <Transition name="mirror-backdrop">
+      <div v-if="isMobile && isOpen" class="mirror-backdrop" @click="isOpen = false" />
+    </Transition>
   </Teleport>
 </template>
 
@@ -326,6 +386,144 @@ watch(faviconsEnabled, (enabled) => {
   box-shadow: var(--wotaku-shadow-3);
   transform-origin: top center;
   overflow: hidden;
+}
+
+.mirror-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Phones: slide the mirrors up as a bottom-sheet card. */
+.mirror-panel--sheet {
+  inset-inline: 0;
+  bottom: 0;
+  top: auto;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  max-height: 55dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-width: 1px 0 0;
+  border-color: var(--wotaku-c-divider);
+  border-radius: 20px 20px 0 0;
+  transform-origin: bottom center;
+  transition:
+    max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mirror-panel--expanded {
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.mirror-panel--sheet .mirror-head {
+  padding: 4px 12px 10px 50px;
+}
+
+/* Normalize the fallback icon to the favicon width so list text keeps the
+   same inset whether or not favicons are enabled. */
+.mirror-panel--sheet .mirror-link-icon {
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+}
+
+.mirror-panel--sheet .mirror-head-title {
+  flex: 0 1 auto;
+  font-size: 1.0625rem;
+}
+
+.mirror-sheet-maximize,
+.mirror-sheet-close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--wotaku-c-text-2);
+}
+
+.mirror-sheet-maximize {
+  margin-inline-start: auto;
+}
+
+.mirror-sheet-close {
+  margin-inline-start: -8px;
+}
+
+.mirror-sheet-maximize span {
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+}
+
+/* The lucide x glyph is drawn smaller than maximize, so give it a slightly
+   larger box to match its visual size. */
+.mirror-sheet-close span {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .mirror-sheet-maximize:hover,
+  .mirror-sheet-close:hover {
+    background: var(--wotaku-c-default-soft);
+  }
+}
+
+.mirror-panel--sheet .mirror-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 0 20px 20px;
+}
+
+.mirror-panel--sheet .mirror-list {
+  gap: 4px;
+}
+
+.mirror-panel--sheet .mirror-item {
+  padding: 0;
+}
+
+.mirror-panel--sheet .mirror-link {
+  padding: 12px 10px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.mirror-sheet-enter-active {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mirror-sheet-leave-active {
+  transition: transform 0.22s ease;
+}
+
+.mirror-sheet-enter-from,
+.mirror-sheet-leave-to {
+  transform: translateY(100%);
+}
+
+.mirror-backdrop-enter-active,
+.mirror-backdrop-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.mirror-backdrop-enter-from,
+.mirror-backdrop-leave-to {
+  opacity: 0;
 }
 
 .mirror-head {
@@ -490,5 +688,23 @@ watch(faviconsEnabled, (enabled) => {
 .mirror-panel-leave-to {
   opacity: 0;
   transform: scale(0.95) translateY(4px);
+}
+
+html.effects-disabled .mirror-panel--sheet,
+html.effects-disabled .mirror-sheet-enter-active,
+html.effects-disabled .mirror-sheet-leave-active,
+html.effects-disabled .mirror-backdrop-enter-active,
+html.effects-disabled .mirror-backdrop-leave-active {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror-panel--sheet,
+  .mirror-sheet-enter-active,
+  .mirror-sheet-leave-active,
+  .mirror-backdrop-enter-active,
+  .mirror-backdrop-leave-active {
+    transition: none;
+  }
 }
 </style>

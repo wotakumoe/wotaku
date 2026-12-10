@@ -7,7 +7,9 @@
 -->
 
 <script setup lang="ts">
+import { useMediaQuery, useMounted } from '@vueuse/core'
 import { computed, ref } from 'vue'
+import MobileSheet from '../MobileSheet.vue'
 import { NOT_EXPANDABLE_REPOS } from '../../shared/extension-repos/constants'
 import { groupSites } from '../../shared/extension-repos/group-sites'
 import { stripHtml } from '../../shared/extension-repos/helpers'
@@ -43,6 +45,10 @@ const props = defineProps<{
 }>()
 
 const open = ref(false)
+const noteOpen = ref(false)
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 
 const sites = computed(() => {
   const dataUrl = props.repo.data ?? props.repo.indexUrl
@@ -131,22 +137,34 @@ async function copyHeaderVariantUrl() {
     <div class="ext-repo-row">
       <div class="ext-repo-main">
         <div class="ext-repo-name">
-          <span
-            class="ext-repo-name-text"
-            :title="repoName"
-            v-html="repo.name"
-          />
+          <span class="ext-repo-name-text" :title="repoName" v-html="repo.name" />
           <span v-if="siteCount" class="ext-repo-count" :title="siteCountTitle">{{
             siteCount
           }}</span>
-          <VTooltip v-if="repo.note" theme="wotaku-tooltip">
-            <button type="button" class="ext-note-btn" aria-label="Note">
+          <template v-if="repo.note">
+            <button
+              v-if="isMobile"
+              type="button"
+              class="ext-note-btn"
+              aria-label="Note"
+              :aria-expanded="noteOpen"
+              aria-haspopup="dialog"
+              @click="noteOpen = !noteOpen"
+            >
               <span class="i-lucide:lightbulb" />
             </button>
-            <template #popper>
-              <div class="ext-note-popper" v-html="repo.note" />
-            </template>
-          </VTooltip>
+            <VTooltip v-else theme="wotaku-tooltip">
+              <button type="button" class="ext-note-btn" aria-label="Note">
+                <span class="i-lucide:lightbulb" />
+              </button>
+              <template #popper>
+                <div class="ext-note-popper" v-html="repo.note" />
+              </template>
+            </VTooltip>
+            <MobileSheet v-if="isMobile" v-model:open="noteOpen" title="Note">
+              <div class="ext-note-popper ext-note-popper--sheet" v-html="repo.note" />
+            </MobileSheet>
+          </template>
         </div>
         <UpdatedBadge
           v-if="showUpdated && lastUpdated"
@@ -334,6 +352,14 @@ async function copyHeaderVariantUrl() {
   font-weight: 400;
   line-height: 1.5;
   color: var(--wotaku-c-text-2);
+}
+.ext-note-popper--sheet {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
 }
 .ext-repo-variants {
   display: flex;
