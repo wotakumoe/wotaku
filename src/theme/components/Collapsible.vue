@@ -50,7 +50,6 @@ summary {
   margin-bottom: 8px;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
-  border-bottom: 1px solid var(--wotaku-c-divider);
 }
 
 summary:focus-visible {
