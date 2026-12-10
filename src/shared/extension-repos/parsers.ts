@@ -284,6 +284,11 @@ const FETCH_CONCURRENCY = 10
 
 export type FetchJson = (url: string) => Promise<unknown>
 
+export type FetchLastUpdated = (
+  url: string,
+  repoUrl?: string
+) => Promise<number | undefined>
+
 export async function fetchJsonHttp(url: string): Promise<unknown> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const ctrl = new AbortController()
@@ -1282,19 +1287,31 @@ export interface ExtensionRepoData {
   soraAuthors: Record<string, SoraAuthorRepo[]>
   echoAuthors: Record<string, EchoAuthorRepo[]>
   repoLists: Record<string, RepoListEntry[]>
+  repoUrls: Record<string, string>
+  lastUpdated: Record<string, number>
+}
+
+export interface AssembleSchemeOptions {
+  fetchLastUpdated?: FetchLastUpdated
+  repoUrls?: Record<string, string>
+  sourceUrls?: string[]
 }
 
 export async function assembleSchemeData(
   indexUrls: string[],
   listUrls: string[],
-  fetchJson: FetchJson
+  fetchJson: FetchJson,
+  options: AssembleSchemeOptions = {}
 ): Promise<ExtensionRepoData> {
   const listUrlSet = new Set(listUrls)
   const sites: Record<string, RepoData> = {}
   const soraAuthors: Record<string, SoraAuthorRepo[]> = {}
   const echoAuthors: Record<string, EchoAuthorRepo[]> = {}
   const repoLists: Record<string, RepoListEntry[]> = {}
+  const repoUrls: Record<string, string> = { ...options.repoUrls }
   const pendingByAuthor: Record<string, RepoData> = {}
+  const lastUpdated: Record<string, number> = {}
+  const authorTargets: { url: string; repoUrl?: string }[] = []
 
   const listJsons = await mapLimit(listUrls, FETCH_CONCURRENCY, (url) => fetchJson(url))
   const listIndexGroups: {
@@ -1320,6 +1337,20 @@ export async function assembleSchemeData(
       return { indexUrls, repoJsons, failed: false }
     })
   )
+  if (options.fetchLastUpdated) {
+    const urls = new Set<string>(indexUrls)
+    for (const group of listIndexGroups) {
+      for (const url of group.indexUrls) urls.add(url)
+    }
+    for (const url of options.sourceUrls ?? []) urls.add(url)
+    const results = await mapLimit([...urls], 4, async (url) => {
+      const ts = await options.fetchLastUpdated!(url, options.repoUrls?.[url])
+      return [url, ts] as const
+    })
+    for (const [url, ts] of results) {
+      if (ts !== undefined) lastUpdated[url] = ts
+    }
+  }
   listUrls.forEach((listUrl, li) => {
     const { indexUrls, repoJsons, failed } = listIndexGroups[li]
 
@@ -1372,6 +1403,15 @@ export async function assembleSchemeData(
       sites[url] = { sites: result.sites }
       soraAuthors[url] = result.authorRepos
       Object.assign(pendingByAuthor, result.sitesByAuthor)
+      if (lastUpdated[url] !== undefined) {
+        for (const author of result.authorRepos) {
+          lastUpdated[author.indexUrl] = lastUpdated[url]
+        }
+      } else {
+        for (const author of result.authorRepos) {
+          authorTargets.push({ url: author.indexUrl, repoUrl: author.repoUrl })
+        }
+      }
       continue
     }
 
@@ -1380,12 +1420,34 @@ export async function assembleSchemeData(
       sites[url] = { sites: result.sites }
       echoAuthors[url] = result.authorRepos
       Object.assign(pendingByAuthor, result.sitesByAuthor)
+      if (lastUpdated[url] !== undefined) {
+        for (const author of result.authorRepos) {
+          lastUpdated[author.indexUrl] = lastUpdated[url]
+        }
+      } else {
+        for (const author of result.authorRepos) {
+          authorTargets.push({ url: author.indexUrl, repoUrl: author.repoUrl })
+        }
+      }
       continue
     }
 
     sites[url] = await toRepoData(url, json, fetchJson)
   }
 
+  if (options.fetchLastUpdated && authorTargets.length > 0) {
+    const results = await mapLimit(
+      authorTargets,
+      4,
+      async ({ url, repoUrl }) => {
+        const ts = await options.fetchLastUpdated!(url, repoUrl)
+        return [url, ts] as const
+      }
+    )
+    for (const [url, ts] of results) {
+      if (ts !== undefined) lastUpdated[url] = ts
+    }
+  }
   Object.assign(sites, pendingByAuthor)
-  return { sites, soraAuthors, echoAuthors, repoLists }
+  return { sites, soraAuthors, echoAuthors, repoLists, repoUrls, lastUpdated }
 }

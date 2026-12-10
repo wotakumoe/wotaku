@@ -134,6 +134,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 | ^^ | [Animate](https://www.animate.shop/) :cjp: |
 | ^^ | [Barnes & Noble](https://www.barnesandnoble.com/) |
 | ^^ | [CDJapan](https://www.cdjapan.co.jp/) :cjp: |
+| ^^ | [Deep Discount](https://www.deepdiscount.com/) |
 | ^^ | [HMV&Books](https://www.hmv.co.jp/) :cjp: |
 | ^^ | [Playasia](https://www.play-asia.com/) |
 | **Special** | [Mandarake](https://www.mandarake.co.jp/) :cjp: |
@@ -180,7 +181,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 
 - [ABYstyle](https://www.abystyle.com/en/) ||SFW||
 - [BigBadToyStore](https://www.bigbadtoystore.com/)
-- [Big in Japan](https://biginjap.com/)
+- [Big in Japan](https://www.biginjap.com/en/)
 - [E2046.com](https://www.e2046.com/)
 - [GKLoot Store](https://www.gkloot.com/)
 - [GunDamit.com](https://gundamit.com/)

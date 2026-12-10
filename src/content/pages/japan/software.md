@@ -225,14 +225,11 @@ og:
 | [GenkiYoshi](https://github.com/FragozoLeonardo/Genki-Yoshi) | |
 | [imajin.py](https://github.com/YonKuma/imajin.py) | |
 | [LN Readability](https://colab.research.google.com/github/Gilfaro/ln-recommender/blob/main/LNReadability.ipynb) | |
-| [Supermemo](https://super-memory.com/) !||Trialware|| [||Wiki||](https://www.supermemo.wiki/en/home) | |
+| [Supermemo](https://super-memory.org/) !||Trialware|| [||Wiki||](https://www.supermemo.wiki/en/home) | |
 
 :::
 
 ## Immersion Tools
-
-::: info WIP
-:::
 
 ::: tabs
 
@@ -240,6 +237,7 @@ og:
 
 | Software | Platforms |
 | :--- | :--- |
+| [Chimahon](https://github.com/sohilsayed/chimahon) :s: | :and: |
 | [Fushi](https://fushi.moe/) [:src:](https://github.com/hajisensai/Fushi) | :and::ios::win::app: |
 | [shiroikumanojisho](https://github.com/ShiroiKuma0/shiroikumanojisho) | :and: |
 | [Niratan](https://github.com/W1ght/Niratan) | :app: |
@@ -268,7 +266,6 @@ og:
 | :--- | :--- |
 | [Aidoku](https://aidoku.app/) [:src:](https://github.com/Aidoku/Aidoku) [:e:](/ext/aidoku) | :ios: |
 | [Capture2text](https://capture2text.sourceforge.net/) | :win: |
-| [Chimahon](https://github.com/sohilsayed/chimahon) :s: | :and: |
 | [Hoshi Reader Android](https://github.com/HuangAntimony/Hoshi-Reader-Android) | :and: |
 | [Hoshi Reader Desktop](https://github.com/Manhhao/Hoshi-Reader-Desktop) | :win::app: |
 | [Hoshi Reader iOS](https://github.com/Manhhao/Hoshi-Reader) | :ios: |

@@ -19,7 +19,7 @@ og:
 - [AmateurSubs](https://amateursubs.com/) :ddl: [||Nyaa||](https://sukebei.nyaa.si/user/denis18312)
 - [Hanime](https://hanime.tv/home) :hd:
 - [Hanime1](https://hanime1.me/) :ljp::lcn:
-- [Hentai.tv](https://hentai.tv/)
+- [Hanimu](https://hanimu.tv/) [:alt:](https://hanimu.com/)
 - [Hentai AHO Streaming](https://haho.moe/) :ded:
 - [Hentai Bros](https://hentaibros.net/)
 - [Hentai Mama](https://hentaimama.io/)
@@ -70,16 +70,16 @@ og:
 | [Hentai20](https://hentai20.io/home1/) | :no: | :no: |
 | [Heytoon](https://toonhey.com/) :free::sub: | :no: | :no: |
 | [Hiperdex](https://hiperdex.tv/) | :yes: | :yes: |
-| [HotComics](https://w1.hotcomics.me/) :free::sub: | :yes: | :no: |
+| [HotComics](https://hotcomics.io/en) :free::sub: | :yes: | :no: |
 | [Kagane](https://kagane.org/) :s: ==Kagane== | :yes: | :no: |
 | [Manga District](https://mangadistrict.com/) ==MangaDistrict== | :yes: | :no: |
 | [Manga18](https://manga18.club/) | :no: | :no: |
 | [Manga18fx](https://manga18fx.com/) | :yes: | :yes: |
 | [ManhwaH](https://manhwah.com/) | :no: | :yes: |
 | [ManhwaRead](https://manhwaread.com/) | :yes: | :no: |
-| [Omega Scans](https://omegascans.org/) :sub: ||Scan|| | :no: | :no: |
+| [Omega Scans](https://omegascans.org/) :free::coin::sub: | :no: | :no: |
 | [PornhwaDB Reader](https://pornhwareader.com/) | :no: | :no: |
-| [The Blank](https://theblank.net/) :sub: ||Scan|| | :no: | :no: |
+| [RawDEX](https://rawdex.net/) :lkr: | :no: | :yes: |
 | [Toonily](https://toonily.com/) | :yes: | :no: |
 | [ToonTop](https://toontop.io/home) | :no: | :yes: |
 

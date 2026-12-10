@@ -19,6 +19,10 @@ import {
   fetchJsonHttp
 } from '../../../shared/extension-repos/parsers'
 import type { ExtensionRepoData } from '../../../shared/extension-repos/parsers'
+import {
+  createClientLastUpdated,
+  LAST_UPDATED_DISABLED
+} from '../../../shared/extension-repos/last-updated'
 
 import { LOAD_TIMEOUT_MS } from '../../shared/extension-repos/constants'
 
@@ -41,7 +45,14 @@ const schemeModules = import.meta.glob<{ data: ExtensionRepoData }>(
 )
 
 function emptyData(): ExtensionRepoData {
-  return { sites: {}, soraAuthors: {}, echoAuthors: {}, repoLists: {} }
+  return {
+    sites: {},
+    soraAuthors: {},
+    echoAuthors: {},
+    repoLists: {},
+    repoUrls: {},
+    lastUpdated: {}
+  }
 }
 
 // Never let a hung chunk or upstream fetch spin forever.
@@ -53,6 +64,27 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, timeout]).finally(() => {
     if (timer) clearTimeout(timer)
   })
+}
+
+function collectRepoUrls(data: ExtensionRepoData): Record<string, string> {
+  const repoUrls: Record<string, string> = { ...data.repoUrls }
+  const add = (indexUrl: string, repoUrl?: string) => {
+    if (repoUrl) repoUrls[indexUrl] = repoUrl
+  }
+
+  for (const entries of Object.values(data.repoLists)) {
+    for (const entry of entries) add(entry.indexUrl, entry.repoUrl)
+  }
+
+  for (const authors of Object.values(data.soraAuthors)) {
+    for (const author of authors) add(author.indexUrl, author.repoUrl)
+  }
+
+  for (const authors of Object.values(data.echoAuthors)) {
+    for (const author of authors) add(author.indexUrl, author.repoUrl)
+  }
+
+  return repoUrls
 }
 
 async function loadSchemeData(scheme: string): Promise<ExtensionRepoData> {
@@ -113,8 +145,14 @@ export function provideRepoStore(scheme: string): RepoStore {
 
     try {
       const urls = Object.keys(prev.sites).filter((k) => !k.includes('#'))
+      const fetchLastUpdated = LAST_UPDATED_DISABLED.has(scheme)
+        ? undefined
+        : createClientLastUpdated()
       const fresh = await withTimeout(
-        assembleSchemeData(urls, Object.keys(prev.repoLists), fetchJsonHttp),
+        assembleSchemeData(urls, Object.keys(prev.repoLists), fetchJsonHttp, {
+          fetchLastUpdated,
+          repoUrls: collectRepoUrls(prev)
+        }),
         LOAD_TIMEOUT_MS
       )
 
@@ -142,7 +180,9 @@ export function provideRepoStore(scheme: string): RepoStore {
         sites: { ...sites, ...fresh.sites },
         soraAuthors: { ...prev.soraAuthors, ...fresh.soraAuthors },
         echoAuthors: { ...prev.echoAuthors, ...fresh.echoAuthors },
-        repoLists: { ...prev.repoLists, ...fresh.repoLists }
+        repoLists: { ...prev.repoLists, ...fresh.repoLists },
+        repoUrls: { ...prev.repoUrls, ...fresh.repoUrls },
+        lastUpdated: { ...prev.lastUpdated, ...fresh.lastUpdated }
       }
       updatedAt.value = Date.now()
     } finally {

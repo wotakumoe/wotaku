@@ -129,8 +129,8 @@ function captured(source: string, file: string): MarkdownCompileResult {
 }
 
 beforeAll(async () => {
-  expect(pages).toHaveLength(89)
-  expect(baseline).toHaveLength(97)
+  expect(pages).toHaveLength(88)
+  expect(baseline).toHaveLength(96)
   expect(expectations.size).toBe(baseline.length)
   expect(
     baseline

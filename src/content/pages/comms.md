@@ -100,7 +100,6 @@ customDescription: Explore a wide array of otaku communities! From forums and Di
 - [Hayase](https://discord.gg/TRQEr9evRA)
 - [Komikku](https://discord.gg/85jB7V5AJR)
 - [Kotatsu-Redo](https://discord.gg/sfPJSQNxfW)
-- [Mangayomi](https://discord.gg/EjfBuYahsP)
 - [Mihon](https://discord.gg/mihon)
 - [NyanTV](https://discord.gg/y2vaFPXs4F)
 - [Panels](https://discord.gg/bQ6NMecYFn)
@@ -117,6 +116,7 @@ customDescription: Explore a wide array of otaku communities! From forums and Di
 - [Qobuz-DL](https://discord.gg/rhUUKQagjA)
 - [Rhythmax](https://discord.gg/PAKgD6Jhfm)
 - [Sitting on Clouds](https://discord.gg/x23SFbE)
+- [SquidBoard](https://discord.gg/P2QcxTqdFv)
 - [UtaTime](https://discord.gg/8dspgw2pBX)
 
 == Games

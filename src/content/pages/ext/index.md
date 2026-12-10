@@ -72,9 +72,6 @@ og:
   <Card title="Hayase" href="/ext/hayase" icon="/ext/icons/hayase.avif">
     Anime
   </Card>
-  <Card title="Mangayomi" href="/ext/mangayomi" icon="/ext/icons/mangayomi.avif">
-    Manga, Anime, Novels & Live Action
-  </Card>
   <Card title="Nuvio" href="/ext/nuvio" icon="/ext/icons/nuvio.avif">
     Anime, Live Action & others
   </Card>

@@ -14,20 +14,19 @@ og:
 == Keiyoushi
 - url: https://keiyoushi.github.io/
 - src: https://github.com/keiyoushi/extensions-source
-- note: Maintained by former Tachiyomi contributors
 - raw: https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.pb
 - data: https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.json
 
 == Cursed Yūzōnō
 - url: https://github.com/mojuru/cursed-manga-repo
-- note: Removed extensions from Keiyoushi due to DMCA by FAKKU. Maintained by Kommikku dev.
+- note: Extensions removed from Keiyoushi due to FAKKU's DMCA. Maintained by Komikku dev.
 - raw: https://raw.githubusercontent.com/mojuru/cursed-manga-repo/repo/index.pb
 - data: https://raw.githubusercontent.com/mojuru/cursed-manga-repo/repo/index.json
 
 == FelipeGFA
 - url: https://felipegfa.github.io/
 - src: https://github.com/FelipeGFA/fonte-extensoes
-- note: Focuses on PT-BR
+- note: Focused on PT-BR.
 - raw: https://raw.githubusercontent.com/FelipeGFA/extensoes/refs/heads/repo/index.pb
 - data: https://raw.githubusercontent.com/FelipeGFA/extensoes/refs/heads/repo/index.json
 
@@ -41,7 +40,8 @@ og:
 
 == Suwayomi
 - url: https://github.com/Suwayomi/tachiyomi-extension
-- raw: https://raw.githubusercontent.com/Suwayomi/tachiyomi-extension/repo/index.min.json
+- raw: https://raw.githubusercontent.com/Suwayomi/tachiyomi-extension/repo/index.pb
+- data: https://raw.githubusercontent.com/Suwayomi/tachiyomi-extension/repo/index.json
 
 :::
 

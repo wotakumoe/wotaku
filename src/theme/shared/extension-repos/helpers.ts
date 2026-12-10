@@ -75,6 +75,29 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"]/g, (c) => ESCAPE_MAP[c])
 }
 
+const HOUR_MS = 60 * 60 * 1000
+const DAY_MS = 24 * HOUR_MS
+
+export function formatAge(
+  timestamp: number,
+  now: number = Date.now()
+): string {
+  const hours = Math.floor(Math.max(0, now - timestamp) / HOUR_MS)
+  if (hours < 24) {
+    const value = Math.max(1, hours)
+    return value === 1 ? '1 hour' : `${value} hours`
+  }
+  const days = Math.floor(hours / 24)
+  return days === 1 ? '1 day' : `${days} days`
+}
+
+export function formatExactTime(timestamp: number): string {
+  return new Date(timestamp).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  })
+}
+
 export function ratingIcon(rating: Rating): string {
   return rating === 'nsfw' ? 'i-twemoji-no-one-under-eighteen' : 'i-twemoji-warning'
 }

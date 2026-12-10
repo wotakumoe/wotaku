@@ -17,6 +17,7 @@ import {
 } from '../../shared/extension-repos/install'
 import SiteGrid from './SiteGrid.vue'
 import type { Repo, RepoVariant } from '../../../shared/extension-repos/types'
+import UpdatedBadge from './UpdatedBadge.vue'
 import { useCopy } from '../../composables/extension-repos/use-copy'
 import { useRepoStore } from '../../composables/extension-repos/use-repo-store'
 import { useTooltip } from '../../composables/extension-repos/use-tooltip'
@@ -33,6 +34,8 @@ const props = defineProps<{
   scheme: string
   showActions: boolean
   showBroken?: boolean
+  showUpdated?: boolean
+  now?: number
 }>()
 
 const open = ref(false)
@@ -52,6 +55,10 @@ const siteCount = computed(() => groupSites(sites.value).length)
 const siteCountTitle = computed(
   () => `${siteCount.value} extension${siteCount.value === 1 ? '' : 's'} available`
 )
+const lastUpdated = computed(() => {
+  const url = copyValue.value
+  return url ? store.value?.lastUpdated?.[url] : undefined
+})
 
 async function copyVariantUrl() {
   if (!copyValue.value) return
@@ -63,12 +70,25 @@ async function copyVariantUrl() {
 <template>
   <div class="ext-repo-variant">
     <div class="ext-repo-variant-row">
-      <span class="ext-repo-variant-label">
-        {{ variant.label }}
-        <span v-if="siteCount" class="ext-repo-count" :title="siteCountTitle">{{
-          siteCount
-        }}</span>
-      </span>
+      <div class="ext-repo-variant-main">
+        <span class="ext-repo-variant-label">
+          <a
+            v-if="variant.repoUrl"
+            :href="variant.repoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >{{ variant.label }}</a>
+          <template v-else>{{ variant.label }}</template>
+          <span v-if="siteCount" class="ext-repo-count" :title="siteCountTitle">{{
+            siteCount
+          }}</span>
+        </span>
+        <UpdatedBadge
+          v-if="showUpdated && lastUpdated"
+          :timestamp="lastUpdated"
+          :now="now"
+        />
+      </div>
       <div class="ext-repo-actions">
         <template v-if="showActions">
           <a
@@ -146,11 +166,34 @@ async function copyVariantUrl() {
   padding: 8px 14px 8px 28px;
   border-top: 1px solid var(--wotaku-c-divider);
 }
+.ext-repo-variant-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .ext-repo-variant-label {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-size: 13px;
   color: var(--wotaku-c-text-2);
+}
+.ext-repo-variant-label :deep(a) {
+  color: inherit;
+}
+@media (max-width: 767px) {
+  .ext-repo-variant-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .ext-repo-variant-label {
+    width: 100%;
+  }
 }
 </style>

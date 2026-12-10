@@ -23,6 +23,7 @@ import {
 import RepoVariantRow from './RepoVariantRow.vue'
 import SiteGrid from './SiteGrid.vue'
 import type { Repo } from '../../../shared/extension-repos/types'
+import UpdatedBadge from './UpdatedBadge.vue'
 import { useCopy } from '../../composables/extension-repos/use-copy'
 import { useRepoStore } from '../../composables/extension-repos/use-repo-store'
 import { useTooltip } from '../../composables/extension-repos/use-tooltip'
@@ -37,6 +38,8 @@ const props = defineProps<{
   repo: Repo
   scheme: string
   showBroken?: boolean
+  showUpdated?: boolean
+  now?: number
 }>()
 
 const open = ref(false)
@@ -95,6 +98,23 @@ const subVariants = computed(() => {
     : props.repo.variants
 })
 
+const lastUpdatedUrl = computed(() => {
+  if (props.repo.variants?.length) {
+    return headerCopyValue.value ?? props.repo.indexUrl
+  }
+  return props.repo.data ?? props.repo.indexUrl
+})
+const lastUpdated = computed(() => {
+  const updated = store.value?.lastUpdated
+  if (!updated) return undefined
+  // Grouped build rows represent their parent repo, not the first variant.
+  if (props.repo.variants?.length && props.repo.repoUrl) {
+    const sourceTs = updated[props.repo.repoUrl]
+    if (sourceTs !== undefined) return sourceTs
+  }
+  return updated[lastUpdatedUrl.value]
+})
+
 async function copyUrl() {
   await copy(props.repo.indexUrl, copyValue(props.scheme, props.repo.indexUrl))
 }
@@ -109,19 +129,30 @@ async function copyHeaderVariantUrl() {
 <template>
   <div class="ext-repo">
     <div class="ext-repo-row">
-      <div class="ext-repo-name">
-        <span v-html="repo.name" />
-        <span v-if="siteCount" class="ext-repo-count" :title="siteCountTitle">{{
-          siteCount
-        }}</span>
-        <VTooltip v-if="repo.note" theme="wotaku-tooltip">
-          <button type="button" class="ext-note-btn" aria-label="Note">
-            <span class="i-lucide:lightbulb" />
-          </button>
-          <template #popper>
-            <div class="ext-note-popper" v-html="repo.note" />
-          </template>
-        </VTooltip>
+      <div class="ext-repo-main">
+        <div class="ext-repo-name">
+          <span
+            class="ext-repo-name-text"
+            :title="repoName"
+            v-html="repo.name"
+          />
+          <span v-if="siteCount" class="ext-repo-count" :title="siteCountTitle">{{
+            siteCount
+          }}</span>
+          <VTooltip v-if="repo.note" theme="wotaku-tooltip">
+            <button type="button" class="ext-note-btn" aria-label="Note">
+              <span class="i-lucide:lightbulb" />
+            </button>
+            <template #popper>
+              <div class="ext-note-popper" v-html="repo.note" />
+            </template>
+          </VTooltip>
+        </div>
+        <UpdatedBadge
+          v-if="showUpdated && lastUpdated"
+          :timestamp="lastUpdated"
+          :now="now"
+        />
       </div>
       <div class="ext-repo-actions">
         <template v-if="headerVariant">
@@ -218,6 +249,8 @@ async function copyHeaderVariantUrl() {
         :scheme="scheme"
         :show-actions="showActions"
         :show-broken="showBroken"
+        :show-updated="showUpdated"
+        :now="now"
       />
     </div>
 
@@ -244,14 +277,31 @@ async function copyHeaderVariantUrl() {
   padding: 10px 14px;
   background-color: var(--wotaku-c-bg-soft);
 }
+.ext-repo-main {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .ext-repo-name {
   font-size: 14px;
   font-weight: 600;
   color: var(--wotaku-c-text-1);
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
+}
+.ext-repo-name-text {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ext-repo-name :deep(a) {
   color: inherit;
@@ -288,5 +338,15 @@ async function copyHeaderVariantUrl() {
 .ext-repo-variants {
   display: flex;
   flex-direction: column;
+}
+@media (max-width: 767px) {
+  .ext-repo-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .ext-repo-name {
+    width: 100%;
+  }
 }
 </style>

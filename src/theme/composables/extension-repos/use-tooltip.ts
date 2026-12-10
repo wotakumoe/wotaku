@@ -15,7 +15,7 @@ interface TooltipState {
 }
 
 interface TooltipCtx {
-  show: (e: MouseEvent, text: string) => void
+  show: (e: MouseEvent, text: string, force?: boolean) => void
   hide: () => void
 }
 
@@ -35,8 +35,8 @@ function canHover(): boolean {
 export function provideTooltip() {
   const tooltip = ref<TooltipState | null>(null)
 
-  function show(e: MouseEvent, text: string) {
-    if (!canHover()) return
+  function show(e: MouseEvent, text: string, force = false) {
+    if (!force && !canHover()) return
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     tooltip.value = { text, x: rect.left + rect.width / 2, y: rect.top }

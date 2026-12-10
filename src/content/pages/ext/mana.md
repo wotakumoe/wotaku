@@ -46,6 +46,11 @@ og:
 - src: https://github.com/Mana-Core/Books
 - raw: https://mana-core.github.io/Books/sources.json
 
+== ldez
+- url: https://ld3z.github.io/mana-extensions/main
+- src: https://github.com/ld3z/mana-extensions
+- raw: https://ld3z.github.io/mana-extensions/main/sources.json
+
 :::
 
 ## Themes

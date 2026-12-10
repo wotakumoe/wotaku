@@ -16,6 +16,7 @@ import {
   langLabel
 } from '../../shared/extension-repos/helpers'
 import type { RatingFilter as RatingFilterValue } from '../../../shared/extension-repos/types'
+import UpdatedFilter from './UpdatedFilter.vue'
 
 const props = defineProps<{
   langFilter: string
@@ -30,6 +31,8 @@ const props = defineProps<{
   hasContentTypes: boolean
   showBroken: boolean
   hasBroken: boolean
+  showUpdated: boolean
+  hasUpdated: boolean
 }>()
 
 defineEmits<{
@@ -37,6 +40,7 @@ defineEmits<{
   'update:ratingFilter': [value: RatingFilterValue]
   'update:contentTypeFilter': [value: string]
   'update:showBroken': [value: boolean]
+  'update:showUpdated': [value: boolean]
 }>()
 
 const rootRef = ref<HTMLElement>()
@@ -179,9 +183,10 @@ const typeTrigger = computed(() =>
       <span class="i-lucide:settings" />
     </button>
 
-    <Teleport to="body">
-      <div
-        v-show="open"
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-show="open"
         ref="menuRef"
         class="ext-settings-menu WotakuMenu"
         :class="{
@@ -248,8 +253,14 @@ const typeTrigger = computed(() =>
           :model-value="showBroken"
           @update:model-value="$emit('update:showBroken', $event)"
         />
-      </div>
-    </Teleport>
+        <UpdatedFilter
+          v-if="hasUpdated"
+          :model-value="showUpdated"
+          @update:model-value="$emit('update:showUpdated', $event)"
+        />
+        </div>
+      </Teleport>
+    </ClientOnly>
   </div>
 </template>
 

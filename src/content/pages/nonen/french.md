@@ -8,7 +8,7 @@ og:
 
 ## Anime
 
-- [AnimeKO](https://animeko.ws/)
+- [AnimeKO](https://k2.animeko.ws/)
 - [Anime-Sama](https://anime-sama.to/) ==m:https://anime-sama.pw== + :len:
 - [Aniverse](https://aniverse.fr/home)
 - [Fluneo](https://myfluneo.eu/)

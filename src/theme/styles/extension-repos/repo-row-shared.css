@@ -93,6 +93,29 @@
   color: var(--wotaku-c-text-2);
   font-size: 13px;
 }
+.ext-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--wotaku-c-text-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+.ext-updated:hover {
+  color: var(--wotaku-c-text-1);
+}
+.ext-updated > span:first-child {
+  font-size: 13px;
+}
 @media (max-width: 767px) {
   .ext-btn-install {
     padding: 5px 8px;
