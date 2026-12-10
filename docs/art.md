@@ -18,8 +18,8 @@ og:
 == Platforms
 
 - [ArtStation](https://www.artstation.com/)
-- [DeviantArt](https://www.deviantart.com/)
 - Misskey Art Servers ==m:misskey==
+- [Newgrounds](https://www.newgrounds.com/art)
 - [Pixiv](https://www.pixiv.net/) :s:
 - :prev: [Pixivision](https://www.pixivision.net/en/)
 - [Twitter](https://x.com/) :s:
@@ -30,8 +30,8 @@ og:
 - [Bluesky](https://bsky.app/)
 - [Cara](https://cara.app/explore)
 - [Charaforio](https://charaforio.com/en)
+- [Chiact](https://chiact.net/home)
 - [Instagram](https://www.instagram.com/)
-- [Newgrounds](https://www.newgrounds.com/art)
 - [Nico Nico Seiga](https://seiga.nicovideo.jp/) ==JPVPN==
 - [ShoulderPick](https://pick.shoulder.fan/)
 - [Tumblr](https://www.tumblr.com/)
