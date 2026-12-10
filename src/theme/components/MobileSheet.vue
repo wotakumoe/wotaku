@@ -198,13 +198,14 @@ html.effects-disabled .mobile-sheet-card {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 12px 10px 20px;
+  padding: 4px 15px 10px;
 }
 
 .mobile-sheet-title {
   flex: 1;
   min-width: 0;
   margin: 0;
+  margin-inline-start: 18px;
   color: var(--wotaku-c-text-1);
   font-size: 1.0625rem;
   line-height: 1.4;

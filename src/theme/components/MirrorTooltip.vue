@@ -425,7 +425,7 @@ onScopeDispose(() => {
 }
 
 .mirror-panel--sheet .mirror-head {
-  padding: 4px 12px 10px 50px;
+  padding: 4px 15px 10px;
 }
 
 /* Normalize the fallback icon to the favicon width so list text keeps the
@@ -438,6 +438,7 @@ onScopeDispose(() => {
 
 .mirror-panel--sheet .mirror-head-title {
   flex: 0 1 auto;
+  margin-inline-start: 18px;
   font-size: 1.0625rem;
 }
 
