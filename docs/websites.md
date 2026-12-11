@@ -67,7 +67,7 @@ outline: 2
 | ^^ | [nekoBT](https://nekobt.to/) |
 | ^^ | [TsukiHime](https://tsukihime.org/) :ddl::usnt::cc: |
 | ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
-| **Reuploads** :ddl: | [Tokyo Insider](https://www.tokyoinsider.com/) |
+| **Reuploads** :ddl: | [Tokyo Insider](https://tokyoinsider.com/library) |
 | ^^ | [ChauThanh](https://chauthanh.info/) :acc: |
 | **BDMV** :ljp::host: | [JPFiles](https://jpfiles.net/) |
 | ^^ | [AnimeRSS](https://animerss.com/) |
