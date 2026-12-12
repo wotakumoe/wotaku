@@ -71,7 +71,6 @@ og:
 | [Heytoon](https://toonhey.com/) :free::sub: | :no: | :no: |
 | [Hiperdex](https://hiperdex.tv/) | :yes: | :yes: |
 | [HotComics](https://hotcomics.io/en) :free::sub: | :yes: | :no: |
-| [Kagane](https://kagane.org/) :s: ==Kagane== | :yes: | :no: |
 | [Manga District](https://mangadistrict.com/) ==MangaDistrict== | :yes: | :no: |
 | [Manga18](https://manga18.club/) | :no: | :no: |
 | [Manga18fx](https://manga18fx.com/) | :yes: | :yes: |
