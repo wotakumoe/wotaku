@@ -31,7 +31,7 @@ import {
   assembleSchemeData,
   type ExtensionRepoData
 } from '../../../shared/extension-repos/parsers.ts'
-import { pagesRoot, repositoryRoot } from '../../paths.ts'
+import { nonPageDirectories, pagesRoot, repositoryRoot } from '../../paths.ts'
 
 export type { ExtensionRepoData } from '../../../shared/extension-repos/parsers.ts'
 
@@ -48,7 +48,7 @@ function findMarkdownFiles(dir: string): string[] {
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (!IGNORED_DIRS.has(entry.name)) {
+      if (!IGNORED_DIRS.has(entry.name) && !nonPageDirectories.has(entry.name)) {
         files.push(...findMarkdownFiles(join(dir, entry.name)))
       }
     } else if (entry.name.endsWith('.md')) {

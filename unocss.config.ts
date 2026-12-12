@@ -120,7 +120,8 @@ export default defineConfig({
   content: {
     filesystem: [
       './src/shared/constants.ts',
-      './src/content/pages/**/*.md',
+      './src/content/**/*.md',
+      '!./src/content/{mirrors,tooltips,post,public}/**',
       './src/theme/**/*.{vue,ts}'
     ]
   },
@@ -191,7 +192,7 @@ export default defineConfig({
           )
         ),
         custom: FileSystemIconLoader(
-          resolve(import.meta.dirname, './src/content/pages/public/custom')
+          resolve(import.meta.dirname, './src/content/public/custom')
         ) as (name: string) => Promise<string | undefined>,
         inline: customIcons
       }

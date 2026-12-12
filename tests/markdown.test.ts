@@ -19,6 +19,7 @@ import {
   type MarkdownCompileResult,
   repositoryRoot as packageRoot
 } from '../src/build/markdown/compiler'
+import { nonPageDirectories } from '../src/build/paths'
 
 function publishedFiles(directory = pagesRoot): string[] {
   return readdirSync(directory, { withFileTypes: true })
@@ -28,8 +29,9 @@ function publishedFiles(directory = pagesRoot): string[] {
       const file = path.join(directory, entry.name)
 
       if (entry.isDirectory()) {
-        // Identical to srcExclude: ['README.md', 'sandbox/**/*.md'].
-        return file === path.join(pagesRoot, 'sandbox') ? [] : publishedFiles(file)
+        // Pages are flat in contentRoot; dedicated buckets are not pages.
+        if (entry.name === 'sandbox' || nonPageDirectories.has(entry.name)) return []
+        return publishedFiles(file)
       }
 
       return file !== path.join(pagesRoot, 'README.md') && file.endsWith('.md')

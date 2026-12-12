@@ -11,7 +11,7 @@ import { type ExtensionRepoData, loadScheme } from './loader.ts'
 export declare const data: ExtensionRepoData
 
 export default {
-  watch: ['../../../content/pages/**/*.md'],
+  watch: ['../../../content/**/*.md'],
   async load(): Promise<ExtensionRepoData> {
     return loadScheme('paperback')
   }

@@ -5,12 +5,12 @@ export default {
     'src/build/vite/{build,server}.ts',
     'src/build/markdown/config.ts',
     'src/build/opengraph/generate.ts',
-    'src/content/pages/**/*.md',
+    'src/content/**/*.md',
     'src/theme/shared/workers/search-worker.ts'
   ],
   project: [
     'src/**/*.{ts,tsx,vue,css}',
-    'src/content/pages/**/*.md',
+    'src/content/**/*.md',
     'tools/**/*.{ts,mjs}',
     '*.ts'
   ],

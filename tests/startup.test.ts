@@ -669,7 +669,7 @@ test('table icon links and information tooltips work in both themes', async () =
       const ani = page.locator('td').filter({
         has: page.getByRole('link', { name: 'ani.pm', exact: true })
       })
-      expect(await ani.getByRole('img', { name: 'Mirrors' }).count()).toBe(1)
+      expect(await ani.getByRole('button', { name: 'Mirrors' }).count()).toBe(1)
       const elscione = page.locator('td').filter({
         has: page.getByRole('link', { name: "Elscione's Library", exact: true })
       })
@@ -679,7 +679,7 @@ test('table icon links and information tooltips work in both themes', async () =
       expect(await elscione.locator('a[href="https://server.elsci.one/"]').count()).toBe(
         1
       )
-      for (const title of ['anipm', 'MangaFire']) {
+      for (const title of ['anipm', 'AnimeStream']) {
         const trigger = page.getByRole('button', {
           name: `More information about ${title}`
         })

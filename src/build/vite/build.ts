@@ -10,7 +10,7 @@ import { getIconsCSS } from '@iconify/utils'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createBuilder, type Manifest } from 'vite'
 import { excludedFiles, hostname } from '../../shared/constants.ts'
@@ -127,8 +127,10 @@ const renderedPages: {
 }[] = []
 const usedIcons = new Set<string>()
 
+const pagesPrefix = relative(root, pagesRoot).replaceAll('\\', '/') + '/'
+
 for (const [file] of pages) {
-  const relative = file.replace(/^.*?src\/content\/pages\//, '')
+  const relative = file.startsWith(pagesPrefix) ? file.slice(pagesPrefix.length) : file
   const route = '/' + relative.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
   const { html, pageData, title, description, head: tags, context } = await render(route)
   const imports = hydrationImports(context)

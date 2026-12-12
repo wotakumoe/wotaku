@@ -12,7 +12,14 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { loadConfigFromFile, type Plugin, type ViteDevServer } from 'vite'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import site from '../../shared/site.ts'
-import { contentRoot, dataRoot, markdownRoot, pagesRoot } from '../paths.ts'
+import {
+  contentRoot,
+  dataRoot,
+  markdownRoot,
+  isPageFile,
+  nonPageDirectories,
+  pagesRoot
+} from '../paths.ts'
 import { createMarkdownCompiler, repositoryRoot } from '../markdown/compiler.ts'
 import {
   collectPageLinks,
@@ -28,8 +35,8 @@ export function getPages(dir = pagesRoot): string[] {
     .flatMap((entry) => {
       if (
         entry.name.startsWith('.') ||
-        entry.name === 'public' ||
-        entry.name === 'sandbox'
+        entry.name === 'sandbox' ||
+        nonPageDirectories.has(entry.name)
       )
         return []
 
@@ -413,12 +420,7 @@ if (import.meta.hot) {
         const graph = server!.environments.client.moduleGraph
         const affected = new Set(markdownDependencies.get(ctx.file) || [])
 
-        if (
-          bundled &&
-          ctx.type !== 'update' &&
-          ctx.file.startsWith(pagesRoot + '/') &&
-          ctx.file.endsWith('.md')
-        ) {
+        if (bundled && ctx.type !== 'update' && isPageFile(ctx.file)) {
           additional.add(virtualPages)
         }
 
@@ -446,11 +448,7 @@ if (import.meta.hot) {
           if (bundled || graph.getModuleById(file)) additional.add(file)
         }
 
-        if (
-          ctx.file.startsWith(pagesRoot + '/') &&
-          ctx.file.endsWith('.md') &&
-          ctx.type !== 'delete'
-        ) {
+        if (isPageFile(ctx.file) && ctx.type !== 'delete') {
           affected.add(ctx.file)
         }
 

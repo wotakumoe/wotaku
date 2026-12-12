@@ -7,11 +7,12 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 
 const root = resolve(import.meta.dirname, '..')
 const id = `hmr-${randomUUID()}`
-const directory = resolve(root, 'src/content/pages', id)
+const directory = resolve(root, 'src/content', id)
 const markdown = resolve(directory, 'index.md')
 const component = resolve(directory, 'Probe.vue')
 const include = resolve(directory, 'include.md')
 const dataFile = resolve(directory, 'value.json')
+const variants = resolve(directory, 'variants.md')
 let server: ViteDevServer
 let browser: Browser
 let page: Page
@@ -88,6 +89,12 @@ export default { watch: ['./value.json'], load: () => JSON.parse(readFileSync(ne
   writeFileSync(
     markdown,
     `---\ntitle: HMR probe\npageProperties: false\n---\n<script setup>\nimport { ref } from 'vue'\nimport Probe from './Probe.vue'\nconst count = ref(0)\n</script>\n\n# HMR probe\n\n<button id="counter" @click="count++">Count {{ count }}</button>\n\n<Probe />\n\nMarkdown before wotakuHmrBeforeNeedle\n\n<!--@include: ./include.md-->\n`
+  )
+  // Mangayomi's page is gone from the wiki, but the variant UI is still shipped.
+  // Give the suite its own fixture so the repository-variant assertions stay covered.
+  writeFileSync(
+    variants,
+    `---\ntitle: HMR variants\n---\n\n::: extrepo {scheme=mangayomi, manual}\n\n== Gato404\n- url: https://github.com/gato404/kegareta-sauces\n- manga: https://raw.githubusercontent.com/gato404/kegareta-sauces/refs/heads/main/index.json\n- anime: https://raw.githubusercontent.com/gato404/kegareta-sauces/refs/heads/main/anime_index.json\n:::\n`
   )
   server = await createServer({
     root,
@@ -946,7 +953,7 @@ test('repository actions identify their repository and variant on phones and des
       await browse.click()
       expect(await browse.getAttribute('aria-expanded')).toBe('false')
 
-      await reader.goto(new URL('/ext/mangayomi', page.url()).href)
+      await reader.goto(new URL(`/${id}/variants`, page.url()).href)
       const manga = reader.getByRole('link', {
         name: 'Install Gato404 (Manga)',
         exact: true
@@ -1267,7 +1274,9 @@ test('guide code copying reports denied permission and allows retry', async () =
         await readableText(failure)
         const failureBox = (await failure.boundingBox())!
         expect(failureBox.y).toBeGreaterThanOrEqual(0)
-        expect(failureBox.y + failureBox.height).toBeLessThanOrEqual(852)
+        // scrollIntoView aligns to the viewport bottom, and Chromium can report
+        // a subpixel (e.g. 852.3125) overshoot at deviceScaleFactor 2.
+        expect(failureBox.y + failureBox.height).toBeLessThanOrEqual(853)
         expect(await copy.evaluate((el) => el === document.activeElement)).toBe(true)
         expect(errors).toEqual([])
         await context.clearPermissions()
