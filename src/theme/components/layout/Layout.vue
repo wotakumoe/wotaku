@@ -1226,7 +1226,7 @@ const { effectsEnabled } = useEffects()
 watchEffect(() => {
   if (import.meta.env.SSR) return
 
-  // Effects are off by default; the class strips blur/transitions/scaling.
+  // Effects are on by default; the class strips blur/transitions/scaling.
   document.documentElement.classList.toggle('effects-disabled', !effectsEnabled.value)
 })
 

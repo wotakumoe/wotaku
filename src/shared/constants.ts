@@ -927,11 +927,11 @@ export const siteConfig = {
   titleTemplate: ':title • Wotaku.wiki by Duck',
   head: [
     // Apply the "Effects" preference before first paint to avoid a flash of
-    // effects. Effects are off by default; the class strips blur/transitions.
+    // effects. Effects are on by default; the class strips blur/transitions.
     [
       'script',
       {},
-      `(function(){try{if(localStorage.getItem('preference-effects')!=='on')document.documentElement.classList.add('effects-disabled')}catch(e){document.documentElement.classList.add('effects-disabled')}})()`
+      `(function(){try{var e=localStorage.getItem('preference-effects');if(e==='off'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('effects-disabled')}catch(e){}})()`
     ],
     [
       'script',

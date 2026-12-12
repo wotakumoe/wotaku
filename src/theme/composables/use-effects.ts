@@ -12,7 +12,7 @@ import { computed } from 'vue'
 import { EffectsStorageKey } from '../shared/constants'
 
 export function useEffects() {
-  const effects = useStorage(EffectsStorageKey, 'off')
+  const effects = useStorage(EffectsStorageKey, 'on')
   const reducedMotion = usePreferredReducedMotion()
   const effectsEnabled = computed(
     () => effects.value === 'on' && reducedMotion.value !== 'reduce'
