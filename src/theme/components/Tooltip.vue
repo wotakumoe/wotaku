@@ -41,7 +41,12 @@ function restoreTriggerFocus() {
     >
       <span class="i-lucide-info" aria-hidden="true" />
     </button>
-    <MobileSheet v-model:open="sheetOpen" :title="title || 'Info'">
+    <MobileSheet
+      v-model:open="sheetOpen"
+      :title="title || 'Info'"
+      :return-focus="trigger"
+      fit-content
+    >
       <div class="content text-sm">
         <slot />
       </div>

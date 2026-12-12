@@ -47,7 +47,7 @@ afterAll(async () => {
   if (outDir) rmSync(outDir, { recursive: true, force: true })
 })
 
-test('production first paint respects mobile navigation preferences and hydrates working controls', async () => {
+test('production first paint always uses the island on mobile and hydrates working controls', async () => {
   for (const [width, style, colorScheme, announcements] of [
     [393, 'island', 'light', 'on'],
     [393, 'island', 'dark', 'off'],
@@ -92,7 +92,7 @@ test('production first paint respects mobile navigation preferences and hydrates
       })
       await controls.waitFor({ state: 'attached' })
       await page.evaluate(() => document.fonts.ready)
-      const island = width < 768 && style === 'island'
+      const island = width < 768
       expect(await controls.isVisible()).toBe(island)
       expect(await page.locator('.WotakuNav').isVisible()).toBe(!island)
       expect(await page.evaluate(() => innerWidth)).toBe(width)
@@ -121,7 +121,7 @@ test('production first paint respects mobile navigation preferences and hydrates
       ).toBe(true)
 
       if (island) {
-        const bookmarks = controls.getByRole('button', { name: 'Bookmarks', exact: true })
+        const bookmarks = controls.locator('.bookmarks-btn')
         await bookmarks.tap()
         const bookmarkPanel = page.getByRole('dialog', { name: 'Bookmarks', exact: true })
         await bookmarkPanel.waitFor()
@@ -132,16 +132,26 @@ test('production first paint respects mobile navigation preferences and hydrates
         expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(
           false
         )
-        await bookmarkPanel.getByRole('button', { name: 'Close bookmarks' }).tap()
+        await page.keyboard.press('Escape')
+        await bookmarkPanel.waitFor({ state: 'hidden' })
         expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(true)
         await controls.getByRole('button', { name: 'Navigation', exact: true }).tap()
         await page.getByRole('dialog', { name: 'Site menu', exact: true }).waitFor()
-        await page.getByRole('button', { name: 'Close menu', exact: true }).tap()
+        await page.keyboard.press('Escape')
+        await page
+          .getByRole('dialog', { name: 'Site menu', exact: true })
+          .waitFor({ state: 'hidden' })
+        expect(
+          await controls
+            .getByRole('button', { name: 'Settings', exact: true })
+            .isVisible()
+        ).toBe(true)
         await controls.getByRole('button', { name: 'Search', exact: true }).tap()
         await page.getByRole('searchbox').waitFor()
-        expect(
-          await page.locator('.shell').evaluate((el) => getComputedStyle(el).transform)
-        ).toBe('none')
+        await page.getByRole('dialog', { name: 'Search', exact: true }).waitFor()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+          width
+        )
       }
 
       await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -354,7 +364,7 @@ test('documentation tabs, disclosures, wide tables and outline bookmarks work wi
   }
 })
 
-test('homepage customization contains focus and persists button-based card ordering', async () => {
+test('homepage customization contains focus and persists drag-based card ordering', async () => {
   for (const width of [320, 1280]) {
     const context = await browser.newContext({
       viewport: { width, height: 852 },
@@ -370,13 +380,47 @@ test('homepage customization contains focus and persists button-based card order
       await customize.click()
       const dialog = page.getByRole('dialog', { name: 'Customize cards' })
       await dialog.waitFor()
+      if (width < 768) {
+        await page.locator('.mobile-sheet-card').waitFor()
+        expect(await dialog.locator('.panel-head').count()).toBe(0)
+      } else {
+        expect(await dialog.evaluate((el) => el.tagName)).toBe('DIALOG')
+      }
       for (let step = 0; step < 12; step++) {
         await page.keyboard.press('Tab')
         expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(
           true
         )
       }
-      await page.getByRole('button', { name: 'Move Websites down', exact: true }).click()
+      const handle = dialog.locator('.card-row[data-card-id="websites"] .row-handle')
+      const target = dialog.locator('.card-row[data-card-id="software"]')
+      const handleBox = (await handle.boundingBox())!
+      const targetBox = (await target.boundingBox())!
+      const handlePoint = {
+        clientX: handleBox.x + handleBox.width / 2,
+        clientY: handleBox.y + handleBox.height / 2
+      }
+      const targetPoint = {
+        clientX: targetBox.x + targetBox.width / 2,
+        clientY: targetBox.y + targetBox.height / 2
+      }
+      await handle.dispatchEvent('pointerdown', {
+        pointerId: 1,
+        button: 0,
+        buttons: 1,
+        ...handlePoint
+      })
+      await handle.dispatchEvent('pointermove', {
+        pointerId: 1,
+        button: 0,
+        buttons: 1,
+        ...targetPoint
+      })
+      await handle.dispatchEvent('pointerup', {
+        pointerId: 1,
+        button: 0,
+        ...targetPoint
+      })
       await page.keyboard.press('Escape')
       expect(await customize.evaluate((el) => el === document.activeElement)).toBe(true)
       const titles = page.locator('.home-features .card h2')

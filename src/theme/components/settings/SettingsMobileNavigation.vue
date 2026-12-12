@@ -16,38 +16,8 @@ import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import MenuHelp from './SettingsMenuHelp.vue'
 import MenuTitle from './SettingsMenuTitle.vue'
 
-const { mobile, style, presentation, tabs } = useMobileNavigation()
+const { mobile, tabs } = useMobileNavigation()
 const id = useId()
-const styles = [
-  {
-    value: 'island',
-    title: 'Island',
-    description: 'Keep site controls within reach at the bottom of the screen.'
-  },
-  {
-    value: 'classic',
-    title: 'Classic',
-    description:
-      'Use the top navigation, slide-out sidebar, and On this page dropdown. No island or sheet.'
-  }
-] as const
-const presentations = [
-  {
-    value: 'underlay',
-    title: 'Underlay',
-    description: 'Shrink the page into a rounded preview above the menu.'
-  },
-  {
-    value: 'floating',
-    title: 'Floating',
-    description: 'Open a floating sheet over the page without resizing or moving it.'
-  },
-  {
-    value: 'fullscreen',
-    title: 'Full screen',
-    description: 'Open Navigation and Settings at full height from the start.'
-  }
-] as const
 const layouts = [
   {
     value: false,
@@ -62,22 +32,6 @@ const layouts = [
   }
 ]
 const groups = reactive([
-  {
-    title: 'Navigation style',
-    icon: 'i-lucide:panel-bottom',
-    value: style,
-    options: styles,
-    help: false,
-    element: undefined as HTMLDivElement | undefined
-  },
-  {
-    title: 'Menu presentation',
-    icon: 'i-lucide:panels-top-left',
-    value: presentation,
-    options: presentations,
-    help: false,
-    element: undefined as HTMLDivElement | undefined
-  },
   {
     title: 'Menu layout',
     icon: 'i-lucide:columns-2',
@@ -98,7 +52,7 @@ const groups = reactive([
     <h3 :id="`${id}-title`">Mobile navigation</h3>
     <p class="settings-mobile-intro">These preferences only change the mobile layout.</p>
     <template v-for="(group, index) in groups" :key="group.title">
-      <div v-if="index === 0 || style === 'island'" class="settings-mobile-option">
+      <div class="settings-mobile-option">
         <div
           :ref="(el) => (group.element = el as HTMLDivElement)"
           relative
@@ -138,10 +92,6 @@ const groups = reactive([
         </WotakuInputHighlight>
       </div>
     </template>
-    <p v-if="style === 'classic'" class="settings-mobile-intro">
-      Island menu preferences are paused in Classic mode. Switch back to Island to use
-      them again.
-    </p>
   </section>
 </template>
 

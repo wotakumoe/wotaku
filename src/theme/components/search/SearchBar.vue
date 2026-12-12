@@ -14,6 +14,7 @@ defineProps<{
   filterText: string
   searchLoading: boolean
   showSettingsPopup: boolean
+  hideSettings?: boolean
   buttonText: string
   disableReset: boolean
   searchMotionForm: string | object
@@ -26,7 +27,6 @@ const emit = defineEmits<{
   resetSearch: []
   searchBarClick: [event: PointerEvent]
   toggleSettings: []
-  close: []
 }>()
 
 const searchInput = ref<HTMLInputElement>()
@@ -44,20 +44,9 @@ defineExpose({ searchInput, settingsButtonRef })
     @submit.prevent=""
   >
     <label :title="buttonText" id="localsearch-label" for="localsearch-input">
-      <span aria-hidden="true" class="wotaku-icon-search search-icon local-search-icon" />
+      <span aria-hidden="true" class="i-lucide-search search-icon" />
       <span class="visually-hidden">{{ buttonText }}</span>
     </label>
-    <div class="search-actions before">
-      <button
-        class="back-button"
-        type="button"
-        :title="translate('modal.backButtonTitle')"
-        :aria-label="translate('modal.backButtonTitle')"
-        @click="emit('close')"
-      >
-        <span aria-hidden="true" class="wotaku-icon-arrow-left local-search-icon" />
-      </button>
-    </div>
     <input
       ref="searchInput"
       :value="filterText"
@@ -82,6 +71,7 @@ defineExpose({ searchInput, settingsButtonRef })
       </span>
 
       <button
+        v-if="!hideSettings"
         ref="settingsButtonRef"
         type="button"
         class="mode-btn settings-toggle-btn"
@@ -90,6 +80,7 @@ defineExpose({ searchInput, settingsButtonRef })
         aria-label="Search settings"
         :aria-expanded="showSettingsPopup"
         aria-controls="search-settings-popup"
+        @pointerdown.stop
         @click.stop="emit('toggleSettings')"
       >
         <Settings aria-hidden="true" :size="18" stroke-width="2" />
@@ -112,18 +103,19 @@ defineExpose({ searchInput, settingsButtonRef })
 .search-bar {
   flex: 0 0 auto !important;
   min-height: 44px !important;
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 4px;
+  border: 2px solid #3d3d3d;
+  border-radius: 8px;
   display: flex;
   align-items: center;
+  gap: 8px;
   padding: 0 12px;
   cursor: text;
+  transition: border-color 0.15s;
 }
 
 @media (max-width: 767px) {
   .search-bar {
-    padding: 0 8px;
-    min-height: 40px !important;
+    min-height: 44px !important;
   }
 }
 
@@ -131,37 +123,30 @@ defineExpose({ searchInput, settingsButtonRef })
   border-color: var(--wotaku-c-brand-1);
 }
 
-.local-search-icon {
-  display: block;
-  font-size: 18px;
+label[for='localsearch-input'] {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
 }
 
-.search-icon {
-  margin: 8px;
-}
-
-@media (max-width: 767px) {
-  .search-icon {
-    display: none;
-  }
+.search-bar .search-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  color: var(--wotaku-c-text-2);
 }
 
 .search-input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 6px 12px;
+  padding: 6px 0;
   font-size: inherit;
   width: 100%;
 }
 
 .search-input::-webkit-search-cancel-button {
   display: none;
-}
-
-@media (max-width: 767px) {
-  .search-input {
-    padding: 6px 4px;
-  }
 }
 
 .search-actions {
@@ -184,12 +169,6 @@ defineExpose({ searchInput, settingsButtonRef })
 @media (any-pointer: coarse) {
   .search-actions {
     gap: 8px;
-  }
-}
-
-@media (min-width: 769px) {
-  .search-actions.before {
-    display: none;
   }
 }
 
@@ -265,37 +244,5 @@ html.effects-disabled .clear-button {
 html.effects-disabled .settings-toggle-btn:active,
 html.effects-disabled .clear-button:active {
   transform: none;
-}
-
-@media (max-width: 767px) {
-  .search-actions.before {
-    display: flex;
-  }
-
-  label[for='localsearch-input'] {
-    display: none;
-  }
-}
-
-.back-button {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border: none;
-  background: transparent;
-  color: var(--wotaku-c-text-1);
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
-.back-button:hover {
-  color: var(--wotaku-c-brand-1);
-}
-
-@media (max-width: 767px) {
-  .back-button {
-    display: flex;
-  }
 }
 </style>

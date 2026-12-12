@@ -11,12 +11,14 @@ import { Moon, Search, Settings, Sun } from 'lucide-vue-next'
 import { useData } from '@/theme/shared/client'
 // @ts-ignore
 import WotakuSocialLink from '../social/WotakuSocialLink.vue'
-import { inject } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 
 import { navActions } from '../../shared/nav-actions'
 import { openSearch } from '../../shared/search-state'
-import { openSettings } from '../../shared/settings-state'
+import { settingsOpen } from '../../shared/settings-state'
 import SettingsMenu from '../settings/SettingsMenu.vue'
+import SettingsScreenMenu from '../settings/SettingsScreenMenu.vue'
+import MobileSheet from '../MobileSheet.vue'
 import BookmarksPanel from '../bookmarks/BookmarksPanel.vue'
 import AnnouncementsPanel from '../announcement/AnnouncementsPanel.vue'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
@@ -25,7 +27,20 @@ const ICON_SIZE = 18
 const ICON_STROKE = 2
 
 const { mobile, island } = useMobileNavigation()
+const settingsButton = ref<HTMLButtonElement | null>(null)
+function setSettingsButton(element: unknown) {
+  settingsButton.value = element instanceof HTMLButtonElement ? element : null
+}
+const settingsDrawer = computed({
+  get: () => settingsOpen.value,
+  set: (value: boolean) => {
+    settingsOpen.value = value
+  }
+})
 const { isDark } = useData()
+watch(mobile, (value) => {
+  if (!value) settingsOpen.value = false
+})
 const toggleAppearance = inject<() => void>('toggle-appearance', () => {
   isDark.value = !isDark.value
 })
@@ -82,13 +97,26 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
             <template v-else-if="action.type === 'settings'">
               <SettingsMenu />
               <button
+                :ref="setSettingsButton"
                 type="button"
                 class="nav-action-btn nav-settings-mobile"
                 aria-label="Settings"
-                @click="openSettings()"
+                aria-haspopup="dialog"
+                :aria-expanded="settingsDrawer"
+                aria-controls="mobile-settings-panel"
+                @click="settingsDrawer = !settingsDrawer"
               >
                 <Settings :size="ICON_SIZE" :stroke-width="ICON_STROKE" />
               </button>
+              <MobileSheet
+                v-if="mobile"
+                v-model:open="settingsDrawer"
+                id="mobile-settings-panel"
+                title="Settings"
+                :return-focus="settingsButton"
+              >
+                <SettingsScreenMenu />
+              </MobileSheet>
             </template>
             <BookmarksPanel v-else-if="action.type === 'bookmarks'" />
             <AnnouncementsPanel v-else-if="action.type === 'announcement'" />

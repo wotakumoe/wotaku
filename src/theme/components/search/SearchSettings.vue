@@ -33,10 +33,16 @@ import {
 } from '../../shared/search-state'
 import type { SearchSortMode } from '../../shared/search-state'
 
-const props = defineProps<{
-  showSettingsPopup: boolean
-  settingsButtonRef: HTMLElement | undefined
-}>()
+const props = withDefaults(
+  defineProps<{
+    showSettingsPopup: boolean
+    settingsButtonRef: HTMLElement | undefined
+    mobile?: boolean
+  }>(),
+  {
+    mobile: false
+  }
+)
 
 const emit = defineEmits<{
   'update:showSettingsPopup': [value: boolean]
@@ -147,15 +153,29 @@ function onHelpLeave() {
   closeHelpSection()
 }
 
-const settingsPopupStyle = computed(() => ({
-  top: `${settingsBounding.bottom.value + 8}px`,
-  right: `calc(100vw - ${settingsBounding.right.value}px)`
-}))
+const settingsPopupStyle = computed(() => {
+  if (props.mobile) return undefined
+
+  return {
+    top: `${settingsBounding.bottom.value + 8}px`,
+    right: `calc(100vw - ${settingsBounding.right.value}px)`
+  }
+})
 
 const settingsBtnEl = computed(() => props.settingsButtonRef)
+
+function isSettingsTrigger(target: EventTarget | null) {
+  if (!(target instanceof Element)) return false
+
+  return Boolean(target.closest('.search-header-btn, .settings-toggle-btn'))
+}
+
 onClickOutside(
   settingsPopupRef,
-  () => {
+  (event) => {
+    // The trigger toggles the popup itself; never let the outside handler race it.
+    if (isSettingsTrigger(event.target)) return
+
     emit('update:showSettingsPopup', false)
   },
   { ignore: [settingsBtnEl] }
@@ -173,6 +193,7 @@ function setSearchMode(mode: string) {
       ref="settingsPopupRef"
       id="search-settings-popup"
       class="search-settings-popup"
+      :class="{ 'search-settings-popup--mobile': mobile }"
       :inert="!showSettingsPopup"
       :style="settingsPopupStyle"
       @scroll.passive="onSettingsScroll"
@@ -458,126 +479,128 @@ function setSearchMode(mode: string) {
 
   <Transition name="settings-fade">
     <div
-      v-if="showSettingsPopup && showFade && settingsFadeReady"
+      v-if="showSettingsPopup && showFade && settingsFadeReady && !mobile"
       class="search-settings-fade-overlay"
       :style="settingsFadeStyle"
     />
   </Transition>
 
   <!-- Help popups -->
-  <Transition name="help-popup-fade">
-    <div
-      v-if="activeHelpSection && showSettingsPopup"
-      ref="helpPopupEl"
-      class="search-help-popup"
-      :style="{ top: helpPopupPos.top + 'px', left: helpPopupPos.left + 'px' }"
-    >
-      <template v-if="activeHelpSection === 'search'">
-        <h4 class="sh-title">
-          <Search :size="16" stroke-width="1.75" class="sh-title-icon" />
-          Search Mode
-        </h4>
-        <p class="sh-desc">Choose how queries are matched against content.</p>
-        <div class="sh-options">
-          <div class="sh-option">
-            <strong><Regex :size="14" stroke-width="1.5" /> Exact</strong>
-            <span>Matches the exact phrase you type</span>
+  <Teleport to="body">
+    <Transition name="help-popup-fade">
+      <div
+        v-if="activeHelpSection && showSettingsPopup"
+        ref="helpPopupEl"
+        class="search-help-popup"
+        :style="{ top: helpPopupPos.top + 'px', left: helpPopupPos.left + 'px' }"
+      >
+        <template v-if="activeHelpSection === 'search'">
+          <h4 class="sh-title">
+            <Search :size="16" stroke-width="1.75" class="sh-title-icon" />
+            Search Mode
+          </h4>
+          <p class="sh-desc">Choose how queries are matched against content.</p>
+          <div class="sh-options">
+            <div class="sh-option">
+              <strong><Regex :size="14" stroke-width="1.5" /> Exact</strong>
+              <span>Matches the exact phrase you type</span>
+            </div>
+            <div class="sh-option">
+              <strong><LocateOff :size="14" stroke-width="1.5" /> Fuzzy</strong>
+              <span>Approximate matching that tolerates typos</span>
+            </div>
+            <div class="sh-option">
+              <strong><Globe :size="14" stroke-width="1.5" /> URL</strong>
+              <span>Searches through hyperlinks</span>
+            </div>
           </div>
-          <div class="sh-option">
-            <strong><LocateOff :size="14" stroke-width="1.5" /> Fuzzy</strong>
-            <span>Approximate matching that tolerates typos</span>
+        </template>
+        <template v-else-if="activeHelpSection === 'view'">
+          <h4 class="sh-title">
+            <LayoutList :size="16" stroke-width="1.75" class="sh-title-icon" />
+            Result View
+          </h4>
+          <p class="sh-desc">Controls how search results are displayed.</p>
+          <div class="sh-options">
+            <div class="sh-option">
+              <strong><TextAlignStart :size="14" stroke-width="1.5" /> Detail</strong>
+              <span>Shows a content excerpt below each result. Uses more memory.</span>
+            </div>
+            <div class="sh-option">
+              <strong><List :size="14" stroke-width="1.5" /> List</strong>
+              <span>Compact list of titles only. Uses less memory.</span>
+            </div>
           </div>
-          <div class="sh-option">
-            <strong><Globe :size="14" stroke-width="1.5" /> URL</strong>
-            <span>Searches through hyperlinks</span>
+        </template>
+        <template v-else-if="activeHelpSection === 'preload'">
+          <h4 class="sh-title">
+            <Layers :size="16" stroke-width="1.75" class="sh-title-icon" />
+            Excerpt Preload
+          </h4>
+          <p class="sh-desc">
+            Renders excerpts for upcoming result pages ahead of time in Detail view.
+          </p>
+          <div class="sh-options">
+            <div class="sh-option">
+              <strong>All</strong>
+              <span>Prepares every result page. Uses more memory.</span>
+            </div>
+            <div class="sh-option">
+              <strong>Next</strong>
+              <span>Also prepares the next page so flipping forward is instant</span>
+            </div>
+            <div class="sh-option">
+              <strong>Off</strong>
+              <span>Only the visible page. Uses the least memory.</span>
+            </div>
           </div>
-        </div>
-      </template>
-      <template v-else-if="activeHelpSection === 'view'">
-        <h4 class="sh-title">
-          <LayoutList :size="16" stroke-width="1.75" class="sh-title-icon" />
-          Result View
-        </h4>
-        <p class="sh-desc">Controls how search results are displayed.</p>
-        <div class="sh-options">
-          <div class="sh-option">
-            <strong><TextAlignStart :size="14" stroke-width="1.5" /> Detail</strong>
-            <span>Shows a content excerpt below each result. Uses more memory.</span>
+        </template>
+        <template v-else-if="activeHelpSection === 'highlight'">
+          <h4 class="sh-title">
+            <Highlighter :size="16" stroke-width="1.75" class="sh-title-icon" />
+            Search Result Highlight
+          </h4>
+          <p class="sh-desc">Highlights the exact result you open.</p>
+          <div class="sh-options">
+            <div class="sh-option">
+              <strong>Soft</strong>
+              <span>Soft accent background with a solid border.</span>
+            </div>
+            <div class="sh-option">
+              <strong>Solid</strong>
+              <span>Solid accent fill with no border.</span>
+            </div>
           </div>
-          <div class="sh-option">
-            <strong><List :size="14" stroke-width="1.5" /> List</strong>
-            <span>Compact list of titles only. Uses less memory.</span>
+        </template>
+        <template v-else-if="activeHelpSection === 'ribbon'">
+          <h4 class="sh-title">
+            <Menu :size="16" stroke-width="1.75" class="sh-title-icon" />
+            Page Ribbon
+          </h4>
+          <p class="sh-desc">How result pages are displayed in the search bar.</p>
+          <div class="sh-options">
+            <div class="sh-option">
+              <strong>Tabs</strong>
+              <span>Horizontal page list.</span>
+            </div>
+            <div class="sh-option">
+              <strong>List</strong>
+              <span>Vertical page list.</span>
+            </div>
           </div>
-        </div>
-      </template>
-      <template v-else-if="activeHelpSection === 'preload'">
-        <h4 class="sh-title">
-          <Layers :size="16" stroke-width="1.75" class="sh-title-icon" />
-          Excerpt Preload
-        </h4>
-        <p class="sh-desc">
-          Renders excerpts for upcoming result pages ahead of time in Detail view.
-        </p>
-        <div class="sh-options">
-          <div class="sh-option">
-            <strong>All</strong>
-            <span>Prepares every result page. Uses more memory.</span>
-          </div>
-          <div class="sh-option">
-            <strong>Next</strong>
-            <span>Also prepares the next page so flipping forward is instant</span>
-          </div>
-          <div class="sh-option">
-            <strong>Off</strong>
-            <span>Only the visible page. Uses the least memory.</span>
-          </div>
-        </div>
-      </template>
-      <template v-else-if="activeHelpSection === 'highlight'">
-        <h4 class="sh-title">
-          <Highlighter :size="16" stroke-width="1.75" class="sh-title-icon" />
-          Search Result Highlight
-        </h4>
-        <p class="sh-desc">Highlights the exact result you open.</p>
-        <div class="sh-options">
-          <div class="sh-option">
-            <strong>Soft</strong>
-            <span>Soft accent background with a solid border.</span>
-          </div>
-          <div class="sh-option">
-            <strong>Solid</strong>
-            <span>Solid accent fill with no border.</span>
-          </div>
-        </div>
-      </template>
-      <template v-else-if="activeHelpSection === 'ribbon'">
-        <h4 class="sh-title">
-          <Menu :size="16" stroke-width="1.75" class="sh-title-icon" />
-          Page Ribbon
-        </h4>
-        <p class="sh-desc">How result pages are displayed in the search bar.</p>
-        <div class="sh-options">
-          <div class="sh-option">
-            <strong>Tabs</strong>
-            <span>Horizontal page list.</span>
-          </div>
-          <div class="sh-option">
-            <strong>List</strong>
-            <span>Vertical page list.</span>
-          </div>
-        </div>
-      </template>
-      <template v-else-if="activeHelpSection === 'history'">
-        <h4 class="sh-title">
-          <Clock :size="16" stroke-width="1.75" class="sh-title-icon" />
-          Search History
-        </h4>
-        <p class="sh-desc">
-          Saves recent searches and shows them when the search bar is empty.
-        </p>
-      </template>
-    </div>
-  </Transition>
+        </template>
+        <template v-else-if="activeHelpSection === 'history'">
+          <h4 class="sh-title">
+            <Clock :size="16" stroke-width="1.75" class="sh-title-icon" />
+            Search History
+          </h4>
+          <p class="sh-desc">
+            Saves recent searches and shows them when the search bar is empty.
+          </p>
+        </template>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style>
@@ -606,6 +629,20 @@ function setSearchMode(mode: string) {
 
 .search-settings-popup::-webkit-scrollbar {
   display: none;
+}
+
+.search-settings-popup--mobile {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+  z-index: 30;
+  box-sizing: border-box;
+  width: 228px;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  max-height: min(320px, 40dvh);
+  transform-origin: top right;
 }
 
 .dark .search-settings-popup {

@@ -33,6 +33,8 @@ import {
   computedAsync,
   onKeyStroke,
   useEventListener,
+  useMediaQuery,
+  useMounted,
   useScrollLock,
   useSessionStorage,
   watchDebounced
@@ -100,6 +102,7 @@ import { useSearchMotion } from '../../composables/search/search-motion'
 
 import SearchBar from './SearchBar.vue'
 import SearchEmptyState from './SearchEmptyState.vue'
+import SearchFrame from './SearchFrame.vue'
 import SearchHistory from './SearchHistory.vue'
 import SearchKeyboardShortcuts from './SearchKeyboardShortcuts.vue'
 import SearchPagination from './SearchPagination.vue'
@@ -107,6 +110,10 @@ import SearchRibbon from './SearchRibbon.vue'
 import SearchSettings from './SearchSettings.vue'
 
 const showSearch = defineModel<boolean>()
+
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 
 const el = shallowRef<HTMLElement>()
 const resultsEl = shallowRef<HTMLElement>()
@@ -117,8 +124,11 @@ const ribbonRef = ref<InstanceType<typeof SearchRibbon>>()
 const searchInput = computed(
   () => searchBarRef.value?.searchInput as HTMLInputElement | undefined
 )
-const settingsButtonRef = computed(
-  () => searchBarRef.value?.settingsButtonRef as HTMLButtonElement | undefined
+const mobileSettingsButtonRef = ref<HTMLButtonElement>()
+const settingsButtonRef = computed(() =>
+  isMobile.value
+    ? mobileSettingsButtonRef.value
+    : (searchBarRef.value?.settingsButtonRef as HTMLButtonElement | undefined)
 )
 
 /* Search */
@@ -1286,6 +1296,20 @@ function focusSearchInput(select = true) {
   if (select) searchInput.value?.select()
 }
 
+function onOpenAutoFocus(event: Event) {
+  if (!isMobile.value) return
+
+  event.preventDefault()
+  nextTick(() => focusSearchInput())
+}
+
+function onMobileEscape(event: KeyboardEvent) {
+  if (!isMobile.value || !showSettingsPopup.value) return
+
+  event.preventDefault()
+  showSettingsPopup.value = false
+}
+
 onMounted(() => {
   focusSearchInput()
 })
@@ -1524,7 +1548,17 @@ function onResultClick(item: SearchResult & Result) {
   showSearch.value = false
 }
 
-onKeyStroke('Escape', () => {
+onKeyStroke('Escape', (event) => {
+  if (isMobile.value) {
+    if (showSettingsPopup.value) {
+      event.preventDefault()
+      showSettingsPopup.value = false
+    }
+
+    // Let the drawer handle dismissing the sheet itself.
+    return
+  }
+
   if (showSettingsPopup.value) {
     showSettingsPopup.value = false
     return
@@ -1589,10 +1623,14 @@ watch(
   () => showSearch.value,
   (val) => {
     if (!val) {
-      deactivate()
+      if (!isMobile.value) deactivate()
+
       isLocked.value = false
       return
     }
+
+    // The drawer owns focus trapping and body scroll locking on phones.
+    if (isMobile.value) return
 
     nextTick(() => {
       if (!showSearch.value) return
@@ -1635,23 +1673,44 @@ function onMouseMove(e: MouseEvent) {
       class="WotakuLocalSearchBox"
       :class="{ 'pointer-events-none': !showSearch }"
     >
-      <AnimatePresence>
-        <component
-          :is="searchMotionDiv"
-          v-if="showSearch"
-          class="backdrop"
-          @click="showSearch = false"
-          v-bind="backdropMotion"
-        />
-      </AnimatePresence>
+      <SearchFrame
+        :open="showSearch"
+        :mobile="isMobile"
+        :title="buttonText"
+        :search-motion-div="searchMotionDiv"
+        :backdrop-motion="backdropMotion"
+        :shell-motion="shellMotion"
+        @update:open="showSearch = $event"
+        @open-auto-focus="onOpenAutoFocus"
+        @escape-key-down="onMobileEscape"
+      >
+        <template #title-extra>
+          <div v-if="isMobile" class="search-title-actions">
+            <button
+              ref="mobileSettingsButtonRef"
+              type="button"
+              class="search-header-btn"
+              :class="{ 'is-active': showSettingsPopup }"
+              title="Search settings"
+              aria-label="Search settings"
+              :aria-expanded="showSettingsPopup"
+              aria-controls="search-settings-popup"
+              @pointerdown.stop
+              @click.stop="showSettingsPopup = !showSettingsPopup"
+            >
+              <span class="i-lucide:settings" aria-hidden="true" />
+            </button>
 
-      <AnimatePresence>
-        <component
-          :is="searchMotionDiv"
-          v-if="showSearch"
-          class="shell"
-          v-bind="shellMotion"
-        >
+            <SearchSettings
+              v-if="showSearch"
+              v-model:show-settings-popup="showSettingsPopup"
+              :settings-button-ref="mobileSettingsButtonRef"
+              mobile
+            />
+          </div>
+        </template>
+
+        <div class="search-body" :class="{ 'search-body--mobile': isMobile }">
           <!-- Search Bar -->
           <SearchBar
             ref="searchBarRef"
@@ -1660,6 +1719,7 @@ function onMouseMove(e: MouseEvent) {
             :show-settings-popup="showSettingsPopup"
             :button-text="buttonText"
             :disable-reset="disableReset"
+            :hide-settings="isMobile"
             :search-motion-form="searchMotionForm"
             :form-motion="formMotion"
             :translate="translate"
@@ -1667,7 +1727,13 @@ function onMouseMove(e: MouseEvent) {
             @reset-search="resetSearch"
             @search-bar-click="onSearchBarClick"
             @toggle-settings="showSettingsPopup = !showSettingsPopup"
-            @close="showSearch = false"
+          />
+
+          <!-- Search Settings popup (desktop) -->
+          <SearchSettings
+            v-if="showSearch && !isMobile"
+            v-model:show-settings-popup="showSettingsPopup"
+            :settings-button-ref="settingsButtonRef"
           />
 
           <!-- Page Ribbon -->
@@ -1892,15 +1958,8 @@ function onMouseMove(e: MouseEvent) {
             :footer-motion="footerMotion"
             :translate="translate"
           />
-        </component>
-      </AnimatePresence>
-
-      <!-- Search Settings popup (teleported to body) -->
-      <SearchSettings
-        v-if="showSearch"
-        v-model:show-settings-popup="showSettingsPopup"
-        :settings-button-ref="settingsButtonRef"
-      />
+        </div>
+      </SearchFrame>
     </div>
   </Teleport>
 </template>
@@ -1917,6 +1976,85 @@ function onMouseMove(e: MouseEvent) {
 @media (max-width: 767px) {
   .WotakuLocalSearchBox {
     align-items: stretch;
+  }
+}
+
+.search-title-actions {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.search-header-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--wotaku-c-text-1);
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 0.25s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-header-btn span {
+  font-size: 15px;
+}
+
+.search-header-btn:hover,
+.search-header-btn.is-active {
+  color: var(--wotaku-c-text-1);
+  opacity: 1;
+  background: transparent;
+}
+
+.search-header-btn:active {
+  transform: scale(0.94);
+}
+
+html.effects-disabled .search-header-btn {
+  transition: none;
+}
+
+html.effects-disabled .search-header-btn:active {
+  transform: none;
+}
+
+/* Desktop keeps the shell's flex layout; on phones the sheet body is the flex parent. */
+.search-body {
+  display: contents;
+}
+
+.search-sheet-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.search-sheet-body > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (max-width: 767px) {
+  .search-body--mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 12px 8px;
   }
 }
 

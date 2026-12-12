@@ -46,6 +46,7 @@ const props = defineProps<{
 
 const open = ref(false)
 const noteOpen = ref(false)
+const noteButtonRef = ref<HTMLButtonElement>()
 const mounted = useMounted()
 const mediaMobile = useMediaQuery('(max-width: 767px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
@@ -144,6 +145,7 @@ async function copyHeaderVariantUrl() {
           <template v-if="repo.note">
             <button
               v-if="isMobile"
+              ref="noteButtonRef"
               type="button"
               class="ext-note-btn"
               aria-label="Note"
@@ -161,7 +163,13 @@ async function copyHeaderVariantUrl() {
                 <div class="ext-note-popper" v-html="repo.note" />
               </template>
             </VTooltip>
-            <MobileSheet v-if="isMobile" v-model:open="noteOpen" title="Note">
+            <MobileSheet
+              v-if="isMobile"
+              v-model:open="noteOpen"
+              title="Note"
+              :return-focus="noteButtonRef"
+              fit-content
+            >
               <div class="ext-note-popper ext-note-popper--sheet" v-html="repo.note" />
             </MobileSheet>
           </template>

@@ -512,7 +512,6 @@ if (import.meta.hot) {
     const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto';
     if (appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
 
-    root.classList.toggle('mobile-navigation-classic', localStorage.getItem('preference-mobile-navigation') === 'classic');
     if (localStorage.getItem('preference-announcements') === 'off') root.classList.add('mobile-announcements-disabled');
   } catch {}
 })();`,

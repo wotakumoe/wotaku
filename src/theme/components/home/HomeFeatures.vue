@@ -7,10 +7,12 @@
 -->
 
 <script setup lang="ts">
-import { ArrowLeft, CircleHelp } from 'lucide-vue-next'
+import { useMediaQuery } from '@vueuse/core'
+import { CircleHelp } from 'lucide-vue-next'
 import { renderCardIcon } from '../../shared/link-card/icon-markup'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { HomeCard } from '../../../shared/constants'
+import HomeCardsPanel from './HomeCardsPanel.vue'
 
 const props = defineProps<{ cards: HomeCard[] }>()
 
@@ -101,9 +103,16 @@ const panelGrid = computed(() => {
 })
 
 const panelOpen = ref(false)
-const panelDialog = ref<HTMLDialogElement>()
+const panelButton = ref<HTMLButtonElement | null>(null)
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 const dropdownOpen = ref(false)
 const cardQuery = ref('')
+
+// The phone sheet and desktop modal use different wrappers.
+watch(isMobile, () => {
+  panelOpen.value = false
+})
 
 function matchesCard(card: HomeCard) {
   return `${card.title} ${card.details} ${card.section ?? ''}`
@@ -192,25 +201,11 @@ function onHelpLeave() {
   closeHelpSection()
 }
 
-let previousOverflow = ''
-watch(panelOpen, async (open) => {
-  if (open) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = previousOverflow
-  }
-  await nextTick()
-  if (open) panelDialog.value?.showModal()
-  else panelDialog.value?.close()
+watch(panelOpen, (open) => {
   if (!open) {
     dropdownOpen.value = false
     cardQuery.value = ''
   }
-})
-
-onUnmounted(() => {
-  if (panelOpen.value) document.body.style.overflow = previousOverflow
 })
 
 function loadPrefs() {
@@ -293,17 +288,6 @@ function resetDefaults() {
   save()
 }
 
-function moveCard(id: string, direction: number) {
-  const order = [...state.value.homepage]
-  const from = order.indexOf(id)
-  const to = from + direction
-  if (to < 0 || to >= order.length) return
-  order.splice(from, 1)
-  order.splice(to, 0, id)
-  state.value.homepage = order
-  save()
-}
-
 const dragging = ref<string | null>(null)
 const dragTarget = ref<string | null>(null)
 const cardListEl = ref<HTMLElement | null>(null)
@@ -367,7 +351,12 @@ function onHandlePointerUp() {
   <div class="home-features" :class="{ 'is-mounted': mounted }">
     <div class="container">
       <div class="card-toolbar">
-        <button class="gear-btn" aria-label="Customize cards" @click="panelOpen = true">
+        <button
+          ref="panelButton"
+          class="gear-btn"
+          aria-label="Customize cards"
+          @click="panelOpen = true"
+        >
           <span class="i-lucide-ellipsis" aria-hidden="true" />
         </button>
       </div>
@@ -385,277 +374,225 @@ function onHandlePointerUp() {
     </div>
   </div>
 
-  <Teleport to="body">
-    <dialog
-      ref="panelDialog"
-      class="backdrop"
-      aria-label="Customize cards"
-      @click.self="panelOpen = false"
-      @cancel.prevent="panelOpen = false"
-      @close="panelOpen = false"
-    >
-      <Transition name="slide-up" appear>
-        <div v-if="panelOpen" class="panel">
-          <div class="panel-head">
-            <button class="panel-back" aria-label="Back" @click="panelOpen = false">
-              <ArrowLeft :size="18" :stroke-width="2" />
-            </button>
-            <span class="panel-title">Customize Cards</span>
-            <button class="close-btn" aria-label="Close" @click="panelOpen = false">
-              <span class="i-lucide-x" />
-            </button>
-          </div>
+  <HomeCardsPanel v-model:open="panelOpen" :mobile="isMobile" :return-focus="panelButton">
+    <div v-if="!isMobile" class="panel-head">
+      <span class="panel-title">Customize Cards</span>
+      <button class="close-btn" aria-label="Close" @click="panelOpen = false">
+        <span class="i-lucide-x" />
+      </button>
+    </div>
 
-          <div class="card-search">
-            <label class="visually-hidden" for="home-card-search">Find cards</label>
-            <span class="i-lucide-search" aria-hidden="true" />
-            <input
-              id="home-card-search"
-              v-model="cardQuery"
-              type="search"
-              placeholder="Find cards"
-              autocomplete="off"
-              spellcheck="false"
-            />
+    <div class="card-search">
+      <label class="visually-hidden" for="home-card-search">Find cards</label>
+      <span class="i-lucide-search" aria-hidden="true" />
+      <input
+        id="home-card-search"
+        v-model="cardQuery"
+        type="search"
+        :placeholder="`Find cards (${matchingCount})`"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button
+        class="card-search-clear"
+        type="button"
+        aria-label="Clear card search"
+        :disabled="!cardQuery"
+        @click="cardQuery = ''"
+      >
+        <span class="i-lucide-x" aria-hidden="true" />
+      </button>
+    </div>
+    <p class="visually-hidden" role="status">
+      {{ matchingCount === 1 ? '1 card matches' : `${matchingCount} cards match` }}
+    </p>
+
+    <div class="card-sections">
+      <!-- Homepage section (draggable) -->
+      <div v-if="homepageSectionCards.length || !cardQuery.trim()" class="section-label">
+        Homepage
+      </div>
+      <ul
+        v-if="homepageSectionCards.length || !cardQuery.trim()"
+        ref="cardListEl"
+        class="card-list"
+        :class="panelGrid"
+      >
+        <li v-if="homepageSectionCards.length === 0" class="empty-box">
+          <span class="empty-hint">No cards have been selected</span>
+        </li>
+        <li
+          v-for="card in homepageSectionCards"
+          :key="card.id"
+          :data-card-id="card.id"
+          class="card-row"
+          :class="{
+            'is-dragging': dragging === card.id,
+            'is-over': dragTarget === card.id && dragging !== card.id
+          }"
+        >
+          <span
+            class="row-handle"
+            aria-hidden="true"
+            @pointerdown="!cardQuery.trim() && onHandlePointerDown($event, card.id)"
+            @pointermove="onHandlePointerMove"
+            @pointerup="onHandlePointerUp"
+          >
+            <span class="i-lucide-grip-vertical" />
+          </span>
+          <span class="row-icon" v-html="renderCardIcon(card.icon)" />
+          <span class="row-name">{{ card.title }}</span>
+          <button
+            class="row-toggle active"
+            :aria-label="`Remove ${card.title} from homepage`"
+            @click="toggleCard(card.id)"
+          >
+            <span class="i-lucide-eye" />
+          </button>
+        </li>
+      </ul>
+
+      <!-- Other sections (Pages, Extensions, Other…) -->
+      <template v-for="section in otherSections" :key="section.label">
+        <div class="section-label">{{ section.label }}</div>
+        <ul class="card-list" :class="panelGrid">
+          <li v-if="section.cards.length === 0" class="empty-box">
+            <span class="empty-hint">All cards from this section have been selected</span>
+          </li>
+          <li
+            v-for="card in section.cards"
+            :key="card.id"
+            class="card-row card-row-unselected"
+          >
+            <span class="row-handle-spacer" aria-hidden="true" />
+            <span class="row-icon" v-html="renderCardIcon(card.icon)" />
+            <span class="row-name">{{ card.title }}</span>
             <button
-              v-if="cardQuery"
               class="row-toggle"
-              aria-label="Clear card search"
-              @click="cardQuery = ''"
+              :aria-label="`Add ${card.title} to homepage`"
+              @click="toggleCard(card.id)"
             >
-              <span class="i-lucide-x" aria-hidden="true" />
+              <span class="i-lucide-eye-off" />
             </button>
-          </div>
-          <p class="card-search-status" role="status">
-            {{
-              matchingCount === 1
-                ? '1 card available'
-                : `${matchingCount} cards available`
-            }}
-            <span v-if="cardQuery.trim() && matchingCount">
-              · Clear search to reorder cards.</span
-            >
-          </p>
+          </li>
+        </ul>
+      </template>
+      <div v-if="matchingCount === 0" class="card-search-empty">
+        <p>No cards match “{{ cardQuery.trim() }}”.</p>
+        <button class="gear-btn" @click="cardQuery = ''">Clear search</button>
+      </div>
+    </div>
 
-          <div class="card-sections">
-            <!-- Homepage section (draggable) -->
-            <div
-              v-if="homepageSectionCards.length || !cardQuery.trim()"
-              class="section-label"
-            >
-              Homepage
-            </div>
-            <ul
-              v-if="homepageSectionCards.length || !cardQuery.trim()"
-              ref="cardListEl"
-              class="card-list"
-              :class="panelGrid"
-            >
-              <li v-if="homepageSectionCards.length === 0" class="empty-box">
-                <span class="empty-hint">No cards have been selected</span>
-              </li>
-              <li
-                v-for="card in homepageSectionCards"
-                :key="card.id"
-                :data-card-id="card.id"
-                class="card-row"
-                :class="{
-                  'is-dragging': dragging === card.id,
-                  'is-over': dragTarget === card.id && dragging !== card.id
-                }"
-              >
-                <span
-                  class="row-handle"
-                  aria-hidden="true"
-                  @pointerdown="!cardQuery.trim() && onHandlePointerDown($event, card.id)"
-                  @pointermove="onHandlePointerMove"
-                  @pointerup="onHandlePointerUp"
-                >
-                  <span class="i-lucide-grip-vertical" />
+    <div class="panel-foot">
+      <div class="foot-group">
+        <button class="tool-btn" aria-label="Show all" @click="showAll">
+          <span class="i-lucide-eye" />
+        </button>
+        <button class="tool-btn" aria-label="Hide all" @click="hideAll">
+          <span class="i-lucide-eye-off" />
+        </button>
+        <button class="tool-btn" aria-label="Reset to default" @click="resetDefaults">
+          <span class="i-lucide-refresh-ccw" />
+        </button>
+      </div>
+      <div class="foot-group">
+        <div class="settings-wrap">
+          <div
+            v-if="dropdownOpen"
+            class="dropdown-overlay"
+            @click="dropdownOpen = false"
+          />
+          <div v-if="dropdownOpen" ref="settingsDropdownEl" class="settings-dropdown">
+            <div class="dropdown-section">
+              <div class="dropdown-section-header">
+                <span class="dropdown-label">
+                  <span class="i-lucide-layout-list dropdown-label-icon" />
+                  View
                 </span>
-                <span class="row-icon" v-html="renderCardIcon(card.icon)" />
-                <span class="row-name">{{ card.title }}</span>
                 <button
-                  class="row-toggle"
-                  :aria-label="`Move ${card.title} up`"
-                  :disabled="!!cardQuery.trim() || state.homepage.indexOf(card.id) === 0"
-                  @click="moveCard(card.id, -1)"
+                  type="button"
+                  class="settings-help-btn"
+                  :class="{ active: activeHelpSection === 'view' }"
+                  aria-label="View help"
+                  @click.stop="toggleHelpSection('view', $event)"
+                  @mouseenter="onHelpEnter('view', $event)"
+                  @mouseleave="onHelpLeave"
                 >
-                  <span class="i-lucide-chevron-up" />
+                  <CircleHelp class="settings-help-icon" aria-hidden="true" />
                 </button>
-                <button
-                  class="row-toggle"
-                  :aria-label="`Move ${card.title} down`"
-                  :disabled="
-                    !!cardQuery.trim() ||
-                    state.homepage.indexOf(card.id) === state.homepage.length - 1
-                  "
-                  @click="moveCard(card.id, 1)"
-                >
-                  <span class="i-lucide-chevron-down" />
-                </button>
-                <button
-                  class="row-toggle active"
-                  :aria-label="`Remove ${card.title} from homepage`"
-                  @click="toggleCard(card.id)"
-                >
-                  <span class="i-lucide-eye" />
-                </button>
-              </li>
-            </ul>
-
-            <!-- Other sections (Pages, Extensions, Other…) -->
-            <template v-for="section in otherSections" :key="section.label">
-              <div class="section-label">{{ section.label }}</div>
-              <ul class="card-list" :class="panelGrid">
-                <li v-if="section.cards.length === 0" class="empty-box">
-                  <span class="empty-hint"
-                    >All cards from this section have been selected</span
-                  >
-                </li>
-                <li
-                  v-for="card in section.cards"
-                  :key="card.id"
-                  class="card-row card-row-unselected"
-                >
-                  <span class="row-handle-spacer" aria-hidden="true" />
-                  <span class="row-icon" v-html="renderCardIcon(card.icon)" />
-                  <span class="row-name">{{ card.title }}</span>
-                  <button
-                    class="row-toggle"
-                    :aria-label="`Add ${card.title} to homepage`"
-                    @click="toggleCard(card.id)"
-                  >
-                    <span class="i-lucide-eye-off" />
-                  </button>
-                </li>
-              </ul>
-            </template>
-            <div v-if="matchingCount === 0" class="card-search-empty">
-              <p>No cards match “{{ cardQuery.trim() }}”.</p>
-              <button class="gear-btn" @click="cardQuery = ''">Clear search</button>
-            </div>
-          </div>
-
-          <div class="panel-foot">
-            <div class="foot-group">
-              <button class="tool-btn" aria-label="Show all" @click="showAll">
-                <span class="i-lucide-eye" />
-              </button>
-              <button class="tool-btn" aria-label="Hide all" @click="hideAll">
-                <span class="i-lucide-eye-off" />
-              </button>
-              <button
-                class="tool-btn"
-                aria-label="Reset to default"
-                @click="resetDefaults"
+              </div>
+              <div
+                class="dropdown-group"
+                :class="{ 'is-highlighted': activeHelpSection === 'view' }"
               >
-                <span class="i-lucide-refresh-ccw" />
-              </button>
-            </div>
-            <div class="foot-group">
-              <div class="settings-wrap">
-                <div
-                  v-if="dropdownOpen"
-                  class="dropdown-overlay"
-                  @click="dropdownOpen = false"
-                />
-                <div
-                  v-if="dropdownOpen"
-                  ref="settingsDropdownEl"
-                  class="settings-dropdown"
-                >
-                  <div class="dropdown-section">
-                    <div class="dropdown-section-header">
-                      <span class="dropdown-label">
-                        <span class="i-lucide-layout-list dropdown-label-icon" />
-                        View
-                      </span>
-                      <button
-                        type="button"
-                        class="settings-help-btn"
-                        :class="{ active: activeHelpSection === 'view' }"
-                        aria-label="View help"
-                        @click.stop="toggleHelpSection('view', $event)"
-                        @mouseenter="onHelpEnter('view', $event)"
-                        @mouseleave="onHelpLeave"
-                      >
-                        <CircleHelp class="settings-help-icon" aria-hidden="true" />
-                      </button>
-                    </div>
-                    <div
-                      class="dropdown-group"
-                      :class="{ 'is-highlighted': activeHelpSection === 'view' }"
-                    >
-                      <button
-                        class="tool-btn"
-                        :class="{ 'is-active': viewMode === 'default' }"
-                        @click="viewMode = 'default'"
-                      >
-                        Default
-                      </button>
-                      <button
-                        class="tool-btn"
-                        :class="{ 'is-active': viewMode === 'mini' }"
-                        @click="viewMode = 'mini'"
-                      >
-                        Mini
-                      </button>
-                    </div>
-                  </div>
-                  <div class="dropdown-section">
-                    <div class="dropdown-section-header">
-                      <span class="dropdown-label">
-                        <span class="i-lucide-columns-3-cog dropdown-label-icon" />
-                        Columns
-                      </span>
-                      <button
-                        type="button"
-                        class="settings-help-btn"
-                        :class="{ active: activeHelpSection === 'columns' }"
-                        aria-label="Columns help"
-                        @click.stop="toggleHelpSection('columns', $event)"
-                        @mouseenter="onHelpEnter('columns', $event)"
-                        @mouseleave="onHelpLeave"
-                      >
-                        <CircleHelp class="settings-help-icon" aria-hidden="true" />
-                      </button>
-                    </div>
-                    <div
-                      class="dropdown-group"
-                      :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
-                    >
-                      <button
-                        class="tool-btn"
-                        :class="{ 'is-active': columnMode === 'default' }"
-                        @click="columnMode = 'default'"
-                      >
-                        Default
-                      </button>
-                      <button
-                        class="tool-btn"
-                        :class="{ 'is-active': columnMode === 'max' }"
-                        @click="columnMode = 'max'"
-                      >
-                        Max
-                      </button>
-                    </div>
-                  </div>
-                </div>
                 <button
                   class="tool-btn"
-                  :class="{ 'is-active': dropdownOpen }"
-                  aria-label="Display settings"
-                  @click.stop="dropdownOpen = !dropdownOpen"
+                  :class="{ 'is-active': viewMode === 'default' }"
+                  @click="viewMode = 'default'"
                 >
-                  <span class="i-lucide-settings" />
+                  Default
+                </button>
+                <button
+                  class="tool-btn"
+                  :class="{ 'is-active': viewMode === 'mini' }"
+                  @click="viewMode = 'mini'"
+                >
+                  Mini
+                </button>
+              </div>
+            </div>
+            <div class="dropdown-section">
+              <div class="dropdown-section-header">
+                <span class="dropdown-label">
+                  <span class="i-lucide-columns-3-cog dropdown-label-icon" />
+                  Columns
+                </span>
+                <button
+                  type="button"
+                  class="settings-help-btn"
+                  :class="{ active: activeHelpSection === 'columns' }"
+                  aria-label="Columns help"
+                  @click.stop="toggleHelpSection('columns', $event)"
+                  @mouseenter="onHelpEnter('columns', $event)"
+                  @mouseleave="onHelpLeave"
+                >
+                  <CircleHelp class="settings-help-icon" aria-hidden="true" />
+                </button>
+              </div>
+              <div
+                class="dropdown-group"
+                :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
+              >
+                <button
+                  class="tool-btn"
+                  :class="{ 'is-active': columnMode === 'default' }"
+                  @click="columnMode = 'default'"
+                >
+                  Default
+                </button>
+                <button
+                  class="tool-btn"
+                  :class="{ 'is-active': columnMode === 'max' }"
+                  @click="columnMode = 'max'"
+                >
+                  Max
                 </button>
               </div>
             </div>
           </div>
+          <button
+            class="tool-btn"
+            :class="{ 'is-active': dropdownOpen }"
+            aria-label="Display settings"
+            @click.stop="dropdownOpen = !dropdownOpen"
+          >
+            <span class="i-lucide-settings" />
+          </button>
         </div>
-      </Transition>
+      </div>
+    </div>
 
+    <template #overlay>
       <Transition name="help-popup-fade">
         <div
           v-if="activeHelpSection && dropdownOpen"
@@ -725,8 +662,8 @@ function onHandlePointerUp() {
           <span class="drag-ghost-name">{{ cardMap.get(dragging)?.title }}</span>
         </div>
       </Transition>
-    </dialog>
-  </Teleport>
+    </template>
+  </HomeCardsPanel>
 </template>
 
 <style scoped>
@@ -929,71 +866,6 @@ function onHandlePointerUp() {
   transform: scale(0.94);
 }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  overscroll-behavior: none;
-}
-
-.backdrop[open] {
-  display: flex;
-}
-
-.backdrop::backdrop {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-@media (max-width: 767px) {
-  .backdrop {
-    align-items: stretch;
-  }
-}
-
-.panel {
-  width: min(520px, calc(100vw - 32px));
-  max-height: 85dvh;
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  border: 1px solid var(--wotaku-c-divider);
-  box-shadow: var(--wotaku-shadow-3);
-  background: var(--wotaku-c-bg);
-}
-
-@media (max-width: 767px) {
-  .panel {
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    border-radius: 0;
-    border: none;
-  }
-}
-
-@media (min-width: 768px) {
-  .panel {
-    width: min(720px, calc(100vw - 32px));
-  }
-}
-
-@media (min-width: 960px) {
-  .panel {
-    width: min(940px, calc(100vw - 32px));
-  }
-}
-
 .panel-head {
   display: flex;
   align-items: center;
@@ -1007,24 +879,6 @@ function onHandlePointerUp() {
   font-size: 15px;
   font-weight: 600;
   color: var(--wotaku-c-text-1);
-}
-
-/* Phone-only back button. */
-.panel-back {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border: none;
-  background: transparent;
-  color: var(--wotaku-c-text-1);
-  font-size: 18px;
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
-.panel-back:hover {
-  color: var(--wotaku-c-brand-1);
 }
 
 .close-btn {
@@ -1077,24 +931,6 @@ function onHandlePointerUp() {
   }
 }
 
-/* Phone: full-screen header (back arrow, no X). */
-@media (max-width: 767px) {
-  .panel-head {
-    height: 49px;
-    padding: 6px 8px;
-    justify-content: flex-start;
-    border-bottom-color: var(--wk-fs-header-divider);
-  }
-
-  .panel-back {
-    display: flex;
-  }
-
-  .close-btn {
-    display: none;
-  }
-}
-
 .card-sections {
   overflow-y: auto;
   min-height: 0;
@@ -1112,36 +948,83 @@ function onHandlePointerUp() {
   gap: 8px;
   flex: none;
   margin: 12px 16px 0;
-  padding: 4px 12px;
+  padding: 0 12px;
   min-height: 44px;
-  border: 1px solid var(--wotaku-c-text-2);
+  border: 2px solid #3d3d3d;
   border-radius: 8px;
   color: var(--wotaku-c-text-2);
+  transition: border-color 0.15s;
 }
 
 .card-search:focus-within {
-  outline: 2px solid var(--wotaku-c-text-1);
-  outline-offset: 2px;
+  border-color: var(--wotaku-c-brand-1);
+}
+
+.card-search > .i-lucide-search {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--wotaku-c-text-2);
 }
 
 .card-search input {
   flex: 1;
   min-width: 0;
+  padding: 6px 0;
   font: inherit;
   font-size: 1rem;
   color: var(--wotaku-c-text-1);
+  background: transparent;
+  border: none;
+  outline: none;
 }
 
 .card-search input::-webkit-search-cancel-button {
   display: none;
 }
 
-.card-search-status {
-  margin: 8px 16px 0;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--wotaku-c-text-2);
-  font-variant-numeric: tabular-nums;
+.card-search-clear {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  color: var(--wotaku-c-text-1);
+  background: transparent;
+  border: none;
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    color 0.2s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-search-clear > .i-lucide-x {
+  width: 18px;
+  height: 18px;
+}
+
+.card-search-clear:not(:disabled):hover {
+  color: var(--wotaku-c-text-1);
+  opacity: 1;
+}
+
+.card-search-clear:disabled {
+  opacity: 0.37;
+  cursor: default;
+}
+
+.card-search-clear:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+html.effects-disabled .card-search-clear {
+  transition: none;
+}
+
+html.effects-disabled .card-search-clear:active {
+  transform: none;
 }
 
 .card-search-empty {
@@ -1189,14 +1072,14 @@ function onHandlePointerUp() {
   .card-list.grid-3,
   .card-list.grid-6,
   .card-list.grid-max {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 960px) {
   .card-list.grid-4,
   .card-list.grid-max {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1326,11 +1209,7 @@ function onHandlePointerUp() {
   color: var(--wotaku-c-text-1);
 }
 
-.row-toggle:disabled {
-  opacity: 0.35;
-}
-
-.row-toggle:not(:disabled):active {
+.row-toggle:active {
   transform: scale(0.94);
 }
 
@@ -1472,7 +1351,8 @@ function onHandlePointerUp() {
 
 .home-help-popup {
   position: fixed;
-  z-index: 9999;
+  /* The phone overlay slot is teleported to body, so clear the sheet (9999). */
+  z-index: 10000;
   width: 280px;
   background: var(--wotaku-c-bg-elv);
   border: 1px solid var(--wotaku-c-divider);
@@ -1652,7 +1532,8 @@ function onHandlePointerUp() {
 .drag-ghost {
   position: fixed;
   pointer-events: none;
-  z-index: 9999;
+  /* The phone overlay slot is teleported to body, so clear the sheet (9999). */
+  z-index: 10000;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1685,46 +1566,18 @@ function onHandlePointerUp() {
   opacity: 0;
 }
 
-.slide-up-enter-active {
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.2s ease;
-}
-.slide-up-leave-active {
-  transition:
-    transform 0.2s ease,
-    opacity 0.15s ease;
-}
-.slide-up-enter-from {
-  transform: translateY(20px);
-  opacity: 0;
-}
-.slide-up-leave-to {
-  transform: translateY(10px);
-  opacity: 0;
-}
-
 @media (max-width: 767px) {
+  .card-row {
+    /* Keep 40px hit targets from the toggles without the desktop's extra padding. */
+    padding-block: 2px;
+  }
   .row-toggle,
-  .tool-btn,
-  .panel-back {
+  .tool-btn {
     min-width: 40px;
     min-height: 40px;
   }
   .panel-foot {
     padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-}
-
-:global(html.effects-disabled) .slide-up-enter-active,
-:global(html.effects-disabled) .slide-up-leave-active {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide-up-enter-from,
-  .slide-up-leave-to {
-    transform: none;
   }
 }
 </style>

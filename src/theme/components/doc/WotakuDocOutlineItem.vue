@@ -60,6 +60,11 @@ function onClick({ currentTarget: el }: Event) {
   color: var(--wotaku-c-link);
 }
 
+/* Match the desktop aside: filled bookmark glyph once saved. */
+:deep(.toc-bookmark-btn[aria-pressed='true'] svg path) {
+  fill: currentColor;
+}
+
 :deep(.toc-bookmark-btn:focus-visible),
 .outline-link:focus-visible {
   outline: 2px solid var(--wotaku-c-text-1);

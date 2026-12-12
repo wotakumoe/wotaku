@@ -7,28 +7,26 @@
 -->
 
 <script setup lang="ts">
-import { onClickOutside, useEventListener, useMounted } from '@vueuse/core'
-import { CheckCheck, ChevronRight, Megaphone, X } from 'lucide-vue-next'
+import { onClickOutside, useEventListener, useMediaQuery, useMounted } from '@vueuse/core'
+import { CheckCheck, Megaphone } from 'lucide-vue-next'
 import { inBrowser, useRouter } from '@/theme/shared/client'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import type { Announcement, AnnouncementType } from '../../composables/use-announcements'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import type { Announcement } from '../../composables/use-announcements'
 import { useAnnouncements } from '../../composables/use-announcements'
+import MobileSheet from '../MobileSheet.vue'
 import AnnouncementTypeSelect from './AnnouncementTypeSelect.vue'
+import AnnouncementsContent from './AnnouncementsContent.vue'
 
 const ICON_SIZE = 18
 const ICON_STROKE = 2
 
-const { announcements, enabled, isRead, markRead, markAllRead, hasUnread, unreadCount } =
+const { announcements, enabled, markRead, markAllRead, hasUnread, unreadCount } =
   useAnnouncements()
 
 const router = useRouter()
 const mounted = useMounted()
-
-const TYPE_META: Record<AnnouncementType, { label: string; icon: string }> = {
-  section: { label: 'Section', icon: 'i-lucide:panel-top' },
-  component: { label: 'Component', icon: 'i-lucide:box' },
-  improvement: { label: 'Improvement', icon: 'i-lucide:sparkles' }
-}
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 
 /* Panel open/close & positioning  */
 const isOpen = ref(false)
@@ -53,6 +51,8 @@ const backdropRef = ref<HTMLElement>()
 onClickOutside(
   wrapperRef,
   () => {
+    if (isMobile.value) return
+
     // keep panel open while the filter menu or detail popup is up
     if (!filterOpen.value && !activePost.value) isOpen.value = false
   },
@@ -61,11 +61,13 @@ onClickOutside(
   }
 )
 
-function onScroll() {
-  if (!scrollRef.value) return
-
-  const { scrollTop, scrollHeight, clientHeight } = scrollRef.value
+function updateFade(el: HTMLElement) {
+  const { scrollTop, scrollHeight, clientHeight } = el
   showFade.value = scrollTop + clientHeight < scrollHeight - 4
+}
+
+function onScroll() {
+  if (scrollRef.value) updateFade(scrollRef.value)
 }
 
 function updatePanelPosition() {
@@ -75,7 +77,7 @@ function updatePanelPosition() {
 
   if (!wrapper || !button || !panel) return
 
-  if (!inBrowser || window.innerWidth <= 767) {
+  if (!inBrowser || isMobile.value) {
     panelStyle.value = {}
     return
   }
@@ -102,6 +104,10 @@ watch(isOpen, async (open) => {
     return
   }
 
+  showFade.value = true
+
+  if (isMobile.value) return
+
   await nextTick()
   updatePanelPosition()
   onScroll()
@@ -111,9 +117,9 @@ let resizeTick = false
 useEventListener(inBrowser ? window : undefined, 'resize', () => {
   if (!resizeTick) {
     window.requestAnimationFrame(() => {
-      if (isOpen.value) updatePanelPosition()
+      if (isOpen.value && !isMobile.value) updatePanelPosition()
 
-      if (filterOpen.value) updateFilterPosition()
+      if (filterOpen.value && !isMobile.value) updateFilterPosition()
 
       resizeTick = false
     })
@@ -137,10 +143,12 @@ function updateFilterPosition() {
 function toggleFilter() {
   filterOpen.value = !filterOpen.value
 
-  if (filterOpen.value) void nextTick(updateFilterPosition)
+  if (filterOpen.value && !isMobile.value) void nextTick(updateFilterPosition)
 }
 
 function onFilterDocClick(e: MouseEvent) {
+  if (isMobile.value) return
+
   const target = e.target as Node
 
   if (
@@ -184,13 +192,15 @@ function onMarkAllRead() {
 }
 
 watch(activePost, (post) => {
+  if (isMobile.value) return
+
   if (typeof document !== 'undefined') {
     document.body.style.overflow = post ? 'hidden' : ''
   }
 })
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key !== 'Escape') return
+  if (isMobile.value || e.key !== 'Escape') return
 
   if (activePost.value) closePost()
   else if (filterOpen.value) filterOpen.value = false
@@ -203,6 +213,8 @@ useEventListener(inBrowser ? document : undefined, 'click', onFilterDocClick, {
 useEventListener(inBrowser ? document : undefined, 'keydown', onKeydown)
 
 onUnmounted(() => {
+  if (isMobile.value) return
+
   if (typeof document !== 'undefined') document.body.style.overflow = ''
 })
 </script>
@@ -223,7 +235,7 @@ onUnmounted(() => {
 
     <Transition name="ann-panel">
       <div
-        v-if="isOpen"
+        v-if="!isMobile && isOpen"
         ref="panelRef"
         class="ann-panel"
         :style="panelStyle"
@@ -231,14 +243,6 @@ onUnmounted(() => {
         aria-label="Announcements"
       >
         <div class="ann-header">
-          <button
-            type="button"
-            class="ann-mobile-close"
-            aria-label="Close announcements"
-            @click="isOpen = false"
-          >
-            <X :size="18" :stroke-width="1.5" />
-          </button>
           <span class="ann-header-title">Announcements</span>
           <div class="ann-header-actions">
             <button
@@ -265,25 +269,7 @@ onUnmounted(() => {
         </div>
 
         <div ref="scrollRef" class="ann-scroll" @scroll.passive="onScroll">
-          <div v-if="filtered.length === 0" class="ann-empty">
-            <span class="ann-empty-kaomoji">(´・ω・`)</span>
-            <p class="ann-empty-hint">No announcements to show.</p>
-          </div>
-          <ul v-else class="ann-list">
-            <li v-for="post in filtered" :key="post.id" class="ann-item">
-              <button
-                type="button"
-                class="ann-item-btn"
-                :class="{ 'is-unread': !isRead(post.id) }"
-                :aria-label="`${TYPE_META[post.type].label}: ${post.title}`"
-                @click="openPost(post)"
-              >
-                <span class="ann-item-typeicon" :class="TYPE_META[post.type].icon" />
-                <span class="ann-item-title">{{ post.title }}</span>
-                <ChevronRight :size="15" :stroke-width="2" class="ann-item-chevron" />
-              </button>
-            </li>
-          </ul>
+          <AnnouncementsContent :posts="filtered" @open="openPost" />
         </div>
 
         <Transition name="ann-fade">
@@ -292,8 +278,45 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <!-- Type filter menu -->
-    <Teleport to="body">
+    <MobileSheet
+      v-if="isMobile"
+      v-model:open="isOpen"
+      title="Announcements"
+      :return-focus="buttonRef"
+    >
+      <template #title-extra>
+        <div class="ann-header-actions">
+          <button
+            type="button"
+            class="ann-header-btn"
+            aria-label="Mark all as read"
+            :disabled="unreadCount === 0"
+            @click="onMarkAllRead"
+          >
+            <CheckCheck :size="16" :stroke-width="2" />
+          </button>
+          <button
+            type="button"
+            class="ann-settings-btn"
+            :class="{ 'is-active': filterOpen }"
+            aria-label="Filter by type"
+            :aria-expanded="filterOpen"
+            @click="toggleFilter"
+          >
+            <span class="i-lucide:settings" />
+          </button>
+        </div>
+      </template>
+
+      <div v-if="filterOpen" class="ann-filter-inline">
+        <AnnouncementTypeSelect v-model="typeFilter" />
+      </div>
+
+      <AnnouncementsContent :posts="filtered" @open="openPost" />
+    </MobileSheet>
+
+    <!-- Type filter menu (desktop) -->
+    <Teleport v-if="!isMobile" to="body">
       <div
         v-show="filterOpen"
         ref="filterMenuRef"
@@ -306,8 +329,8 @@ onUnmounted(() => {
       </div>
     </Teleport>
 
-    <!-- detail popup -->
-    <Teleport to="body">
+    <!-- Detail popup (desktop) -->
+    <Teleport v-if="!isMobile" to="body">
       <Transition name="ann-detail-fade">
         <div
           v-if="activePost"
@@ -324,13 +347,6 @@ onUnmounted(() => {
               :aria-label="activePost.title"
             >
               <div class="ann-detail-head">
-                <button
-                  class="ann-detail-mobile-close"
-                  aria-label="Close announcement"
-                  @click="closePost"
-                >
-                  <X :size="18" :stroke-width="1.5" />
-                </button>
                 <span class="ann-detail-title">{{ activePost.title }}</span>
                 <button class="ann-detail-close" aria-label="Close" @click="closePost">
                   <span class="i-lucide:x" />
@@ -344,6 +360,20 @@ onUnmounted(() => {
         </div>
       </Transition>
     </Teleport>
+
+    <!-- Detail sheet (mobile) -->
+    <MobileSheet
+      v-if="isMobile"
+      :open="Boolean(activePost)"
+      :title="activePost?.title ?? 'Announcement'"
+      @update:open="(open) => !open && closePost()"
+    >
+      <div
+        v-if="activePost"
+        class="ann-detail-content ann-detail-content--sheet wotaku-doc"
+        v-html="activePost.html"
+      />
+    </MobileSheet>
   </div>
 </template>
 
@@ -496,22 +526,6 @@ html.effects-disabled .ann-header-btn:active {
   transform: none;
 }
 
-.ann-mobile-close {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border: none;
-  background: transparent;
-  color: var(--wotaku-c-text-1);
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
-.ann-mobile-close:hover {
-  color: var(--wotaku-c-brand-1);
-}
-
 .ann-scroll {
   height: 400px;
   overflow-y: auto;
@@ -537,80 +551,8 @@ html.effects-disabled .ann-header-btn:active {
   border-radius: 0 0 12px 12px;
 }
 
-.ann-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 340px;
-  gap: 10px;
-  text-align: center;
-}
-
-.ann-empty-kaomoji {
-  font-size: 26px;
-  color: var(--wotaku-c-text-3);
-  line-height: 1;
-  user-select: none;
-}
-
-.ann-empty-hint {
-  font-size: 13px;
-  color: var(--wotaku-c-text-2);
-  margin: 0;
-}
-
-.ann-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ann-item-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 9px 8px;
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.15s;
-}
-
-.ann-item-btn:hover {
-  background: var(--wotaku-c-default-soft);
-}
-
-.ann-item-typeicon {
-  flex-shrink: 0;
-  font-size: 18px;
-  color: var(--wotaku-c-text-2);
-}
-
-.ann-item-title {
-  flex: 1;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--wotaku-c-text-1);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-.ann-item-btn:not(.is-unread) .ann-item-title {
-  font-weight: 400;
-}
-
-.ann-item-chevron {
-  flex-shrink: 0;
-  color: var(--wotaku-c-text-3);
+.ann-filter-inline {
+  padding: 0 0 10px;
 }
 
 /*  Filter menu  */
@@ -671,22 +613,6 @@ html.effects-disabled .ann-header-btn:active {
   white-space: nowrap;
   text-overflow: ellipsis;
   min-width: 0;
-}
-
-.ann-detail-mobile-close {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border: none;
-  background: transparent;
-  color: var(--wotaku-c-text-1);
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
-.ann-detail-mobile-close:hover {
-  color: var(--wotaku-c-brand-1);
 }
 
 .ann-detail-close {
@@ -793,83 +719,5 @@ html.effects-disabled .ann-btn:active,
 html.effects-disabled .ann-header-btn:active,
 html.effects-disabled .ann-detail-close:active {
   transform: none;
-}
-
-/*  Phone: full-screen panel  */
-@media (max-width: 767px) {
-  .ann-panel {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    border-radius: 0;
-    border: none;
-    z-index: 9999;
-    transform: none;
-    --ann-panel-bg: var(--wotaku-c-bg);
-  }
-
-  .ann-header {
-    height: 49px;
-    padding: 6px 8px;
-    border-bottom: 1px solid var(--wk-fs-header-divider);
-  }
-
-  .ann-mobile-close {
-    display: flex;
-  }
-
-  .ann-header-title {
-    font-size: 16px;
-  }
-
-  .ann-scroll {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-  }
-
-  .ann-panel-enter-from,
-  .ann-panel-leave-to {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  .ann-filter-menu {
-    z-index: 10000;
-  }
-
-  .ann-backdrop {
-    align-items: stretch;
-    z-index: 10001;
-  }
-
-  .ann-detail {
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    border-radius: 0;
-    border: none;
-  }
-
-  .ann-detail-head {
-    height: 49px;
-    padding: 6px 8px;
-    justify-content: flex-start;
-    border-bottom-color: var(--wk-fs-header-divider);
-  }
-
-  .ann-detail-mobile-close {
-    display: flex;
-  }
-
-  .ann-detail-close {
-    display: none;
-  }
 }
 </style>

@@ -22,12 +22,15 @@ defineEmits<{
 
 const { theme } = useData()
 const { isHome, hasSidebar, headers } = useLayout()
-const { mobile, style } = useMobileNavigation()
+const { mobile, island, style } = useMobileNavigation()
 </script>
 
 <template>
   <div
-    v-if="!isHome && (hasSidebar || (mobile && style === 'classic' && headers.length))"
+    v-if="
+      !isHome &&
+      (hasSidebar || (mobile && !island && style === 'classic' && headers.length))
+    "
     class="WotakuLocalNav"
   >
     <div class="container">
@@ -44,7 +47,7 @@ const { mobile, style } = useMobileNavigation()
         </span>
       </button>
       <WotakuLocalNavOutlineDropdown
-        v-if="mobile && style === 'classic'"
+        v-if="mobile && !island && style === 'classic'"
         :headers="[...headers]"
       />
     </div>

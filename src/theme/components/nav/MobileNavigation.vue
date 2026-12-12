@@ -7,43 +7,27 @@
 -->
 
 <script setup lang="ts">
-import { useEventListener, usePreferredReducedMotion, useWindowSize } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
 import { List, ListTree } from 'lucide-vue-next'
-import {
-  DialogContent,
-  DialogOverlay,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-  TabsContent,
-  TabsList,
-  TabsRoot,
-  TabsTrigger
-} from 'reka-ui'
-import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
-import { useEffects } from '../../composables/use-effects'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import { getSidebarGroups } from '../../shared/base/sidebar'
 import { searchOpen } from '../../shared/search-state'
-import { settingsOpen } from '../../shared/settings-state'
 import WotakuDocOutlineItem from '../doc/WotakuDocOutlineItem.vue'
 import WotakuLink from '../link/WotakuLink.vue'
-import SettingsScreenMenu from '../settings/SettingsScreenMenu.vue'
 import WotakuImage from '../WotakuImage.vue'
+import MobileSheet from '../MobileSheet.vue'
 import MobileNavigationItem from './MobileNavigationItem.vue'
-import MobileNavigationPage from './MobileNavigationPage.vue'
 
-const { mobile, mounted, island, presentation, tabs } = useMobileNavigation()
+const { mobile, mounted, island, tabs } = useMobileNavigation()
 const { frontmatter, theme, dir } = useData()
 const enabled = computed(
   () => mounted.value && mobile.value && frontmatter.value.navbar !== false
 )
-const tabbed = computed(() => island.value && tabs.value)
-// Classic mode has no island, so its menu is always presented full screen.
-const fullscreen = computed(() => !island.value || presentation.value === 'fullscreen')
-const underlay = computed(() => island.value && presentation.value === 'underlay')
+const tabbed = computed(() => tabs.value)
 const { sidebar, headers, isHome } = useLayout()
 const groups = computed(() =>
   getSidebarGroups([...sidebar.value]).flatMap((group) =>
@@ -52,54 +36,17 @@ const groups = computed(() =>
 )
 const route = useRoute()
 const open = ref(false)
-const entering = ref(false)
-const { effectsEnabled } = useEffects()
-const view = ref('navigation')
 const navigationView = ref('navigation')
-const navigating = ref(false)
 const hidden = ref(false)
 const panel = ref<HTMLElement>()
-const dialog = ref<InstanceType<typeof DialogContent>>()
 const navigationButton = ref<HTMLButtonElement>()
-let returnFocus: HTMLElement | undefined
-const { height: viewportHeight } = useWindowSize({ type: 'visual' })
-const heightRatio = ref(0.5)
-const sheetHeight = computed(() => {
-  if (fullscreen.value) return viewportHeight.value
-
-  const max =
-    presentation.value === 'floating' ? viewportHeight.value : viewportHeight.value - 16
-
-  return Math.min(Math.max(256, viewportHeight.value * heightRatio.value), max)
-})
-const expanded = computed(
-  () => !fullscreen.value && presentation.value === 'floating' && heightRatio.value >= 1
-)
-const viewportBottom = ref(0)
-const reducedMotion = usePreferredReducedMotion()
 const logoLink = computed(() =>
   typeof theme.value.logoLink === 'string'
     ? theme.value.logoLink
     : (theme.value.logoLink?.link ?? '/')
 )
 let scrollAnchor = 0
-let gesture:
-  | {
-      id: number
-      target: HTMLElement
-      y: number
-      height: number
-      moved: boolean
-    }
-  | undefined
-let suppressClick = false
 
-useEventListener(globalThis.window?.visualViewport, ['resize', 'scroll'], () => {
-  const viewport = window.visualViewport
-  viewportBottom.value = viewport
-    ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
-    : 0
-})
 useEventListener(
   globalThis.window,
   'scroll',
@@ -110,7 +57,7 @@ useEventListener(
       Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
     )
 
-    if (!island.value || open.value || searchOpen.value || settingsOpen.value) {
+    if (!island.value || open.value || searchOpen.value) {
       scrollAnchor = y
       return
     }
@@ -137,18 +84,9 @@ useEventListener(
   { passive: true }
 )
 
-function openNavigation(section = 'navigation') {
-  returnFocus =
-    document.activeElement instanceof HTMLElement ? document.activeElement : undefined
-  entering.value = effectsEnabled.value && reducedMotion.value !== 'reduce'
-  view.value = section
-
-  if (section !== 'settings') navigationView.value = section
-
-  navigating.value = false
+function openNavigation() {
   hidden.value = false
   scrollAnchor = window.scrollY
-  heightRatio.value = 0.5
   open.value = true
 }
 
@@ -170,24 +108,16 @@ function onNavigate(event: MouseEvent) {
   )
     return
 
-  navigating.value = true
   open.value = false
 }
 
 function focusNavigation(event: Event) {
   event.preventDefault()
   void nextTick(() => {
-    if (view.value === 'settings') {
-      dialog.value?.$el
-        .querySelector<HTMLElement>(
-          '#mobile-navigation-settings button, #mobile-navigation-settings a[href], #mobile-navigation-settings input'
-        )
-        ?.focus({ preventScroll: true })
-      return
-    }
+    const content = document.getElementById('mobile-navigation-panel')
 
     if (tabbed.value) {
-      dialog.value?.$el.querySelector('[role="tab"][aria-selected="true"]')?.focus()
+      content?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus()
       return
     }
 
@@ -198,121 +128,18 @@ function focusNavigation(event: Event) {
   })
 }
 
-function restoreFocus(event: Event) {
-  event.preventDefault()
-
-  if (!navigating.value && !searchOpen.value && !settingsOpen.value) {
-    const target =
-      returnFocus?.isConnected && returnFocus.getClientRects().length
-        ? returnFocus
-        : island.value
-          ? navigationButton.value
-          : document.querySelector<HTMLElement>('.nav-settings-mobile')
-    target?.focus({ preventScroll: true })
-  }
-}
-
-function startResize(event: PointerEvent) {
-  if (
-    !event.isPrimary ||
-    event.button !== 0 ||
-    !(event.currentTarget instanceof HTMLElement)
-  )
-    return
-
-  gesture = {
-    id: event.pointerId,
-    target: event.currentTarget,
-    y: event.clientY,
-    height: sheetHeight.value,
-    moved: false
-  }
-  suppressClick = false
-  gesture.target.setPointerCapture(event.pointerId)
-  event.preventDefault()
-}
-
-function resize(event: PointerEvent) {
-  if (!gesture || gesture.id !== event.pointerId) return
-
-  const delta = gesture.y - event.clientY
-
-  if (!gesture.moved && Math.abs(delta) < 4) return
-
-  gesture.moved = true
-  heightRatio.value = Math.min(
-    1,
-    Math.max(0.5, (gesture.height + delta) / viewportHeight.value)
-  )
-}
-
-function finishResize() {
-  const current = gesture
-
-  if (!current) return
-
-  gesture = undefined
-  suppressClick = current.moved
-
-  if (current.target.hasPointerCapture(current.id)) {
-    current.target.releasePointerCapture(current.id)
-  }
-}
-
-function toggleHeight(event: MouseEvent) {
-  if (suppressClick && event.detail !== 0) {
-    suppressClick = false
-    return
-  }
-
-  heightRatio.value = heightRatio.value > 0.5 ? 0.5 : 1
-}
-
-function resizeKey(event: KeyboardEvent) {
-  const heights: Record<string, number> = {
-    ArrowUp: heightRatio.value + 0.1,
-    ArrowDown: heightRatio.value - 0.1,
-    Home: 0.5,
-    End: 1
-  }
-  const next = heights[event.key]
-
-  if (next === undefined) return
-
-  event.preventDefault()
-  heightRatio.value = Math.min(1, Math.max(0.5, next))
-}
-
-watch(open, (value) => {
-  if (!value) finishResize()
-
-  scrollAnchor = window.scrollY
-})
-watch([island, presentation], () => {
-  finishResize()
-  heightRatio.value = 0.5
-  hidden.value = false
-})
 watch(tabbed, () => {
-  if (view.value === 'page') view.value = 'navigation'
-
-  navigationView.value = 'navigation'
-})
-watch(navigationView, (value) => {
-  if (view.value !== 'settings') view.value = value
+  if (navigationView.value === 'page' && !tabbed.value)
+    navigationView.value = 'navigation'
 })
 watch(enabled, (value) => {
-  if (!value) {
-    navigating.value = true
-    open.value = false
-  }
+  if (!value) open.value = false
 
   hidden.value = false
 })
 watch(
   () => route.path,
   () => {
-    navigating.value = true
     open.value = false
     hidden.value = false
   }
@@ -320,31 +147,13 @@ watch(
 watch(searchOpen, (value) => {
   if (value) open.value = false
 })
-watch(
-  settingsOpen,
-  (value) => {
-    if (value && enabled.value) {
-      openNavigation('settings')
-      settingsOpen.value = false
-    }
-  },
-  { flush: 'sync' }
-)
 useEventListener(globalThis.window, 'keydown', (event) => {
   if (event.key === 'Tab') hidden.value = false
 })
-useEventListener(globalThis.window, 'blur', finishResize)
-onScopeDispose(finishResize)
 </script>
 
 <template>
-  <MobileNavigationPage
-    :open="enabled && open && underlay"
-    :height="sheetHeight"
-    :navigating="navigating || !underlay"
-  >
-    <slot />
-  </MobileNavigationPage>
+  <slot />
   <Teleport to="body">
     <div
       v-if="frontmatter.navbar !== false"
@@ -371,139 +180,74 @@ onScopeDispose(finishResize)
         aria-controls="mobile-navigation-panel"
         @click="openNavigation()"
       >
-        <List :size="20" :stroke-width="1.5" />
+        <List :size="18" :stroke-width="2" />
       </button>
     </div>
   </Teleport>
-  <DialogRoot v-model:open="open">
-    <DialogPortal>
-      <DialogOverlay
-        class="mobile-navigation-overlay"
-        :class="{ floating: !underlay && !fullscreen }"
-      />
-      <DialogContent
-        ref="dialog"
-        id="mobile-navigation-panel"
-        class="mobile-navigation-panel"
-        :class="{ floating: !underlay && !fullscreen, fullscreen, expanded }"
-        :aria-describedby="undefined"
-        :style="{
-          height: `${sheetHeight}px`,
-          bottom: `${viewportBottom}px`
-        }"
-        :data-reduced-motion="reducedMotion === 'reduce'"
-        :data-entering="entering"
-        @animationend.self="entering = false"
-        @animationcancel.self="entering = false"
-        @open-auto-focus="focusNavigation"
-        @close-auto-focus="restoreFocus"
+  <MobileSheet
+    v-if="enabled"
+    v-model:open="open"
+    id="mobile-navigation-panel"
+    title="Site menu"
+    flush
+    body-class="mobile-navigation-sheet-body"
+    :return-focus="navigationButton"
+    @open-auto-focus="focusNavigation"
+  >
+    <TabsRoot v-model="navigationView" :dir="dir" class="mobile-navigation-body">
+      <TabsList v-if="tabbed" class="mobile-navigation-tabs" aria-label="Menu sections">
+        <TabsTrigger value="navigation"
+          ><List :size="18" aria-hidden="true" /><span>Navigation</span></TabsTrigger
+        >
+        <TabsTrigger value="page"
+          ><ListTree :size="18" aria-hidden="true" /><span
+            >On this page</span
+          ></TabsTrigger
+        >
+      </TabsList>
+      <component
+        :is="tabbed ? TabsContent : 'div'"
+        v-bind="tabbed ? { value: 'navigation', forceMount: true } : {}"
+        v-show="navigationView === 'navigation'"
+        class="mobile-navigation-content"
       >
-        <div class="mobile-navigation-header">
-          <DialogTitle class="mobile-navigation-title">{{
-            view === 'settings' ? 'Settings' : 'Site menu'
-          }}</DialogTitle>
-          <button
-            v-if="!fullscreen"
-            type="button"
-            class="mobile-navigation-resize"
-            :aria-label="heightRatio > 0.5 ? 'Reduce menu' : 'Expand menu'"
-            @pointerdown="startResize"
-            @pointermove="resize"
-            @pointerup="finishResize"
-            @pointercancel="finishResize"
-            @lostpointercapture="finishResize"
-            @click="toggleHeight"
-            @keydown="resizeKey"
-          >
-            <span
-              class="mobile-navigation-resize-icon"
-              :class="heightRatio > 0.5 ? 'i-lucide-minimize' : 'i-lucide-maximize'"
-              aria-hidden="true"
+        <nav
+          ref="panel"
+          class="mobile-navigation-pages"
+          aria-label="Site navigation"
+          @click.capture="onNavigate"
+        >
+          <ul>
+            <MobileNavigationItem
+              v-for="group in groups"
+              :key="group.link ?? group.text"
+              :item="group"
+              :headers="tabbed || isHome ? [] : [...headers]"
             />
-          </button>
-          <button
-            type="button"
-            class="mobile-navigation-close"
-            aria-label="Close menu"
-            @click="open = false"
-          >
-            <span class="i-lucide:x mobile-navigation-close-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <TabsRoot
-          v-model="navigationView"
-          :dir="dir"
-          v-show="view !== 'settings'"
-          class="mobile-navigation-body"
+          </ul>
+        </nav>
+      </component>
+      <TabsContent
+        v-if="tabbed"
+        v-show="navigationView === 'page'"
+        value="page"
+        force-mount
+        class="mobile-navigation-content"
+      >
+        <nav
+          v-if="!isHome && headers.length"
+          class="mobile-navigation-page-toc"
+          aria-label="On this page"
+          @click.capture="onNavigate"
         >
-          <TabsList
-            v-if="tabbed"
-            class="mobile-navigation-tabs"
-            aria-label="Menu sections"
-          >
-            <TabsTrigger value="navigation"
-              ><List :size="18" aria-hidden="true" /><span>Navigation</span></TabsTrigger
-            >
-            <TabsTrigger value="page"
-              ><ListTree :size="18" aria-hidden="true" /><span
-                >On this page</span
-              ></TabsTrigger
-            >
-          </TabsList>
-          <component
-            :is="tabbed ? TabsContent : 'div'"
-            v-bind="tabbed ? { value: 'navigation', forceMount: true } : {}"
-            v-show="navigationView === 'navigation'"
-            class="mobile-navigation-content"
-          >
-            <nav
-              ref="panel"
-              class="mobile-navigation-pages"
-              aria-label="Site navigation"
-              @click.capture="onNavigate"
-            >
-              <ul>
-                <MobileNavigationItem
-                  v-for="group in groups"
-                  :key="group.link ?? group.text"
-                  :item="group"
-                  :headers="tabbed || isHome ? [] : [...headers]"
-                />
-              </ul>
-            </nav>
-          </component>
-          <TabsContent
-            v-if="tabbed"
-            v-show="navigationView === 'page'"
-            value="page"
-            force-mount
-            class="mobile-navigation-content"
-          >
-            <nav
-              v-if="!isHome && headers.length"
-              class="mobile-navigation-page-toc"
-              aria-label="On this page"
-              @click.capture="onNavigate"
-            >
-              <WotakuDocOutlineItem :headers="[...headers]" root />
-            </nav>
-            <p v-else class="mobile-navigation-empty">
-              No page headings here. Use Navigation to explore the site.
-            </p>
-          </TabsContent>
-        </TabsRoot>
-        <div
-          id="mobile-navigation-settings"
-          v-show="view === 'settings'"
-          class="mobile-navigation-content"
-        >
-          <div class="mobile-navigation-settings">
-            <SettingsScreenMenu />
-          </div>
-        </div>
-      </DialogContent>
-    </DialogPortal>
-  </DialogRoot>
+          <WotakuDocOutlineItem :headers="[...headers]" root />
+        </nav>
+        <p v-else class="mobile-navigation-empty">
+          No page headings here. Use Navigation to explore the site.
+        </p>
+      </TabsContent>
+    </TabsRoot>
+  </MobileSheet>
 </template>
 
 <style scoped>
@@ -585,103 +329,9 @@ onScopeDispose(finishResize)
 .mobile-island :deep(.ann-btn) {
   border-radius: 50%;
 }
-.mobile-navigation-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 190;
-  background: var(--wotaku-c-bg-alt);
-}
-.mobile-navigation-overlay.floating {
-  background: #0006;
-}
-.mobile-navigation-panel {
-  position: fixed;
-  inset-inline: 0;
-  z-index: 210;
+:global(.mobile-navigation-sheet-body) {
   display: flex;
   flex-direction: column;
-  min-height: min(256px, calc(100dvh - 16px));
-  max-height: calc(100dvh - 16px - env(safe-area-inset-top));
-  color: var(--wotaku-c-text-1);
-  outline: none;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.mobile-navigation-panel.fullscreen {
-  max-height: 100dvh;
-  background: var(--wotaku-c-bg-alt);
-  padding-top: env(safe-area-inset-top);
-}
-.mobile-navigation-panel.floating {
-  inset-inline: 0;
-  margin-bottom: 0;
-  border: 1px solid var(--wotaku-c-divider);
-  border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  background: var(--wotaku-c-bg-elv);
-  box-shadow: var(--wotaku-shadow-3);
-  overflow: hidden;
-}
-.mobile-navigation-panel.floating.expanded {
-  max-height: 100dvh;
-  border-top: 0;
-  border-radius: 0;
-}
-.mobile-navigation-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 15px 10px;
-  flex: none;
-}
-.mobile-navigation-title {
-  flex: 1;
-  min-width: 0;
-  margin-inline-start: 18px;
-  font-size: 1.0625rem;
-  line-height: 1.4;
-  font-weight: 600;
-  color: var(--wotaku-c-text-1);
-  overflow-wrap: normal;
-}
-.mobile-navigation-header button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 50%;
-  color: var(--wotaku-c-text-2);
-}
-.mobile-navigation-close-icon {
-  width: 22px;
-  height: 22px;
-  min-width: 0;
-}
-.mobile-navigation-resize-icon {
-  width: 16px;
-  height: 16px;
-  min-width: 0;
-}
-.mobile-navigation-close {
-  margin-inline-start: -8px;
-}
-.mobile-navigation-resize {
-  touch-action: none;
-  cursor: ns-resize;
-}
-.mobile-navigation-header button[aria-pressed='true'] {
-  background: var(--wotaku-c-bg);
-  color: var(--wotaku-c-text-1);
-  box-shadow: var(--wotaku-shadow-1);
-}
-.mobile-navigation-content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: 8px;
-  padding-bottom: 16px;
 }
 .mobile-navigation-body {
   display: flex;
@@ -718,6 +368,14 @@ onScopeDispose(finishResize)
   box-shadow: var(--wotaku-shadow-1);
   color: var(--wotaku-c-text-1);
   font-weight: 600;
+}
+.mobile-navigation-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  padding-bottom: 16px;
 }
 .mobile-navigation-page-toc {
   padding-inline: 24px;
@@ -760,56 +418,20 @@ onScopeDispose(finishResize)
 .mobile-navigation-pages :deep(.mobile-navigation-item:has(> details)) {
   margin-block: 8px;
 }
-.mobile-navigation-settings {
-  padding: 4px 24px 8px;
-}
-.mobile-navigation-settings :deep(.settings-menu) {
-  display: grid;
-  gap: 20px;
-}
-.mobile-navigation-settings :deep(.settings-menu > *) {
-  margin-block: 0;
-}
 @media (hover: hover) {
-  .mobile-navigation-header button:not([aria-pressed='true']):hover {
-    background: var(--wotaku-c-default-soft);
-  }
   .mobile-navigation-tabs button:not([data-state='active']):hover {
     background: var(--wotaku-c-default-soft);
   }
 }
 .mobile-island :deep(button:focus-visible),
-.mobile-island :deep(a:focus-visible),
-.mobile-navigation-panel :deep(button:focus-visible),
-.mobile-navigation-panel :deep(a:focus-visible) {
+.mobile-island :deep(a:focus-visible) {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: -2px;
 }
-.mobile-navigation-panel[data-state='open'][data-entering='true'] {
-  animation: mobile-panel-in 350ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.mobile-navigation-panel[data-state='closed'] {
-  animation: mobile-panel-out 150ms ease-out;
-  pointer-events: none;
-}
-@keyframes mobile-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes mobile-panel-out {
-  to {
-    opacity: 0;
-  }
-}
-.mobile-navigation-panel[data-reduced-motion='true'],
-html.effects-disabled .mobile-navigation-panel {
-  animation: none;
+:global(.mobile-navigation-sheet-body button:focus-visible),
+:global(.mobile-navigation-sheet-body a:focus-visible) {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
   .mobile-island {

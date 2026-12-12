@@ -237,7 +237,7 @@ test('new and removed dev pages update without reloading the reading session', a
   expect(await page.evaluate('window.__hmrSentinel')).toBe(id)
 })
 
-test('mobile menu preferences stay exclusive, persist, and preserve classic navigation', async () => {
+test('mobile menu preferences stay exclusive, persist, and use native drawers', async () => {
   const context = await browser.newContext({
     ...devices['Pixel 7'],
     viewport: { width: 390, height: 844 }
@@ -248,104 +248,60 @@ test('mobile menu preferences stay exclusive, persist, and preserve classic navi
   mobile.on('pageerror', (error) => errors.push(error.message))
   const origin = new URL(page.url()).origin
   const controls = mobile.getByRole('group', { name: 'Mobile site controls' })
-  const navigation = controls.getByRole('button', {
-    name: 'Navigation',
-    exact: true
-  })
-  const menu = mobile.getByRole('dialog', { name: /^(Site menu|Settings)$/ })
-  const settings = menu.getByRole('button', { name: 'Settings', exact: true })
-  const preferences = menu.getByRole('region', {
+  const navigation = controls.getByRole('button', { name: 'Navigation', exact: true })
+  const settingsAction = controls.getByRole('button', { name: 'Settings', exact: true })
+  const menu = mobile.getByRole('dialog', { name: 'Site menu', exact: true })
+  const settings = mobile.getByRole('dialog', { name: 'Settings', exact: true })
+  const preferences = settings.getByRole('region', {
     name: 'Mobile navigation',
     exact: true
   })
-  const settle = () =>
-    mobile.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-        )
-    )
 
   try {
     await mobile.goto(origin + '/websites')
     await navigation.click()
-    await settings.click()
-    const effects = menu.getByRole('radiogroup').filter({
-      has: mobile.getByRole('heading', { name: 'Effects', exact: true })
-    })
-
-    for (const value of ['On', 'Off', 'On']) {
-      await effects.getByRole('radio', { name: value, exact: true }).check()
-      const opacity = await menu.evaluate(async (element) => {
-        let minimum = 1
-
-        for (let frame = 0; frame < 24; frame++) {
-          await new Promise(requestAnimationFrame)
-          minimum = Math.min(minimum, Number(getComputedStyle(element).opacity))
-        }
-
-        return minimum
-      })
-      expect(opacity).toBe(1)
-      expect(await settings.getAttribute('aria-pressed')).toBe('true')
-    }
-
-    await effects.getByRole('radio', { name: 'Off', exact: true }).check()
-    const help = preferences.getByRole('button', {
-      name: 'About Menu presentation',
-      exact: true
-    })
-    const helpIcon = help.locator('svg')
-    expect(await helpIcon.isVisible()).toBe(true)
-    const iconBounds = await helpIcon.boundingBox()
-    expect(iconBounds!.width).toBeGreaterThan(8)
-    expect(iconBounds!.height).toBeGreaterThan(8)
-    await help.tap()
-    await mobile.getByRole('tooltip').filter({ hasText: 'without resizing' }).waitFor()
+    await menu.waitFor()
+    expect(
+      await menu
+        .getByRole('button', { name: /Close menu|Expand menu|Reduce menu/ })
+        .count()
+    ).toBe(0)
+    const bounds = (await menu.boundingBox())!
+    expect(bounds.y).toBeGreaterThan(0)
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
     await mobile.keyboard.press('Escape')
-    expect(await menu.isVisible()).toBe(true)
+    await menu.waitFor({ state: 'hidden' })
+    expect(await navigation.evaluate((el) => el === document.activeElement)).toBe(true)
 
-    for (const presentation of ['Floating', 'Full screen', 'Underlay']) {
-      await preferences.getByRole('radio', { name: presentation, exact: true }).check()
-      expect(
-        await preferences.getByRole('radio', { checked: true }).allTextContents()
-      ).toHaveLength(3)
-      expect(await menu.isVisible()).toBe(true)
-      await menu.getByRole('button', { name: 'Close menu', exact: true }).click()
-      await menu.waitFor({ state: 'hidden' })
-      await settle()
-      const before = await mobile.locator('#anime').boundingBox()
-      await navigation.click()
-      await menu.waitFor()
-      await settle()
-      const bounds = (await menu.boundingBox())!
-
-      if (presentation === 'Full screen') {
-        expect(bounds.y).toBe(0)
-        expect(bounds.height).toBe(844)
-        expect(
-          await menu.getByRole('button', { name: /Expand menu|Reduce menu/ }).count()
-        ).toBe(0)
-      } else if (presentation === 'Floating') {
-        expect(bounds.x).toBe(8)
-        expect(bounds.width).toBe(374)
-        expect((await mobile.locator('#anime').boundingBox())!.y).toBe(before!.y)
-      } else {
-        expect(bounds.y).toBe(422)
-      }
-
-      await settings.click()
-    }
-
+    await settingsAction.click()
+    await settings.waitFor()
+    expect(
+      await preferences.getByRole('radio', { name: 'Classic', exact: true }).count()
+    ).toBe(0)
+    expect(
+      await preferences.getByRole('radio', { name: 'Underlay', exact: true }).count()
+    ).toBe(0)
+    expect(
+      await preferences.getByRole('radio', { name: 'Floating', exact: true }).count()
+    ).toBe(0)
+    expect(
+      await preferences.getByRole('radio', { name: 'Full screen', exact: true }).count()
+    ).toBe(0)
     await preferences.getByRole('radio', { name: 'Tabs', exact: true }).check()
-    expect(await settings.getAttribute('aria-pressed')).toBe('true')
-    await settings.click()
+    await mobile.keyboard.press('Escape')
+    await settings.waitFor({ state: 'hidden' })
+    expect(await settingsAction.evaluate((el) => el === document.activeElement)).toBe(
+      true
+    )
+
+    await navigation.click()
+    const pageTab = menu.getByRole('tab', { name: 'On this page', exact: true })
+    await pageTab.waitFor()
     expect(await menu.getByRole('tab').allTextContents()).toEqual([
       'Navigation',
       'On this page'
     ])
-    expect(await menu.getByRole('navigation', { name: 'On this page' }).count()).toBe(0)
-    const pageTab = menu.getByRole('tab', { name: 'On this page', exact: true })
     await menu.getByRole('tab', { name: 'Navigation', exact: true }).focus()
     await mobile.keyboard.press('ArrowRight')
     expect(await pageTab.getAttribute('aria-selected')).toBe('true')
@@ -362,62 +318,34 @@ test('mobile menu preferences stay exclusive, persist, and preserve classic navi
       'Tokusatsu',
       'Comics'
     ])
-    expect(await menu.getByRole('navigation', { name: 'Site navigation' }).count()).toBe(
-      0
-    )
-    await settings.click()
-    await settings.click()
-    expect(await pageTab.getAttribute('aria-selected')).toBe('true')
-    await settings.click()
-    await preferences.getByRole('radio', { name: 'Classic', exact: true }).check()
-    expect(
-      await preferences.getByRole('radio', { name: 'Underlay', exact: true }).count()
-    ).toBe(0)
-    expect(
-      await preferences.getByRole('radio', { name: 'Tabs', exact: true }).count()
-    ).toBe(0)
-    await menu.getByRole('button', { name: 'Close menu', exact: true }).click()
-    await mobile.reload()
-    expect(await controls.count()).toBe(0)
-    const dropdown = mobile.getByRole('button', {
-      name: 'On this page',
-      exact: true
-    })
-    await dropdown.click()
-    await mobile
-      .getByRole('navigation', { name: 'On this page', exact: true })
-      .getByRole('link', { name: /^Manga/ })
-      .click()
-    await mobile.waitForFunction(() => location.hash === '#manga')
-    await mobile.getByRole('button', { name: 'Menu', exact: true }).click()
-    await mobile
-      .getByRole('navigation', {
-        name: 'Sidebar Navigation',
-        exact: true
-      })
-      .waitFor()
     await mobile.keyboard.press('Escape')
-    await mobile.getByRole('button', { name: 'Settings', exact: true }).click()
-    await preferences.getByRole('radio', { name: 'Island', exact: true }).check()
-    expect(
-      await preferences.getByRole('radio', { name: 'Tabs', exact: true }).isChecked()
-    ).toBe(true)
-    expect(
-      await preferences.getByRole('radio', { name: 'Underlay', exact: true }).isChecked()
-    ).toBe(true)
-    await menu.getByRole('button', { name: 'Close menu', exact: true }).click()
-    await navigation.click()
+    await menu.waitFor({ state: 'hidden' })
+
+    await mobile.reload()
+    await mobile.getByRole('button', { name: 'Navigation', exact: true }).click()
     expect(await menu.getByRole('tab').count()).toBe(2)
-    await menu.getByRole('button', { name: 'Close menu', exact: true }).click()
+    await mobile.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+
+    // A stale classic preference cannot bring back the old navigation.
+    await mobile.evaluate(() =>
+      localStorage.setItem('preference-mobile-navigation', 'classic')
+    )
+    await mobile.reload()
+    await controls.waitFor()
+    expect(await controls.isVisible()).toBe(true)
+    expect(await mobile.locator('.WotakuNav').isVisible()).toBe(false)
+
     await mobile.setViewportSize({ width: 1280, height: 900 })
+    await mobile.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        )
+    )
     expect(await controls.count()).toBe(0)
     expect(
-      await mobile
-        .getByRole('region', {
-          name: 'Mobile navigation',
-          exact: true
-        })
-        .count()
+      await mobile.getByRole('region', { name: 'Mobile navigation', exact: true }).count()
     ).toBe(0)
     expect(errors).toEqual([])
   } finally {
@@ -442,9 +370,18 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     exact: true
   })
   const dialog = mobile.getByRole('dialog', {
-    name: /^(Site menu|Settings)$/,
+    name: 'Site menu',
     exact: true
   })
+  const settings = mobile.getByRole('dialog', {
+    name: 'Settings',
+    exact: true
+  })
+  const closeSettings = async () => {
+    await mobile.keyboard.press('Escape')
+    if (await settings.isVisible()) await mobile.keyboard.press('Escape')
+    await settings.waitFor({ state: 'hidden' })
+  }
 
   try {
     await mobile.goto(origin + '/websites')
@@ -517,35 +454,29 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     expect(await mobile.evaluate(() => scrollY)).toBe(470)
     expect(await navigation.evaluate((el) => el === document.activeElement)).toBe(true)
 
-    expect(
-      await controls.getByRole('button', { name: 'Settings', exact: true }).count()
-    ).toBe(0)
-    expect(
-      await controls.getByRole('button', { name: /Switch to .* theme/ }).count()
-    ).toBe(0)
-    await navigation.click()
-    const settingsAction = dialog.getByRole('button', {
+    const settingsAction = controls.getByRole('button', {
       name: 'Settings',
       exact: true
     })
+    expect(
+      await controls.getByRole('button', { name: /Switch to .* theme/ }).count()
+    ).toBe(0)
     await settingsAction.click()
-    expect(await settingsAction.getAttribute('aria-pressed')).toBe('true')
-    expect(await dialog.getByRole('tab').count()).toBe(0)
-    const darkTheme = dialog.getByRole('radio', {
+    await settings.waitFor()
+    expect(await settings.getByRole('tab').count()).toBe(0)
+    const darkTheme = settings.getByRole('radio', {
       name: 'Dark',
       exact: true
     })
-    const systemTheme = dialog.getByRole('radio', {
+    const systemTheme = settings.getByRole('radio', {
       name: 'System',
       exact: true
     })
-    const lightTheme = dialog.getByRole('radio', {
+    const lightTheme = settings.getByRole('radio', {
       name: 'Light',
       exact: true
     })
     expect(await systemTheme.isChecked()).toBe(true)
-    const underlay = await mobile.locator('.mobile-page-surface').boundingBox()
-    expect(underlay!.y + underlay!.height).toBeLessThan((await dialog.boundingBox())!.y)
     await darkTheme.check()
     expect(await darkTheme.isChecked()).toBe(true)
     expect(await mobile.locator('html').getAttribute('class')).toContain('dark')
@@ -562,37 +493,20 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       () => !document.documentElement.classList.contains('dark')
     )
     await lightTheme.check()
-    await settingsAction.focus()
-    await mobile.keyboard.press('Space')
-    expect(await settingsAction.getAttribute('aria-pressed')).toBe('false')
-    await toc.waitFor()
-    await mobile.keyboard.press('Enter')
-    expect(await settingsAction.getAttribute('aria-pressed')).toBe('true')
-    await dialog.getByRole('button', { name: 'Expand menu', exact: true }).click()
-    expect((await dialog.boundingBox())!.height).toBeGreaterThan(800)
-    await dialog.getByRole('button', { name: 'Reduce menu', exact: true }).click()
-    expect((await dialog.boundingBox())!.height).toBe(422)
 
-    const help = dialog.getByRole('button', {
+    const help = settings.getByRole('button', {
       name: 'About Accent Color',
       exact: true
     })
-    await help.focus()
-    await mobile
-      .getByRole('tooltip')
-      .filter({
-        hasText: 'Sets the accent color'
-      })
-      .waitFor()
+    await help.click()
+    const accentHelp = mobile.locator('[role="tooltip"]:visible').filter({
+      hasText: 'Sets the accent color'
+    })
+    await accentHelp.waitFor()
     await mobile.keyboard.press('Escape')
-    await mobile
-      .getByRole('tooltip')
-      .filter({
-        hasText: 'Sets the accent color'
-      })
-      .waitFor({ state: 'hidden' })
-    expect(await dialog.isVisible()).toBe(true)
-    const background = dialog.getByRole('radiogroup').filter({
+    await accentHelp.waitFor({ state: 'hidden' })
+    expect(await settings.isVisible()).toBe(true)
+    const background = settings.getByRole('radiogroup').filter({
       has: mobile.getByRole('heading', {
         name: 'Accent Background',
         exact: true
@@ -609,21 +523,20 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     ).toBe(true)
     await mobile.keyboard.press('ArrowRight')
     expect(await backgroundOff.isChecked()).toBe(true)
-    await mobile.keyboard.press('Escape')
-    await dialog.waitFor({ state: 'hidden' })
-    expect(await navigation.evaluate((el) => el === document.activeElement)).toBe(true)
+    await closeSettings()
+    expect(await settingsAction.evaluate((el) => el === document.activeElement)).toBe(
+      true
+    )
 
     await mobile.reload()
     await mobile.locator('#anime').waitFor()
     await mobile.evaluate(() => window.scrollTo(0, 0))
-    await navigation.click()
     await settingsAction.click()
     await mobile.locator('.WotakuLocalSearchBox').waitFor({
       state: 'attached'
     })
     await darkTheme.waitFor()
-    await mobile.keyboard.press('Escape')
-    await dialog.waitFor({ state: 'hidden' })
+    await closeSettings()
     expect(errors).toEqual([])
 
     const narrowContext = await browser.newContext({
@@ -635,7 +548,6 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     try {
       const narrow = await narrowContext.newPage()
       await narrow.goto(origin + '/faq')
-      await narrow.getByRole('button', { name: 'Navigation', exact: true }).tap()
       await narrow.getByRole('button', { name: 'Settings', exact: true }).tap()
       const narrowDialog = narrow.getByRole('dialog', {
         name: 'Settings',
@@ -648,10 +560,10 @@ test('mobile navigation shows the active page TOC, preserves reading position an
             requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
           )
       )
-      const narrowUnderlay = await narrow.locator('.mobile-page-surface').boundingBox()
-      expect(narrowUnderlay!.y + narrowUnderlay!.height).toBeLessThan(
-        (await narrowDialog.boundingBox())!.y
-      )
+      const narrowBounds = (await narrowDialog.boundingBox())!
+      expect(narrowBounds.x).toBeGreaterThanOrEqual(0)
+      expect(narrowBounds.x + narrowBounds.width).toBeLessThanOrEqual(320)
+      expect(await narrow.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     } finally {
       await narrowContext.close()
     }
@@ -662,16 +574,15 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       exact: true
     })
     await bookmarks.getByRole('link', { name: 'Manga', exact: true }).waitFor()
-    await bookmarks.getByRole('button', { name: 'Close bookmarks', exact: true }).click()
+    await mobile.keyboard.press('Escape')
     await bookmarks.waitFor({ state: 'hidden' })
     await navigation.click()
-    await dialog.getByRole('button', { name: 'Search', exact: true }).click()
-    await mobile.getByRole('searchbox').waitFor()
+    await dialog.waitFor()
+    await mobile.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
-    const searchAction = controls.getByRole('button', {
-      name: 'Search',
-      exact: true
-    })
+    await controls.getByRole('button', { name: 'Search', exact: true }).click()
+    await mobile.getByRole('searchbox').waitFor()
+    const searchAction = mobile.locator('.nav-action--search .nav-action-btn')
     expect(
       await searchAction.evaluate((el) => {
         const { x, y, width, height } = el.getBoundingClientRect()

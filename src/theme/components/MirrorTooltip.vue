@@ -8,8 +8,10 @@
 
 <script setup lang="ts">
 import { useMediaQuery, useMounted } from '@vueuse/core'
-import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { resolveFaviconUrl, useFavicons } from '../composables/use-favicons'
+import MirrorList, { type MirrorRow } from './MirrorList.vue'
+import MobileSheet from './MobileSheet.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -56,12 +58,10 @@ const mounted = useMounted()
 const mediaMobile = useMediaQuery('(max-width: 767px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 const isOpen = ref(false)
-const expanded = ref(false)
 const buttonRef = ref<HTMLElement>()
+const triggerRef = ref<HTMLButtonElement>()
 const panelRef = ref<HTMLElement>()
 const panelStyle = ref<Record<string, string>>({})
-let previousOverflow = ''
-let bodyLocked = false
 
 const mirrorList = computed<string[]>(() => {
   const raw = props.mirrors
@@ -94,20 +94,11 @@ const mirrorList = computed<string[]>(() => {
   return out
 })
 
-interface UrlParts {
-  key: string
-  pre: string
-  tld: string
-  post: string
-  domain: string
-  isOnion: boolean
-}
-
 /** Split `name.tld/path` (scheme hidden) so the last domain label (`.app`, `.com`) can be bolded. */
 const MAX_URL_CHARS = 32
 const MAX_POST_CHARS = 14
 
-function splitUrl(url: string): UrlParts {
+function splitUrl(url: string): MirrorRow {
   let pre: string
   let tld: string
   let post: string
@@ -149,7 +140,7 @@ function splitUrl(url: string): UrlParts {
   return { key: url, pre, tld, post, domain, isOnion }
 }
 
-const rows = computed<UrlParts[]>(() => mirrorList.value.map(splitUrl))
+const rows = computed<MirrorRow[]>(() => mirrorList.value.map(splitUrl))
 
 const { faviconsEnabled } = useFavicons()
 const faviconMap = ref<Record<string, string | null>>({})
@@ -164,6 +155,10 @@ async function loadFavicons() {
 
     faviconMap.value[row.key] = await resolveFaviconUrl(row.domain)
   }
+}
+
+function onFaviconError(key: string) {
+  faviconMap.value[key] = null
 }
 
 // Fixed-position panel teleported to <body> so table overflow clipping
@@ -220,36 +215,20 @@ function onResize() {
 }
 
 watch(isOpen, (open) => {
-  expanded.value = false
-
   if (!open) {
     document.removeEventListener('click', onDocumentClick, true)
     document.removeEventListener('scroll', onScroll, true)
     window.removeEventListener('keydown', onKey)
     window.removeEventListener('resize', onResize)
-
-    if (bodyLocked) {
-      document.body.style.overflow = previousOverflow
-      bodyLocked = false
-    }
-
     return
   }
 
-  // Phones present the mirrors as a bottom sheet that dismisses itself.
-  if (isMobile.value) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    bodyLocked = true
-    window.addEventListener('keydown', onKey)
-    void loadFavicons()
-    return
-  }
+  void loadFavicons()
 
-  void nextTick(() => {
-    positionPanel()
-    void loadFavicons()
-  })
+  // Phones present the mirrors in the shared reka drawer.
+  if (isMobile.value) return
+
+  void nextTick(positionPanel)
   document.addEventListener('click', onDocumentClick, true)
   document.addEventListener('scroll', onScroll, true)
   window.addEventListener('keydown', onKey)
@@ -259,15 +238,12 @@ watch(isOpen, (open) => {
 watch(faviconsEnabled, (enabled) => {
   if (enabled && isOpen.value) void loadFavicons()
 })
-
-onScopeDispose(() => {
-  if (bodyLocked) document.body.style.overflow = previousOverflow
-})
 </script>
 
 <template>
   <span ref="buttonRef" class="mirror-wrapper">
     <button
+      ref="triggerRef"
       type="button"
       aria-label="Mirrors"
       class="mirror-btn size-3 p-0 select-none font-bold cursor-pointer"
@@ -278,89 +254,55 @@ onScopeDispose(() => {
     </button>
   </span>
 
-  <Teleport to="body">
-    <Transition :name="isMobile ? 'mirror-sheet' : 'mirror-panel'">
+  <MobileSheet
+    v-if="isMobile"
+    v-model:open="isOpen"
+    :title="title"
+    :return-focus="triggerRef"
+    fit-content
+    flush
+  >
+    <template #title-extra>
+      <span class="mirror-head-count">{{ rows.length }}</span>
+    </template>
+    <MirrorList
+      :note="note"
+      :note-html="noteHtml"
+      :note-class="noteClass"
+      :rows="rows"
+      :favicons-enabled="faviconsEnabled"
+      :favicon-map="faviconMap"
+      sheet
+      @favicon-error="onFaviconError"
+      @select="isOpen = false"
+    />
+  </MobileSheet>
+
+  <Teleport v-if="!isMobile" to="body">
+    <Transition name="mirror-panel">
       <div
         v-if="isOpen"
         ref="panelRef"
         class="mirror-panel"
-        :class="{
-          'mirror-panel--sheet': isMobile,
-          'mirror-panel--expanded': isMobile && expanded
-        }"
-        :style="isMobile ? undefined : panelStyle"
+        :style="panelStyle"
         role="dialog"
-        :aria-modal="isMobile ? 'true' : undefined"
         :aria-label="`Mirrors for ${title}`"
       >
         <div class="mirror-head">
           <span class="mirror-head-title">{{ title }}</span>
           <span class="mirror-head-count">{{ rows.length }}</span>
-          <button
-            v-if="isMobile"
-            type="button"
-            class="mirror-sheet-maximize"
-            :aria-label="expanded ? 'Restore mirrors' : 'Maximize mirrors'"
-            :aria-pressed="expanded"
-            @click="expanded = !expanded"
-          >
-            <span
-              :class="expanded ? 'i-lucide-minimize' : 'i-lucide-maximize'"
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            v-if="isMobile"
-            type="button"
-            class="mirror-sheet-close"
-            aria-label="Close mirrors"
-            @click="isOpen = false"
-          >
-            <span class="i-lucide:x" aria-hidden="true" />
-          </button>
         </div>
-        <p v-if="note" class="mirror-note" :class="noteClass" v-html="noteHtml" />
-        <div class="mirror-scroll">
-          <ul v-if="rows.length" class="mirror-list">
-            <li v-for="row in rows" :key="row.key" class="mirror-item">
-              <a
-                :href="row.key"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mirror-link"
-                :title="row.key"
-                @click="isOpen = false"
-              >
-                <img
-                  v-if="faviconsEnabled && !row.isOnion && faviconMap[row.key]"
-                  :src="faviconMap[row.key] ?? undefined"
-                  class="mirror-favicon"
-                  alt=""
-                  width="14"
-                  height="14"
-                  loading="lazy"
-                  decoding="async"
-                  @error="faviconMap[row.key] = null"
-                />
-                <span
-                  v-else-if="row.isOnion"
-                  class="i-simple-icons-torbrowser mirror-link-icon"
-                  aria-hidden="true"
-                />
-                <span v-else class="i-lucide-globe mirror-link-icon" aria-hidden="true" />
-                <span class="mirror-link-text"
-                  >{{ row.pre }}<strong class="mirror-tld">{{ row.tld }}</strong
-                  >{{ row.post }}</span
-                >
-              </a>
-            </li>
-          </ul>
-          <p v-else class="mirror-empty">No mirrors listed yet.</p>
-        </div>
+        <MirrorList
+          :note="note"
+          :note-html="noteHtml"
+          :note-class="noteClass"
+          :rows="rows"
+          :favicons-enabled="faviconsEnabled"
+          :favicon-map="faviconMap"
+          @favicon-error="onFaviconError"
+          @select="isOpen = false"
+        />
       </div>
-    </Transition>
-    <Transition name="mirror-backdrop">
-      <div v-if="isMobile && isOpen" class="mirror-backdrop" @click="isOpen = false" />
     </Transition>
   </Teleport>
 </template>
@@ -386,145 +328,6 @@ onScopeDispose(() => {
   box-shadow: var(--wotaku-shadow-3);
   transform-origin: top center;
   overflow: hidden;
-}
-
-.mirror-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-
-/* Phones: slide the mirrors up as a bottom-sheet card. */
-.mirror-panel--sheet {
-  inset-inline: 0;
-  bottom: 0;
-  top: auto;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: none;
-  max-height: 55dvh;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-width: 1px 0 0;
-  border-color: var(--wotaku-c-divider);
-  border-radius: 20px 20px 0 0;
-  transform-origin: bottom center;
-  transition:
-    max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.mirror-panel--expanded {
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0;
-}
-
-.mirror-panel--sheet .mirror-head {
-  padding: 4px 15px 10px;
-}
-
-/* Normalize the fallback icon to the favicon width so list text keeps the
-   same inset whether or not favicons are enabled. */
-.mirror-panel--sheet .mirror-link-icon {
-  width: 14px;
-  height: 14px;
-  min-width: 0;
-}
-
-.mirror-panel--sheet .mirror-head-title {
-  flex: 0 1 auto;
-  margin-inline-start: 18px;
-  font-size: 1.0625rem;
-}
-
-.mirror-sheet-maximize,
-.mirror-sheet-close {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: var(--wotaku-c-text-2);
-}
-
-.mirror-sheet-maximize {
-  margin-inline-start: auto;
-}
-
-.mirror-sheet-close {
-  margin-inline-start: -8px;
-}
-
-.mirror-sheet-maximize span {
-  width: 16px;
-  height: 16px;
-  min-width: 0;
-}
-
-/* The lucide x glyph is drawn smaller than maximize, so give it a slightly
-   larger box to match its visual size. */
-.mirror-sheet-close span {
-  width: 22px;
-  height: 22px;
-  min-width: 0;
-}
-
-@media (hover: hover) {
-  .mirror-sheet-maximize:hover,
-  .mirror-sheet-close:hover {
-    background: var(--wotaku-c-default-soft);
-  }
-}
-
-.mirror-panel--sheet .mirror-scroll {
-  flex: 1;
-  min-height: 0;
-  max-height: none;
-  padding: 0 20px 20px;
-}
-
-.mirror-panel--sheet .mirror-list {
-  gap: 4px;
-}
-
-.mirror-panel--sheet .mirror-item {
-  padding: 0;
-}
-
-.mirror-panel--sheet .mirror-link {
-  padding: 12px 10px;
-  font-size: 14px;
-  border-radius: 10px;
-}
-
-.mirror-sheet-enter-active {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.mirror-sheet-leave-active {
-  transition: transform 0.22s ease;
-}
-
-.mirror-sheet-enter-from,
-.mirror-sheet-leave-to {
-  transform: translateY(100%);
-}
-
-.mirror-backdrop-enter-active,
-.mirror-backdrop-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.mirror-backdrop-enter-from,
-.mirror-backdrop-leave-to {
-  opacity: 0;
 }
 
 .mirror-head {
@@ -557,127 +360,6 @@ onScopeDispose(() => {
   line-height: 18px;
 }
 
-.mirror-scroll {
-  max-height: 280px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  padding: 4px 8px 10px;
-}
-
-.mirror-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mirror-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 8px;
-  padding: 2px 4px;
-  transition: background-color 0.15s;
-}
-
-.mirror-item:hover {
-  background: var(--wotaku-c-default-soft);
-}
-
-.mirror-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  padding: 4px 6px;
-  font-size: 13px;
-  color: var(--wotaku-c-text-2);
-  text-decoration: none;
-  transition: color 0.15s;
-}
-
-.mirror-link:hover {
-  color: var(--wotaku-c-brand-1);
-}
-
-.mirror-link-icon {
-  flex: none;
-  font-size: 12px;
-  color: var(--wotaku-c-text-3);
-}
-
-.mirror-favicon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-}
-
-.mirror-link-text {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.mirror-tld {
-  font-weight: 700;
-  color: var(--wotaku-c-text-1);
-}
-
-.mirror-empty {
-  margin: 0;
-  padding: 8px 6px;
-  font-size: 13px;
-  color: var(--wotaku-c-text-3);
-}
-
-.mirror-note {
-  margin: 2px 8px 6px;
-  padding: 6px 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  border: 1px solid;
-  border-radius: 8px;
-}
-
-.mirror-note--info {
-  color: var(--wotaku-custom-block-info-text);
-  background-color: var(--wotaku-custom-block-info-bg);
-  border-color: var(--wotaku-custom-block-info-border);
-}
-
-.mirror-note--tip {
-  color: var(--wotaku-custom-block-tip-text);
-  background-color: var(--wotaku-custom-block-tip-bg);
-  border-color: var(--wotaku-custom-block-tip-border);
-}
-
-.mirror-note--warning {
-  color: var(--wotaku-custom-block-warning-text);
-  background-color: var(--wotaku-custom-block-warning-bg);
-  border-color: var(--wotaku-custom-block-warning-border);
-}
-
-.mirror-note--danger {
-  color: var(--wotaku-custom-block-danger-text);
-  background-color: var(--wotaku-custom-block-danger-bg);
-  border-color: var(--wotaku-custom-block-danger-border);
-}
-
-.mirror-note :deep(a) {
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline dashed;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
-
 .mirror-panel-enter-active,
 .mirror-panel-leave-active {
   transition:
@@ -689,23 +371,5 @@ onScopeDispose(() => {
 .mirror-panel-leave-to {
   opacity: 0;
   transform: scale(0.95) translateY(4px);
-}
-
-html.effects-disabled .mirror-panel--sheet,
-html.effects-disabled .mirror-sheet-enter-active,
-html.effects-disabled .mirror-sheet-leave-active,
-html.effects-disabled .mirror-backdrop-enter-active,
-html.effects-disabled .mirror-backdrop-leave-active {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mirror-panel--sheet,
-  .mirror-sheet-enter-active,
-  .mirror-sheet-leave-active,
-  .mirror-backdrop-enter-active,
-  .mirror-backdrop-leave-active {
-    transition: none;
-  }
 }
 </style>
