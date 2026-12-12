@@ -1,5 +1,5 @@
 ---
-src: https://mangaball.com/
+src: https://mangaball.net/
 title: MangaBall
 ---
 

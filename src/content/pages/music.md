@@ -94,7 +94,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 | Format | Website | Type | Host |
 |-|-|-|-|
-| **FLAC + MP3** | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== | :mag: | :no: |
+| **FLAC + MP3** | [Nyaa](https://nyaa.si/) :s: | :mag: | :no: |
 | ^^ | [Sitting on Clouds](https://www.sittingonclouds.net/) :s: ==m:sitting-on-clouds== | :ddl: | :sm::smf: |
 | ^^ | [SquidBoard](https://www.squid-board.org/) :acc: | :ddl: | :sgd::sm::smf: |
 | **MP3** | [Nipponsei](https://nipponsei.minglong.org/tracker/) | :mag: | :no: |
@@ -125,7 +125,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 | Website | Type | Host |
 |-|-|-|
-| [Nyaa](https://nyaa.si/) ==m:nyaa== | :mag: | :no: |
+| [Nyaa](https://nyaa.si/) | :mag: | :no: |
 | [Sitting on Clouds](https://www.sittingonclouds.net/) ==m:sitting-on-clouds== | :ddl: | :sm::smf: |
 | [SquidBoard](https://www.squid-board.org/) :acc: | :ddl: | :sgd::sm::smf: |
 | [HCS VGM Archive](https://vgm.hcs64.com/) | :ddl: | own |
@@ -291,7 +291,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Discovery
 
-| Category     | Links |
+| Category    | Links |
 |-------------|-------|
 | **General** | [Every Noise at Once](https://everynoise.com/) :s: |
 | ^^          | [Rate Your Music](https://rateyourmusic.com/) :s: |
@@ -311,13 +311,13 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Portal
 
-| Category              | Links |
+| Category             | Links |
 |----------------------|-------|
 | **Release**         | [Japanese Music Calendar](https://docs.google.com/spreadsheets/d/1VcrXXQKn_wuwtiExqZK9Ahj2R4jqwDIgL4O7xPBKAIs/edit) |
 | ^^                  | [ORICON](https://www.oricon.co.jp/release/album/) |
 | **General**         | [Billboard JAPAN](https://www.billboard-japan.com/d_news/jpn/) :ljp: |
 | ^^                  | [JaME](https://www.jame-world.com/en/) :s: |
-| ^^                  | [Natalie](https://natalie.mu/music/news/) |
+| ^^                  | [Natalie](https://natalie.mu/music/news/) :ljp: |
 | ^^                  | [Uta-Net](https://www.uta-net.com/) :ljp: |
 | ^^                  | [UtaTen](https://utaten.com/) :ljp: |
 | ^^                  | [Make Believe Mailer](https://mbmelodies.substack.com/) :s: |
@@ -327,7 +327,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Others
 
-| Category  | Links   |
+| Category | Links  |
 |----------|--------|
 | **Ranking**  | [Kworb](https://kworb.net/) :s: |
 | ^^          | [ORICON](https://www.oricon.co.jp/music/rankinglab/) :s: [:alt:](https://www.oricon.co.jp/rank/) |
@@ -362,7 +362,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | Category   | Links   |
 |------------|---------|
 | **General** | [Echo](https://github.com/brahmkshatriya/echo) :s::and: [:e:](/ext/echo) ==echo== |
-| ^^         | [Revanced](https://revanced.app/) :and: [:src:](https://github.com/revanced) |
 | ^^         | [Soundbound](https://soundbound.app/) :and::cs: |
 | **YouTube** | [Metrolist](https://metrolist.meowery.eu/) :and: [:src:](https://github.com/MetrolistGroup/Metrolist) |
 | ^^         | [SimpMusic](https://github.com/maxrave-dev/SimpMusic) :and: |
@@ -456,7 +455,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [TIDDL](https://github.com/oskvr37/tiddl) | :py: |
 | [Zotify](https://github.com/Googolplexed0/zotify) | :py: |
 
-
 == Extension
 | Extension | Platform |
 | :--- | :--- |
@@ -464,7 +462,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [Better Lyrics](https://betterlyrics.org/) [:src:](https://github.com/better-lyrics/better-lyrics) | :cr::ff: |
 | [Even Better RateYourMusic](https://github.com/kknq/even-better-rym) | :cr::ff: |
 | [Spotify Lyrics](https://github.com/mantou132/Spotify-Lyrics) | :cr::ff: |
-| [Spotify New Releases](https://spotify-new-releases.web.app/) :cs: | :cr: |
 | [Web Scrobbler](https://github.com/web-scrobbler/web-scrobbler) | :cr::ff: |
 
 == Script
@@ -472,10 +469,10 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | :--- | :--- |
 | [Ame](https://gitlab.com/SuperSaltyGamer/ame) | **Various** |
 | [bleh](https://bleh.yuzu.pet/) | **Lastfm** |
+| [Discogs Scout](https://greasyfork.org/en/scripts/439452) [:src:](https://github.com/Purfview/Discogs-Scout) | **Discogs** |
 | [dzunlock](https://uhwotgit.fly.dev/uhwot/dzunlock) | **Deezer** |
 | [Gallery Mode for Lists](https://greasyfork.org/en/scripts/434865) | **RateYourMusic** |
 | [MusicBrainz Userscripts](https://musicbrainz.org/doc/Guides/Userscripts) | **MusicBrainz** |
-
 
 == Converter & Ripper
 | Category | Player | Platform |

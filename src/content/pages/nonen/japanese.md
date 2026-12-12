@@ -14,7 +14,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 
 | Websites | Library ==Library== |
 |----------|---------------------|
-| [Dokiraw](https://dokiraw.cool/) | ==l:dokiraw== |
+| [Dokiraw](https://dokiraw.site/) | ==l:dokiraw== |
 | [Free PDF Library](https://pdftoshokan.com/) | ==l:pdftoshokan== |
 | [Hachiraw](https://hachiraw.net/) | ==l:hachiraw== |
 | [KL Manga](https://old.klz9.com/) ==m:kl-manga== | ==l:klmanga== |
@@ -27,7 +27,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 | [Manga Raw (.best)](https://mangaraw.best/) | ==l:mangarawbest== |
 | [RAW 1001](https://raw1001.net/home) ==m:raw1001== | ==l:raw1001== |
 | [Rawkuma](https://rawkuma.net/) | ==l:rawkuma== |
-| [Raw FREE](https://rawfree.news/) | ==l:rawfree== |
+| [Raw FREE](https://rawfree.guru/) | ==l:rawfree== |
 | [RAW LAZY](https://rawlazy.io/) | ==l:rawlazy== |
 | [Raw Otaku](https://rawotaku.com/home/) [:alt:](https://jmanga.global/home/) | ==l:rawotaku== |
 | [RawUwU](https://rawuwu.net/) ==m:rawuwu== | ==l:rawuwu== |
@@ -41,7 +41,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 ## Download
 
 ### Torrent
-- [Nyaa](https://nyaa.si/) :s: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :s:
 - [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/)
 
 ### Direct
@@ -57,7 +57,6 @@ All websites listed here use slow host sites to store files, unless noted otherw
 | [A-z Manga](https://www.a-zmanga.net/) | :yes: | :yes: | :yes: |
 | [Asia Media Blog](https://asiamediablog.com/media/comic/manga/) | :yes: | :yes: | :yes: |
 | [Book Share ZIP](https://bszip.com/) | :yes: | :yes: | :yes: |
-| [Comic77](https://comic77.com/) | :yes: | :no: | :no: |
 | [DLRaw](https://ww1.dlraw.tv/home/) ==m:dlraw== | :yes: | :yes: | :yes: |
 | [DL-Raw](https://dl-raw.si/) | :yes: | :yes: | :yes: |
 | [DL-Zip](https://dl-zip.com/) | :yes: | :yes: | :yes: |
@@ -68,7 +67,6 @@ All websites listed here use slow host sites to store files, unless noted otherw
 | [MangaRaw](https://mangaraw.shop/) | :yes: | :yes: | :yes: |
 | [Manga ZIP](https://manga-zip.is/post) | :yes: | :no: | :yes: |
 | [Manga Zone](http://www.manga-zone.org/) | :yes: | :no: | :yes: |
-| [RawInstant](https://rawinstant.net/manga/) | :yes: | :yes: | :yes: |
 | [Raw Cans](https://raw-cans.net/) | :yes: | :no: | :yes: |
 | [RAWS MANGA](https://rawsmanga.com/) | :yes: | :yes: | :yes: |
 | [urajp](https://urajp.se/) | :yes: | :yes: | :yes: |

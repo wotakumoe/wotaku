@@ -130,7 +130,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 |---|---|
 | **General** | [Alibris](https://www.alibris.com/) |
 | ^^ | [Amazon](https://www.amazon.com/) |
-| ^^ | [AmiAmi](https://www.amiami.com) :cjp: |
+| ^^ | [AmiAmi](https://www.amiami.com/eng/) :cjp: |
 | ^^ | [Animate](https://www.animate.shop/) :cjp: |
 | ^^ | [Barnes & Noble](https://www.barnesandnoble.com/) |
 | ^^ | [CDJapan](https://www.cdjapan.co.jp/) :cjp: |

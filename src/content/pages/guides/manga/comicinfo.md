@@ -14,8 +14,8 @@ Information about various types of publishers for manga and manhwa. Image qualit
 
 == General Platforms
 
-| Store                                       | Resolution | DRM Removal | SFW | Recommended { class="compact" }  |
-|---------------------------------------------|------------|-------------|-----|----------------------------------|
+| Store                                       | Resolution | DRM Removal | SFW | Recommended |
+|---------------------------------------------|------------|-------------|-----|-------------|
 | [Amazon (Kindle HD)](https://www.amazon.com/comics-manga/home) | Dead<sup>1</sup> | Medium | :yes: | NO |
 | [Neon Ichiban](https://neonichiban.com/)<sup>2</sup> | High | DRM-Free<sup>3</sup> | :yes: | YES |
 | [GlobalComix](https://globalcomix.com/)<sup>4</sup>| High | DRM-Free<sup>3</sup> | :yes: | YES |
@@ -36,8 +36,8 @@ Information about various types of publishers for manga and manhwa. Image qualit
 </collapsible>
 
 == Publishers
-| Store                                         | Resolution | DRM-Free | SFW | Highest Quality { class="compact" } |
-|-----------------------------------------------|------------|----------|-----|-------------------------------------|
+| Store                                         | Resolution | DRM-Free | SFW | Highest Quality |
+|-----------------------------------------------|------------|----------|-----|-----------------|
 | [Ablaze](https://ablazecomics.myshopify.com/)<sup>1</sup>  | ~x1800 | :no: | :yes: | Humble Bundle |
 | [Alpha Manga](https://www.alpha-manga.com/)   | x1800       |  -  | :yes: | - |
 | [Dark Horse](https://darkhorse.com/)  | ~x2400 or 2560x<sup>2</sup> | :no: | :yes: | (GlobalComix) / Amazon Kindle |

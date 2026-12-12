@@ -71,14 +71,12 @@ og:
 | [Heytoon](https://toonhey.com/) :free::sub: | :no: | :no: |
 | [Hiperdex](https://hiperdex.tv/) | :yes: | :yes: |
 | [HotComics](https://hotcomics.io/en) :free::sub: | :yes: | :no: |
-| [Kagane](https://kagane.org/) :s: ==Kagane== | :yes: | :no: |
 | [Manga District](https://mangadistrict.com/) ==MangaDistrict== | :yes: | :no: |
 | [Manga18](https://manga18.club/) | :no: | :no: |
 | [Manga18fx](https://manga18fx.com/) | :yes: | :yes: |
 | [ManhwaH](https://manhwah.com/) | :no: | :yes: |
 | [ManhwaRead](https://manhwaread.com/) | :yes: | :no: |
 | [Omega Scans](https://omegascans.org/) :free::coin::sub: | :no: | :no: |
-| [PornhwaDB Reader](https://pornhwareader.com/) | :no: | :no: |
 | [RawDEX](https://rawdex.net/) :lkr: | :no: | :yes: |
 | [Toonily](https://toonily.com/) | :yes: | :no: |
 | [ToonTop](https://toontop.io/home) | :no: | :yes: |
@@ -205,8 +203,6 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 | ^^ | [Doujinshi.info](https://www.doujinshi.info/) |
 | ^^ | [Manga-DB](https://adultcomic.dbsearch.net/) :s::ljp: |
 | **Info** | [Fapservice](https://fapservice.com/) |
-| ^^   | [PornhwaDB](https://pornhwadb.com/) |
-| ^^   | [Yuri Scenes](https://yuriscenes.com/) |
 
  
 == AV

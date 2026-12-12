@@ -14,10 +14,9 @@ og:
 
 | Category    | Websites |
 |-------------|----------|
-| **General** | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **General** | [Nyaa](https://nyaa.si/) :s: |
 | ^^          | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | **Anime**   | [nekoBT](https://nekobt.to/) |
-| ^^          | [Shana Project](https://www.shanaproject.com/) |
 | ^^          | [TsukiHime](https://tsukihime.org/) :ddl::usnt: |
 | **NSFW**    | [Sukebei](https://sukebei.nyaa.si/) |
 

@@ -45,8 +45,7 @@ outline: 2
 - Kurozora : (Anime), (Manga), (Games);
 - MangaBaka : (Manga), (Novels);
 - MyAnimeList : (Anime), (Manga), (Novels);
-- NeoApo : (Anime), (Games);
-- Sakuhin Database : (Anime), (Manga), (Novels), (Games), (Live Action), (Tokusatsu);
+- NeoApo : (Anime), (Manga), (Games);
 :::
 
 ::: tip README
@@ -178,16 +177,15 @@ outline: 2
 
 <more>
 
-| **Dub** | [Anime Dubs Release Calendar](https://teamup.com/ksdhpfjcouprnauwda) |  
-| ^^ | [English Dubbed Anime Lovers](https://english-dubbed.com/) | 
-| ^^ | [Kenny Stryker’s English dublist](https://myanimelist.net/forum/?topicid=1692966) |
 | **Japanese** | [Anime Hack](https://anime.eiga.com/) ==AnimeHack== |
-| ^^ | [Bangumi List](https://bgmlist.com/) :lcn: [:src:](https://github.com/wxt2005/bangumi-list-v3) ||OTT|| |  
+| ^^ | [Bangumi List](https://bgmlist.com/) :lcn: [:src:](https://github.com/wxt2005/bangumi-list-v3) ||OTT|| |
 | ^^ | [CoolJapan](https://cooljapanportal.com/) ||OTT|| |
 | ^^ | [Kansou](https://www.kansou.me/) ||General|| |
-| ^^ | [Moon Phase](https://m-p.sakura.ne.jp/) ||TV|| |  
-| ^^ | [Syoboi Calendar](https://cal.syoboi.jp/) [:rss:](https://docs.cal.syoboi.jp/spec/rss.php/) ||General|| |  
+| ^^ | [Moon Phase](https://m-p.sakura.ne.jp/) ||TV|| |
+| ^^ | [Rokuga Jigoku](https://rokugajigoku.sakura.ne.jp/blog/) [:x:](https://x.com/ginban_catalina) ||General|| |
+| ^^ | [Syoboi Calendar](https://cal.syoboi.jp/) [:rss:](https://docs.cal.syoboi.jp/spec/rss.php/) ||General|| |
 | **Others** | [Blu-ray.com](https://www.blu-ray.com/movies/movies.php?genre=Anime&sortby=releasetimestamp) |
+| ^^ | [Kenny Stryker’s English Dublist](https://myanimelist.net/forum/?topicid=1692966) |
 | ^^ | [TVmaze](https://www.tvmaze.com/) |
 | ^^ | [Yatta-Tachi Movie Schedule](https://yattatachi.com/2026-anime-japanese-films-coming-to-u-s-theaters-online) |
 
@@ -230,21 +228,22 @@ outline: 2
 
 == General
 
-| Category | Websites |  
-|----------|----------|  
+| Category | Websites |
+|----------|----------|
 | **General** | [animate Times](https://www.animatetimes.com/) :ljp: |
-| ^^ | [Anime News Network](https://www.animenewsnetwork.com/) :s: [:x:](https://x.com/anime) [:rss:](https://www.animenewsnetwork.com/newsfeed/) |  
-| ^^ | [Anime UK News](https://animeuknews.net/) :cuk: |  
-| ^^ | [Crunchyroll News](https://www.crunchyroll.com/news) |  
-| ^^ | [GUNDAM.INFO](https://en.gundam-official.com/) |  
-| ^^ | [Kanzenshuu](https://www.kanzenshuu.com/) [:rss:](https://www.kanzenshuu.com/feed/) ||Dragon Ball|| |  
-| ^^ | [MAL News](https://myanimelist.net/news) [:x:](https://x.com/myanimelist) [:rss:](https://myanimelist.net/rss/news.xml) |  
-| ^^ |[ORICON NEWS](https://www.oricon.co.jp/) :s: :ljp: |  
-| ^^ | :prev: [Japan Anime News](https://us.oricon-group.com/) [:x:](https://x.com/JapanAnimeNews_) |  
-| ^^ | [Otaku News](https://www.otakunews.com/) :cuk: [:rss:](https://www.otakunews.com/Rss) |  
-| **Blog / Interview** | [Anime Blog Tracker](https://aniblogtracker.app/index.php) :s: [:src:](https://github.com/AniBlogTracker) ||Aggregator|| |  
-| ^^ | [Anime Nano](https://www.animenano.com/) ||Aggregator|| |  
-| ^^ | [Halcyon Realms](https://halcyonrealms.com/) :s: [:rss:](https://halcyonrealms.com/subscribe/) |  
+| ^^ | [Anime News Network](https://www.animenewsnetwork.com/) :s: [:x:](https://x.com/anime) [:rss:](https://www.animenewsnetwork.com/newsfeed/) |
+| ^^ | [Anime UK News](https://animeuknews.net/) :cuk: |
+| ^^ | [Crunchyroll News](https://www.crunchyroll.com/news) |
+| ^^ | [GUNDAM.INFO](https://en.gundam-official.com/) |
+| ^^ | [Kanzenshuu](https://www.kanzenshuu.com/) [:rss:](https://www.kanzenshuu.com/feed/) ||Dragon Ball|| |
+| ^^ | [MAL News](https://myanimelist.net/news) [:x:](https://x.com/myanimelist) [:rss:](https://myanimelist.net/rss/news.xml) |
+| ^^ | [milyom](https://milyom.media/) [:x:](https://x.com/milyom_media) |
+| ^^ | [ORICON NEWS](https://www.oricon.co.jp/) :s: :ljp: |
+| ^^ | :prev: [Japan Anime News](https://us.oricon-group.com/) [:x:](https://x.com/JapanAnimeNews_) |
+| ^^ | [Otaku News](https://www.otakunews.com/) :cuk: [:rss:](https://www.otakunews.com/Rss) |
+| **Blog / Interview** | [Anime Blog Tracker](https://aniblogtracker.app/index.php) :s: [:src:](https://github.com/AniBlogTracker) ||Aggregator|| |
+| ^^ | [Anime Nano](https://www.animenano.com/) ||Aggregator|| |
+| ^^ | [Halcyon Realms](https://halcyonrealms.com/) :s: [:rss:](https://halcyonrealms.com/subscribe/) |
 | ^^ | [Rumic World](https://www.furinkan.com/) [:x:](https://x.com/rumicworld1) [:yt:](https://www.youtube.com/@TheRumicWorld) ||Rumiko Takahashi|| |
 
 == Anime
@@ -332,7 +331,6 @@ outline: 2
 | ^^ | [Gaming Alexandria](https://www.gamingalexandria.com/wp/) [:x:](https://x.com/dushubz) |
 | ^^ | [Old Game Mags](https://oldgamemags.tumblr.com/) [:x:](https://x.com/OldGameMags) |
 | ^^ | [shmuplations](https://shmuplations.com/) :s: [:x:](https://x.com/shmuplations) |
-| ^^ | [VGDensetsu](https://vgdensetsu.net/) |
 | ^^ | [VGHF Archive](https://archive.gamehistory.org/) |
 | **IArchive** :iarch: | [Arcadia Magazine](https://archive.org/details/arcadia-magazine) |
 | ^^ | [Japanese Magazines Scans](https://archive.org/details/@japanesemagazinesscans) :ded: [:x:](https://x.com/JapaneseMagScan) |
@@ -372,7 +370,6 @@ outline: 2
 | ^^        | [due.moe](https://due.moe/) | :al: |  
 | ^^        | [Konsumr](https://www.konsumr.com/) | :al::tmdb: |
 | ^^        | [Related Anime](https://relatedanime.com/) | :mal: |
-| ^^        | [WikiTimeline](https://wiki-timeline.com/) [:src:](https://github.com/wenzhenl/wikitimeline) | :wikip: |
 | **Anime** | [Manga Adaptations](https://anilist-adaptations.timschneeberger.me/) [:src:](https://github.com/timschneeb/manga-adaptations-anilist) | :al: |  
 | ^^        | [MyDubList](https://mydublist.com/) [:src:](https://github.com/Joelis57/MyDubList) | :no: |
 | ^^        | [Randime](https://randime.moe/) | :no: |  

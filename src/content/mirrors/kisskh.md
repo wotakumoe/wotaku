@@ -4,5 +4,5 @@ title: Kisskh
 ---
 
 - https://kisskh.id/
-- https://kisskh.la/
+- https://kisskh.is/
 - https://kisskh.ovh/

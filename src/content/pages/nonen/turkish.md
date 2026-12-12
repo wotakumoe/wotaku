@@ -9,7 +9,6 @@ og:
 ## Anime
 
 - [Anizm](https://anizm.net/)
-- [TRanimeizle](https://www.tranimeizle.io/)
 - [Türk Anime TV](https://www.turkanime.tv/)
 
 ## Manga
@@ -19,6 +18,5 @@ og:
 
 ## Others
 
-- [AnimeListem](https://animelistesi.com/)
 - [KesifAsya](https://kesifasya.com/)
 - [Web Drama Turkey](https://webdramaturkey2.com/)

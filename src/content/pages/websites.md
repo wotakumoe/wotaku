@@ -23,7 +23,7 @@ outline: 2
 
 | Websites | Library ==Library== | Tracking | Login | Sub/Dub | Social |
 |----------|---------------------|----------|-------|---------|--------|
-| [ani.pm](https://ani.pm/) [:alt:](https://ani.nz/) ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
+| [ani.pm](https://anipm.pk/) ==m:anipm== ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |
 | [AnimeStream](https://anime.uniquestream.net/) ==AnimeStream== | ==l:uniquestream== | :msync: | :yes: | :cc::mdub: | :no: |
 | [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
@@ -51,10 +51,10 @@ outline: 2
 
 <more>
 
-| [Donghua Stream](https://donghuastream.org/) | ==l:donghuastream== | [:d:](https://discord.gg/4zrUguAakG) [:tg:](https://t.me/DonghuaStream_com) |
-| [Dongsub](https://www.dongsub.net/) | ==l:dongsub== | [:tg:](https://t.me/dongsub) |
+| [Donghua Stream](https://donghuastream.org/) | ==l:donghuastream== | [:d:](https://discord.gg/4zrUguAakG) |
+| [Dongsub](https://www.dongsub.net/) | ==l:dongsub== | [:tg:](https://t.me/s/dongsub) |
 | [LM Anime](https://lmanime.com/) | ==l:lmanime== | :no: |
-| [Lucifer Donghua](https://luciferdonghua.in/) | ==l:luciferdonghua== | [:tg:](https://t.me/luciferdonghuaz) |
+| [Lucifer Donghua](https://luciferdonghua.in/) [:alt:](https://misterdonghua.com/) | ==l:luciferdonghua== | [:tg:](https://t.me/s/luciferdonghuaz) |
 | [Narul Donghua](https://naruldonghua.com/) | ==l:naruldonghua== | [:tg:](https://t.me/Narudonghuachat) |
 | [WowTopix](https://wowtopix.com/) | ==l:wowtopix== | :no: |
 
@@ -63,12 +63,11 @@ outline: 2
 
 | Category | Websites |
 | :--- | :--- |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [nekoBT](https://nekobt.to/) |
-| ^^ | [Shana Project](https://www.shanaproject.com/) |
-| ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | ^^ | [TsukiHime](https://tsukihime.org/) :ddl::usnt::cc: |
-| **Reuploads** :ddl: | [Tokyo Insider](https://www.tokyoinsider.com/) |
+| ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
+| **Reuploads** :ddl: | [Tokyo Insider](https://tokyoinsider.com/library) |
 | ^^ | [ChauThanh](https://chauthanh.info/) :acc: |
 | **BDMV** :ljp::host: | [JPFiles](https://jpfiles.net/) |
 | ^^ | [AnimeRSS](https://animerss.com/) |
@@ -130,10 +129,10 @@ Some content may not be available depending on your region.
 | ^^ | [Unofficial Site](https://onepace.co/) |
 | ^^ | [Stremio Addon](https://stremio-addons.net/addons/one-pace-addon) |
 | ^^ | [Public Subtitles](https://github.com/one-pace/one-pace-public-subtitles) |
-| **Rerun Sites** :hd: | [BumpWorthy](https://www.bumpworthy.com/) |
-| ^^ | [Cartoons Network](https://cartooncartoons.thatsoretro.com/) |
+| **Rerun Sites** :hd: | [BackWhenTV](https://www.backwhentv.com/tv/) :iarch: |
+| ^^ | [BumpWorthy](https://www.bumpworthy.com/) |
 | ^^ | [RetroBlast](https://retroblast.tv/) |
-| ^^ | [Spelunkr](https://spelunkr.tv/) |
+| ^^ | [Spelunkr](https://spelunkr.tv/) :iarch: |
 | ^^ | [Toonami Aftermath](https://www.toonamiaftermath.com/) |
 | ^^ | [Toonami Remastered](https://www.toonamiremastered.com/) |
 | **Others** | [Gabby's Anime Edits](https://linktr.ee/gabby5202) |
@@ -152,7 +151,6 @@ Some content may not be available depending on your region.
 
 | Websites | Library ==Library== | Tracking | Sources | Layout | Social |
 |----------|---------------------|----------|---------|--------|--------|
-| [Kagane](https://kagane.moe/) ==m:https://kagane.org/== ==Kagane== | ==l:kagane== | :msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [MangaDot](https://mangadot.net/) [:alt:](https://mangadot.to/) ==MangaDot== | ==l:mangadotnet== | :sync::ie: | :ms::up: | :sp::dp::ls: | :cmnt::frm: |
 | [Weeb Central](https://weebcentral.com/) ==WeebCentral== | ==l:weebcentral== | :msync: | :ss: | :lsg: | :cmnt::frm: |
 | [Atsumaru](https://atsu.moe/) ==Atsumaru== | ==l:atsumaru== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt::frm: |
@@ -160,12 +158,12 @@ Some content may not be available depending on your region.
 <more>
 
 | [Comix](https://comix.li/) ==m:https://mycomix.info/== ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
-| [Toonkotsu](https://toonkotsu.com/) | ==l:toonkotsu== | :sync::ie: | :ss: |  :sp::dp::ls: | :cmnt: |
-| [MangaBall](https://mangaball.com/) ==m:mangaball== | ==l:mangaball== | :msync: | :ps::up: | :ls: | :cmnt: |
-| [MangaFire](https://mangafire.to/) ==MangaFire== | ==l:mangafire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :no: |
+| [Toonkotsu](https://toonkotsu.com/) ==Toonkotsu== | ==l:toonkotsu== | :sync::ie: | :ss: |  :sp::dp::ls: | :cmnt: |
+| [MangaFire](https://mangafire.to/) ==MangaFire== | ==l:mangafire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
 | [OniSaga](https://onisaga.com/) ==OniSaga== | ==l:onisaga== | :ie: | :ss::up: | :sp::dp::ls: | :no: |
 | [MangaK](https://mangak.io/home) | ==l:mangak== | :no: | :ss: | :sp::ls: | :cmnt: |
 | [XComic](https://xcomic.me/) [:alt:](https://comik.to/) ==XComic== | ==l:xcomic== | :no: | :ps: | :ls::lsg: | :no: |
+| [MangaBall](https://mangaball.net/) ==m:mangaball== | ==l:mangaball== | :msync: | :ps::up: | :ls: | :cmnt: |
 | [MKissa](https://mkissa.to/manga) | ==l:mkissa manga== | :msync: | :ss: | :sp::dp::ls: | :cmnt::frm: |
 | [MangaKatana](https://mangakatana.com/) | ==l:mangakatana== | :ie::msync: | :ss: | :ls: | :cmnt: |
 | [Mangahub](https://mangahub.io/) | ==l:mangahub== | :msync: | :ss: | :ls: | :cmnt: |
@@ -180,7 +178,7 @@ Some content may not be available depending on your region.
 
 == Download
 
-- [Nyaa](https://nyaa.si/) :s::mag: ==m:nyaa==
+- [Nyaa](https://nyaa.si/) :s::mag:
 - [Madokami](https://manga.madokami.al) :s::acc: [:help:](/guides/manga/madokami)
 - [Anna's Archive](https://annas-archive.gl/) [:js:](https://greasyfork.org/en/scripts/494262) ==m:https://open-slum.org== ==AnnasArchive==
 - [Library Genesis+](https://libgen.li/) ==m:https://open-slum.org==
@@ -207,6 +205,7 @@ Some of the series/services may not be available depending on your region.
 | :--- | :--- | :--- |
 | **General** | [MangaPlaza](https://mangaplaza.com/) | :free::coin::sub: |
 | ^^ | [Omoi](https://www.omoi.com/) | :free::paid::sub: |
+| ^^ | [Renta!](https://www.ebookrenta.com/) | :free::coin: |
 | ^^ | [Yen Press](https://yenpress.com/) | :paid: |
 | **Chapter** | [Comikey](https://comikey.com/) | :free::coin: |
 | ^^ | [Coolmic](https://coolmic.me/) | :free::coin::sub: |
@@ -254,6 +253,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | Category | Websites |
 | :--- | :--- |
 | **Official** | [cyrisia](https://cyrisia.com/?type=ln) |
+| ^^ | [LNori](https://lnori.com/) |
 | ^^ | [Ranobe](https://staging.ranobe.app/) :acc: ||AlpinDale|| |
 | **FanTL** | [Novel Updates](https://www.novelupdates.com/) |
 | ^^ | [Baka-tsuki](https://www.baka-tsuki.org/project/index.php?title=Main_Page) |
@@ -307,7 +307,6 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 - [Kisskh](https://kisskh.co/) :hd: ==m:kisskh==
 - [OneTouch TV](https://onetouchtv.xyz/) :hd:
 - [GoPlay](https://goplay.su/) :ckr::ccn: [:alt:](https://goplay.ml/) [:d:](https://discord.gg/yY2P3DQR8S)
-- [Cinecat](https://cinecat.eu/) :scrpr:
 - [Aether](https://aether.st/) :scrpr: ==m:https://rentry.co/aetherdomains==
 - :rd: [JP learning focused](/japan/immersion#watching)
 
@@ -315,7 +314,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 
 | Category | Websites |
 | :--- | :--- |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
 | ^^ | [EXT Torrents](https://ext.to/) [:alt:](https://extto.com/) |
 | **Direct** :ddl: | [111477](https://i.wotaku.wiki/p/redirect) [:js:](https://greasyfork.org/en/scripts/585901) |
@@ -337,7 +336,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | ^^ | [LAMA](https://lama.watch/) |
 | ^^ | [MPAJ](https://www.eiren.org/) :ljp: |
 | ^^ | [MyDramaList](https://mydramalist.com/) |
-| ^^ | [TV Drama Database](http://www.tvdrama-db.com/) :ljp: |
+| ^^ | [TV Drama Database](http://www.tvdrama-db.com/) :ljp: ==JPVPN== |
 | **General** | [aniSearch](https://www.anisearch.com/movie) |
 | ^^ | [IMDb](https://www.imdb.com/) |
 | ^^ | [Kinorium](https://en.kinorium.com/) |
@@ -365,7 +364,6 @@ Some content may not be available depending on your region.
 <collapsible title="Utility sites">
 
 - [JustWatch](https://www.justwatch.com/us) :s: [||JP||](https://www.justwatch.com/jp)
-- [FlixHop](https://flixhop.com/)
 - [uNoGS](https://unogs.com/)
 
 </collapsible>
@@ -387,9 +385,9 @@ Some content may not be available depending on your region.
 
 | Category | Websites |
 | :--- | :--- |
-| **Direct** :ddl: | [Toku DDL](https://i.wotaku.wiki/p/redirect) |
+| **Direct** :ddl: | [Toku DDL](https://drive.google.com/drive/folders/19kSMvTKq4UvZqMP-Cye9r2H8TVsO4Xtc) :sm: |
 | ^^ | [KRDL.moe](https://krdl.moe/) :ded::acc: |
-| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: ==m:nyaa== |
+| **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
 | ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 
@@ -407,6 +405,7 @@ Some content may not be available depending on your region.
 
 == Portals
 
+- [The Tokusatsu Network](https://tokusatsunetwork.com/)
 - [Henshin Grid](https://henshingrid.blogspot.com/)
 - [JEFusion](https://jefusion.blogspot.com/) x||Spoilers||
 - [Kaiju & Tokusatsu Home Theatre](https://kaijuhometheatre.substack.com/)
@@ -466,6 +465,8 @@ Some content may not be available depending on your region.
 - [Grand Comics Database](https://www.comics.org/)
 - [League of Comic Geeks](https://leagueofcomicgeeks.com/)
 - [Metron](https://metron.cloud/)
+- [Mighty Avengers](https://mightyavengers.net/)
+- [Uncanny X-Men](https://uncannyxmen.net/)
 
 == Reading Guide
 - [Comic Book Herald](https://www.comicbookherald.com/)

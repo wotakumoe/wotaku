@@ -125,7 +125,7 @@ og:
 | :--- | :--- |
 | **Guides** | [TOFUGU](https://www.tofugu.com/japanese/japanese-pronunciation/) |
 | ^^ | [Kanshudo](https://www.kanshudo.com/howto/pitch) |
-| ^^ | [Kezi](https://gist.github.com/k3zi/3f38070efffa38db83cd5745d83b1235) |
+| ^^ | [Kezi](https://kez.io/notes/japanese/accent) [||Gist||](https://gist.github.com/k3zi/3f38070efffa38db83cd5745d83b1235) |
 | ^^ | [Minimal Pairs](https://kuuuube.github.io/minimal-pairs/) [:src:](https://github.com/Kuuuube/minimal-pairs) |
 | ^^ | [The Pitch Accent Journey](https://docs.google.com/document/d/1ReBf08JFK4n0PXdOxThAfWuiK9UWVZEWWzeKSECWTQo/edit) |
 | ^^ | [Resources for pitch accent](https://xythh.github.io/resources) |

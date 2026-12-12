@@ -22,7 +22,7 @@ import { homeCards } from '@/shared/constants'
 </main>
 
 <DevOnly>
-  <div class="wotaku-doc wotaku-doc-content">
+  <div class="vp-doc vp-doc-content">
     Sandbox: <a href="/sandbox">/sandbox</a>
   </div>
 </DevOnly>
@@ -63,7 +63,7 @@ import { homeCards } from '@/shared/constants'
   font-size: clamp(48px, 8vw, 76px);
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: var(--wotaku-c-text-1);
+  color: var(--vp-c-text-1);
 }
 
 .wotaku-hero-description {
@@ -72,7 +72,7 @@ import { homeCards } from '@/shared/constants'
   line-height: 1.6;
   font-size: 20px;
   font-weight: 500;
-  color: var(--wotaku-c-text-2);
+  color: var(--vp-c-text-2);
 }
 
 @media (min-width: 640px) {
