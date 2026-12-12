@@ -18,6 +18,5 @@ og:
 
 ## Others
 
-- [AnimeListem](https://animelistesi.com/)
 - [KesifAsya](https://kesifasya.com/)
 - [Web Drama Turkey](https://webdramaturkey2.com/)
