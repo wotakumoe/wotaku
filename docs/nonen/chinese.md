@@ -95,7 +95,6 @@ og:
 - [PasteMangaX](https://github.com/crowforkotlin/pastemangax)
 - [Copymanga](https://github.com/fumiama/copymanga/)
 - [kobi](https://github.com/niuhuan/kobi)
-- [MangaReader](https://github.com/youniaogu/MangaReader)
 
 == Novels
 
