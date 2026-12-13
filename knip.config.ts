@@ -33,8 +33,5 @@ export default {
   ],
   ignoreIssues: { '**/*.data.ts': ['exports'] },
   ignoreExportsUsedInFile: true,
-  ignore: [
-    // Retained for the dormant underlay/classic navigation implementation.
-    'src/theme/components/nav/MobileNavigationPage.vue'
-  ]
+  ignore: []
 } satisfies KnipConfig

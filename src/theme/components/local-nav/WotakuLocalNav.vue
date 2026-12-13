@@ -9,8 +9,6 @@
 <script lang="ts" setup>
 import { useData } from '../../composables/base/data'
 import { useLayout } from '../../composables/base/layout'
-import { useMobileNavigation } from '../../composables/use-mobile-navigation'
-import WotakuLocalNavOutlineDropdown from './WotakuLocalNavOutlineDropdown.vue'
 
 defineProps<{
   open: boolean
@@ -21,21 +19,13 @@ defineEmits<{
 }>()
 
 const { theme } = useData()
-const { isHome, hasSidebar, headers } = useLayout()
-const { mobile, island, style } = useMobileNavigation()
+const { isHome, hasSidebar } = useLayout()
 </script>
 
 <template>
-  <div
-    v-if="
-      !isHome &&
-      (hasSidebar || (mobile && !island && style === 'classic' && headers.length))
-    "
-    class="WotakuLocalNav"
-  >
+  <div v-if="!isHome && hasSidebar" class="WotakuLocalNav">
     <div class="container">
       <button
-        v-if="hasSidebar"
         class="menu"
         :aria-expanded="open"
         aria-controls="WotakuSidebarNav"
@@ -46,10 +36,6 @@ const { mobile, island, style } = useMobileNavigation()
           {{ theme.sidebarMenuLabel || 'Menu' }}
         </span>
       </button>
-      <WotakuLocalNavOutlineDropdown
-        v-if="mobile && !island && style === 'classic'"
-        :headers="[...headers]"
-      />
     </div>
   </div>
 </template>

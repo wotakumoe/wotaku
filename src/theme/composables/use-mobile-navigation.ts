@@ -12,15 +12,8 @@ import { computed } from 'vue'
 export function useMobileNavigation() {
   const mobile = useMediaQuery('(max-width: 767px)')
   const mounted = useMounted()
-  // Retained for stored preferences and the dormant classic menu; the option is
-  // no longer exposed and the island is always used on mobile.
-  const style = useStorage<'island' | 'classic'>('preference-mobile-navigation', 'island')
-  const presentation = useStorage<'underlay' | 'floating' | 'fullscreen'>(
-    'preference-mobile-menu-presentation',
-    'floating'
-  )
   const tabs = useStorage('preference-mobile-menu-tabs', false)
   const island = computed(() => mounted.value && mobile.value)
 
-  return { mobile, mounted, style, presentation, tabs, island }
+  return { mobile, mounted, tabs, island }
 }
