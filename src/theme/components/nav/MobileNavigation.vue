@@ -23,7 +23,7 @@ import WotakuImage from '../WotakuImage.vue'
 import MobileSheet from '../MobileSheet.vue'
 import MobileNavigationItem from './MobileNavigationItem.vue'
 
-const { mobile, mounted, island, tabs } = useMobileNavigation()
+const { mobile, mounted, island, tabs, pinned } = useMobileNavigation()
 const { frontmatter, theme, dir } = useData()
 const enabled = computed(
   () => mounted.value && mobile.value && frontmatter.value.navbar !== false
@@ -53,6 +53,12 @@ useEventListener(
       0,
       Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
     )
+
+    if (pinned.value) {
+      hidden.value = false
+      scrollAnchor = y
+      return
+    }
 
     if (!island.value || open.value || searchOpen.value) {
       scrollAnchor = y
@@ -133,6 +139,9 @@ watch(enabled, (value) => {
   if (!value) open.value = false
 
   hidden.value = false
+})
+watch(pinned, (value) => {
+  if (value) hidden.value = false
 })
 watch(
   () => route.path,

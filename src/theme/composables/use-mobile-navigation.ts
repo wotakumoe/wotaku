@@ -13,7 +13,8 @@ export function useMobileNavigation() {
   const mobile = useMediaQuery('(max-width: 767px)')
   const mounted = useMounted()
   const tabs = useStorage('preference-mobile-menu-tabs', false)
+  const pinned = useStorage('preference-mobile-nav-pinned', false)
   const island = computed(() => mounted.value && mobile.value)
 
-  return { mobile, mounted, tabs, island }
+  return { mobile, mounted, tabs, pinned, island }
 }

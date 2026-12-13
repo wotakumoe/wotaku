@@ -16,19 +16,36 @@ import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import MenuHelp from './SettingsMenuHelp.vue'
 import MenuTitle from './SettingsMenuTitle.vue'
 
-const { mobile, tabs } = useMobileNavigation()
+const { mobile, tabs, pinned } = useMobileNavigation()
 const id = useId()
 const layouts = [
   {
     value: false,
     title: 'Combined',
+    text: 'Combined',
     description: 'Show page headings within All pages. Open Settings with the gear.'
   },
   {
     value: true,
     title: 'Tabs',
+    text: 'Tabs',
     description:
       'Separate site links and page headings into All pages and On this page tabs. Open Settings with the gear.'
+  }
+]
+const pinOptions = [
+  {
+    value: true,
+    title: 'On',
+    text: 'ON',
+    description: 'The navbar stays pinned in place while you scroll.'
+  },
+  {
+    value: false,
+    title: 'Off',
+    text: 'OFF',
+    description:
+      'The navbar slides away while you scroll down and comes back when you scroll up.'
   }
 ]
 const groups = reactive([
@@ -37,6 +54,14 @@ const groups = reactive([
     icon: 'i-lucide:columns-2',
     value: tabs,
     options: layouts,
+    help: false,
+    element: undefined as HTMLDivElement | undefined
+  },
+  {
+    title: 'Pin navbar',
+    icon: 'i-lucide:pin',
+    value: pinned,
+    options: pinOptions,
     help: false,
     element: undefined as HTMLDivElement | undefined
   }
@@ -83,7 +108,7 @@ const groups = reactive([
             :options="
               group.options.map((option) => ({
                 ...option,
-                text: option.title,
+                text: option.text,
                 ariaLabel: option.title,
                 name: `${id}-${index}`
               }))

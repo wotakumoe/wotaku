@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { useData } from '@/theme/shared/client'
-import { Monitor, Moon, Sun } from 'lucide-vue-next'
+import { MonitorSmartphone, Moon, Sun } from 'lucide-vue-next'
 import {
   TooltipContent,
   TooltipPortal,
@@ -25,7 +25,7 @@ const options = [
     value: 'auto',
     label: 'System',
     description: 'Use your device’s light or dark theme.',
-    icon: Monitor
+    icon: MonitorSmartphone
   },
   { value: 'light', label: 'Light', description: 'Use the light theme.', icon: Sun },
   { value: 'dark', label: 'Dark', description: 'Use the dark theme.', icon: Moon }
@@ -41,7 +41,10 @@ const options = [
     "
     class="settings-appearance"
   >
-    <legend>Theme</legend>
+    <legend>
+      <span i-lucide:sun-moon mr-1 aria-hidden="true" />
+      Theme
+    </legend>
     <div class="settings-appearance-options">
       <TooltipProvider :delay-duration="250">
         <label v-for="option in options" :key="option.value">
@@ -89,6 +92,8 @@ const options = [
   margin: 0;
 }
 legend {
+  display: flex;
+  align-items: center;
   margin-bottom: 8px;
   padding: 0;
   font-size: 1rem;
