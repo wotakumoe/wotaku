@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-vue-next'
 
 defineProps<{
   urlSearchMode: boolean
@@ -33,7 +33,7 @@ const emit = defineEmits<{
     >
       <button
         type="button"
-        class="url-page-btn url-page-nav"
+        class="url-page-btn url-page-nav url-page-prev"
         :disabled="(urlSearchMode ? urlCurrentPage : normalCurrentPage) <= 1"
         aria-label="Previous page"
         @click="
@@ -42,11 +42,15 @@ const emit = defineEmits<{
             : emit('goToNormalPage', normalCurrentPage - 1)
         "
       >
-        <ChevronRight :size="14" stroke-width="2" style="transform: rotate(180deg)" />
+        <ChevronLeft :size="16" aria-hidden="true" />
+        <span class="url-page-label">Previous</span>
       </button>
 
       <template v-for="(p, pi) in urlSearchMode ? urlPageList : normalPageList" :key="pi">
-        <span v-if="p === '…'" class="url-page-ellipsis">…</span>
+        <span v-if="p === '…'" class="url-page-ellipsis">
+          <MoreHorizontal :size="16" aria-hidden="true" />
+          <span class="visually-hidden">More pages</span>
+        </span>
         <button
           v-else
           type="button"
@@ -71,7 +75,7 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        class="url-page-btn url-page-nav"
+        class="url-page-btn url-page-nav url-page-next"
         :disabled="
           (urlSearchMode ? urlCurrentPage : normalCurrentPage) >=
           (urlSearchMode ? urlTotalPages : normalTotalPages)
@@ -83,7 +87,8 @@ const emit = defineEmits<{
             : emit('goToNormalPage', normalCurrentPage + 1)
         "
       >
-        <ChevronRight :size="14" stroke-width="2" />
+        <span class="url-page-label">Next</span>
+        <ChevronRight :size="16" aria-hidden="true" />
       </button>
     </div>
   </nav>
@@ -95,6 +100,7 @@ const emit = defineEmits<{
   align-items: center;
   justify-content: center;
   flex: 0 0 auto !important;
+  width: 100%;
 }
 
 .url-pagination:has(.url-pagination-segment) {
@@ -104,67 +110,109 @@ const emit = defineEmits<{
 .url-pagination-segment {
   display: flex;
   align-items: center;
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 5px;
-  overflow: hidden;
-  background: transparent;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .url-page-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  height: 28px;
-  padding: 0 8px;
-  border: none;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
   background: transparent;
   color: var(--wotaku-c-text-2);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition:
+    background-color 0.15s,
     color 0.15s,
-    background-color 0.15s;
-  border-radius: 0;
-}
-
-.url-page-btn + .url-page-btn,
-.url-page-ellipsis + .url-page-btn,
-.url-page-btn + .url-page-ellipsis {
-  border-left: 1px solid var(--wotaku-c-divider);
+    border-color 0.15s;
 }
 
 .url-page-btn:hover:not(:disabled):not(.active) {
-  color: var(--wotaku-c-text-1);
   background: var(--wotaku-c-default-soft);
+  color: var(--wotaku-c-text-1);
+}
+
+.url-page-btn:focus-visible {
+  outline: 2px solid var(--wotaku-c-brand-1);
+  outline-offset: 2px;
 }
 
 .url-page-btn.active {
-  color: var(--wotaku-c-brand-1);
-  background: color-mix(in srgb, var(--wotaku-c-brand-1) 10%, transparent);
-  font-weight: 500;
+  border-color: var(--wotaku-c-divider);
+  background: var(--wotaku-c-bg);
+  color: var(--wotaku-c-text-1);
   cursor: default;
 }
 
 .url-page-btn:disabled {
-  opacity: 0.25;
-  cursor: not-allowed;
-  background: transparent;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .url-page-nav {
-  padding: 0 6px;
+  gap: 4px;
+}
+
+.url-page-prev {
+  padding: 0 16px 0 10px;
+}
+
+.url-page-next {
+  padding: 0 10px 0 16px;
 }
 
 .url-page-ellipsis {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  color: var(--wotaku-c-text-3);
-  font-size: 0.8rem;
-  user-select: none;
-  background: transparent;
+  width: 36px;
+  height: 36px;
+  color: var(--wotaku-c-text-2);
+}
+
+@media (max-width: 560px) {
+  .url-pagination-segment {
+    gap: 2px;
+  }
+
+  .url-page-label {
+    display: none;
+  }
+
+  .url-page-btn,
+  .url-page-ellipsis {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .url-page-prev,
+  .url-page-next {
+    padding: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .url-pagination-segment {
+    gap: 1px;
+  }
+
+  .url-page-btn,
+  .url-page-ellipsis {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+  }
 }
 </style>
