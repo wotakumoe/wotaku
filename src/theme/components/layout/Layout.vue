@@ -17,7 +17,6 @@ import { sidebar } from '../../../shared/constants'
 import AnnouncementPill from '../announcement/AnnouncementPill.vue'
 import NavActions from '../nav/NavActions.vue'
 import NotFoundComponent from '../not-found/NotFound.vue'
-import { SettingsScreenMenu } from '../settings/index'
 import SidebarCard from '../sidebar/SidebarCard.vue'
 import SiteFooter from './SiteFooter.vue'
 import { BOOKMARK_CHANGE_EVENT, useBookmarks } from '../../composables/use-bookmarks'
@@ -1911,7 +1910,7 @@ onMounted(() => {
 
     if (
       e.defaultPrevented ||
-      (e.target instanceof Element && e.target.closest('.mobile-navigation-panel'))
+      (e.target instanceof Element && e.target.closest('#mobile-navigation-panel'))
     )
       return
 
@@ -1936,21 +1935,6 @@ onMounted(() => {
   })
 
   onUnmounted(stopScroll)
-
-  // Close home NavScreen on outside click
-  useEventListener(document, 'click', (e: Event) => {
-    if (!isHome.value) return
-
-    const screen = document.getElementById('WotakuNavScreen')
-
-    if (!screen) return
-
-    const hamburger = document.querySelector('.WotakuNavBarHamburger')
-
-    if (screen.contains(e.target as Node) || hamburger?.contains(e.target as Node)) return
-
-    requestAnimationFrame(() => (hamburger as HTMLElement)?.click())
-  })
 })
 
 onUnmounted(() => {
@@ -2049,14 +2033,6 @@ onUnmounted(() => {
     </template>
     <template #nav-bar-content-after>
       <NavActions />
-    </template>
-    <template #nav-screen-content-before>
-      <nav v-if="isHome" id="WotakuSidebarNavMobile" class="home-screen-nav">
-        <WotakuSidebarGroup :items="homeSidebarGroups" />
-      </nav>
-    </template>
-    <template #nav-screen-content-after>
-      <SettingsScreenMenu />
     </template>
     <template #layout-bottom>
       <SiteFooter />

@@ -37,10 +37,7 @@ watch(island, (value) => {
 
 <template>
   <MobileNavigation v-if="frontmatter.layout !== false">
-    <div
-      class="Layout"
-      :class="[frontmatter.pageClass, { 'mobile-island-enabled': island }]"
-    >
+    <div class="Layout" :class="frontmatter.pageClass">
       <slot name="layout-top" />
       <WotakuSkipLink />
       <WotakuBackdrop class="backdrop" :show="isSidebarOpen" @click="closeSidebar" />
@@ -51,12 +48,6 @@ watch(island, (value) => {
           ><slot name="nav-bar-content-before"
         /></template>
         <template #nav-bar-content-after><slot name="nav-bar-content-after" /></template>
-        <template #nav-screen-content-before
-          ><slot name="nav-screen-content-before"
-        /></template>
-        <template #nav-screen-content-after
-          ><slot name="nav-screen-content-after"
-        /></template>
       </WotakuNav>
       <WotakuLocalNav :open="isSidebarOpen" @open-menu="openSidebar" />
 

@@ -10,17 +10,8 @@
 import { useWindowScroll } from '@vueuse/core'
 import { ref, watchPostEffect } from 'vue'
 import { useLayout } from '../../composables/base/layout'
-import WotakuNavBarHamburger from './WotakuNavBarHamburger.vue'
 import WotakuNavBarSearch from './NavBarSearch.vue'
 import WotakuNavBarTitle from './WotakuNavBarTitle.vue'
-
-const props = defineProps<{
-  isScreenOpen: boolean
-}>()
-
-defineEmits<{
-  (e: 'toggle-screen'): void
-}>()
 
 const { y } = useWindowScroll()
 const { isHome, hasSidebar } = useLayout()
@@ -31,8 +22,7 @@ watchPostEffect(() => {
   classes.value = {
     'has-sidebar': hasSidebar.value,
     home: isHome.value,
-    top: y.value === 0,
-    'screen-open': props.isScreenOpen
+    top: y.value === 0
   }
 })
 </script>
@@ -55,11 +45,6 @@ watchPostEffect(() => {
             <slot name="nav-bar-content-before" />
             <WotakuNavBarSearch class="search" />
             <slot name="nav-bar-content-after" />
-            <WotakuNavBarHamburger
-              class="hamburger"
-              :active="isScreenOpen"
-              @click="$emit('toggle-screen')"
-            />
           </div>
         </div>
       </div>
@@ -78,12 +63,6 @@ watchPostEffect(() => {
   pointer-events: none;
   white-space: nowrap;
   transition: background-color 0.25s;
-}
-
-.WotakuNavBar.screen-open {
-  transition: none;
-  background-color: var(--wotaku-nav-bg-color);
-  border-bottom: 1px solid var(--wotaku-c-divider);
 }
 
 .WotakuNavBar:not(.home) {
