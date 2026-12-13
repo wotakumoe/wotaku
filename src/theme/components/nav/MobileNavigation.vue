@@ -263,7 +263,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   width: max-content;
   max-width: calc(100% - 24px);
   padding: 4px;
-  border: 1px solid var(--wotaku-c-divider);
+  border: 2px solid #3d3d3d;
   border-radius: 28px;
   background: var(--wotaku-c-bg);
   box-shadow:
