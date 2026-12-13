@@ -694,7 +694,7 @@ test('callouts, pager, guide code, and Install retain contrast across appearance
         expect(await callout.evaluate((el) => getComputedStyle(el).color)).toBe(color)
 
         const pager = reader.getByRole('navigation', { name: 'Pager', exact: true })
-        const previous = pager.getByText('Previous', { exact: true })
+        const previous = pager.getByText('Websites', { exact: true })
         const next = pager.getByText('Misc-sites', { exact: true })
 
         for (const title of [previous, next]) {

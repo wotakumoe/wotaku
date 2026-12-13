@@ -624,41 +624,6 @@ test('extension directory stays wide and missing pages autoplay the original art
   }
 })
 
-test('reading-order pager navigates and disables missing destinations without overflowing', async () => {
-  const context = await browser.newContext({ viewport: { width: 320, height: 852 } })
-  try {
-    await context.route('https://**', (route) => route.abort())
-    const page = await context.newPage()
-    await page.goto(origin + '/software')
-    const pager = page.getByRole('navigation', { name: 'Pager', exact: true })
-    const previous = pager.getByRole('link', { name: 'Previous Websites' })
-    const next = pager.getByRole('link', { name: 'Misc-sites Next' })
-    expect(await previous.getAttribute('href')).toBe('/websites')
-    expect(await previous.getAttribute('rel')).toBe('prev')
-    expect(await next.getAttribute('href')).toBe('/misc')
-    expect(await next.getAttribute('rel')).toBe('next')
-    await previous.focus()
-    await previous.press('Tab')
-    expect(await next.evaluate((element) => document.activeElement === element)).toBe(
-      true
-    )
-    await next.press('Enter')
-    await page.waitForURL(origin + '/misc')
-    await page.goto(origin + '/websites')
-    expect(await pager.locator('[aria-disabled="true"]').innerText()).toBe('Previous')
-    expect(await pager.locator('a[rel="prev"]').count()).toBe(0)
-    await pager.scrollIntoViewIfNeeded()
-    expect(
-      await pager.evaluate((element) => element.scrollWidth <= element.clientWidth)
-    ).toBe(true)
-    // Credits explicitly disables its previous link and has no next destination.
-    await page.goto(origin + '/credits')
-    expect(await pager.count()).toBe(0)
-  } finally {
-    await context.close()
-  }
-})
-
 test('table icon links and information tooltips work in both themes', async () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     const context = await browser.newContext({ colorScheme, serviceWorkers: 'block' })

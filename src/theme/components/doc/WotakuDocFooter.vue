@@ -7,7 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useData } from '../../composables/base/data'
 import { usePrevNext } from '../../composables/base/prev-next'
@@ -40,35 +39,26 @@ const showFooter = computed(
     >
       <span class="visually-hidden" id="doc-footer-aria-label">Pager</span>
 
-      <WotakuLink
-        class="pager-link prev"
-        :href="control.prev?.link"
-        :rel="control.prev?.link ? 'prev' : undefined"
-        :aria-disabled="control.prev?.link ? undefined : true"
-      >
-        <ChevronLeft class="chevron" :size="12" aria-hidden="true" />
-        <span class="desc" v-html="theme.docFooter?.prev || 'Previous'"></span>
-        <span
+      <div class="pager">
+        <WotakuLink
           v-if="control.prev?.link"
-          class="visually-hidden"
-          v-html="control.prev.text"
-        ></span>
-      </WotakuLink>
-      <WotakuLink
-        class="pager-link next"
-        :href="control.next?.link"
-        :rel="control.next?.link ? 'next' : undefined"
-        :aria-disabled="control.next?.link ? undefined : true"
-      >
-        <span
-          class="title"
-          v-html="control.next?.link ? control.next.text : `You're at the end`"
-        ></span>
-        <span class="next-action">
-          <span class="desc" v-html="theme.docFooter?.next || 'Next'"></span>
-          <ChevronRight class="chevron" :size="12" aria-hidden="true" />
-        </span>
-      </WotakuLink>
+          class="pager-link prev"
+          :href="control.prev.link"
+        >
+          <span class="desc" v-html="theme.docFooter?.prev || 'Previous page'"></span>
+          <span class="title" v-html="control.prev.text"></span>
+        </WotakuLink>
+      </div>
+      <div class="pager">
+        <WotakuLink
+          v-if="control.next?.link"
+          class="pager-link next"
+          :href="control.next.link"
+        >
+          <span class="desc" v-html="theme.docFooter?.next || 'Next page'"></span>
+          <span class="title" v-html="control.next.text"></span>
+        </WotakuLink>
+      </div>
     </nav>
   </footer>
 </template>
@@ -92,106 +82,52 @@ const showFooter = computed(
 }
 
 .prev-next {
-  display: flex;
-  min-width: 0;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--wotaku-c-bg-soft);
-  font-size: 14px;
-}
-
-.pager-link {
-  display: flex;
-  align-items: center;
-  min-height: 64px;
-  border-radius: 6px;
-  color: var(--wotaku-c-text-1);
-  text-decoration: none;
-}
-
-.pager-link:focus-visible {
-  outline: 2px solid var(--wotaku-c-brand-1);
-  outline-offset: 2px;
-}
-
-.prev {
-  flex-shrink: 0;
-  gap: 6px;
-  padding-inline: 8px 12px;
-}
-
-.next {
-  flex: 1;
-  min-width: 0;
-  justify-content: flex-end;
-  border: 1px solid transparent;
-  background: var(--wotaku-c-bg);
-}
-
-.next-action {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 6px;
-  min-height: 32px;
-  padding-inline: 8px;
-  border-inline-start: 1px solid var(--wotaku-c-divider);
-}
-
-.desc,
-.chevron {
-  color: var(--wotaku-c-text-2);
-}
-
-.desc {
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-
-.chevron {
-  flex-shrink: 0;
-}
-
-:global([dir='rtl']) .chevron {
-  transform: scaleX(-1);
-}
-
-.title {
-  flex: 1;
-  min-width: 0;
-  padding: 12px 8px;
-  overflow-wrap: anywhere;
-  text-align: end;
-  line-height: 20px;
-  font-weight: 600;
-}
-
-.pager-link[aria-disabled='true'] {
-  opacity: 0.5;
-}
-
-@media (hover: hover) {
-  .pager-link[href]:hover .desc {
-    color: var(--wotaku-c-text-1);
-  }
-
-  .next[href]:hover {
-    box-shadow: 0 0 0 1px var(--wotaku-c-divider);
-  }
+  border-top: 1px solid var(--wotaku-c-divider);
+  padding-top: 24px;
+  display: grid;
+  grid-row-gap: 8px;
 }
 
 @media (min-width: 640px) {
-  .prev {
-    padding-inline: 12px 24px;
+  .prev-next {
+    grid-template-columns: repeat(2, 1fr);
+    grid-column-gap: 16px;
   }
+}
 
-  .title {
-    padding-inline: 20px;
-  }
+.pager-link {
+  display: block;
+  border: 1px solid var(--wotaku-c-divider);
+  border-radius: 8px;
+  padding: 11px 16px 13px;
+  width: 100%;
+  height: 100%;
+  transition: border-color 0.25s;
+}
 
-  .next-action {
-    padding-inline: 20px 12px;
-  }
+.pager-link:hover {
+  border-color: var(--wotaku-c-brand-1);
+}
+
+.pager-link.next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.desc {
+  display: block;
+  line-height: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--wotaku-c-text-2);
+}
+
+.title {
+  display: block;
+  line-height: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wotaku-c-link);
+  transition: color 0.25s;
 }
 </style>
