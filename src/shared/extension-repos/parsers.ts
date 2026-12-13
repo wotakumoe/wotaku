@@ -744,7 +744,7 @@ function toRepoDataSuwatte(
     const installUrl = source.path
       ? isV6
         ? `suwatte://runner?url=${listUrl}&runner=${source.path}`
-        : `suwatte://AddSourceFromList?list=${listUrl}&source=${source.path}`
+        : `suwatte://AddSourceFromList?list=${encodeURIComponent(listUrl)}&source=${source.path}`
       : undefined
 
     for (const rawLang of langs) {
@@ -1231,8 +1231,12 @@ async function toRepoData(
     sites = toRepoDataAidoku(iconBase, json as AidokuIndex)
   } else if (
     (json as ManaIndex).sources?.length &&
-    ('supportedLanguages' in (json as ManaIndex).sources[0] ||
-      'environment' in (json as ManaIndex).sources[0])
+    // Suwatte v7 sources also carry `environment`, so rely on fields that are
+    // unique to Mana (`repositoryName`/`intents`/`developers`).
+    ('repositoryName' in (json as Record<string, unknown>) ||
+      'intents' in (json as ManaIndex).sources[0] ||
+      'developers' in (json as ManaIndex).sources[0] ||
+      'supportedLanguages' in (json as ManaIndex).sources[0])
   ) {
     sites = toRepoDataMana(iconBase, json as ManaIndex)
   } else if (
