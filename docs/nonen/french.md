@@ -9,7 +9,7 @@ og:
 ## Anime
 
 - [AnimeKO](https://k2.animeko.ws/)
-- [Anime-Sama](https://anime-sama.to/) ==m:https://anime-sama.pw== + :len:
+- [Anime-Sama](https://anime-sama.tv/) ==m:https://anime-sama.pw== + :len:
 - [Aniverse](https://aniverse.fr/home)
 - [Fluneo](https://myfluneo.eu/)
 - [FRAnime](https://franime.fr/)
