@@ -496,7 +496,6 @@
 :root {
   --wotaku-nav-height: 64px;
   --wotaku-nav-bg-color: var(--wotaku-c-bg);
-  --wotaku-nav-screen-bg-color: var(--wotaku-c-bg);
   --wotaku-nav-logo-height: 24px;
 }
 
