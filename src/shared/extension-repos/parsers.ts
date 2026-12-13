@@ -130,14 +130,6 @@ interface LNReaderPlugin {
   iconUrl?: string
 }
 
-interface MangayomiSource {
-  name: string
-  lang: string
-  baseUrl: string
-  iconUrl?: string
-  isNsfw?: boolean
-}
-
 interface IReaderSource {
   pkg: string
   apk: string
@@ -715,24 +707,6 @@ function toRepoDataStremio(index: StremioCollection): RepoSite[] {
     }))
 }
 
-function toRepoDataMangayomi(sources: MangayomiSource[]): RepoSite[] {
-  const seen = new Set<string>()
-  const sites: RepoSite[] = []
-
-  for (const source of sources) {
-    const lang = normalizeLang(source.lang)
-    addSite(seen, `${source.name}::${lang}`, sites, {
-      name: source.name,
-      lang,
-      icon: source.iconUrl ?? '',
-      url: source.baseUrl,
-      rating: source.isNsfw ? 'nsfw' : 'safe'
-    })
-  }
-
-  return sites
-}
-
 function toRepoDataIReader(sources: IReaderSource[]): RepoSite[] {
   const seen = new Set<string>()
   const sites: RepoSite[] = []
@@ -1245,8 +1219,6 @@ async function toRepoData(
       sites = toRepoDataMihon(iconBase, json as MihonExtension[])
     } else if (first && 'pkg' in first && 'apk' in first) {
       sites = toRepoDataIReader(json as IReaderSource[])
-    } else if (first && 'iconUrl' in first && 'baseUrl' in first) {
-      sites = toRepoDataMangayomi(json as MangayomiSource[])
     } else {
       sites = toRepoDataAidokuLegacy(iconBase, json as AidokuLegacySource[])
     }
@@ -1436,14 +1408,10 @@ export async function assembleSchemeData(
   }
 
   if (options.fetchLastUpdated && authorTargets.length > 0) {
-    const results = await mapLimit(
-      authorTargets,
-      4,
-      async ({ url, repoUrl }) => {
-        const ts = await options.fetchLastUpdated!(url, repoUrl)
-        return [url, ts] as const
-      }
-    )
+    const results = await mapLimit(authorTargets, 4, async ({ url, repoUrl }) => {
+      const ts = await options.fetchLastUpdated!(url, repoUrl)
+      return [url, ts] as const
+    })
     for (const [url, ts] of results) {
       if (ts !== undefined) lastUpdated[url] = ts
     }

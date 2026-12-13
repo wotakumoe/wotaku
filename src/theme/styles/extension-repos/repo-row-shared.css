@@ -59,8 +59,7 @@
   filter: brightness(1.08);
   border-color: var(--wotaku-button-brand-hover-border);
 }
-.ext-btn-copy,
-.ext-btn-livecontainer {
+.ext-btn-copy {
   padding: 5px 8px;
 }
 .ext-btn-toggle {

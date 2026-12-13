@@ -15,7 +15,7 @@ import {
 } from '../../shared/extension-repos/constants'
 import { groupSites } from '../../shared/extension-repos/group-sites'
 import { escapeHtml, stripHtml } from '../../shared/extension-repos/helpers'
-import { mangayomiCopyValue } from '../../shared/extension-repos/install'
+import { variantCopyValue } from '../../shared/extension-repos/install'
 import RepoRow from './RepoRow.vue'
 import SettingsMenu from './SettingsMenu.vue'
 import SiteGrid from './SiteGrid.vue'
@@ -217,9 +217,7 @@ const showUpdated = ref(true)
 const nowTick = useTimestamp({ interval: 5 * 60_000 })
 const now = computed(() => (showUpdated.value ? nowTick.value : undefined))
 
-const hasUpdated = computed(
-  () => Object.keys(store.value?.lastUpdated ?? {}).length > 0
-)
+const hasUpdated = computed(() => Object.keys(store.value?.lastUpdated ?? {}).length > 0)
 
 const allSites = computed(() => {
   const sites: MatchedSite[] = []
@@ -229,7 +227,7 @@ const allSites = computed(() => {
       const sameRepoName = repo.repoName ? stripHtml(repo.name) : undefined
 
       for (const variant of repo.variants) {
-        const url = mangayomiCopyValue(variant)
+        const url = variantCopyValue(variant)
 
         if (!url) continue
 

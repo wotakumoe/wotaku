@@ -106,42 +106,6 @@ export function copyValue(scheme: string, indexUrl: string): string {
   return indexUrl
 }
 
-export function mangayomiHref(repo: Repo, variant: RepoVariant): string {
-  const params: string[] = []
-
-  if (repo.repoName) {
-    params.push(`repo_name=${encodeURIComponent(repo.repoName)}`)
-  }
-
-  if (repo.repoUrl) params.push(`repo_url=${repo.repoUrl}`)
-
-  if (variant.mangaUrl) params.push(`manga_url=${variant.mangaUrl}`)
-
-  if (variant.animeUrl) params.push(`anime_url=${variant.animeUrl}`)
-
-  if (variant.novelUrl) params.push(`novel_url=${variant.novelUrl}`)
-
-  return `mangayomi://add-repo?${params.join('&')}`
-}
-
-export function mangayomiLiveContainerHref(repo: Repo, variant: RepoVariant): string {
-  return `livecontainer://open-url?url=${b64encodeUnicode(mangayomiHref(repo, variant))}`
-}
-
-// btoa throws on non-latin1 chars, so encode UTF-8 first.
-function b64encodeUnicode(s: string): string {
-  const bytes = new TextEncoder().encode(s)
-  let bin = ''
-
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  }
-
-  return btoa(bin)
-}
-
-// mangayomi all in one
-export function mangayomiCopyValue(variant: RepoVariant): string | null {
-  const urls = [variant.mangaUrl, variant.animeUrl, variant.novelUrl].filter(Boolean)
-  return urls.length === 1 ? urls[0]! : null
+export function variantCopyValue(variant: RepoVariant): string | null {
+  return variant.url ?? null
 }

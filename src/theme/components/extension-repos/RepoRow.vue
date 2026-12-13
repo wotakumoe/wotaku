@@ -18,9 +18,7 @@ import {
   hasCopyButton,
   installHref,
   isBrowseOnly,
-  mangayomiCopyValue,
-  mangayomiHref,
-  mangayomiLiveContainerHref
+  variantCopyValue
 } from '../../shared/extension-repos/install'
 import RepoVariantRow from './RepoVariantRow.vue'
 import SiteGrid from './SiteGrid.vue'
@@ -28,9 +26,7 @@ import type { Repo } from '../../../shared/extension-repos/types'
 import UpdatedBadge from './UpdatedBadge.vue'
 import { useCopy } from '../../composables/extension-repos/use-copy'
 import { useRepoStore } from '../../composables/extension-repos/use-repo-store'
-import { useTooltip } from '../../composables/extension-repos/use-tooltip'
 
-const { show: showTooltip, hide: hideTooltip } = useTooltip()
 const { copiedKey, copyError, copyMessage, copy } = useCopy()
 const { store } = useRepoStore()
 
@@ -65,7 +61,7 @@ const siteCount = computed(() => {
 
   if (props.repo.variants?.length) {
     return props.repo.variants.reduce(
-      (total, variant) => total + countFor(mangayomiCopyValue(variant)),
+      (total, variant) => total + countFor(variantCopyValue(variant)),
       0
     )
   }
@@ -89,13 +85,7 @@ const headerVariant = computed(() =>
   showActions.value ? props.repo.variants?.[0] : undefined
 )
 const headerCopyValue = computed(() =>
-  headerVariant.value ? mangayomiCopyValue(headerVariant.value) : null
-)
-const headerInstallUrl = computed(() =>
-  headerVariant.value ? mangayomiHref(props.repo, headerVariant.value) : null
-)
-const headerLiveUrl = computed(() =>
-  headerVariant.value ? mangayomiLiveContainerHref(props.repo, headerVariant.value) : null
+  headerVariant.value ? variantCopyValue(headerVariant.value) : null
 )
 const subVariants = computed(() => {
   if (!props.repo.variants?.length) return []
@@ -182,23 +172,6 @@ async function copyHeaderVariantUrl() {
       </div>
       <div class="ext-repo-actions">
         <template v-if="headerVariant">
-          <a
-            class="ext-btn ext-btn-install"
-            :href="headerInstallUrl!"
-            :aria-label="`Install ${repoName} (${headerVariant.label})`"
-          >
-            <span class="i-lucide:download" />
-            <span class="ext-btn-install-label">Install</span>
-          </a>
-          <a
-            class="ext-btn ext-btn-livecontainer"
-            :href="headerLiveUrl!"
-            :aria-label="`Install ${repoName} (${headerVariant.label}) via LiveContainer (iOS)`"
-            @mouseenter="showTooltip($event, 'Install via LiveContainer (iOS)')"
-            @mouseleave="hideTooltip"
-          >
-            <span class="i-mdi:apple" />
-          </a>
           <button
             v-if="headerCopyValue"
             class="ext-btn ext-btn-copy"
@@ -273,7 +246,6 @@ async function copyHeaderVariantUrl() {
         :repo="repo"
         :variant="variant"
         :scheme="scheme"
-        :show-actions="showActions"
         :show-broken="showBroken"
         :show-updated="showUpdated"
         :now="now"

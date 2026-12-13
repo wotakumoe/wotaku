@@ -11,9 +11,7 @@ export type RatingFilter = 'all' | Rating
 
 export interface RepoVariant {
   label: string
-  mangaUrl?: string
-  animeUrl?: string
-  novelUrl?: string
+  url?: string
   repoUrl?: string
 }
 

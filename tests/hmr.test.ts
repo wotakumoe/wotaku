@@ -90,11 +90,11 @@ export default { watch: ['./value.json'], load: () => JSON.parse(readFileSync(ne
     markdown,
     `---\ntitle: HMR probe\npageProperties: false\n---\n<script setup>\nimport { ref } from 'vue'\nimport Probe from './Probe.vue'\nconst count = ref(0)\n</script>\n\n# HMR probe\n\n<button id="counter" @click="count++">Count {{ count }}</button>\n\n<Probe />\n\nMarkdown before wotakuHmrBeforeNeedle\n\n<!--@include: ./include.md-->\n`
   )
-  // Mangayomi's page is gone from the wiki, but the variant UI is still shipped.
-  // Give the suite its own fixture so the repository-variant assertions stay covered.
+  // Grouped `--` build rows still ship in the Kotatsu page. Use UMA as a real
+  // Kotatsu example so the repository-variant assertions stay covered.
   writeFileSync(
     variants,
-    `---\ntitle: HMR variants\n---\n\n::: extrepo {scheme=mangayomi, manual}\n\n== Gato404\n- url: https://github.com/gato404/kegareta-sauces\n- manga: https://raw.githubusercontent.com/gato404/kegareta-sauces/refs/heads/main/index.json\n- anime: https://raw.githubusercontent.com/gato404/kegareta-sauces/refs/heads/main/anime_index.json\n:::\n`
+    `---\ntitle: HMR variants\n---\n\n::: extrepo {scheme=kotatsu, manual}\n\n== UMA\n- url: https://github.com/InvalidDavid/UMA\n-- Build A\n- url: https://github.com/InvalidDavid/UMA\n- raw: https://kotatsu-83g.pages.dev/kotatsu/uma.json\n:::\n`
   )
   server = await createServer({
     root,
@@ -954,28 +954,23 @@ test('repository actions identify their repository and variant on phones and des
       expect(await browse.getAttribute('aria-expanded')).toBe('false')
 
       await reader.goto(new URL(`/${id}/variants`, page.url()).href)
-      const manga = reader.getByRole('link', {
-        name: 'Install Gato404 (Manga)',
+      const copyVariant = reader.getByRole('button', {
+        name: 'Copy UMA (Build A) URL',
         exact: true
       })
-      await manga.waitFor()
-      await reader
-        .getByRole('button', { name: 'Copy Gato404 (Manga) URL', exact: true })
-        .click()
+      await copyVariant.waitFor()
+      await copyVariant.click()
       expect(await reader.evaluate(() => navigator.clipboard.readText())).toBe(
-        'https://raw.githubusercontent.com/gato404/kegareta-sauces/refs/heads/main/index.json'
+        'https://kotatsu-83g.pages.dev/kotatsu/uma.json'
       )
       expect(await reader.getByRole('status').allTextContents()).toContain(
         'Copied to clipboard'
       )
       expect(
         await reader
-          .getByRole('link', {
-            name: 'Install Gato404 (Manga) via LiveContainer (iOS)',
-            exact: true
-          })
+          .getByRole('link', { name: 'Install UMA (Build A)', exact: true })
           .count()
-      ).toBe(1)
+      ).toBe(0)
     } finally {
       await context.close()
     }

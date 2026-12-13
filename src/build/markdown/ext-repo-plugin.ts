@@ -10,9 +10,7 @@ import type { MarkdownExit as MarkdownRenderer } from 'markdown-exit'
 
 interface ParsedRepoVariant {
   label: string
-  mangaUrl?: string
-  animeUrl?: string
-  novelUrl?: string
+  url?: string
   repoUrl?: string
 }
 
@@ -20,7 +18,6 @@ interface ParsedRepoRow {
   name: string
   indexUrl: string
   note?: string
-  repoName?: string
   repoUrl?: string
   variants?: ParsedRepoVariant[]
   data?: string
@@ -38,13 +35,9 @@ interface ParsedRepoEntry {
   src?: string
   raw?: string
   note?: string
-  manga?: string
-  anime?: string
-  novel?: string
   data?: string
   // Arbitrary named sub-entries under a `-- Label` line (e.g. several unrelated forks
-  // grouped under one row), as opposed to `manga`/`anime`/`novel` which are fixed content-
-  // type variants of a single project (see buildVariants below).
+  // grouped under one row).
   builds?: ParsedRepoBuild[]
 }
 
@@ -57,16 +50,7 @@ function isManualOrder(attrs: Record<string, string>): boolean {
   return manual === 'true' || manual === '1'
 }
 
-const FIELD_KEYS = new Set([
-  'url',
-  'src',
-  'raw',
-  'note',
-  'manga',
-  'anime',
-  'novel',
-  'data'
-])
+const FIELD_KEYS = new Set(['url', 'src', 'raw', 'note', 'data'])
 
 function parseEntries(bodyLines: string[]): ParsedRepoEntry[] {
   const entries: ParsedRepoEntry[] = []
@@ -111,9 +95,7 @@ function parseEntries(bodyLines: string[]): ParsedRepoEntry[] {
       }
 
       if (FIELD_KEYS.has(key)) {
-        current[
-          key as 'url' | 'src' | 'raw' | 'note' | 'manga' | 'anime' | 'novel' | 'data'
-        ] = value
+        current[key as 'url' | 'src' | 'raw' | 'note' | 'data'] = value
       }
     }
   }
@@ -126,31 +108,6 @@ function parseEntries(bodyLines: string[]): ParsedRepoEntry[] {
 function nameMarkdown(entry: ParsedRepoEntry): string {
   const label = entry.url ? `[${entry.name}](${entry.url})` : entry.name
   return entry.src ? `${label} [:src:](${entry.src})` : label
-}
-
-function buildVariants(entry: ParsedRepoEntry): ParsedRepoVariant[] | undefined {
-  const typeCount = [entry.manga, entry.anime, entry.novel].filter(Boolean).length
-
-  if (typeCount === 0) return undefined
-
-  const variants: ParsedRepoVariant[] = []
-
-  if (typeCount > 1) {
-    variants.push({
-      label: 'All-in-One',
-      mangaUrl: entry.manga,
-      animeUrl: entry.anime,
-      novelUrl: entry.novel
-    })
-  }
-
-  if (entry.manga) variants.push({ label: 'Manga', mangaUrl: entry.manga })
-
-  if (entry.anime) variants.push({ label: 'Anime', animeUrl: entry.anime })
-
-  if (entry.novel) variants.push({ label: 'Novel', novelUrl: entry.novel })
-
-  return variants
 }
 
 export function extRepoPlugin(md: MarkdownRenderer): void {
@@ -222,24 +179,21 @@ export function extRepoPlugin(md: MarkdownRenderer): void {
         const note = entry.note ? md.render(entry.note) : undefined
 
         // Grouped entries (e.g. several unrelated Kotatsu forks bundled under one row)
-        // carry a list of arbitrary-labeled `-- Label` / `raw:` sub-entries. Reuses the
-        // variant rendering (nested, independently collapsible rows) but with no
-        // combined/"All-in-One" header, since these builds have nothing in common to combine.
+        // carry a list of arbitrary-labeled `-- Label` / `raw:` sub-entries. Each build
+        // renders as a nested, independently collapsible row.
         if (entry.builds?.length) {
           const groupVariants: ParsedRepoVariant[] = entry.builds
-            .filter(
-              (b): b is ParsedRepoBuild & { raw: string } => Boolean(b.raw)
-            )
+            .filter((b): b is ParsedRepoBuild & { raw: string } => Boolean(b.raw))
             .map((b) => ({
               label: b.label,
-              mangaUrl: b.raw,
+              url: b.raw,
               repoUrl: b.url
             }))
 
           if (groupVariants.length) {
             rows.push({
               name,
-              indexUrl: groupVariants[0].mangaUrl!,
+              indexUrl: groupVariants[0].url!,
               note,
               repoUrl: entry.src ?? entry.url,
               data: entry.data,
@@ -247,23 +201,6 @@ export function extRepoPlugin(md: MarkdownRenderer): void {
             })
           }
 
-          continue
-        }
-
-        // Multi-json entries (e.g. mangayomi) carry manga/anime/novel index urls instead
-        // of a single `raw` field — they render as a nested list of install variants.
-        const variants = buildVariants(entry)
-
-        if (variants) {
-          rows.push({
-            name,
-            indexUrl: entry.manga ?? entry.anime ?? entry.novel ?? '',
-            note,
-            repoName: entry.name,
-            repoUrl: entry.url,
-            variants,
-            data: entry.data
-          })
           continue
         }
 

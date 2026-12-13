@@ -73,7 +73,7 @@ function collectScheme(scheme: string): {
   // single index URL, so its own repo timestamp has to be fetched separately.
   const sourceUrls = new Set<string>()
   const blockRe = /:::\s*extrepo([^\n]*)\n([\s\S]*?)\n\s*:::/g
-  const rowRe = /^\s*-\s*(raw|manga|anime|novel|data)\s*:\s*(https?:\/\/\S+)\s*$/i
+  const rowRe = /^\s*-\s*(raw|data)\s*:\s*(https?:\/\/\S+)\s*$/i
   const repoUrlRe = /^\s*-\s*(url|src)\s*:\s*(https?:\/\/\S+)\s*$/i
   const headingRe = /^\s*==\s+.+$/
   const buildRe = /^\s*--\s+.+$/
@@ -85,12 +85,11 @@ function collectScheme(scheme: string): {
 
   function flushEntry(
     plainRaws: string[],
-    variantUrls: string[],
     builds: BuildEntry[],
     dataUrls: string[],
     repoUrl: string | undefined
   ): void {
-    const urls = [...variantUrls, ...dataUrls]
+    const urls = [...dataUrls]
 
     if (dataUrls.length === 0) urls.push(...plainRaws)
 
@@ -126,7 +125,6 @@ function collectScheme(scheme: string): {
       if (headerAttrs.from) listUrls.add(headerAttrs.from)
 
       let plainRaws: string[] = []
-      let variantUrls: string[] = []
       let builds: BuildEntry[] = []
       let dataUrls: string[] = []
       let entrySrc: string | undefined
@@ -138,17 +136,10 @@ function collectScheme(scheme: string): {
       for (const line of block[2].split('\n')) {
         if (headingRe.test(line)) {
           if (inEntry) {
-            flushEntry(
-              plainRaws,
-              variantUrls,
-              builds,
-              dataUrls,
-              entrySrc ?? entryUrl
-            )
+            flushEntry(plainRaws, builds, dataUrls, entrySrc ?? entryUrl)
           }
 
           plainRaws = []
-          variantUrls = []
           builds = []
           dataUrls = []
           entrySrc = undefined
@@ -190,21 +181,13 @@ function collectScheme(scheme: string): {
           const url = row[2].trim()
 
           if (key === 'data') dataUrls.push(url)
-          else if (key === 'raw') {
-            if (inBuild && currentBuild) currentBuild.raw = url
-            else plainRaws.push(url)
-          } else variantUrls.push(url)
+          else if (inBuild && currentBuild) currentBuild.raw = url
+          else plainRaws.push(url)
         }
       }
 
       if (inEntry) {
-        flushEntry(
-          plainRaws,
-          variantUrls,
-          builds,
-          dataUrls,
-          entrySrc ?? entryUrl
-        )
+        flushEntry(plainRaws, builds, dataUrls, entrySrc ?? entryUrl)
       }
     }
   }
@@ -315,10 +298,7 @@ async function fetchAtomUpdated(feedUrl: string): Promise<number | undefined> {
 const LAST_UPDATED_DIR = join(CACHE_DIR, 'last-updated')
 
 function lastUpdatedCachePath(url: string): string {
-  return join(
-    LAST_UPDATED_DIR,
-    `${Buffer.from(url).toString('base64url')}.txt`
-  )
+  return join(LAST_UPDATED_DIR, `${Buffer.from(url).toString('base64url')}.txt`)
 }
 
 function readLastUpdatedCache(
@@ -340,8 +320,7 @@ function readLastUpdatedCache(
       if (parsed && typeof parsed === 'object') {
         const entry = parsed as { ts?: unknown; repoUrl?: unknown }
         ts = typeof entry.ts === 'number' ? entry.ts : Number.NaN
-        cachedRepoUrl =
-          typeof entry.repoUrl === 'string' ? entry.repoUrl : undefined
+        cachedRepoUrl = typeof entry.repoUrl === 'string' ? entry.repoUrl : undefined
       } else {
         // Legacy plain-number cache entries have no source repo attached.
         ts = Number(raw)
@@ -368,11 +347,7 @@ function readLastUpdatedCache(
   }
 }
 
-function writeLastUpdatedCache(
-  url: string,
-  ts: number,
-  repoUrl?: string
-): void {
+function writeLastUpdatedCache(url: string, ts: number, repoUrl?: string): void {
   try {
     mkdirSync(LAST_UPDATED_DIR, { recursive: true })
 
@@ -388,10 +363,7 @@ function writeLastUpdatedCache(
 
 const lastUpdatedInflight = new Map<string, Promise<number | undefined>>()
 
-function fetchLastUpdated(
-  url: string,
-  repoUrl?: string
-): Promise<number | undefined> {
+function fetchLastUpdated(url: string, repoUrl?: string): Promise<number | undefined> {
   const cacheKey = `${url}\n${repoUrl ?? ''}`
   const hit = lastUpdatedInflight.get(cacheKey)
 
@@ -448,9 +420,7 @@ export async function loadScheme(scheme: string): Promise<ExtensionRepoData> {
     sourceUrls,
     // These schemes aggregate authors/addons into rows, so a single index
     // timestamp would be misleading for every row.
-    fetchLastUpdated: LAST_UPDATED_DISABLED.has(scheme)
-      ? undefined
-      : fetchLastUpdated,
+    fetchLastUpdated: LAST_UPDATED_DISABLED.has(scheme) ? undefined : fetchLastUpdated,
     repoUrls
   })
 }

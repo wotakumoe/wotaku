@@ -10,19 +10,13 @@
 import { computed, ref } from 'vue'
 import { groupSites } from '../../shared/extension-repos/group-sites'
 import { stripHtml } from '../../shared/extension-repos/helpers'
-import {
-  mangayomiCopyValue,
-  mangayomiHref,
-  mangayomiLiveContainerHref
-} from '../../shared/extension-repos/install'
+import { variantCopyValue } from '../../shared/extension-repos/install'
 import SiteGrid from './SiteGrid.vue'
 import type { Repo, RepoVariant } from '../../../shared/extension-repos/types'
 import UpdatedBadge from './UpdatedBadge.vue'
 import { useCopy } from '../../composables/extension-repos/use-copy'
 import { useRepoStore } from '../../composables/extension-repos/use-repo-store'
-import { useTooltip } from '../../composables/extension-repos/use-tooltip'
 
-const { show: showTooltip, hide: hideTooltip } = useTooltip()
 const { copiedKey, copyError, copyMessage, copy } = useCopy()
 const { store } = useRepoStore()
 
@@ -32,7 +26,6 @@ const props = defineProps<{
   repo: Repo
   variant: RepoVariant
   scheme: string
-  showActions: boolean
   showBroken?: boolean
   showUpdated?: boolean
   now?: number
@@ -42,9 +35,7 @@ const open = ref(false)
 const variantName = computed(
   () => `${stripHtml(props.repo.name)} (${props.variant.label})`
 )
-const copyValue = computed(() => mangayomiCopyValue(props.variant))
-const installUrl = computed(() => mangayomiHref(props.repo, props.variant))
-const liveUrl = computed(() => mangayomiLiveContainerHref(props.repo, props.variant))
+const copyValue = computed(() => variantCopyValue(props.variant))
 
 const sites = computed(() => {
   const url = copyValue.value
@@ -77,7 +68,8 @@ async function copyVariantUrl() {
             :href="variant.repoUrl"
             target="_blank"
             rel="noopener noreferrer"
-          >{{ variant.label }}</a>
+            >{{ variant.label }}</a
+          >
           <template v-else>{{ variant.label }}</template>
           <span v-if="siteCount" class="ext-repo-count" :title="siteCountTitle">{{
             siteCount
@@ -90,37 +82,8 @@ async function copyVariantUrl() {
         />
       </div>
       <div class="ext-repo-actions">
-        <template v-if="showActions">
-          <a
-            class="ext-btn ext-btn-install"
-            :href="installUrl"
-            :aria-label="`Install ${variantName}`"
-          >
-            <span class="i-lucide:download" />
-            <span class="ext-btn-install-label">Install</span>
-          </a>
-          <a
-            class="ext-btn ext-btn-livecontainer"
-            :href="liveUrl"
-            :aria-label="`Install ${variantName} via LiveContainer (iOS)`"
-            @mouseenter="showTooltip($event, 'Install via LiveContainer (iOS)')"
-            @mouseleave="hideTooltip"
-          >
-            <span class="i-mdi:apple" />
-          </a>
-          <button
-            v-if="copyValue"
-            class="ext-btn ext-btn-copy"
-            type="button"
-            :aria-label="`Copy ${variantName} URL`"
-            @click="copyVariantUrl"
-          >
-            <span v-if="copiedKey === variant.label" class="i-lucide:check" />
-            <span v-else class="i-lucide:copy" />
-          </button>
-        </template>
         <button
-          v-else-if="copyValue"
+          v-if="copyValue"
           class="ext-btn ext-btn-copy"
           type="button"
           :aria-label="`Copy ${variantName} URL`"
