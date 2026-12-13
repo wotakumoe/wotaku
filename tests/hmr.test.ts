@@ -257,7 +257,7 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
   const controls = mobile.getByRole('group', { name: 'Mobile site controls' })
   const navigation = controls.getByRole('button', { name: 'Navigation', exact: true })
   const settingsAction = controls.getByRole('button', { name: 'Settings', exact: true })
-  const menu = mobile.getByRole('dialog', { name: 'Site menu', exact: true })
+  const menu = mobile.getByRole('dialog', { name: 'Navigation', exact: true })
   const settings = mobile.getByRole('dialog', { name: 'Settings', exact: true })
   const preferences = settings.getByRole('region', {
     name: 'Mobile navigation',
@@ -306,10 +306,10 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     const pageTab = menu.getByRole('tab', { name: 'On this page', exact: true })
     await pageTab.waitFor()
     expect(await menu.getByRole('tab').allTextContents()).toEqual([
-      'Navigation',
+      'All pages',
       'On this page'
     ])
-    await menu.getByRole('tab', { name: 'Navigation', exact: true }).focus()
+    await menu.getByRole('tab', { name: 'All pages', exact: true }).focus()
     await mobile.keyboard.press('ArrowRight')
     expect(await pageTab.getAttribute('aria-selected')).toBe('true')
     const toc = menu.getByRole('navigation', {
@@ -377,7 +377,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     exact: true
   })
   const dialog = mobile.getByRole('dialog', {
-    name: 'Site menu',
+    name: 'Navigation',
     exact: true
   })
   const settings = mobile.getByRole('dialog', {

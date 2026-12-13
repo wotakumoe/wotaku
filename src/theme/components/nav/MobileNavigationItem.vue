@@ -82,16 +82,24 @@ const expanded = computed(
 <style scoped>
 .mobile-navigation-group,
 .mobile-navigation-link {
+  position: relative;
+  /* Extend the row to the sidebar guide line while keeping the text in place. */
+  margin-inline-start: var(--mobile-navigation-line-offset, 0px);
   min-height: 44px;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px;
+  padding-inline-start: calc(9px - var(--mobile-navigation-line-offset, 0px));
   border-radius: 10px;
   font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
   color: var(--wotaku-c-text-2);
   cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 .mobile-navigation-group {
   color: var(--wotaku-c-text-1);
@@ -108,16 +116,34 @@ const expanded = computed(
 @media (hover: hover) {
   .mobile-navigation-group:hover,
   .mobile-navigation-link:hover {
-    background: var(--wotaku-c-default-soft);
+    background: var(--wotaku-c-sidebar-active);
   }
 }
 .mobile-navigation-link[aria-current],
 .mobile-navigation-group a[aria-current] {
-  color: var(--wotaku-c-text-1);
-  font-weight: 600;
+  color: var(--wotaku-c-brand-1);
+  font-weight: 500;
 }
-.mobile-navigation-link[aria-current] {
-  background: var(--wotaku-c-bg);
+.mobile-navigation-link[aria-current],
+.mobile-navigation-group:has(a[aria-current]) {
+  background: var(--wotaku-c-sidebar-active);
+}
+.mobile-navigation-item {
+  --mobile-navigation-line-offset: -8px;
+}
+details > ul > .mobile-navigation-item {
+  --mobile-navigation-line-offset: -12px;
+}
+.mobile-navigation-link[aria-current]::before,
+.mobile-navigation-group:has(a[aria-current])::before {
+  content: '';
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--wotaku-c-brand-1);
+  pointer-events: none;
 }
 .mobile-navigation-caret {
   flex: none;
@@ -127,9 +153,19 @@ details[open] > summary .mobile-navigation-caret {
   transform: none;
 }
 ul {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+details > ul::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  background: var(--wotaku-c-sidebar-guide);
+  pointer-events: none;
 }
 ul ul {
   padding-inline-start: 12px;

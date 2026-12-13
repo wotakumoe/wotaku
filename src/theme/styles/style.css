@@ -13,6 +13,8 @@
   --wotaku-c-bg-soft: #f2f0f4;
   --wotaku-c-border: #c2c2c4;
   --wotaku-c-divider: #c4c6d0;
+  /* Matches the nested sidebar item border. */
+  --wotaku-c-sidebar-guide: var(--wotaku-c-text-1);
   --wotaku-c-gutter: #e2e2e3;
   --wotaku-c-text-1: #1b1b1f;
   --wotaku-c-text-2: #2f3033;
@@ -32,6 +34,8 @@
   --wotaku-c-bg-soft: #1b1b1f;
   --wotaku-c-border: #77777a;
   --wotaku-c-divider: #222429;
+  /* neutral-600, the dark sidebar item border color. */
+  --wotaku-c-sidebar-guide: #525252;
   --wotaku-c-gutter: #000000;
   --wotaku-c-text-1: #e3e2e6;
   --wotaku-c-text-2: #ababaf;

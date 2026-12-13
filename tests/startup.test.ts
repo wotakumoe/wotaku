@@ -136,10 +136,10 @@ test('production first paint always uses the island on mobile and hydrates worki
         await bookmarkPanel.waitFor({ state: 'hidden' })
         expect(await bookmarks.evaluate((el) => el === document.activeElement)).toBe(true)
         await controls.getByRole('button', { name: 'Navigation', exact: true }).tap()
-        await page.getByRole('dialog', { name: 'Site menu', exact: true }).waitFor()
+        await page.getByRole('dialog', { name: 'Navigation', exact: true }).waitFor()
         await page.keyboard.press('Escape')
         await page
-          .getByRole('dialog', { name: 'Site menu', exact: true })
+          .getByRole('dialog', { name: 'Navigation', exact: true })
           .waitFor({ state: 'hidden' })
         expect(
           await controls
@@ -321,7 +321,7 @@ test('documentation tabs, disclosures, wide tables and outline bookmarks work wi
 
       const outline =
         width < 768
-          ? page.getByRole('dialog', { name: 'Site menu', exact: true })
+          ? page.getByRole('dialog', { name: 'Navigation', exact: true })
           : page.getByRole('navigation', { name: 'On this page', exact: true })
       const bookmark = outline.getByRole('button', {
         name: 'Bookmark "Browser"',

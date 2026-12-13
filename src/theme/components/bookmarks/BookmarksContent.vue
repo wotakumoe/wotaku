@@ -164,7 +164,7 @@ const grouped = computed((): GroupEntry[] => {
       to bookmark it.
     </p>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--mobile">
-      Tip: Find the page headings in <strong>Navigation</strong> or
+      Tip: Find the page headings in <strong>All pages</strong> or
       <strong>On this page</strong>, then tap
       <Bookmark :size="13" :stroke-width="2" class="bookmarks-empty-inline-icon" />
       next to any primary heading to bookmark it.

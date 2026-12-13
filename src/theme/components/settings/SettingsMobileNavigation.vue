@@ -22,13 +22,13 @@ const layouts = [
   {
     value: false,
     title: 'Combined',
-    description: 'Show page headings within Navigation. Open Settings with the gear.'
+    description: 'Show page headings within All pages. Open Settings with the gear.'
   },
   {
     value: true,
     title: 'Tabs',
     description:
-      'Separate site links and page headings into Navigation and On this page tabs. Open Settings with the gear.'
+      'Separate site links and page headings into All pages and On this page tabs. Open Settings with the gear.'
   }
 ]
 const groups = reactive([

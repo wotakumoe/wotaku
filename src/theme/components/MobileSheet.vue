@@ -250,7 +250,7 @@ function onCloseAutoFocus(event: Event) {
   border: 1px solid var(--wotaku-c-divider);
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
-  background: var(--wotaku-c-bg-elv);
+  background: var(--wotaku-sidebar-bg-color);
   box-shadow: var(--wotaku-shadow-3);
   outline: none;
   overflow: hidden;

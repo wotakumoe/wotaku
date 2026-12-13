@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
-import { List, ListTree } from 'lucide-vue-next'
+import { AlignLeft, List, Menu } from 'lucide-vue-next'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
@@ -180,7 +180,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
         aria-controls="mobile-navigation-panel"
         @click="openNavigation()"
       >
-        <List :size="18" :stroke-width="2" />
+        <Menu :size="18" :stroke-width="2" />
       </button>
     </div>
   </Teleport>
@@ -188,7 +188,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
     v-if="enabled"
     v-model:open="open"
     id="mobile-navigation-panel"
-    title="Site menu"
+    title="Navigation"
     flush
     body-class="mobile-navigation-sheet-body"
     :return-focus="navigationButton"
@@ -197,10 +197,10 @@ useEventListener(globalThis.window, 'keydown', (event) => {
     <TabsRoot v-model="navigationView" :dir="dir" class="mobile-navigation-body">
       <TabsList v-if="tabbed" class="mobile-navigation-tabs" aria-label="Menu sections">
         <TabsTrigger value="navigation"
-          ><List :size="18" aria-hidden="true" /><span>Navigation</span></TabsTrigger
+          ><List :size="18" aria-hidden="true" /><span>All pages</span></TabsTrigger
         >
         <TabsTrigger value="page"
-          ><ListTree :size="18" aria-hidden="true" /><span
+          ><AlignLeft :size="18" aria-hidden="true" /><span
             >On this page</span
           ></TabsTrigger
         >
@@ -243,7 +243,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
           <WotakuDocOutlineItem :headers="[...headers]" root />
         </nav>
         <p v-else class="mobile-navigation-empty">
-          No page headings here. Use Navigation to explore the site.
+          No page headings here. Use All pages to explore the site.
         </p>
       </TabsContent>
     </TabsRoot>
@@ -409,11 +409,21 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   padding-inline: 16px;
 }
 .mobile-navigation-pages > ul {
+  position: relative;
   list-style: none;
   display: grid;
   gap: 0;
   margin: 0;
   padding: 0;
+}
+.mobile-navigation-pages > ul::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -8px;
+  width: 1px;
+  background: var(--wotaku-c-sidebar-guide);
+  pointer-events: none;
 }
 .mobile-navigation-pages :deep(.mobile-navigation-item:has(> details)) {
   margin-block: 8px;
