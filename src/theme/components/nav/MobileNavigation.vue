@@ -18,6 +18,7 @@ import { getSidebarGroups } from '../../shared/base/sidebar'
 import { searchOpen } from '../../shared/search-state'
 import WotakuDocOutlineItem from '../doc/WotakuDocOutlineItem.vue'
 import WotakuLink from '../link/WotakuLink.vue'
+import SidebarCard from '../sidebar/SidebarCard.vue'
 import WotakuImage from '../WotakuImage.vue'
 import MobileSheet from '../MobileSheet.vue'
 import MobileNavigationItem from './MobileNavigationItem.vue'
@@ -29,11 +30,7 @@ const enabled = computed(
 )
 const tabbed = computed(() => tabs.value)
 const { sidebar, headers, isHome } = useLayout()
-const groups = computed(() =>
-  getSidebarGroups([...sidebar.value]).flatMap((group) =>
-    group.text ? [group] : (group.items ?? [])
-  )
-)
+const groups = computed(() => getSidebarGroups([...sidebar.value]))
 const route = useRoute()
 const open = ref(false)
 const navigationView = ref('navigation')
@@ -219,12 +216,14 @@ useEventListener(globalThis.window, 'keydown', (event) => {
         >
           <ul>
             <MobileNavigationItem
-              v-for="group in groups"
-              :key="group.link ?? group.text"
+              v-for="(group, index) in groups"
+              :key="group.link ?? group.text ?? `group-${index}`"
               :item="group"
               :headers="tabbed || isHome ? [] : [...headers]"
+              :depth="0"
             />
           </ul>
+          <SidebarCard />
         </nav>
       </component>
       <TabsContent
@@ -409,24 +408,17 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   padding-inline: 16px;
 }
 .mobile-navigation-pages > ul {
-  position: relative;
   list-style: none;
   display: grid;
   gap: 0;
   margin: 0;
   padding: 0;
 }
-.mobile-navigation-pages > ul::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: -8px;
-  width: 1px;
-  background: var(--wotaku-c-sidebar-guide);
-  pointer-events: none;
+.mobile-navigation-pages > ul > .mobile-navigation-item {
+  padding-bottom: 4px;
 }
-.mobile-navigation-pages :deep(.mobile-navigation-item:has(> details)) {
-  margin-block: 8px;
+.mobile-navigation-pages > ul > .mobile-navigation-item + .mobile-navigation-item {
+  padding-top: 10px;
 }
 @media (hover: hover) {
   .mobile-navigation-tabs button:not([data-state='active']):hover {
