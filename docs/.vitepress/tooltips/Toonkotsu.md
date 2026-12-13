@@ -1,3 +1,3 @@
 - Uses badly compressed AVIF images.
-- Hides (but still hosts) scanlations if there's an official release because the owner is evidently braindead beyond mortal comprehension.
+- Removes scanlations if there's an official release because the owner is spectacularly short-sighted.
 - Steadily going downhill, just like Comix.
