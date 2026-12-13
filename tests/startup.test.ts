@@ -66,7 +66,7 @@ test('production first paint always uses the island on mobile and hydrates worki
       ({ style, announcements }) => {
         localStorage.setItem('preference-mobile-navigation', style)
         localStorage.setItem('preference-announcements', announcements)
-        localStorage.setItem('preference-effects', 'on')
+        localStorage.setItem('preference-effects-v2', 'on')
       },
       { style, announcements }
     )
@@ -158,9 +158,9 @@ test('production first paint always uses the island on mobile and hydrates worki
       await page.waitForFunction(
         () => !document.documentElement.classList.contains('effects-disabled')
       )
-      expect(await page.evaluate(() => localStorage.getItem('preference-effects'))).toBe(
-        'on'
-      )
+      expect(
+        await page.evaluate(() => localStorage.getItem('preference-effects-v2'))
+      ).toBe('on')
 
       expect(errors).toEqual([])
     } finally {
@@ -470,7 +470,7 @@ test('PWA updates reload all tabs without stale pages, and offline recovery keep
 
   try {
     await context.addInitScript(() => {
-      localStorage.setItem('preference-effects', 'off')
+      localStorage.setItem('preference-effects-v2', 'off')
     })
     for (const [index, page] of pages.entries()) {
       page.on('pageerror', (error) => errors.push(error.message))
@@ -534,7 +534,7 @@ test('PWA updates reload all tabs without stale pages, and offline recovery keep
         expect(await page.title()).toBe('Software • Wotaku.wiki by Duck')
         expect(await page.locator('main').innerText()).toContain('Anime')
         expect(
-          await page.evaluate(() => localStorage.getItem('preference-effects'))
+          await page.evaluate(() => localStorage.getItem('preference-effects-v2'))
         ).toBe('off')
       }
       expect(navigations).toEqual([release + 1, release + 1])

@@ -931,7 +931,7 @@ export const siteConfig = {
     [
       'script',
       {},
-      `(function(){try{var e=localStorage.getItem('preference-effects');if(e==='off'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('effects-disabled')}catch(e){}})()`
+      `(function(){try{localStorage.removeItem('preference-effects');var e=localStorage.getItem('preference-effects-v2');if(e==='off'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('effects-disabled')}catch(e){}})()`
     ],
     [
       'script',

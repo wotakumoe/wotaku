@@ -6,7 +6,7 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-export const EffectsStorageKey = 'preference-effects'
+export const EffectsStorageKey = 'preference-effects-v2'
 export const FaviconsStorageKey = 'preference-favicons'
 export const AccentColorStorageKey = 'preference-accent-color'
 export const AccentBgStorageKey = 'preference-accent-bg'
