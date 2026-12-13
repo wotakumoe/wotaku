@@ -27,11 +27,6 @@ withDefaults(
   >
     <span :class="icon" class="shrink-0" aria-hidden="true" />
     <span class="block-text"><slot>{{ text }}</slot></span>
-    <span
-      v-if="link"
-      class="i-lucide-arrow-right block-arrow shrink-0"
-      aria-hidden="true"
-    />
   </component>
 </template>
 
@@ -47,7 +42,7 @@ withDefaults(
 }
 
 a.VButton .block-text {
-  text-decoration: underline;
+  text-decoration: underline dashed;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
@@ -61,10 +56,6 @@ a.VButton .block-text {
 a.VButton:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
-}
-
-[dir='rtl'] .block-arrow {
-  transform: rotate(180deg);
 }
 
 .VButton.info {
