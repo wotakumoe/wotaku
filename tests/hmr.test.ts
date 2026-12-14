@@ -319,11 +319,18 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
       true
     )
     expect(
-      await controls.evaluate((el) => el.classList.contains('mobile-island--bar'))
+      await mobile.evaluate(() =>
+        document.documentElement.classList.contains('mobile-nav-bar')
+      )
     ).toBe(true)
     const bar = (await controls.boundingBox())!
     expect(bar.x).toBe(0)
     expect(Math.round(bar.width)).toBe(390)
+    const gearBox = (await mobile
+      .locator('.mobile-island .nav-settings-mobile')
+      .boundingBox())!
+    expect(Math.round(gearBox.width)).toBe(40)
+    expect(Math.round(gearBox.height)).toBe(40)
 
     await navigation.click()
     const pageTab = menu.getByRole('tab', { name: 'On this page', exact: true })
@@ -354,7 +361,9 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await mobile.reload()
     await controls.waitFor()
     expect(
-      await controls.evaluate((el) => el.classList.contains('mobile-island--bar'))
+      await mobile.evaluate(() =>
+        document.documentElement.classList.contains('mobile-nav-bar')
+      )
     ).toBe(true)
     await mobile.getByRole('button', { name: 'Navigation', exact: true }).click()
     expect(await menu.getByRole('tab').count()).toBe(2)

@@ -170,6 +170,77 @@ test('production first paint always uses the island on mobile and hydrates worki
   }
 })
 
+test('prerendered mobile island honors the floating navbar preference before hydration', async () => {
+  for (const floating of [true, false]) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: 'reduce'
+    })
+    let release!: () => void
+    const hydration = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    try {
+      await context.addInitScript((value) => {
+        localStorage.setItem('preference-mobile-nav-floating', value)
+      }, String(floating))
+      await context.route('https://**', (route) => route.abort())
+      await context.route('**/*', async (route) => {
+        if (route.request().resourceType() === 'script') await hydration
+
+        await route.continue()
+      })
+      const page = await context.newPage()
+      await page.goto(origin + '/software', { waitUntil: 'commit' })
+      const controls = page.getByRole('group', {
+        name: 'Mobile site controls',
+        includeHidden: true
+      })
+      await controls.waitFor({ state: 'attached' })
+      const hasBarClass = () =>
+        page.evaluate(() => document.documentElement.classList.contains('mobile-nav-bar'))
+
+      // Before hydration, the prerendered island must already match the pref.
+      expect(await hasBarClass()).toBe(!floating)
+      const before = (await controls.boundingBox())!
+
+      if (floating) {
+        expect(before.x).toBeGreaterThan(0)
+        expect(before.width).toBeLessThan(390)
+      } else {
+        expect(before.x).toBe(0)
+        expect(Math.round(before.width)).toBe(390)
+      }
+
+      // The settings gear is present in the prerendered island instead of
+      // popping in once hydration removes the pending class.
+      const gear = page.locator('.nav-settings-mobile')
+      expect(await gear.isVisible()).toBe(true)
+      const gearBox = (await gear.boundingBox())!
+      expect(gearBox.y).toBeGreaterThanOrEqual(before.y)
+      expect(gearBox.y + gearBox.height).toBeLessThanOrEqual(before.y + before.height + 1)
+      expect(Math.round(gearBox.width)).toBe(40)
+      expect(Math.round(gearBox.height)).toBe(40)
+
+      release()
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      expect(await hasBarClass()).toBe(!floating)
+      const after = (await controls.boundingBox())!
+      expect(Math.round(after.x)).toBe(Math.round(before.x))
+      expect(Math.round(after.width)).toBe(Math.round(before.width))
+      expect(await gear.isVisible()).toBe(true)
+    } finally {
+      release()
+      await context.close()
+    }
+  }
+})
+
 test('disabling bookmarks hides the navbar button and outline controls', async () => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 852 },

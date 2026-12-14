@@ -512,6 +512,9 @@ if (import.meta.hot) {
 
     if (localStorage.getItem('preference-announcements') === 'off') root.classList.add('mobile-announcements-disabled');
     if (localStorage.getItem('preference-bookmarks') === 'off') root.classList.add('mobile-bookmarks-disabled');
+
+    const floating = localStorage.getItem('preference-mobile-nav-floating');
+    if (floating !== null && floating !== 'true') root.classList.add('mobile-nav-bar');
   } catch {}
 })();`,
           injectTo: 'head'

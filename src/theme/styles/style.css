@@ -2066,14 +2066,15 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   html.mobile-navigation-pending {
-    --mobile-island-actions-width: 120px;
+    /* search, bookmarks, announcements and settings */
+    --mobile-island-actions-width: 160px;
   }
   html.mobile-navigation-pending.mobile-announcements-disabled,
   html.mobile-navigation-pending.mobile-bookmarks-disabled {
-    --mobile-island-actions-width: 80px;
+    --mobile-island-actions-width: 120px;
   }
   html.mobile-navigation-pending.mobile-announcements-disabled.mobile-bookmarks-disabled {
-    --mobile-island-actions-width: 40px;
+    --mobile-island-actions-width: 80px;
   }
   html.mobile-navigation-pending.mobile-announcements-disabled .nav-action--announcement,
   html.mobile-navigation-pending.mobile-bookmarks-disabled .nav-action--bookmarks {
@@ -2106,13 +2107,52 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
   html.mobile-navigation-pending .nav-action {
     width: 40px;
   }
-  html.mobile-navigation-pending .nav-action--appearance,
-  html.mobile-navigation-pending .nav-action--settings {
+  html.mobile-navigation-pending .nav-action--appearance {
     display: none;
   }
   html.mobile-navigation-pending .nav-action-btn,
   html.mobile-navigation-pending .bookmarks-btn,
   html.mobile-navigation-pending .ann-btn {
     border-radius: 50%;
+  }
+  /* Classic bottom bar: full width, edge-to-edge, evenly spaced controls. */
+  html.mobile-nav-bar .mobile-island:not(.hidden) {
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    justify-content: space-evenly;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--wotaku-c-divider);
+    border-radius: 0;
+    box-shadow:
+      0 -8px 16px -8px #0002,
+      0 -2px 4px -2px #0001;
+  }
+  html.mobile-nav-bar .mobile-island .nav-actions-container,
+  html.mobile-nav-bar .mobile-island .nav-actions {
+    display: contents;
+  }
+  /* The pill's fixed-height row is gone, so keep the action hit areas square. */
+  html.mobile-nav-bar .mobile-island .nav-action {
+    height: 40px;
+  }
+  /* The reserved slot only exists until hydration fills it with the actions. */
+  html.mobile-navigation-pending.mobile-nav-bar #mobile-island-actions {
+    display: flex;
+    justify-content: space-evenly;
+  }
+  html.mobile-nav-bar:not(.mobile-navigation-pending)
+    .mobile-island
+    #mobile-island-actions {
+    display: contents;
+  }
+  /* Align the prerendered actions with the bar instead of the floating pill. */
+  html.mobile-navigation-pending.mobile-nav-bar
+    .WotakuNav
+    .nav-actions-container
+    .nav-actions {
+    bottom: calc(5px + env(safe-area-inset-bottom));
   }
 }

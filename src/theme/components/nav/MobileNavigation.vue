@@ -144,6 +144,15 @@ watch(enabled, (value) => {
 watch(pinned, (value) => {
   if (value) hidden.value = false
 })
+// The bar layout is keyed on the document so the prerendered island is styled
+// before hydration, where Vue does not patch mismatched attributes.
+if (typeof document !== 'undefined') {
+  watch(
+    floating,
+    (value) => document.documentElement.classList.toggle('mobile-nav-bar', !value),
+    { immediate: true }
+  )
+}
 watch(
   () => route.path,
   () => {
@@ -165,7 +174,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
     <div
       v-if="frontmatter.navbar !== false"
       class="mobile-island"
-      :class="{ hidden: hidden || open, 'mobile-island--bar': !floating }"
+      :class="{ hidden: hidden || open }"
       :inert="hidden || open"
       :aria-hidden="hidden || open"
       aria-label="Mobile site controls"
@@ -292,26 +301,6 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   bottom: -120px;
   opacity: 0;
   pointer-events: none;
-}
-/* Traditional bottom bar: full width, edge-to-edge, evenly spaced controls. */
-.mobile-island--bar {
-  bottom: 0;
-  width: 100%;
-  max-width: none;
-  margin-inline: 0;
-  justify-content: space-evenly;
-  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
-  border: 0;
-  border-top: 1px solid var(--wotaku-c-divider);
-  border-radius: 0;
-  box-shadow:
-    0 -8px 16px -8px #0002,
-    0 -2px 4px -2px #0001;
-}
-.mobile-island--bar #mobile-island-actions,
-.mobile-island--bar :deep(.nav-actions-container),
-.mobile-island--bar :deep(.nav-actions) {
-  display: contents;
 }
 .mobile-island-logo,
 .mobile-island-navigation {
