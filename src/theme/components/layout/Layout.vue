@@ -36,7 +36,7 @@ import { searchResultHighlightMode } from '../../shared/search-state'
 const route = useRoute()
 const router = useRouter()
 const { frontmatter, isDark, site, theme } = useData()
-const { isBookmarked, toggle: bookmarkToggle } = useBookmarks()
+const { isBookmarked, enabled: bookmarksEnabled, toggle: bookmarkToggle } = useBookmarks()
 const { Layout } = DefaultTheme
 
 // Home sidebar menu
@@ -1122,6 +1122,8 @@ let tocMutationObserver: MutationObserver | null = null
 let tocRaf = 0
 
 function scanTocItems(path: string) {
+  if (!bookmarksEnabled.value) return
+
   document
     .querySelectorAll<HTMLElement>('.WotakuDocOutlineItem.root > li')
     .forEach((li) => addBookmarkBtnToLi(li, path))
@@ -1132,10 +1134,16 @@ function setupTocBookmarks() {
   document
     .querySelectorAll<HTMLElement>('.toc-bookmark-btn')
     .forEach((btn) => btn.remove())
+
+  tocMutationObserver?.disconnect()
+  tocMutationObserver = null
+
+  // Bookmarks are disabled: keep the outline clean and stop watching for new items.
+  if (!bookmarksEnabled.value) return
+
   scanTocItems(path)
 
   // The mobile sheet mounts its outline when opened.
-  tocMutationObserver?.disconnect()
   tocMutationObserver = new MutationObserver(() => {
     cancelAnimationFrame(tocRaf)
     tocRaf = requestAnimationFrame(() => {
@@ -1149,6 +1157,7 @@ onMounted(tryOpenAnchoredContent)
 onMounted(rewriteAnchorLinksDeferred)
 onMounted(() => nextTick(setupOutlineFollow))
 onMounted(() => nextTick(setupTocBookmarks))
+watch(bookmarksEnabled, () => nextTick(setupTocBookmarks))
 watch(
   () => route.data,
   () => {

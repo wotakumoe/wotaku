@@ -170,6 +170,56 @@ test('production first paint always uses the island on mobile and hydrates worki
   }
 })
 
+test('disabling bookmarks hides the navbar button and outline controls', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 852 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    await context.addInitScript(() => {
+      if (localStorage.getItem('preference-bookmarks') === null) {
+        localStorage.setItem('preference-bookmarks', 'off')
+      }
+    })
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const bookmarksButton = page.getByRole('button', { name: 'Bookmarks', exact: true })
+
+    await page.goto(origin + '/guides/tech/adblock')
+    await ready()
+    expect(await bookmarksButton.isVisible()).toBe(false)
+    expect(await page.locator('.toc-bookmark-btn').count()).toBe(0)
+
+    // Re-enabling restores the navbar button and the outline controls.
+    await page.evaluate(() => localStorage.setItem('preference-bookmarks', 'on'))
+    await page.reload()
+    await ready()
+    await expect.poll(() => page.locator('.toc-bookmark-btn').count()).toBeGreaterThan(0)
+    expect(await bookmarksButton.isVisible()).toBe(true)
+
+    // Toggling off at runtime removes the outline controls without a reload.
+    await page.evaluate(() => {
+      localStorage.setItem('preference-bookmarks', 'off')
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'preference-bookmarks',
+          newValue: 'off',
+          storageArea: localStorage
+        })
+      )
+    })
+    await expect.poll(() => page.locator('.toc-bookmark-btn').count()).toBe(0)
+    expect(await bookmarksButton.isVisible()).toBe(false)
+  } finally {
+    await context.close()
+  }
+})
+
 test('OpenSearch URLs open local search and follow browser history', async () => {
   const context = await browser.newContext({ reducedMotion: 'reduce' })
 

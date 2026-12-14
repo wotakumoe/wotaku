@@ -2068,10 +2068,15 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
   html.mobile-navigation-pending {
     --mobile-island-actions-width: 120px;
   }
-  html.mobile-navigation-pending.mobile-announcements-disabled {
+  html.mobile-navigation-pending.mobile-announcements-disabled,
+  html.mobile-navigation-pending.mobile-bookmarks-disabled {
     --mobile-island-actions-width: 80px;
   }
-  html.mobile-navigation-pending.mobile-announcements-disabled .nav-action--announcement {
+  html.mobile-navigation-pending.mobile-announcements-disabled.mobile-bookmarks-disabled {
+    --mobile-island-actions-width: 40px;
+  }
+  html.mobile-navigation-pending.mobile-announcements-disabled .nav-action--announcement,
+  html.mobile-navigation-pending.mobile-bookmarks-disabled .nav-action--bookmarks {
     display: none;
   }
   html.mobile-navigation-pending .WotakuNav {

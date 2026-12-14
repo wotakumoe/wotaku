@@ -511,6 +511,7 @@ if (import.meta.hot) {
     if (appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
 
     if (localStorage.getItem('preference-announcements') === 'off') root.classList.add('mobile-announcements-disabled');
+    if (localStorage.getItem('preference-bookmarks') === 'off') root.classList.add('mobile-bookmarks-disabled');
   } catch {}
 })();`,
           injectTo: 'head'

@@ -16,3 +16,5 @@ export const AccentBgStrengthStorageKey = 'preference-accent-bg-strength'
 export const AnnouncementsEnabledKey = 'preference-announcements'
 // ids marked read
 export const AnnouncementsReadKey = 'wotaku-announcements-read'
+// bookmarks on/off toggle
+export const BookmarksEnabledKey = 'preference-bookmarks'

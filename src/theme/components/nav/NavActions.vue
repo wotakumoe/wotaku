@@ -157,8 +157,9 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
   justify-content: center;
 }
 
-/* collapse the slot when announcements are disabled */
-.nav-action--announcement:empty {
+/* collapse the slot when announcements or bookmarks are disabled */
+.nav-action--announcement:empty,
+.nav-action--bookmarks:empty {
   display: none;
 }
 

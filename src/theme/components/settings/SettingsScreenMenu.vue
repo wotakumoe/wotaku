@@ -15,6 +15,7 @@ import Appearance from './SettingsAppearance.vue'
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
 import Announcements from './SettingsAnnouncements.vue'
+import Bookmarks from './SettingsBookmarks.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import MobileNavigationPreferences from './SettingsMobileNavigation.vue'
@@ -44,6 +45,7 @@ function onTabChange() {
       </TabsContent>
       <TabsContent value="navbar" class="settings-tab-panel">
         <Announcements />
+        <Bookmarks />
         <MobileNavigationPreferences />
       </TabsContent>
       <TabsContent value="others" class="settings-tab-panel">

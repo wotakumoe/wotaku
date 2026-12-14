@@ -6,7 +6,10 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-import { ref, watch } from 'vue'
+import { useStorage } from '@vueuse/core'
+import { computed, ref, watch } from 'vue'
+
+import { BookmarksEnabledKey } from '../shared/constants'
 
 export interface Bookmark {
   title: string
@@ -43,6 +46,11 @@ if (typeof window !== 'undefined') {
 }
 
 export function useBookmarks() {
+  const enabledPref = useStorage(BookmarksEnabledKey, 'on', undefined, {
+    initOnMounted: true
+  })
+  const enabled = computed(() => enabledPref.value !== 'off')
+
   if (!initialized && typeof window !== 'undefined') {
     initialized = true
     bookmarks.value = loadFromStorage()
@@ -75,5 +83,5 @@ export function useBookmarks() {
     }
   }
 
-  return { bookmarks, isBookmarked, toggle, remove }
+  return { bookmarks, enabledPref, enabled, isBookmarked, toggle, remove }
 }

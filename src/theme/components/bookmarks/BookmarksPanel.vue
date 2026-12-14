@@ -18,7 +18,7 @@ import BookmarksContent from './BookmarksContent.vue'
 const ICON_SIZE = 18
 const ICON_STROKE = 2
 
-const { bookmarks } = useBookmarks()
+const { bookmarks, enabled } = useBookmarks()
 const isOpen = ref(false)
 const wrapperRef = ref<HTMLElement>()
 const buttonRef = ref<HTMLElement>()
@@ -121,7 +121,7 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
 </script>
 
 <template>
-  <div ref="wrapperRef" class="bookmarks-wrapper">
+  <div v-if="enabled" ref="wrapperRef" class="bookmarks-wrapper">
     <button
       ref="buttonRef"
       type="button"
