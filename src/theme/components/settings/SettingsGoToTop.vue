@@ -89,7 +89,7 @@ const progressOptions = computed(() =>
         <div ref="progressTitleElementRef" relative flex items-center>
           <MenuTitle title="Show Arrow at" aria-label="Show Arrow at" flex="1" pr-4>
             <template #icon>
-              <span i-lucide:chart-no-axes-column-increasing mr-1 aria-hidden="true" />
+              <span i-lucide:arrow-up-wide-narrow mr-1 aria-hidden="true" />
             </template>
           </MenuTitle>
           <MenuHelp
