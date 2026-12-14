@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { ref } from 'vue'
 
 import Appearance from './SettingsAppearance.vue'
@@ -34,6 +34,7 @@ function onTabChange() {
   <div v-if="mounted" ref="menuEl" class="settings-menu">
     <TabsRoot v-model="activeTab" @update:model-value="onTabChange">
       <TabsList class="settings-tabs" aria-label="Settings sections">
+        <TabsIndicator class="settings-tabs-indicator" aria-hidden="true" />
         <TabsTrigger value="theme">Look</TabsTrigger>
         <TabsTrigger value="navbar">Navbar</TabsTrigger>
         <TabsTrigger value="others">Others</TabsTrigger>
@@ -79,20 +80,26 @@ function onTabChange() {
   line-height: 1.4;
   text-align: center;
 }
-.settings-tabs :deep([role='tab'])::after {
-  content: '';
-  position: absolute;
-  inset-inline: 12px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 9999px;
-  background: transparent;
-}
 .settings-tabs :deep([role='tab'][data-state='active']) {
   color: var(--wotaku-c-text-1);
 }
-.settings-tabs :deep([role='tab'][data-state='active'])::after {
+/* Material-style indicator: the underline's edges ease to the next tab. */
+.settings-tabs-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: calc(var(--reka-tabs-indicator-position) + 12px);
+  width: calc(var(--reka-tabs-indicator-size) - 24px);
+  height: 2px;
+  border-radius: 9999px;
   background: var(--wotaku-c-brand-1);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-tabs-indicator {
+    transition:
+      left 250ms cubic-bezier(0.3, 0, 0, 1),
+      width 250ms cubic-bezier(0.3, 0, 0, 1);
+  }
 }
 .settings-tabs :deep([role='tab']:focus-visible) {
   border-radius: 6px;

@@ -529,6 +529,26 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await lookTab.focus()
     await mobile.keyboard.press('ArrowRight')
     expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
+    const underline = () =>
+      settings.evaluate((dialog) => {
+        const indicator = dialog.querySelector<HTMLElement>('.settings-tabs-indicator')!
+        const active = dialog.querySelector<HTMLElement>(
+          '[role="tab"][data-state="active"]'
+        )!
+        const i = indicator.getBoundingClientRect()
+        const t = active.getBoundingClientRect()
+        return {
+          inset: Math.round(i.left - t.left),
+          width: Math.round(t.width - i.width)
+        }
+      })
+    // The underline glides to the selected tab instead of jumping between them.
+    await expect.poll(underline).toEqual({ inset: 12, width: 24 })
+    expect(
+      await settings
+        .locator('.settings-tabs-indicator')
+        .evaluate((el) => getComputedStyle(el).transitionDuration)
+    ).toBe('0.25s, 0.25s')
     await settings.getByRole('heading', { name: 'Menu Layout', exact: true }).waitFor()
     await settings
       .getByRole('heading', { name: 'Floating Navbar', exact: true })
@@ -538,9 +558,11 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       0
     )
     await settings.getByRole('tab', { name: 'Others', exact: true }).click()
+    await expect.poll(underline).toEqual({ inset: 12, width: 24 })
     await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
     await settings.getByRole('heading', { name: 'Effects', exact: true }).waitFor()
     await lookTab.click()
+    await expect.poll(underline).toEqual({ inset: 12, width: 24 })
     const darkTheme = settings.getByRole('radio', {
       name: 'Dark',
       exact: true
