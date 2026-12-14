@@ -13,7 +13,6 @@ og:
 - [AnimeTVN](https://animetvn.gay/)
 - [AnimeVietSub](https://animevietsub.zone/) [:tg:](https://t.me/s/animevietsub)
 - [AnimeVsub](https://animevsub.eu.org/) [:alt:](https://animevsub.netlify.app/) [:src:](https://github.com/anime-vsub/desktop-web)
-- [Unime](https://unime.vercel.app/) [:src:](https://github.com/huy232/Unime)
 
 ## Comics
 
@@ -42,4 +41,4 @@ og:
 
 ## Software
 
-- [Anime VSub](https://app.animevsub.eu.org/) [:src:](https://github.com/anime-vsub/app) :and:
+- [AnimeVsub](https://app.animevsub.eu.org/) [:src:](https://github.com/anime-vsub/app) :and:
