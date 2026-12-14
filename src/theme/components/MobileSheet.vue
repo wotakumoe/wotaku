@@ -17,6 +17,9 @@ import {
   DrawerTitle
 } from 'reka-ui'
 import { computed, nextTick, ref, watch } from 'vue'
+import { useEffects } from '../composables/use-effects'
+
+const { effectsEnabled } = useEffects()
 
 const props = withDefaults(
   defineProps<{
@@ -178,12 +181,16 @@ function onCloseAutoFocus(event: Event) {
     @update:open="onOpenChange"
   >
     <DrawerPortal>
-      <DrawerOverlay class="mobile-sheet-backdrop" />
+      <DrawerOverlay
+        class="mobile-sheet-backdrop"
+        :class="{ 'mobile-sheet-no-effects': !effectsEnabled }"
+      />
       <!-- No DrawerDescription, so drop reka's aria-describedby instead of
            leaving it pointing at a missing element. -->
       <DrawerContent
         v-bind="id ? { id } : {}"
         class="mobile-sheet-card"
+        :class="{ 'mobile-sheet-no-effects': !effectsEnabled }"
         :aria-describedby="undefined"
         :aria-label="label || undefined"
         :final-focus="finalFocus"
@@ -346,10 +353,15 @@ function onCloseAutoFocus(event: Event) {
   }
 }
 
+/* Effects are also gated per instance so the sheet never animates even if the
+   global `effects-disabled` class is missing (e.g. a stale page/shell). */
+.mobile-sheet-no-effects,
 html.effects-disabled .mobile-sheet-card,
 html.effects-disabled .mobile-sheet-backdrop {
-  animation: none;
-  transition: none;
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

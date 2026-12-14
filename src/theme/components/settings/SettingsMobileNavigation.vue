@@ -50,7 +50,7 @@ const pinOptions = [
 ]
 const groups = reactive([
   {
-    title: 'Menu layout',
+    title: 'Menu Layout',
     icon: 'i-lucide:columns-2',
     value: tabs,
     options: layouts,
@@ -58,7 +58,7 @@ const groups = reactive([
     element: undefined as HTMLDivElement | undefined
   },
   {
-    title: 'Pin navbar',
+    title: 'Pin Navbar',
     icon: 'i-lucide:pin',
     value: pinned,
     options: pinOptions,
@@ -72,10 +72,8 @@ const groups = reactive([
   <section
     v-if="mobile"
     class="settings-mobile-navigation"
-    :aria-labelledby="`${id}-title`"
+    aria-label="Mobile navigation"
   >
-    <h3 :id="`${id}-title`">Mobile navigation</h3>
-    <p class="settings-mobile-intro">These preferences only change the mobile layout.</p>
     <template v-for="(group, index) in groups" :key="group.title">
       <div class="settings-mobile-option">
         <div
@@ -124,21 +122,7 @@ const groups = reactive([
 .settings-mobile-navigation {
   display: grid;
   gap: 20px;
-  border-top: 1px solid var(--wotaku-c-divider);
-  padding-top: 20px;
   color: var(--wotaku-c-text-1);
-}
-h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.settings-mobile-intro {
-  margin: -12px 0 0;
-  color: var(--wotaku-c-text-2);
-  font-size: 0.8125rem;
-  line-height: 1.5;
 }
 .settings-mobile-option {
   display: grid;

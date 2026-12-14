@@ -283,6 +283,14 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
 
     await settingsAction.click()
     await settings.waitFor()
+    expect(await settings.getByRole('tab').allTextContents()).toEqual([
+      'Theme',
+      'Navbar',
+      'Others'
+    ])
+    expect(await preferences.count()).toBe(0)
+    await settings.getByRole('tab', { name: 'Navbar', exact: true }).click()
+    await preferences.waitFor()
     expect(
       await preferences.getByRole('radio', { name: 'Classic', exact: true }).count()
     ).toBe(0)
@@ -470,7 +478,25 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     ).toBe(0)
     await settingsAction.click()
     await settings.waitFor()
-    expect(await settings.getByRole('tab').count()).toBe(0)
+    expect(await settings.getByRole('tab').allTextContents()).toEqual([
+      'Theme',
+      'Navbar',
+      'Others'
+    ])
+    const themeTab = settings.getByRole('tab', { name: 'Theme', exact: true })
+    const navbarTab = settings.getByRole('tab', { name: 'Navbar', exact: true })
+    await themeTab.focus()
+    await mobile.keyboard.press('ArrowRight')
+    expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
+    await settings.getByRole('heading', { name: 'Menu Layout', exact: true }).waitFor()
+    await settings.getByRole('heading', { name: 'Announcements', exact: true }).waitFor()
+    expect(await settings.getByRole('radio', { name: 'Dark', exact: true }).count()).toBe(
+      0
+    )
+    await settings.getByRole('tab', { name: 'Others', exact: true }).click()
+    await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
+    await settings.getByRole('heading', { name: 'Effects', exact: true }).waitFor()
+    await themeTab.click()
     const darkTheme = settings.getByRole('radio', {
       name: 'Dark',
       exact: true

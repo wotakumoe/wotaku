@@ -96,6 +96,7 @@ legend {
   align-items: center;
   margin-bottom: 8px;
   padding: 0;
+  color: var(--wotaku-c-text-1);
   font-size: 1rem;
   line-height: 1.4;
   font-weight: 600;

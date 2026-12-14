@@ -105,6 +105,10 @@ watch(
   box-shadow: var(--wotaku-shadow-1);
 }
 
+html.effects-disabled .WotakuSidebar {
+  transition: none !important;
+}
+
 @media (min-width: 960px) {
   .WotakuSidebar {
     padding-top: var(--wotaku-nav-height);

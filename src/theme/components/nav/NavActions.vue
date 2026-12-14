@@ -113,6 +113,7 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
                 v-model:open="settingsDrawer"
                 id="mobile-settings-panel"
                 title="Settings"
+                fit-content
                 :return-focus="settingsButton"
               >
                 <SettingsScreenMenu />

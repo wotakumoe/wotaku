@@ -8,8 +8,8 @@
 
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
-import { useData } from '@/theme/shared/client'
-import WotakuSocialLinks from '../social/WotakuSocialLinks.vue'
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { ref } from 'vue'
 
 import Appearance from './SettingsAppearance.vue'
 import AccentBackground from './SettingsAccentBackground.vue'
@@ -20,22 +20,90 @@ import Favicons from './SettingsFavicons.vue'
 import MobileNavigationPreferences from './SettingsMobileNavigation.vue'
 
 const mounted = useMounted()
-const { theme } = useData()
+const activeTab = ref('theme')
+const menuEl = ref<HTMLElement>()
+
+// Each tab starts at the top so a scrolled panel doesn't leak into the next.
+function onTabChange() {
+  menuEl.value?.closest<HTMLElement>('.mobile-sheet-body')?.scrollTo({ top: 0 })
+}
 </script>
 
 <template>
-  <div v-if="mounted" space-y-2 class="settings-menu">
-    <Appearance />
-    <AccentColor />
-    <AccentBackground />
-    <Effects />
-    <Favicons />
-    <Announcements />
-    <MobileNavigationPreferences />
-    <WotakuSocialLinks
-      v-if="theme.socialLinks"
-      :links="theme.socialLinks"
-      class="screen-menu-social-links"
-    />
+  <div v-if="mounted" ref="menuEl" class="settings-menu">
+    <TabsRoot v-model="activeTab" @update:model-value="onTabChange">
+      <TabsList class="settings-tabs" aria-label="Settings sections">
+        <TabsTrigger value="theme">Theme</TabsTrigger>
+        <TabsTrigger value="navbar">Navbar</TabsTrigger>
+        <TabsTrigger value="others">Others</TabsTrigger>
+      </TabsList>
+      <TabsContent value="theme" class="settings-tab-panel">
+        <AccentBackground />
+        <AccentColor />
+        <Appearance />
+      </TabsContent>
+      <TabsContent value="navbar" class="settings-tab-panel">
+        <Announcements />
+        <MobileNavigationPreferences />
+      </TabsContent>
+      <TabsContent value="others" class="settings-tab-panel">
+        <Effects />
+        <Favicons />
+      </TabsContent>
+    </TabsRoot>
   </div>
 </template>
+
+<style scoped>
+.settings-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  margin: 0 -20px 20px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--wotaku-c-divider);
+  background: var(--wotaku-sidebar-bg-color);
+}
+.settings-tabs :deep([role='tab']) {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--wotaku-c-text-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+.settings-tabs :deep([role='tab'])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 9999px;
+  background: transparent;
+}
+.settings-tabs :deep([role='tab'][data-state='active']) {
+  color: var(--wotaku-c-text-1);
+}
+.settings-tabs :deep([role='tab'][data-state='active'])::after {
+  background: var(--wotaku-c-brand-1);
+}
+.settings-tabs :deep([role='tab']:focus-visible) {
+  border-radius: 6px;
+  outline: 2px solid var(--wotaku-c-brand-1);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .settings-tabs :deep([role='tab']:not([data-state='active']):hover) {
+    color: var(--wotaku-c-text-1);
+  }
+}
+.settings-tab-panel {
+  display: grid;
+  gap: 20px;
+}
+</style>

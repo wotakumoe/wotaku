@@ -19,6 +19,7 @@ import { searchOpen } from '../../shared/search-state'
 import WotakuDocOutlineItem from '../doc/WotakuDocOutlineItem.vue'
 import WotakuLink from '../link/WotakuLink.vue'
 import SidebarCard from '../sidebar/SidebarCard.vue'
+import WotakuSocialLinks from '../social/WotakuSocialLinks.vue'
 import WotakuImage from '../WotakuImage.vue'
 import MobileSheet from '../MobileSheet.vue'
 import MobileNavigationItem from './MobileNavigationItem.vue'
@@ -233,6 +234,11 @@ useEventListener(globalThis.window, 'keydown', (event) => {
             />
           </ul>
           <SidebarCard />
+          <WotakuSocialLinks
+            v-if="theme.socialLinks"
+            :links="theme.socialLinks"
+            class="mobile-navigation-social-links"
+          />
         </nav>
       </component>
       <TabsContent
@@ -415,6 +421,11 @@ useEventListener(globalThis.window, 'keydown', (event) => {
 }
 .mobile-navigation-pages {
   padding-inline: 16px;
+}
+.mobile-navigation-social-links {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--wotaku-c-divider);
 }
 .mobile-navigation-pages > ul {
   list-style: none;

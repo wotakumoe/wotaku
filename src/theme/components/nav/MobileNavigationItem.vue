@@ -267,4 +267,10 @@ summary:focus-visible {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: -2px;
 }
+
+html.effects-disabled .mobile-navigation-row,
+html.effects-disabled .mobile-navigation-caret,
+html.effects-disabled details::details-content {
+  transition: none !important;
+}
 </style>

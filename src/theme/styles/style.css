@@ -2045,12 +2045,6 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
   --wotaku-ui-input-horizontal-option-active-text: var(--wotaku-c-text-1);
 }
 
-/* Hide the default Wotaku mobile appearance toggle and social links — we render them ourselves in ScreenMenu */
-.screen-menu-social-links {
-  padding-top: 8px;
-  border-top: 1px solid var(--wotaku-c-divider);
-}
-
 @media (min-width: 768px) {
   .mobile-island {
     display: none !important;
