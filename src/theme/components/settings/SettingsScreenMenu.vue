@@ -36,9 +36,18 @@ function onTabChange() {
     <TabsRoot v-model="activeTab" @update:model-value="onTabChange">
       <TabsList class="settings-tabs" aria-label="Settings sections">
         <TabsIndicator class="settings-tabs-indicator" aria-hidden="true" />
-        <TabsTrigger value="theme">Look</TabsTrigger>
-        <TabsTrigger value="navbar">Navbar</TabsTrigger>
-        <TabsTrigger value="others">Others</TabsTrigger>
+        <TabsTrigger value="theme">
+          <span i-lucide:paintbrush-vertical aria-hidden="true" />
+          <span>Look</span>
+        </TabsTrigger>
+        <TabsTrigger value="navbar">
+          <span i-lucide:gallery-thumbnails aria-hidden="true" />
+          <span>Navbar</span>
+        </TabsTrigger>
+        <TabsTrigger value="others">
+          <span i-lucide:shelving-unit aria-hidden="true" />
+          <span>Others</span>
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="theme" class="settings-tab-panel">
         <AccentBackground />
@@ -73,6 +82,10 @@ function onTabChange() {
 .settings-tabs :deep([role='tab']) {
   position: relative;
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
   min-height: 44px;
   padding: 0 4px;
