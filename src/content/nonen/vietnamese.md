@@ -8,15 +8,15 @@ og:
 
 ## Anime
 
-- [Ani4u](https://ani4u.org/)
+- [Ani4u](https://ani4u.vip/)
 - [Anime47](https://anime47.best/)
-- [AnimeHay](https://animehay.in/)
-- [AnimeVsub](https://animevsub.eu.org/) [:src:](https://github.com/anime-vsub/desktop-web)
-- [Unime](https://unime.vercel.app/) [:src:](https://github.com/huy232/Unime)
-- [WebLinhTinh](https://weblinhtinh1.net/)
+- [AnimeTVN](https://animetvn.gay/)
+- [AnimeVietSub](https://animevietsub.zone/) [:tg:](https://t.me/s/animevietsub)
+- [AnimeVsub](https://animevsub.eu.org/) [:alt:](https://animevsub.netlify.app/) [:src:](https://github.com/anime-vsub/desktop-web)
 
 ## Comics
 
+- [COMI](https://comi.mobi/) :free::coin:
 - [NhatTruyen](https://nhattruyenqq.com/)
 - [TruyenQQ](https://truyenqqko.com/)
 
@@ -27,6 +27,7 @@ og:
 
 ## Novels
 
+- [COMI](https://comi.mobi/) :free::coin:
 - [Hako](https://docln.net/)
 - [Metruyenhot](https://metruyenhot.fit/)
 - [Sonako Light Novel Wiki](https://sonako.fandom.com/vi/wiki/Sonako_Light_Novel)
@@ -40,4 +41,4 @@ og:
 
 ## Software
 
-- [Anime VSub](https://app.animevsub.eu.org/) [:src:](https://github.com/anime-vsub/app) :and:
+- [AnimeVsub](https://app.animevsub.eu.org/) [:src:](https://github.com/anime-vsub/app) :and:

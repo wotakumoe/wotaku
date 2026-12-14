@@ -331,6 +331,7 @@ outline: 2
 | ^^ | [Gaming Alexandria](https://www.gamingalexandria.com/wp/) [:x:](https://x.com/dushubz) |
 | ^^ | [Old Game Mags](https://oldgamemags.tumblr.com/) [:x:](https://x.com/OldGameMags) |
 | ^^ | [shmuplations](https://shmuplations.com/) :s: [:x:](https://x.com/shmuplations) |
+| ^^ | [VGDensetsu](https://vgdensetsu.net/) |
 | ^^ | [VGHF Archive](https://archive.gamehistory.org/) |
 | **IArchive** :iarch: | [Arcadia Magazine](https://archive.org/details/arcadia-magazine) |
 | ^^ | [Japanese Magazines Scans](https://archive.org/details/@japanesemagazinesscans) :ded: [:x:](https://x.com/JapaneseMagScan) |
