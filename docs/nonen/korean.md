@@ -12,13 +12,13 @@ og:
 - [Fox Comics](https://fxfx332.com/) ==m:https://xn--ph1bph0az41x.com==
 - [FreeToon](https://foc153.asia/) [:tg:](https://t.me/s/foclink)
 - [Funbe](https://016.funbe.org/) [:tg:](https://t.me/s/funbe_up)
-- [GoodToon](https://www.goodtoon015.com/?pg=1&mcat=all) [:tg:](https://t.me/s/goodtoon_url)
+- [GoodToon](https://www.goodtoon016.com/?pg=1&mcat=all) [:tg:](https://t.me/s/goodtoon_url)
 - [MoneyToon](https://mtoon184.asia/)
 - [NameeToon](https://namee142.asia/) [:tg:](https://t.me/s/nameetoonlink)
 - [NewToki](https://n20.newtoki.top/) ==m:https://korsite.net==
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
 - [TOONKOR](https://016.toonkor.net/) [:tg:](https://t.me/s/toonkor_net)
-- [Wolf](https://wfwf558.com/) ==m:https://xn--ph1bph0az41x.com==
+- [Wolf](https://wfwf559.com/) ==m:https://xn--ph1bph0az41x.com==
 - [Wolf 2](https://wftoon241.com/) ==m:https://xn--ph1bph0az41x.com==
 - [WToon](https://wtwt335.com/) ==m:https://xn--ph1bph0az41x.com==
 - [YaToon](https://yatoon285.asia/)
