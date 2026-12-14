@@ -10,7 +10,7 @@
 import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
 import { AlignLeft, List, Menu } from 'lucide-vue-next'
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
@@ -212,6 +212,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   >
     <TabsRoot v-model="navigationView" :dir="dir" class="mobile-navigation-body">
       <TabsList v-if="tabbed" class="mobile-navigation-tabs" aria-label="Menu sections">
+        <TabsIndicator class="mobile-navigation-tabs-indicator" aria-hidden="true" />
         <TabsTrigger value="navigation"
           ><List :size="18" aria-hidden="true" /><span>All pages</span></TabsTrigger
         >
@@ -363,34 +364,47 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   min-height: 0;
 }
 .mobile-navigation-tabs {
+  position: relative;
   display: flex;
-  gap: 4px;
   flex: none;
-  margin: 0 16px 12px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--wk-c-menu-bg);
+  margin: 0 0 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--wotaku-c-divider);
 }
 .mobile-navigation-tabs button {
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-width: 0;
   min-height: 44px;
-  padding: 8px 4px;
-  border-radius: 10px;
-  font-size: 0.75rem;
-  line-height: 1.4;
+  padding: 0 4px;
   color: var(--wotaku-c-text-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 .mobile-navigation-tabs button[data-state='active'] {
-  background: var(--wotaku-c-bg);
-  box-shadow: var(--wotaku-shadow-1);
   color: var(--wotaku-c-text-1);
-  font-weight: 600;
+}
+.mobile-navigation-tabs-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: calc(var(--reka-tabs-indicator-position) + 12px);
+  width: calc(var(--reka-tabs-indicator-size) - 24px);
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--wotaku-c-brand-1);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-navigation-tabs-indicator {
+    transition:
+      left 250ms cubic-bezier(0.3, 0, 0, 1),
+      width 250ms cubic-bezier(0.3, 0, 0, 1);
+  }
 }
 .mobile-navigation-content {
   flex: 1;
@@ -451,7 +465,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
 }
 @media (hover: hover) {
   .mobile-navigation-tabs button:not([data-state='active']):hover {
-    background: var(--wotaku-c-default-soft);
+    color: var(--wotaku-c-text-1);
   }
 }
 .mobile-island :deep(button:focus-visible),

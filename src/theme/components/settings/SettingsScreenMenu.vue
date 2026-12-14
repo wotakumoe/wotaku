@@ -83,9 +83,22 @@ function onTabChange() {
 .settings-tabs :deep([role='tab'][data-state='active']) {
   color: var(--wotaku-c-text-1);
 }
+/* Keep a strip of sheet background under the sticky tabs so scrolled panels
+   never sit flush against the underline. */
+.settings-tabs::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 12px;
+  background: var(--wotaku-sidebar-bg-color);
+  pointer-events: none;
+}
 /* Material-style indicator: the underline's edges ease to the next tab. */
 .settings-tabs-indicator {
   position: absolute;
+  z-index: 1;
   bottom: -1px;
   left: calc(var(--reka-tabs-indicator-position) + 12px);
   width: calc(var(--reka-tabs-indicator-size) - 24px);

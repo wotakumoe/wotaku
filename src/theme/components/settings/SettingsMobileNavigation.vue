@@ -72,7 +72,8 @@ const floatingOptions: NavOption[] = [
     value: false,
     title: 'Off',
     text: 'OFF',
-    description: 'The controls become a full-width bottom bar with evenly spaced buttons.',
+    description:
+      'The controls become a full-width bottom bar with evenly spaced buttons.',
     ariaLabel: 'Floating Navbar Off'
   }
 ]
@@ -86,7 +87,7 @@ const groups = reactive([
     element: undefined as HTMLDivElement | undefined
   },
   {
-    title: 'Menu Layout',
+    title: 'Navigation Layout',
     icon: 'i-lucide:columns-2',
     value: tabs,
     options: layouts,

@@ -312,7 +312,12 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
       .getByRole('radio', { name: 'Floating Navbar Off', exact: true })
       .check()
     expect(await floatingOn.isChecked()).toBe(false)
-    await preferences.getByRole('radio', { name: 'Tabs', exact: true }).check()
+    const tabsOption = preferences.getByRole('radio', { name: 'Tabs', exact: true })
+    expect(await tabsOption.isChecked()).toBe(true)
+    await tabsOption.check()
+    expect(
+      await preferences.getByRole('radio', { name: 'Combined', exact: true }).isChecked()
+    ).toBe(false)
     await mobile.keyboard.press('Escape')
     await settings.waitFor({ state: 'hidden' })
     expect(await settingsAction.evaluate((el) => el === document.activeElement)).toBe(
@@ -339,9 +344,31 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
       'All pages',
       'On this page'
     ])
+    const underline = () =>
+      menu.evaluate((dialog) => {
+        const indicator = dialog.querySelector<HTMLElement>(
+          '.mobile-navigation-tabs-indicator'
+        )!
+        const active = dialog.querySelector<HTMLElement>(
+          '.mobile-navigation-tabs [role="tab"][data-state="active"]'
+        )!
+        const i = indicator.getBoundingClientRect()
+        const t = active.getBoundingClientRect()
+        return {
+          inset: Math.round(i.left - t.left),
+          width: Math.round(t.width - i.width)
+        }
+      })
+    await expect.poll(underline).toEqual({ inset: 12, width: 24 })
     await menu.getByRole('tab', { name: 'All pages', exact: true }).focus()
     await mobile.keyboard.press('ArrowRight')
     expect(await pageTab.getAttribute('aria-selected')).toBe('true')
+    await expect.poll(underline).toEqual({ inset: 12, width: 24 })
+    expect(
+      await menu
+        .locator('.mobile-navigation-tabs-indicator')
+        .evaluate((el) => getComputedStyle(el).transitionDuration)
+    ).toBe('0.25s, 0.25s')
     const toc = menu.getByRole('navigation', {
       name: 'On this page',
       exact: true
@@ -451,6 +478,11 @@ test('mobile navigation shows the active page TOC, preserves reading position an
         .count()
     ).toBe(0)
     await navigation.click()
+    expect(await dialog.getByRole('tab').allTextContents()).toEqual([
+      'All pages',
+      'On this page'
+    ])
+    await dialog.getByRole('tab', { name: 'On this page', exact: true }).click()
     const toc = dialog.getByRole('navigation', { name: 'On this page' })
     await toc.waitFor()
     expect(await toc.getByRole('link').allTextContents()).toEqual([
@@ -549,7 +581,16 @@ test('mobile navigation shows the active page TOC, preserves reading position an
         .locator('.settings-tabs-indicator')
         .evaluate((el) => getComputedStyle(el).transitionDuration)
     ).toBe('0.25s, 0.25s')
-    await settings.getByRole('heading', { name: 'Menu Layout', exact: true }).waitFor()
+    const tabGap = await settings.locator('.settings-tabs').evaluate((el) => ({
+      height: getComputedStyle(el, '::after').height,
+      gapBackground: getComputedStyle(el, '::after').backgroundColor,
+      tabsBackground: getComputedStyle(el).backgroundColor
+    }))
+    expect(tabGap.height).toBe('12px')
+    expect(tabGap.gapBackground).toBe(tabGap.tabsBackground)
+    await settings
+      .getByRole('heading', { name: 'Navigation Layout', exact: true })
+      .waitFor()
     await settings
       .getByRole('heading', { name: 'Floating Navbar', exact: true })
       .waitFor()
@@ -693,9 +734,12 @@ test('mobile navigation shows the active page TOC, preserves reading position an
 
     await mobile.goto(origin + '/guides/manga/madokami')
     await navigation.click()
+    await dialog.getByRole('tab', { name: 'On this page', exact: true }).click()
     await dialog.getByRole('navigation', { name: 'On this page' }).waitFor()
     expect(
-      await dialog.getByRole('link', { name: 'Madokami', exact: true }).isVisible()
+      await dialog
+        .getByRole('link', { name: 'Creating Account', exact: true })
+        .isVisible()
     ).toBe(true)
     await mobile.setViewportSize({ width: 1280, height: 720 })
     await dialog.waitFor({ state: 'hidden' })

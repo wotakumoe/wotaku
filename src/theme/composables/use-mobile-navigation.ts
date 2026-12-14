@@ -12,7 +12,7 @@ import { computed } from 'vue'
 export function useMobileNavigation() {
   const mobile = useMediaQuery('(max-width: 767px)')
   const mounted = useMounted()
-  const tabs = useStorage('preference-mobile-menu-tabs', false)
+  const tabs = useStorage('preference-mobile-menu-tabs', true)
   const pinned = useStorage('preference-mobile-nav-pinned', false)
   const floating = useStorage('preference-mobile-nav-floating', true)
   const island = computed(() => mounted.value && mobile.value)
