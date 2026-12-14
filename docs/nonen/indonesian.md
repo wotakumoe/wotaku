@@ -38,7 +38,7 @@ og:
 ## Manga
 
 - [AnimeAct](https://animeact.net/manga) :acc:
-- [Komik Indo](https://komikindo.ch/)
+- [Komik Indo](https://komikindo.sh/)
 - [Komiku](https://komiku.org/)
 - [Mynimeku](https://www.mynimeku.com/)
 - [Softkomik](https://softkomik.app/)
