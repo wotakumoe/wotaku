@@ -242,7 +242,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: 36px;
   padding: 7px 10px;
   border-radius: 8px;
   border: 2px solid var(--wotaku-c-divider);
@@ -294,6 +294,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
   padding: 5px 8px;
   border-radius: 8px;
   border: none;

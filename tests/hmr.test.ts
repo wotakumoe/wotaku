@@ -284,7 +284,7 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await settingsAction.click()
     await settings.waitFor()
     expect(await settings.getByRole('tab').allTextContents()).toEqual([
-      'Theme',
+      'Look',
       'Navbar',
       'Others'
     ])
@@ -498,13 +498,13 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settingsAction.click()
     await settings.waitFor()
     expect(await settings.getByRole('tab').allTextContents()).toEqual([
-      'Theme',
+      'Look',
       'Navbar',
       'Others'
     ])
-    const themeTab = settings.getByRole('tab', { name: 'Theme', exact: true })
+    const lookTab = settings.getByRole('tab', { name: 'Look', exact: true })
     const navbarTab = settings.getByRole('tab', { name: 'Navbar', exact: true })
-    await themeTab.focus()
+    await lookTab.focus()
     await mobile.keyboard.press('ArrowRight')
     expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
     await settings.getByRole('heading', { name: 'Menu Layout', exact: true }).waitFor()
@@ -518,20 +518,20 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings.getByRole('tab', { name: 'Others', exact: true }).click()
     await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
     await settings.getByRole('heading', { name: 'Effects', exact: true }).waitFor()
-    await themeTab.click()
+    await lookTab.click()
     const darkTheme = settings.getByRole('radio', {
       name: 'Dark',
       exact: true
     })
-    const systemTheme = settings.getByRole('radio', {
-      name: 'System',
+    const deviceTheme = settings.getByRole('radio', {
+      name: 'Device',
       exact: true
     })
     const lightTheme = settings.getByRole('radio', {
       name: 'Light',
       exact: true
     })
-    expect(await systemTheme.isChecked()).toBe(true)
+    expect(await deviceTheme.isChecked()).toBe(true)
     await darkTheme.check()
     expect(await darkTheme.isChecked()).toBe(true)
     expect(await mobile.locator('html').getAttribute('class')).toContain('dark')
@@ -539,7 +539,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await lightTheme.check()
     await mobile.emulateMedia({ colorScheme: 'dark' })
     expect(await mobile.locator('html').getAttribute('class')).not.toContain('dark')
-    await systemTheme.check()
+    await deviceTheme.check()
     await mobile.waitForFunction(() =>
       document.documentElement.classList.contains('dark')
     )

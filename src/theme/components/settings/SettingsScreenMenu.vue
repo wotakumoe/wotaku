@@ -33,7 +33,7 @@ function onTabChange() {
   <div v-if="mounted" ref="menuEl" class="settings-menu">
     <TabsRoot v-model="activeTab" @update:model-value="onTabChange">
       <TabsList class="settings-tabs" aria-label="Settings sections">
-        <TabsTrigger value="theme">Theme</TabsTrigger>
+        <TabsTrigger value="theme">Look</TabsTrigger>
         <TabsTrigger value="navbar">Navbar</TabsTrigger>
         <TabsTrigger value="others">Others</TabsTrigger>
       </TabsList>

@@ -48,7 +48,8 @@ const model = computed({
     rounded-lg
     rounded-md
     border-none
-    p-1
+    px-1
+    py-0.5
     space-x-2
   >
     <WotakuInputHorizontalRadioGroupOption
