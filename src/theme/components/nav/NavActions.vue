@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { MonitorSmartphone, Moon, Search, Settings, Sun } from 'lucide-vue-next'
+import { Moon, Search, Settings, Sun } from 'lucide-vue-next'
 import { useData } from '@/theme/shared/client'
 // @ts-ignore
 import WotakuSocialLink from '../social/WotakuSocialLink.vue'
@@ -37,21 +37,12 @@ const settingsDrawer = computed({
     settingsOpen.value = value
   }
 })
-const { appearancePreference } = useData()
+const { isDark } = useData()
 watch(mobile, (value) => {
   if (!value) settingsOpen.value = false
 })
-const nextAppearance = computed<'auto' | 'light' | 'dark'>(() => {
-  if (appearancePreference.value === 'light') return 'dark'
-  if (appearancePreference.value === 'dark') return 'auto'
-  return 'light'
-})
-const appearanceLabel = computed(() => {
-  const next = nextAppearance.value
-  return `Switch to ${next === 'auto' ? 'device' : next} theme`
-})
 const toggleAppearance = inject<() => void>('toggle-appearance', () => {
-  appearancePreference.value = nextAppearance.value
+  isDark.value = !isDark.value
 })
 </script>
 
@@ -80,26 +71,18 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
               v-else-if="action.type === 'appearance'"
               type="button"
               class="nav-action-btn"
-              :aria-label="appearanceLabel"
+              :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
               @click="toggleAppearance()"
             >
               <Moon
-                v-if="appearancePreference === 'dark'"
                 :size="ICON_SIZE"
                 :stroke-width="ICON_STROKE"
                 class="nav-appearance-moon"
               />
               <Sun
-                v-else-if="appearancePreference === 'light'"
                 :size="ICON_SIZE"
                 :stroke-width="ICON_STROKE"
                 class="nav-appearance-sun"
-              />
-              <MonitorSmartphone
-                v-else
-                :size="ICON_SIZE"
-                :stroke-width="ICON_STROKE"
-                class="nav-appearance-device"
               />
             </button>
 
@@ -288,6 +271,15 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
 }
 
 .nav-action--settings :deep(.wotaku-icon-chevron-down) {
+  display: none;
+}
+</style>
+
+<style>
+html.dark .nav-appearance-sun {
+  display: none;
+}
+html:not(.dark) .nav-appearance-moon {
   display: none;
 }
 </style>
