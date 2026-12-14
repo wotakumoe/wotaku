@@ -8,9 +8,8 @@ og:
 
 ## Anime
 
-- [Ani4u](https://ani4u.org/)
+- [Ani4u](https://ani4u.vip/)
 - [Anime47](https://anime47.best/)
-- [AnimeHay](https://animehay.in/)
 - [AnimeTVN](https://animetvn.gay/)
 - [AnimeVietSub](https://animevietsub.zone/) [:tg:](https://t.me/s/animevietsub)
 - [AnimeVsub](https://animevsub.eu.org/) [:alt:](https://animevsub.netlify.app/) [:src:](https://github.com/anime-vsub/desktop-web)
