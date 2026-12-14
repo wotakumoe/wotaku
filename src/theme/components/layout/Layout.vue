@@ -1484,16 +1484,6 @@ function wrapTablesInRoot(root: ParentNode) {
     table.replaceWith(wrapper)
     wrapper.appendChild(table)
 
-    const hint = document.createElement('p')
-    hint.className = 'table-scroll-hint'
-    const hintIcon = document.createElement('span')
-    hintIcon.className = 'i-lucide-arrow-right-to-line'
-    hintIcon.setAttribute('aria-hidden', 'true')
-    const hintLabel = document.createElement('span')
-    hintLabel.textContent = 'Scroll to see all columns'
-    hint.append(hintIcon, hintLabel)
-    wrapper.after(hint)
-
     tableResizeObserver?.observe(wrapper)
     tableResizeObserver?.observe(table)
   })
@@ -1592,7 +1582,6 @@ function setupManualCopyButtons() {
         : target.parentElement!
       const table = wrapper.querySelector('table')!
       const scrollable = table.scrollWidth > wrapper.clientWidth + 1
-      wrapper.classList.toggle('is-scrollable', scrollable)
 
       if (scrollable) {
         wrapper.setAttribute('tabindex', '0')
