@@ -370,6 +370,19 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await mobile.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
 
+    // The bar keeps its shape while it slides away on scroll.
+    const island = mobile.locator('.mobile-island')
+    await mobile.evaluate(() => window.scrollTo(0, 400))
+    await mobile.waitForFunction(() =>
+      document.querySelector('.mobile-island')?.classList.contains('hidden')
+    )
+    expect(Math.round((await island.boundingBox())!.width)).toBe(390)
+    expect(await island.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('0px')
+    await mobile.evaluate(() => window.scrollTo(0, 0))
+    await mobile.waitForFunction(
+      () => !document.querySelector('.mobile-island')?.classList.contains('hidden')
+    )
+
     // A stale classic preference cannot bring back the old navigation.
     await mobile.evaluate(() =>
       localStorage.setItem('preference-mobile-navigation', 'classic')

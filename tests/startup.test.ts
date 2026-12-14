@@ -225,6 +225,19 @@ test('prerendered mobile island honors the floating navbar preference before hyd
       expect(Math.round(gearBox.width)).toBe(40)
       expect(Math.round(gearBox.height)).toBe(40)
 
+      // The prerendered action buttons must already have their final spacing.
+      const actionSelectors = [
+        '.nav-action--search',
+        '.nav-action--bookmarks',
+        '.nav-action--announcement',
+        '.nav-action--settings'
+      ]
+      const actionBoxes = () =>
+        Promise.all(
+          actionSelectors.map((selector) => page.locator(selector).first().boundingBox())
+        )
+      const beforeActions = await actionBoxes()
+
       release()
       await page.waitForFunction(
         () => !document.documentElement.classList.contains('mobile-navigation-pending')
@@ -234,6 +247,13 @@ test('prerendered mobile island honors the floating navbar preference before hyd
       expect(Math.round(after.x)).toBe(Math.round(before.x))
       expect(Math.round(after.width)).toBe(Math.round(before.width))
       expect(await gear.isVisible()).toBe(true)
+      const afterActions = await actionBoxes()
+      for (const [index, beforeAction] of beforeActions.entries()) {
+        expect(Math.round(afterActions[index]!.x)).toBe(Math.round(beforeAction!.x))
+        expect(Math.round(afterActions[index]!.width)).toBe(
+          Math.round(beforeAction!.width)
+        )
+      }
     } finally {
       release()
       await context.close()

@@ -2116,7 +2116,7 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
     border-radius: 50%;
   }
   /* Classic bottom bar: full width, edge-to-edge, evenly spaced controls. */
-  html.mobile-nav-bar .mobile-island:not(.hidden) {
+  html.mobile-nav-bar .mobile-island {
     bottom: 0;
     width: 100%;
     max-width: none;
@@ -2148,11 +2148,33 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
     #mobile-island-actions {
     display: contents;
   }
+  /* Keep the bar shape while it slides away on scroll. */
+  html.mobile-nav-bar .mobile-island.hidden {
+    bottom: -120px;
+  }
   /* Align the prerendered actions with the bar instead of the floating pill. */
   html.mobile-navigation-pending.mobile-nav-bar
     .WotakuNav
     .nav-actions-container
     .nav-actions {
+    right: 8px;
+    left: 8px;
+    justify-content: space-evenly;
     bottom: calc(5px + env(safe-area-inset-bottom));
+  }
+  /* Stand in for the logo and nav slots so the prerendered buttons already sit
+     exactly where the hydrated bar puts them. */
+  html.mobile-navigation-pending.mobile-nav-bar
+    .WotakuNav
+    .nav-actions-container
+    .nav-actions::before,
+  html.mobile-navigation-pending.mobile-nav-bar
+    .WotakuNav
+    .nav-actions-container
+    .nav-actions::after {
+    content: '';
+    flex: none;
+    width: 40px;
+    height: 40px;
   }
 }
