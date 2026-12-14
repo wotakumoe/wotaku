@@ -303,12 +303,27 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     expect(
       await preferences.getByRole('radio', { name: 'Full screen', exact: true }).count()
     ).toBe(0)
+    const floatingOn = preferences.getByRole('radio', {
+      name: 'Floating Navbar On',
+      exact: true
+    })
+    expect(await floatingOn.isChecked()).toBe(true)
+    await preferences
+      .getByRole('radio', { name: 'Floating Navbar Off', exact: true })
+      .check()
+    expect(await floatingOn.isChecked()).toBe(false)
     await preferences.getByRole('radio', { name: 'Tabs', exact: true }).check()
     await mobile.keyboard.press('Escape')
     await settings.waitFor({ state: 'hidden' })
     expect(await settingsAction.evaluate((el) => el === document.activeElement)).toBe(
       true
     )
+    expect(
+      await controls.evaluate((el) => el.classList.contains('mobile-island--bar'))
+    ).toBe(true)
+    const bar = (await controls.boundingBox())!
+    expect(bar.x).toBe(0)
+    expect(Math.round(bar.width)).toBe(390)
 
     await navigation.click()
     const pageTab = menu.getByRole('tab', { name: 'On this page', exact: true })
@@ -337,6 +352,10 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await menu.waitFor({ state: 'hidden' })
 
     await mobile.reload()
+    await controls.waitFor()
+    expect(
+      await controls.evaluate((el) => el.classList.contains('mobile-island--bar'))
+    ).toBe(true)
     await mobile.getByRole('button', { name: 'Navigation', exact: true }).click()
     expect(await menu.getByRole('tab').count()).toBe(2)
     await mobile.keyboard.press('Escape')
@@ -489,6 +508,9 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await mobile.keyboard.press('ArrowRight')
     expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
     await settings.getByRole('heading', { name: 'Menu Layout', exact: true }).waitFor()
+    await settings
+      .getByRole('heading', { name: 'Floating Navbar', exact: true })
+      .waitFor()
     await settings.getByRole('heading', { name: 'Announcements', exact: true }).waitFor()
     expect(await settings.getByRole('radio', { name: 'Dark', exact: true }).count()).toBe(
       0

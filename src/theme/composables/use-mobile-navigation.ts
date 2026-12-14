@@ -14,7 +14,8 @@ export function useMobileNavigation() {
   const mounted = useMounted()
   const tabs = useStorage('preference-mobile-menu-tabs', false)
   const pinned = useStorage('preference-mobile-nav-pinned', false)
+  const floating = useStorage('preference-mobile-nav-floating', true)
   const island = computed(() => mounted.value && mobile.value)
 
-  return { mobile, mounted, tabs, pinned, island }
+  return { mobile, mounted, tabs, pinned, floating, island }
 }

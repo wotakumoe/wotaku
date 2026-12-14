@@ -24,7 +24,7 @@ import WotakuImage from '../WotakuImage.vue'
 import MobileSheet from '../MobileSheet.vue'
 import MobileNavigationItem from './MobileNavigationItem.vue'
 
-const { mobile, mounted, island, tabs, pinned } = useMobileNavigation()
+const { mobile, mounted, island, tabs, pinned, floating } = useMobileNavigation()
 const { frontmatter, theme, dir } = useData()
 const enabled = computed(
   () => mounted.value && mobile.value && frontmatter.value.navbar !== false
@@ -165,7 +165,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
     <div
       v-if="frontmatter.navbar !== false"
       class="mobile-island"
-      :class="{ hidden: hidden || open }"
+      :class="{ hidden: hidden || open, 'mobile-island--bar': !floating }"
       :inert="hidden || open"
       :aria-hidden="hidden || open"
       aria-label="Mobile site controls"
@@ -289,9 +289,29 @@ useEventListener(globalThis.window, 'keydown', (event) => {
     opacity 200ms;
 }
 .mobile-island.hidden {
-  bottom: -80px;
+  bottom: -120px;
   opacity: 0;
   pointer-events: none;
+}
+/* Traditional bottom bar: full width, edge-to-edge, evenly spaced controls. */
+.mobile-island--bar {
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  justify-content: space-evenly;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid var(--wotaku-c-divider);
+  border-radius: 0;
+  box-shadow:
+    0 -8px 16px -8px #0002,
+    0 -2px 4px -2px #0001;
+}
+.mobile-island--bar #mobile-island-actions,
+.mobile-island--bar :deep(.nav-actions-container),
+.mobile-island--bar :deep(.nav-actions) {
+  display: contents;
 }
 .mobile-island-logo,
 .mobile-island-navigation {

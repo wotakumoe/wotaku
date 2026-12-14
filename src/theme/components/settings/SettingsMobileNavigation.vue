@@ -16,7 +16,7 @@ import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import MenuHelp from './SettingsMenuHelp.vue'
 import MenuTitle from './SettingsMenuTitle.vue'
 
-const { mobile, tabs, pinned } = useMobileNavigation()
+const { mobile, tabs, pinned, floating } = useMobileNavigation()
 const id = useId()
 const layouts = [
   {
@@ -48,7 +48,30 @@ const pinOptions = [
       'The navbar slides away while you scroll down and comes back when you scroll up.'
   }
 ]
+const floatingOptions = [
+  {
+    value: true,
+    title: 'ON',
+    text: 'ON',
+    description:
+      'The controls sit in a compact floating pill above the bottom edge of the screen.'
+  },
+  {
+    value: false,
+    title: 'OFF',
+    text: 'OFF',
+    description: 'The controls become a full-width bottom bar with evenly spaced buttons.'
+  }
+]
 const groups = reactive([
+  {
+    title: 'Floating Navbar',
+    icon: 'i-lucide:square-padding-bottom',
+    value: floating,
+    options: floatingOptions,
+    help: false,
+    element: undefined as HTMLDivElement | undefined
+  },
   {
     title: 'Menu Layout',
     icon: 'i-lucide:columns-2',
