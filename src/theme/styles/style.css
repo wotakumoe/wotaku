@@ -2138,10 +2138,20 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
   html.mobile-nav-bar .mobile-island .nav-action {
     height: 40px;
   }
-  /* The reserved slot only exists until hydration fills it with the actions. */
+  /* Size the reserved slot like the action group plus the gaps it will get, so
+     the logo and nav already sit where the hydrated bar puts them. */
   html.mobile-navigation-pending.mobile-nav-bar #mobile-island-actions {
-    display: flex;
-    justify-content: space-evenly;
+    width: calc(160px + (100% - 240px) * 3 / 7);
+  }
+  html.mobile-navigation-pending.mobile-nav-bar.mobile-announcements-disabled
+    #mobile-island-actions,
+  html.mobile-navigation-pending.mobile-nav-bar.mobile-bookmarks-disabled
+    #mobile-island-actions {
+    width: calc(120px + (100% - 200px) / 3);
+  }
+  html.mobile-navigation-pending.mobile-nav-bar.mobile-announcements-disabled.mobile-bookmarks-disabled
+    #mobile-island-actions {
+    width: calc(80px + (100% - 160px) / 5);
   }
   html.mobile-nav-bar:not(.mobile-navigation-pending)
     .mobile-island

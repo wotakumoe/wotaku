@@ -225,18 +225,20 @@ test('prerendered mobile island honors the floating navbar preference before hyd
       expect(Math.round(gearBox.width)).toBe(40)
       expect(Math.round(gearBox.height)).toBe(40)
 
-      // The prerendered action buttons must already have their final spacing.
-      const actionSelectors = [
+      // The prerendered controls must already have their final spacing.
+      const controlSelectors = [
+        '.mobile-island-logo',
         '.nav-action--search',
         '.nav-action--bookmarks',
         '.nav-action--announcement',
-        '.nav-action--settings'
+        '.nav-action--settings',
+        '.mobile-island-navigation'
       ]
-      const actionBoxes = () =>
+      const controlBoxes = () =>
         Promise.all(
-          actionSelectors.map((selector) => page.locator(selector).first().boundingBox())
+          controlSelectors.map((selector) => page.locator(selector).first().boundingBox())
         )
-      const beforeActions = await actionBoxes()
+      const beforeControls = await controlBoxes()
 
       release()
       await page.waitForFunction(
@@ -247,11 +249,11 @@ test('prerendered mobile island honors the floating navbar preference before hyd
       expect(Math.round(after.x)).toBe(Math.round(before.x))
       expect(Math.round(after.width)).toBe(Math.round(before.width))
       expect(await gear.isVisible()).toBe(true)
-      const afterActions = await actionBoxes()
-      for (const [index, beforeAction] of beforeActions.entries()) {
-        expect(Math.round(afterActions[index]!.x)).toBe(Math.round(beforeAction!.x))
-        expect(Math.round(afterActions[index]!.width)).toBe(
-          Math.round(beforeAction!.width)
+      const afterControls = await controlBoxes()
+      for (const [index, beforeControl] of beforeControls.entries()) {
+        expect(Math.round(afterControls[index]!.x)).toBe(Math.round(beforeControl!.x))
+        expect(Math.round(afterControls[index]!.width)).toBe(
+          Math.round(beforeControl!.width)
         )
       }
     } finally {
