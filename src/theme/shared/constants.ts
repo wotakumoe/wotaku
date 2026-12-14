@@ -18,3 +18,7 @@ export const AnnouncementsEnabledKey = 'preference-announcements'
 export const AnnouncementsReadKey = 'wotaku-announcements-read'
 // bookmarks on/off toggle
 export const BookmarksEnabledKey = 'preference-bookmarks'
+// mobile back-to-top button on/off toggle
+export const GoToTopEnabledKey = 'preference-mobile-go-to-top'
+// scroll progress (%) at which the mobile back-to-top button appears
+export const GoToTopProgressKey = 'preference-mobile-go-to-top-progress-v2'

@@ -70,35 +70,37 @@ const strengthOptions = computed(() =>
 </script>
 
 <template>
-  <div space-y-2 select-none role="radiogroup">
-    <div ref="menuTitleElementRef" relative flex items-center>
-      <MenuTitle title="Accent Background" aria-label="Accent Background" flex="1" pr-4>
-        <template #icon>
-          <span i-lucide:paint-roller mr-1 aria-hidden="true" />
-        </template>
-      </MenuTitle>
-      <MenuHelp
-        v-model:is-popped-up="isMenuHelpPoppedUp"
-        :menu-title-element-ref="menuTitleElementRef"
-      >
-        <h4 text-md mb-1 font-semibold>Accent Background</h4>
-        <p text="sm" mb-2 max-w-100>
-          Tints backgrounds, surfaces, and text with your accent color.
-        </p>
-      </MenuHelp>
+  <div select-none role="radiogroup">
+    <div space-y-2>
+      <div ref="menuTitleElementRef" relative flex items-center>
+        <MenuTitle title="Accent Background" aria-label="Accent Background" flex="1" pr-4>
+          <template #icon>
+            <span i-lucide:paint-roller mr-1 aria-hidden="true" />
+          </template>
+        </MenuTitle>
+        <MenuHelp
+          v-model:is-popped-up="isMenuHelpPoppedUp"
+          :menu-title-element-ref="menuTitleElementRef"
+        >
+          <h4 text-md mb-1 font-semibold>Accent Background</h4>
+          <p text="sm" mb-2 max-w-100>
+            Tints backgrounds, surfaces, and text with your accent color.
+          </p>
+        </MenuHelp>
+      </div>
+      <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
+        <WotakuInputHorizontalRadioGroup
+          v-model="accentBg"
+          bg="$wotaku-menu-background-color"
+          text="sm $wotaku-menu-text-color"
+          :options="fieldOptions"
+        />
+      </WotakuInputHighlight>
     </div>
-    <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <WotakuInputHorizontalRadioGroup
-        v-model="accentBg"
-        bg="$wotaku-menu-background-color"
-        text="sm $wotaku-menu-text-color"
-        :options="fieldOptions"
-      />
-    </WotakuInputHighlight>
     <WotakuVerticalTransition :duration="200">
-      <div v-show="accentBg" space-y-2 role="radiogroup">
+      <div v-show="accentBg" mt-5 space-y-2 role="radiogroup">
         <div ref="intensityTitleElementRef" relative flex items-center>
-          <MenuTitle title="Intensity" aria-label="Intensity" flex="1" pr-4>
+          <MenuTitle title="Tint Intensity" aria-label="Tint Intensity" flex="1" pr-4>
             <template #icon>
               <span i-lucide:chart-no-axes-column-increasing mr-1 aria-hidden="true" />
             </template>
@@ -107,7 +109,7 @@ const strengthOptions = computed(() =>
             v-model:is-popped-up="isIntensityHelpPoppedUp"
             :menu-title-element-ref="intensityTitleElementRef"
           >
-            <h4 text-md mb-1 font-semibold>Intensity</h4>
+            <h4 text-md mb-1 font-semibold>Tint Intensity</h4>
             <p text="sm" mb-2 max-w-100>
               How strongly the accent color tints the background.
             </p>

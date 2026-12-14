@@ -9,13 +9,28 @@
 import { useMediaQuery, useMounted, useStorage } from '@vueuse/core'
 import { computed } from 'vue'
 
+import { GoToTopEnabledKey, GoToTopProgressKey } from '../shared/constants'
+
 export function useMobileNavigation() {
   const mobile = useMediaQuery('(max-width: 767px)')
   const mounted = useMounted()
   const tabs = useStorage('preference-mobile-menu-tabs', true)
   const pinned = useStorage('preference-mobile-nav-pinned', false)
   const floating = useStorage('preference-mobile-nav-floating', true)
+  const goToTop = useStorage(GoToTopEnabledKey, 'on')
+  const goToTopProgress = useStorage(GoToTopProgressKey, 40)
+  const goToTopEnabled = computed(() => goToTop.value !== 'off')
   const island = computed(() => mounted.value && mobile.value)
 
-  return { mobile, mounted, tabs, pinned, floating, island }
+  return {
+    mobile,
+    mounted,
+    tabs,
+    pinned,
+    floating,
+    goToTop,
+    goToTopProgress,
+    goToTopEnabled,
+    island
+  }
 }

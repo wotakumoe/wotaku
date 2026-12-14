@@ -9,10 +9,11 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
-import { AlignLeft, List, Menu } from 'lucide-vue-next'
+import { AlignLeft, ArrowUp, List, Menu } from 'lucide-vue-next'
 import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
+import { useEffects } from '../../composables/use-effects'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import { getSidebarGroups } from '../../shared/base/sidebar'
 import { searchOpen } from '../../shared/search-state'
@@ -24,7 +25,17 @@ import WotakuImage from '../WotakuImage.vue'
 import MobileSheet from '../MobileSheet.vue'
 import MobileNavigationItem from './MobileNavigationItem.vue'
 
-const { mobile, mounted, island, tabs, pinned, floating } = useMobileNavigation()
+const {
+  mobile,
+  mounted,
+  island,
+  tabs,
+  pinned,
+  floating,
+  goToTopEnabled,
+  goToTopProgress
+} = useMobileNavigation()
+const { effectsEnabled } = useEffects()
 const { frontmatter, theme, dir } = useData()
 const enabled = computed(
   () => mounted.value && mobile.value && frontmatter.value.navbar !== false
@@ -36,6 +47,7 @@ const route = useRoute()
 const open = ref(false)
 const navigationView = ref('navigation')
 const hidden = ref(false)
+const showGoToTop = ref(false)
 const panel = ref<HTMLElement>()
 const navigationButton = ref<HTMLButtonElement>()
 const logoLink = computed(() =>
@@ -44,6 +56,14 @@ const logoLink = computed(() =>
     : (theme.value.logoLink?.link ?? '/')
 )
 let scrollAnchor = 0
+
+function updateGoToTop(y = window.scrollY) {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+  const progress =
+    maxScroll > 0 ? (Math.min(Math.max(y, 0), maxScroll) / maxScroll) * 100 : 0
+
+  showGoToTop.value = progress >= goToTopProgress.value
+}
 
 useEventListener(
   globalThis.window,
@@ -54,6 +74,7 @@ useEventListener(
       0,
       Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight)
     )
+    updateGoToTop(y)
 
     if (pinned.value) {
       hidden.value = false
@@ -92,6 +113,10 @@ function openNavigation() {
   hidden.value = false
   scrollAnchor = window.scrollY
   open.value = true
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: effectsEnabled.value ? 'smooth' : 'auto' })
 }
 
 function onNavigate(event: MouseEvent) {
@@ -144,6 +169,10 @@ watch(enabled, (value) => {
 watch(pinned, (value) => {
   if (value) hidden.value = false
 })
+watch(goToTopProgress, () => updateGoToTop())
+onMounted(() => {
+  updateGoToTop()
+})
 // The bar layout is keyed on the document so the prerendered island is styled
 // before hydration, where Vue does not patch mismatched attributes.
 if (typeof document !== 'undefined') {
@@ -158,6 +187,7 @@ watch(
   () => {
     open.value = false
     hidden.value = false
+    showGoToTop.value = false
   }
 )
 watch(searchOpen, (value) => {
@@ -199,6 +229,18 @@ useEventListener(globalThis.window, 'keydown', (event) => {
         <Menu :size="18" :stroke-width="2" />
       </button>
     </div>
+    <button
+      v-if="enabled && goToTopEnabled"
+      type="button"
+      class="mobile-go-to-top"
+      :class="{ visible: showGoToTop }"
+      :aria-hidden="!showGoToTop"
+      :tabindex="showGoToTop ? 0 : -1"
+      aria-label="Back to top"
+      @click="scrollToTop()"
+    >
+      <ArrowUp :size="18" :stroke-width="2" />
+    </button>
   </Teleport>
   <MobileSheet
     v-if="enabled"
@@ -302,6 +344,46 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   bottom: -120px;
   opacity: 0;
   pointer-events: none;
+}
+/* Right-hand thumb target that floats above the navigation controls. */
+.mobile-go-to-top {
+  position: fixed;
+  right: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  z-index: 89;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #3d3d3d;
+  border-radius: 50%;
+  background: var(--wotaku-sidebar-bg-color);
+  color: var(--wotaku-c-text-1);
+  box-shadow:
+    0 10px 15px -3px #0002,
+    0 4px 6px -4px #0002;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 200ms,
+    transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mobile-go-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.mobile-go-to-top:active {
+  transform: scale(0.94);
+}
+.mobile-go-to-top:focus-visible {
+  outline: 2px solid var(--wotaku-c-text-1);
+  outline-offset: 2px;
+}
+html.mobile-nav-bar .mobile-go-to-top {
+  bottom: calc(64px + env(safe-area-inset-bottom));
 }
 .mobile-island-logo,
 .mobile-island-navigation {
@@ -482,8 +564,14 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   .mobile-island {
     transition: none;
   }
+  .mobile-go-to-top {
+    transition: none;
+  }
 }
 html.effects-disabled .mobile-island {
+  transition: none;
+}
+html.effects-disabled .mobile-go-to-top {
   transition: none;
 }
 html.effects-disabled .mobile-island-navigation {

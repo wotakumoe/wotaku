@@ -18,6 +18,7 @@ import Announcements from './SettingsAnnouncements.vue'
 import Bookmarks from './SettingsBookmarks.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
+import GoToTop from './SettingsGoToTop.vue'
 import MobileNavigationPreferences from './SettingsMobileNavigation.vue'
 
 const mounted = useMounted()
@@ -52,6 +53,7 @@ function onTabChange() {
       <TabsContent value="others" class="settings-tab-panel">
         <Effects />
         <Favicons />
+        <GoToTop />
       </TabsContent>
     </TabsRoot>
   </div>
