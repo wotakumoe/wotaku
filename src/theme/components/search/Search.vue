@@ -1734,6 +1734,7 @@ function onMouseMove(e: MouseEvent) {
             v-if="showSearch && !isMobile"
             v-model:show-settings-popup="showSettingsPopup"
             :settings-button-ref="settingsButtonRef"
+            :portal-target="el"
           />
 
           <!-- Page Ribbon -->

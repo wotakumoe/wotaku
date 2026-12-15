@@ -37,6 +37,8 @@ const props = withDefaults(
   defineProps<{
     showSettingsPopup: boolean
     settingsButtonRef: HTMLElement | undefined
+    /** Search dialog root for the teleported desktop popup. */
+    portalTarget?: HTMLElement
     mobile?: boolean
   }>(),
   {
@@ -52,6 +54,16 @@ const settingsPopupRef = ref<HTMLDivElement>()
 const settingsBounding = useElementBounding(() => props.settingsButtonRef)
 const settingsPopupBounding = useElementBounding(settingsPopupRef)
 const showFade = ref(true)
+
+const SETTINGS_POPUP_GAP = 8
+const SETTINGS_VIEWPORT_MARGIN = 12
+
+/* Untransformed width; the popup is scaled during its enter transition. */
+const settingsPopupWidth = ref(0)
+
+function measureSettingsPopup() {
+  settingsPopupWidth.value = settingsPopupRef.value?.offsetWidth ?? 0
+}
 
 const settingsFadeStyle = computed(() => ({
   top: `${settingsPopupBounding.bottom.value - 56}px`,
@@ -85,6 +97,8 @@ watch(
     }
 
     await nextTick()
+    settingsBounding.update()
+    measureSettingsPopup()
     onSettingsScroll()
   }
 )
@@ -104,9 +118,16 @@ function positionHelpPopup(btn: HTMLElement) {
     const isMobile = vw < 768
 
     if (isMobile) {
+      const vh = window.innerHeight
       const aboveTop = rect.top - popupH - margin
       const belowTop = rect.bottom + margin
-      const top = aboveTop >= margin ? aboveTop : belowTop
+      const belowFits = belowTop + popupH <= vh - margin
+      const top =
+        aboveTop >= margin
+          ? aboveTop
+          : belowFits
+            ? belowTop
+            : Math.max(margin, vh - popupH - margin)
       const left = Math.max(margin, Math.min((vw - popupW) / 2, vw - popupW - margin))
       helpPopupPos.value = { top, left }
     } else {
@@ -156,9 +177,24 @@ function onHelpLeave() {
 const settingsPopupStyle = computed(() => {
   if (props.mobile) return undefined
 
+  // Viewport coords: anchor under the settings button, clamped on screen.
+  const anchorLeft = settingsBounding.left.value
+  const popupWidth = settingsPopupWidth.value
+  const viewportWidth =
+    typeof window === 'undefined'
+      ? anchorLeft + popupWidth + SETTINGS_VIEWPORT_MARGIN
+      : window.innerWidth
+  const maxLeft = Math.max(
+    SETTINGS_VIEWPORT_MARGIN,
+    viewportWidth - popupWidth - SETTINGS_VIEWPORT_MARGIN
+  )
+  const left = popupWidth
+    ? Math.min(Math.max(anchorLeft, SETTINGS_VIEWPORT_MARGIN), maxLeft)
+    : anchorLeft
+
   return {
-    top: `${settingsBounding.bottom.value + 8}px`,
-    right: `calc(100vw - ${settingsBounding.right.value}px)`
+    top: `${settingsBounding.bottom.value + SETTINGS_POPUP_GAP}px`,
+    left: `${left}px`
   }
 })
 
@@ -187,303 +223,306 @@ function setSearchMode(mode: string) {
 </script>
 
 <template>
-  <Transition name="settings-popup">
-    <div
-      v-if="showSettingsPopup"
-      ref="settingsPopupRef"
-      id="search-settings-popup"
-      class="search-settings-popup"
-      :class="{ 'search-settings-popup--mobile': mobile }"
-      :inert="!showSettingsPopup"
-      :style="settingsPopupStyle"
-      @scroll.passive="onSettingsScroll"
-      @click="closeHelpSection"
-    >
-      <!-- Search Mode -->
-      <div class="settings-section">
-        <div class="settings-section-header">
-          <div class="settings-section-label">
-            <Search :size="14" stroke-width="1.75" />
-            Search
+  <!-- Escape the animated shell so fixed positioning is viewport-based. -->
+  <Teleport :to="portalTarget ?? 'body'" :disabled="mobile || !portalTarget">
+    <Transition name="settings-popup">
+      <div
+        v-if="showSettingsPopup"
+        ref="settingsPopupRef"
+        id="search-settings-popup"
+        class="search-settings-popup"
+        :class="{ 'search-settings-popup--mobile': mobile }"
+        :inert="!showSettingsPopup"
+        :style="settingsPopupStyle"
+        @scroll.passive="onSettingsScroll"
+        @click="closeHelpSection"
+      >
+        <!-- Search Mode -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <div class="settings-section-label">
+              <Search :size="14" stroke-width="1.75" />
+              Search
+            </div>
+            <button
+              type="button"
+              class="settings-help-btn"
+              :class="{ active: activeHelpSection === 'search' }"
+              aria-label="Search mode help"
+              @click.stop="toggleHelpSection('search', $event)"
+              @mouseenter="onHelpEnter('search', $event)"
+              @mouseleave="onHelpLeave"
+            >
+              <CircleHelp class="settings-help-icon" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            class="settings-help-btn"
-            :class="{ active: activeHelpSection === 'search' }"
-            aria-label="Search mode help"
-            @click.stop="toggleHelpSection('search', $event)"
-            @mouseenter="onHelpEnter('search', $event)"
-            @mouseleave="onHelpLeave"
+          <div
+            class="settings-options"
+            :class="{ 'is-highlighted': activeHelpSection === 'search' }"
           >
-            <CircleHelp class="settings-help-icon" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: searchMode === 'exact' }"
+              @click="setSearchMode('exact')"
+            >
+              <span>Exact</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: searchMode === 'fuzzy' }"
+              @click="setSearchMode('fuzzy')"
+            >
+              <span>Fuzzy</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: searchMode === 'url' }"
+              @click="setSearchMode('url')"
+            >
+              <span>URL</span>
+            </button>
+          </div>
         </div>
-        <div
-          class="settings-options"
-          :class="{ 'is-highlighted': activeHelpSection === 'search' }"
-        >
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: searchMode === 'exact' }"
-            @click="setSearchMode('exact')"
+
+        <!-- View -->
+        <div v-if="searchMode !== 'url'" class="settings-section">
+          <div class="settings-section-header">
+            <div class="settings-section-label">
+              <LayoutList :size="14" stroke-width="1.75" />
+              View
+            </div>
+            <button
+              type="button"
+              class="settings-help-btn"
+              :class="{ active: activeHelpSection === 'view' }"
+              aria-label="Result view help"
+              @click.stop="toggleHelpSection('view', $event)"
+              @mouseenter="onHelpEnter('view', $event)"
+              @mouseleave="onHelpLeave"
+            >
+              <CircleHelp class="settings-help-icon" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            class="settings-options"
+            :class="{ 'is-highlighted': activeHelpSection === 'view' }"
           >
-            <span>Exact</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: searchMode === 'fuzzy' }"
-            @click="setSearchMode('fuzzy')"
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: showDetailedList }"
+              @click="showDetailedList = true"
+            >
+              <span>Detail</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: !showDetailedList }"
+              @click="showDetailedList = false"
+            >
+              <span>List</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ribbon -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <div class="settings-section-label">
+              <Menu :size="14" stroke-width="1.75" />
+              Ribbon
+            </div>
+            <button
+              type="button"
+              class="settings-help-btn"
+              :class="{ active: activeHelpSection === 'ribbon' }"
+              aria-label="Ribbon style help"
+              @click.stop="toggleHelpSection('ribbon', $event)"
+              @mouseenter="onHelpEnter('ribbon', $event)"
+              @mouseleave="onHelpLeave"
+            >
+              <CircleHelp class="settings-help-icon" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            class="settings-options"
+            :class="{ 'is-highlighted': activeHelpSection === 'ribbon' }"
           >
-            <span>Fuzzy</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: searchMode === 'url' }"
-            @click="setSearchMode('url')"
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: ribbonStyle === 'tabs' }"
+              @click="ribbonStyle = 'tabs'"
+            >
+              <span>Tabs</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: ribbonStyle === 'list' }"
+              @click="ribbonStyle = 'list'"
+            >
+              <span>List</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preload -->
+        <div v-if="searchMode !== 'url' && showDetailedList" class="settings-section">
+          <div class="settings-section-header">
+            <div class="settings-section-label">
+              <Layers :size="14" stroke-width="1.75" />
+              Preload
+            </div>
+            <button
+              type="button"
+              class="settings-help-btn"
+              :class="{ active: activeHelpSection === 'preload' }"
+              aria-label="Excerpt preload help"
+              @click.stop="toggleHelpSection('preload', $event)"
+              @mouseenter="onHelpEnter('preload', $event)"
+              @mouseleave="onHelpLeave"
+            >
+              <CircleHelp class="settings-help-icon" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            class="settings-options"
+            :class="{ 'is-highlighted': activeHelpSection === 'preload' }"
           >
-            <span>URL</span>
-          </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: excerptPreload === 'all' }"
+              @click="excerptPreload = 'all'"
+            >
+              <span>All</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: excerptPreload === 'next' }"
+              @click="excerptPreload = 'next'"
+            >
+              <span>Next</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: excerptPreload === 'off' }"
+              @click="excerptPreload = 'off'"
+            >
+              <span>Off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Highlight -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <div class="settings-section-label">
+              <Highlighter :size="14" stroke-width="1.75" />
+              Highlight
+            </div>
+            <button
+              type="button"
+              class="settings-help-btn"
+              :class="{ active: activeHelpSection === 'highlight' }"
+              aria-label="Search result highlight help"
+              @click.stop="toggleHelpSection('highlight', $event)"
+              @mouseenter="onHelpEnter('highlight', $event)"
+              @mouseleave="onHelpLeave"
+            >
+              <CircleHelp class="settings-help-icon" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            class="settings-options"
+            :class="{ 'is-highlighted': activeHelpSection === 'highlight' }"
+          >
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: searchResultHighlightMode === 'soft' }"
+              @click="searchResultHighlightMode = 'soft'"
+            >
+              <span>Soft</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: searchResultHighlightMode === 'solid' }"
+              @click="searchResultHighlightMode = 'solid'"
+            >
+              <span>Solid</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: searchResultHighlightMode === 'off' }"
+              @click="searchResultHighlightMode = 'off'"
+            >
+              <span>Off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <div class="settings-section-label">
+              <Clock :size="14" stroke-width="1.75" />
+              History
+            </div>
+            <button
+              type="button"
+              class="settings-help-btn"
+              :class="{ active: activeHelpSection === 'history' }"
+              aria-label="Search history help"
+              @click.stop="toggleHelpSection('history', $event)"
+              @mouseenter="onHelpEnter('history', $event)"
+              @mouseleave="onHelpLeave"
+            >
+              <CircleHelp class="settings-help-icon" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            class="settings-options"
+            :class="{ 'is-highlighted': activeHelpSection === 'history' }"
+          >
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: saveHistoryEnabled }"
+              @click="saveHistoryEnabled = true"
+            >
+              <span>On</span>
+            </button>
+            <button
+              type="button"
+              class="settings-option"
+              :class="{ active: !saveHistoryEnabled }"
+              @click="saveHistoryEnabled = false"
+            >
+              <span>Off</span>
+            </button>
+          </div>
         </div>
       </div>
+    </Transition>
 
-      <!-- View -->
-      <div v-if="searchMode !== 'url'" class="settings-section">
-        <div class="settings-section-header">
-          <div class="settings-section-label">
-            <LayoutList :size="14" stroke-width="1.75" />
-            View
-          </div>
-          <button
-            type="button"
-            class="settings-help-btn"
-            :class="{ active: activeHelpSection === 'view' }"
-            aria-label="Result view help"
-            @click.stop="toggleHelpSection('view', $event)"
-            @mouseenter="onHelpEnter('view', $event)"
-            @mouseleave="onHelpLeave"
-          >
-            <CircleHelp class="settings-help-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <div
-          class="settings-options"
-          :class="{ 'is-highlighted': activeHelpSection === 'view' }"
-        >
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: showDetailedList }"
-            @click="showDetailedList = true"
-          >
-            <span>Detail</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: !showDetailedList }"
-            @click="showDetailedList = false"
-          >
-            <span>List</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Ribbon -->
-      <div class="settings-section">
-        <div class="settings-section-header">
-          <div class="settings-section-label">
-            <Menu :size="14" stroke-width="1.75" />
-            Ribbon
-          </div>
-          <button
-            type="button"
-            class="settings-help-btn"
-            :class="{ active: activeHelpSection === 'ribbon' }"
-            aria-label="Ribbon style help"
-            @click.stop="toggleHelpSection('ribbon', $event)"
-            @mouseenter="onHelpEnter('ribbon', $event)"
-            @mouseleave="onHelpLeave"
-          >
-            <CircleHelp class="settings-help-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <div
-          class="settings-options"
-          :class="{ 'is-highlighted': activeHelpSection === 'ribbon' }"
-        >
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: ribbonStyle === 'tabs' }"
-            @click="ribbonStyle = 'tabs'"
-          >
-            <span>Tabs</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: ribbonStyle === 'list' }"
-            @click="ribbonStyle = 'list'"
-          >
-            <span>List</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Preload -->
-      <div v-if="searchMode !== 'url' && showDetailedList" class="settings-section">
-        <div class="settings-section-header">
-          <div class="settings-section-label">
-            <Layers :size="14" stroke-width="1.75" />
-            Preload
-          </div>
-          <button
-            type="button"
-            class="settings-help-btn"
-            :class="{ active: activeHelpSection === 'preload' }"
-            aria-label="Excerpt preload help"
-            @click.stop="toggleHelpSection('preload', $event)"
-            @mouseenter="onHelpEnter('preload', $event)"
-            @mouseleave="onHelpLeave"
-          >
-            <CircleHelp class="settings-help-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <div
-          class="settings-options"
-          :class="{ 'is-highlighted': activeHelpSection === 'preload' }"
-        >
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: excerptPreload === 'all' }"
-            @click="excerptPreload = 'all'"
-          >
-            <span>All</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: excerptPreload === 'next' }"
-            @click="excerptPreload = 'next'"
-          >
-            <span>Next</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: excerptPreload === 'off' }"
-            @click="excerptPreload = 'off'"
-          >
-            <span>Off</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Highlight -->
-      <div class="settings-section">
-        <div class="settings-section-header">
-          <div class="settings-section-label">
-            <Highlighter :size="14" stroke-width="1.75" />
-            Highlight
-          </div>
-          <button
-            type="button"
-            class="settings-help-btn"
-            :class="{ active: activeHelpSection === 'highlight' }"
-            aria-label="Search result highlight help"
-            @click.stop="toggleHelpSection('highlight', $event)"
-            @mouseenter="onHelpEnter('highlight', $event)"
-            @mouseleave="onHelpLeave"
-          >
-            <CircleHelp class="settings-help-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <div
-          class="settings-options"
-          :class="{ 'is-highlighted': activeHelpSection === 'highlight' }"
-        >
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: searchResultHighlightMode === 'soft' }"
-            @click="searchResultHighlightMode = 'soft'"
-          >
-            <span>Soft</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: searchResultHighlightMode === 'solid' }"
-            @click="searchResultHighlightMode = 'solid'"
-          >
-            <span>Solid</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: searchResultHighlightMode === 'off' }"
-            @click="searchResultHighlightMode = 'off'"
-          >
-            <span>Off</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- History -->
-      <div class="settings-section">
-        <div class="settings-section-header">
-          <div class="settings-section-label">
-            <Clock :size="14" stroke-width="1.75" />
-            History
-          </div>
-          <button
-            type="button"
-            class="settings-help-btn"
-            :class="{ active: activeHelpSection === 'history' }"
-            aria-label="Search history help"
-            @click.stop="toggleHelpSection('history', $event)"
-            @mouseenter="onHelpEnter('history', $event)"
-            @mouseleave="onHelpLeave"
-          >
-            <CircleHelp class="settings-help-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <div
-          class="settings-options"
-          :class="{ 'is-highlighted': activeHelpSection === 'history' }"
-        >
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: saveHistoryEnabled }"
-            @click="saveHistoryEnabled = true"
-          >
-            <span>On</span>
-          </button>
-          <button
-            type="button"
-            class="settings-option"
-            :class="{ active: !saveHistoryEnabled }"
-            @click="saveHistoryEnabled = false"
-          >
-            <span>Off</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </Transition>
-
-  <Transition name="settings-fade">
-    <div
-      v-if="showSettingsPopup && showFade && settingsFadeReady && !mobile"
-      class="search-settings-fade-overlay"
-      :style="settingsFadeStyle"
-    />
-  </Transition>
+    <Transition name="settings-fade">
+      <div
+        v-if="showSettingsPopup && showFade && settingsFadeReady && !mobile"
+        class="search-settings-fade-overlay"
+        :style="settingsFadeStyle"
+      />
+    </Transition>
+  </Teleport>
 
   <!-- Help popups -->
   <Teleport to="body">
@@ -611,6 +650,7 @@ function setSearchMode(mode: string) {
   --seg-pill-shadow: 0 2px 4px 0 #bababa8c;
   position: fixed;
   z-index: 200;
+  transform-origin: top left;
   background: var(--wotaku-c-bg-elv);
   border: 1px solid var(--wotaku-c-divider);
   border-radius: 12px;
@@ -758,7 +798,6 @@ function setSearchMode(mode: string) {
   transition:
     opacity 0.15s ease,
     transform 0.15s ease;
-  transform-origin: top right;
 }
 
 .settings-popup-enter-from,
