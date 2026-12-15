@@ -1,0 +1,1 @@
+Formerly Koharu/Schale, has both official and fan TLs in their original resolution.

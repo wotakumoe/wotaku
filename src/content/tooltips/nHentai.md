@@ -1,1 +1,1 @@
-Most popular. Decent UI and great search, but compresses images.
+The most popular site with a decent UI and great search, but compressed images.

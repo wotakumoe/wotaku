@@ -46,9 +46,9 @@ og:
 - [HDoujin](https://hdoujin.org/) :s: ==HDoujin==
 - [Hitomi](https://hitomi.la/) ==Hitomi==
 - [IMHentai](https://imhentai.xxx/home/) ==m:imhentai== ==IMHentai==
+- [Koakuma](https://koakuma.moe/) :s: ==m:https://niyaniya.moe/== ==Koakuma==
 - [nHentai](https://nhentai.net/) ==nHentai==
 - [Panda Backup](https://panda.chaika.moe/) ==PandaBackup==
-- [Schale Network](https://koakuma.moe/) :s: ==m:https://niyaniya.moe/== ==SchaleNetwork==
 - [Yabai](https://yabai.si/g) ==EHclone==
 
 <collapsible title="English-only">

@@ -1,1 +1,1 @@
-Side project of Schale Network. ExHentai mirror for manga and doujinshi, keeping the original resolution.
+Side project of Schale Network that's currently being migrated into Koakuma.
