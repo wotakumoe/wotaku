@@ -159,8 +159,8 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 | ^^ | [Suwatte](https://suwatte.app/) :cs: [:e:](/ext/suwatte) |
 | ^^ | [AnymeX](https://anymex.vercel.app/) [:src:](https://github.com/RyanYuuki/AnymeX) [:e:](/ext/) |
 | ^^ | [Dartotsu](https://github.com/aayush2622/Dartotsu) [:e:](/ext/) |
-| **Local** | [Readest](https://readest.com/) [:src:](https://github.com/readest/readest) :lcl: |
-| ^^ | [Yomu](https://www.yomu-reader.com/) :paid::cs::lcl: |
+| **Local** | [Readest](https://readest.com/) [:src:](https://github.com/readest/readest) |
+| ^^ | [Yomu](https://www.yomu-reader.com/) :paid::cs: |
 
 == Trackers
 | Category       | Name & Links |
