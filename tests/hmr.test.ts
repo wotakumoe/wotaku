@@ -594,7 +594,6 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings
       .getByRole('heading', { name: 'Floating Navbar', exact: true })
       .waitFor()
-    await settings.getByRole('heading', { name: 'Announcements', exact: true }).waitFor()
     expect(await settings.getByRole('radio', { name: 'Dark', exact: true }).count()).toBe(
       0
     )
@@ -1240,50 +1239,6 @@ test('cross-app choices stay readable while comparing supported repositories', a
         await reader.keyboard.press('Escape')
         await details.waitFor({ state: 'hidden' })
         expect(await anymex.evaluate((el) => el === document.activeElement)).toBe(true)
-      } finally {
-        await context.close()
-      }
-    }
-  }
-})
-
-test('read announcements remain legible and can be reopened', async () => {
-  for (const width of [393, 1280]) {
-    for (const colorScheme of ['light', 'dark'] as const) {
-      const context = await browser.newContext({
-        ...(width < 768 ? devices['iPhone 13'] : {}),
-        viewport: { width, height: 852 },
-        colorScheme,
-        reducedMotion: 'reduce'
-      })
-
-      try {
-        await context.route('https://**', (route) => route.abort())
-        const reader = await context.newPage()
-        await reader.goto(new URL('/software', page.url()).href)
-        await reader.getByRole('button', { name: 'Announcements', exact: true }).click()
-        const announcements = reader.getByRole('dialog', {
-          name: 'Announcements',
-          exact: true
-        })
-        const post = announcements.getByRole('button', {
-          name: 'Improvement: Tabs & Collapsible Links',
-          exact: true
-        })
-        await post.waitFor()
-        await readableText(post.getByText('Tabs & Collapsible Links', { exact: true }))
-        const markRead = announcements.getByRole('button', { name: 'Mark all as read' })
-        await markRead.click()
-        expect(await markRead.isDisabled()).toBe(true)
-        await reader.waitForTimeout(200)
-        await readableText(post.getByText('Tabs & Collapsible Links', { exact: true }))
-        await post.click()
-        await reader.getByRole('dialog', { name: 'Tabs & Collapsible Links' }).waitFor()
-        await reader.keyboard.press('Escape')
-        await reader.reload()
-        await reader.getByRole('button', { name: 'Announcements', exact: true }).click()
-        expect(await markRead.isDisabled()).toBe(true)
-        await readableText(post.getByText('Tabs & Collapsible Links', { exact: true }))
       } finally {
         await context.close()
       }

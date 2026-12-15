@@ -510,7 +510,6 @@ if (import.meta.hot) {
     const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto';
     if (appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
 
-    if (localStorage.getItem('preference-announcements') === 'off') root.classList.add('mobile-announcements-disabled');
     if (localStorage.getItem('preference-bookmarks') === 'off') root.classList.add('mobile-bookmarks-disabled');
 
     const floating = localStorage.getItem('preference-mobile-nav-floating');

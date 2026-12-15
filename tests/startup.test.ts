@@ -48,12 +48,12 @@ afterAll(async () => {
 })
 
 test('production first paint always uses the island on mobile and hydrates working controls', async () => {
-  for (const [width, style, colorScheme, announcements] of [
-    [393, 'island', 'light', 'on'],
-    [393, 'island', 'dark', 'off'],
-    [320, 'island', 'light', 'on'],
-    [393, 'classic', 'light', 'on'],
-    [1280, 'island', 'light', 'on']
+  for (const [width, style, colorScheme] of [
+    [393, 'island', 'light'],
+    [393, 'island', 'dark'],
+    [320, 'island', 'light'],
+    [393, 'classic', 'light'],
+    [1280, 'island', 'light']
   ] as const) {
     const context = await browser.newContext({
       viewport: { width, height: 852 },
@@ -63,12 +63,11 @@ test('production first paint always uses the island on mobile and hydrates worki
       reducedMotion: 'reduce'
     })
     await context.addInitScript(
-      ({ style, announcements }) => {
+      ({ style }) => {
         localStorage.setItem('preference-mobile-navigation', style)
-        localStorage.setItem('preference-announcements', announcements)
         localStorage.setItem('preference-effects-v2', 'on')
       },
-      { style, announcements }
+      { style }
     )
     let release!: () => void
     const hydration = new Promise<void>((resolve) => {
@@ -101,11 +100,6 @@ test('production first paint always uses the island on mobile and hydrates worki
         expect(
           await page.getByRole('button', { name: 'Search', exact: true }).isVisible()
         ).toBe(true)
-        expect(
-          await page
-            .getByRole('button', { name: 'Announcements', exact: true })
-            .isVisible()
-        ).toBe(announcements === 'on')
       }
 
       release()
@@ -230,7 +224,6 @@ test('prerendered mobile island honors the floating navbar preference before hyd
         '.mobile-island-logo',
         '.nav-action--search',
         '.nav-action--bookmarks',
-        '.nav-action--announcement',
         '.nav-action--settings',
         '.mobile-island-navigation'
       ]

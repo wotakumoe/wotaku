@@ -20,7 +20,6 @@ import SettingsMenu from '../settings/SettingsMenu.vue'
 import SettingsScreenMenu from '../settings/SettingsScreenMenu.vue'
 import MobileSheet from '../MobileSheet.vue'
 import BookmarksPanel from '../bookmarks/BookmarksPanel.vue'
-import AnnouncementsPanel from '../announcement/AnnouncementsPanel.vue'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 
 const ICON_SIZE = 18
@@ -120,7 +119,6 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
               </MobileSheet>
             </template>
             <BookmarksPanel v-else-if="action.type === 'bookmarks'" />
-            <AnnouncementsPanel v-else-if="action.type === 'announcement'" />
           </div>
         </template>
       </div>
@@ -157,8 +155,7 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
   justify-content: center;
 }
 
-/* collapse the slot when announcements or bookmarks are disabled */
-.nav-action--announcement:empty,
+/* collapse the slot when bookmarks are disabled */
 .nav-action--bookmarks:empty {
   display: none;
 }

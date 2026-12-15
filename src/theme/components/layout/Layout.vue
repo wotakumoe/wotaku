@@ -14,7 +14,6 @@ import { getSidebarGroups } from '../../shared/base/sidebar'
 import DefaultTheme from '@/theme/shared/base-theme'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { sidebar } from '../../../shared/constants'
-import AnnouncementPill from '../announcement/AnnouncementPill.vue'
 import NavActions from '../nav/NavActions.vue'
 import NotFoundComponent from '../not-found/NotFound.vue'
 import SidebarCard from '../sidebar/SidebarCard.vue'
@@ -2025,9 +2024,6 @@ onUnmounted(() => {
     </template>
     <template #sidebar-nav-after>
       <SidebarCard />
-    </template>
-    <template #home-hero-info-before>
-      <AnnouncementPill />
     </template>
     <template #nav-bar-content-after>
       <NavActions />

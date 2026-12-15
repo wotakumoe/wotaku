@@ -431,8 +431,7 @@ html.mobile-nav-bar .mobile-go-to-top {
   width: 40px;
 }
 .mobile-island :deep(.nav-action-btn),
-.mobile-island :deep(.bookmarks-btn),
-.mobile-island :deep(.ann-btn) {
+.mobile-island :deep(.bookmarks-btn) {
   border-radius: 50%;
 }
 :global(.mobile-navigation-sheet-body) {

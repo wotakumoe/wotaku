@@ -2040,17 +2040,12 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   html.mobile-navigation-pending {
-    /* search, bookmarks, announcements and settings */
-    --mobile-island-actions-width: 160px;
-  }
-  html.mobile-navigation-pending.mobile-announcements-disabled,
-  html.mobile-navigation-pending.mobile-bookmarks-disabled {
+    /* search, bookmarks and settings */
     --mobile-island-actions-width: 120px;
   }
-  html.mobile-navigation-pending.mobile-announcements-disabled.mobile-bookmarks-disabled {
+  html.mobile-navigation-pending.mobile-bookmarks-disabled {
     --mobile-island-actions-width: 80px;
   }
-  html.mobile-navigation-pending.mobile-announcements-disabled .nav-action--announcement,
   html.mobile-navigation-pending.mobile-bookmarks-disabled .nav-action--bookmarks {
     display: none;
   }
@@ -2085,8 +2080,7 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
     display: none;
   }
   html.mobile-navigation-pending .nav-action-btn,
-  html.mobile-navigation-pending .bookmarks-btn,
-  html.mobile-navigation-pending .ann-btn {
+  html.mobile-navigation-pending .bookmarks-btn {
     border-radius: 50%;
   }
   /* Classic bottom bar: full width, edge-to-edge, evenly spaced controls. */
@@ -2115,15 +2109,9 @@ html:not(.dark) .wotaku-ui-input-horizontal-option {
   /* Size the reserved slot like the action group plus the gaps it will get, so
      the logo and nav already sit where the hydrated bar puts them. */
   html.mobile-navigation-pending.mobile-nav-bar #mobile-island-actions {
-    width: calc(160px + (100% - 240px) * 3 / 7);
-  }
-  html.mobile-navigation-pending.mobile-nav-bar.mobile-announcements-disabled
-    #mobile-island-actions,
-  html.mobile-navigation-pending.mobile-nav-bar.mobile-bookmarks-disabled
-    #mobile-island-actions {
     width: calc(120px + (100% - 200px) / 3);
   }
-  html.mobile-navigation-pending.mobile-nav-bar.mobile-announcements-disabled.mobile-bookmarks-disabled
+  html.mobile-navigation-pending.mobile-nav-bar.mobile-bookmarks-disabled
     #mobile-island-actions {
     width: calc(80px + (100% - 160px) / 5);
   }

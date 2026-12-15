@@ -174,7 +174,6 @@ if (inBrowser) {
         void nextTick(() => {
           document.documentElement.classList.remove(
             'mobile-navigation-pending',
-            'mobile-announcements-disabled',
             'mobile-bookmarks-disabled'
           )
         })
