@@ -71,16 +71,16 @@ const aliasDefs: Record<string, [string, string?]> = {
   // Manga & Anime
   sync: ['material-symbols-sync', 'Built-in sync system w/ Tracker(s)'],
   msync: ['material-symbols-rule-settings-rounded', 'Sync using MAL-Sync'],
-  ie: ['mingcute-transfer-2-fill', 'Import / Export'],
+  ie: ['lucide-arrow-up-down', 'Import / Export'],
   cmnt: ['ic-round-mode-comment', 'Comment section'],
   frm: ['ic-round-forum', 'Forum'],
 
   cc: ['map-closed-captioning', 'Soft Subtitle / CC'],
   oc: ['map-open-captioning', 'Hard Subtitle / OC'],
   mdub: ['material-symbols-volume-up-rounded', 'Multi Dub'],
-  hd: ['bi-badge-hd-fill', 'Video quality up to 720p'],
+  hd: ['lucide-hd', 'Video quality up to 720p'],
   sup: ['mingcute-server-fill', 'Self-uploaded (Own storage or video host)'],
-  scrpr: ['mingcute-shovel-fill', 'Scraper (Pulling from other host sites)'],
+  scrpr: ['lucide-shovel', 'Scraper (Pulling from other host sites)'],
   tv: ['material-symbols-tv-gen-outline-rounded', 'Native TV support'],
   cast: ['material-symbols-cast-outline', 'TV casting support'],
   dlna: ['mdi-dlna', 'DLNA support'],
@@ -123,11 +123,11 @@ const aliasDefs: Record<string, [string, string?]> = {
   wikip: ['simple-icons-wikipedia', 'WikiPedia'],
 
   // Price
-  paid: ['streamline-ultimate-cash-payment-bills-bold', "Good ol' money"],
+  paid: ['lucide-wallet', "Good ol' money"],
   fm: ['ic-round-add-shopping-cart', 'Freemium'],
   free: ['streamline-sharp-tag-free-circle-remix', 'Has free / demo content'],
   sub: ['ic-round-currency-exchange', 'Subscription'],
-  coin: ['akar-icons-coin', 'Coin / Point'],
+  coin: ['lucide-coins', 'Coins / Points'],
 
   // Region
   global: ['twemoji-globe-showing-asia-australia', 'Global'],
@@ -170,7 +170,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   sgd: ['simple-icons-googledrive', 'Google Drive'],
   sm: ['simple-icons-mega', 'MEGA'],
   smf: ['simple-icons-mediafire', 'MediaFire'],
-  host: ['mdi-snail', 'Rate-limited / Paywalled Host'],
+  host: ['lucide-snail', 'Rate-limited / Paywalled Host'],
 
   // General
   s: ['twemoji-glowing-star', 'Favorite'],
@@ -188,7 +188,6 @@ const aliasDefs: Record<string, [string, string?]> = {
   help: ['material-symbols-help', 'Help / Docs'],
   ded: ['twemoji-headstone', 'Inactive / Retired'],
   strm: ['material-symbols-play-circle-outline', 'Stream'],
-  lcl: ['iconoir-floppy-disk', 'Local file'],
   batch: ['material-symbols-package-2-outline', 'Batch Download'],
   poke: ['ic-sharp-catching-pokemon', 'Pokedex'],
   yes: ['lucide-check', 'Yes / Available'],
