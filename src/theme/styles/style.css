@@ -565,7 +565,7 @@ table tbody th[rowspan] {
 .wotaku-doc table,
 .wotaku-doc table td,
 .wotaku-doc table th {
-  border-color: var(--wotaku-c-divider);
+  border-color: #3d3d3d;
 }
 
 /* width: max-content forces exact column sizing so favicon toggling doesn't shrink the right-side gap. */
