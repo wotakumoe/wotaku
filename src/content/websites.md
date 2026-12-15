@@ -157,7 +157,7 @@ Some content may not be available depending on your region.
 
 <more>
 
-| [Comix](https://comix.li/) ==m:https://mycomix.info/== ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
+| [Comix](https://comix.li/) ==m:https://comix.name/== ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [Toonkotsu](https://toonkotsu.com/) ==Toonkotsu== | ==l:toonkotsu== | :sync::ie: | :ms: |  :sp::dp::ls: | :cmnt: |
 | [MangaFire](https://mangafire.to/) ==MangaFire== | ==l:mangafire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
 | [OniSaga](https://onisaga.com/) ==OniSaga== | ==l:onisaga== | :ie: | :ss::up: | :sp::dp::ls: | :no: |
@@ -405,7 +405,6 @@ Some content may not be available depending on your region.
 
 == Portals
 
-- [The Tokusatsu Network](https://tokusatsunetwork.com/)
 - [Henshin Grid](https://henshingrid.blogspot.com/)
 - [JEFusion](https://jefusion.blogspot.com/) x||Spoilers||
 - [Kaiju & Tokusatsu Home Theatre](https://kaijuhometheatre.substack.com/)
