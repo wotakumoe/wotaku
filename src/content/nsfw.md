@@ -48,7 +48,7 @@ og:
 - [IMHentai](https://imhentai.xxx/home/) ==m:imhentai== ==IMHentai==
 - [nHentai](https://nhentai.net/) ==nHentai==
 - [Panda Backup](https://panda.chaika.moe/) ==PandaBackup==
-- [Schale Network](https://niyaniya.moe/) :s: ==m:https://schale.network/mirrors== ==SchaleNetwork==
+- [Schale Network](https://koakuma.moe/) :s: ==m:https://niyaniya.moe/== ==SchaleNetwork==
 - [Yabai](https://yabai.si/g) ==EHclone==
 
 <collapsible title="English-only">
