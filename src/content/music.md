@@ -44,8 +44,8 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 - [Zophar's Domain](https://www.zophar.net/music) :ddl:
 - [Vidya Intarweb Playlist](https://www.vipvgm.net/)
 - [Keygen Music](https://keygenmusic.tk/)
+- [SMS Power!](https://vgm.impulseinformatica.com.br/)
 - [VGMRips](https://vgmrips.net/packs/) :ddl:
-- [SMS Power](https://vgm.impulseinformatica.com.br/)
 :::
 
 
