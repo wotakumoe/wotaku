@@ -180,8 +180,7 @@ Some content may not be available depending on your region.
 
 - [Nyaa](https://nyaa.si/) :s::mag:
 - [Madokami](https://manga.madokami.al) :s::acc: [:help:](/guides/manga/madokami)
-- [Anna's Archive](https://annas-archive.gl/) [:js:](https://greasyfork.org/en/scripts/494262) ==m:https://open-slum.org== ==AnnasArchive==
-- [Library Genesis+](https://libgen.li/) ==m:https://open-slum.org==
+- [Library Genesis+](https://libgen.bz/) ==m:libgen==
 - [Desuarchive](https://desuarchive.org/) :f:
 - :prev: [Win-O'-Thread](https://desuarchive.org/co/search/subject/Official%20Win-O'-Thread/) :f:
 - [Internet Archive](https://archive.org/)
@@ -278,9 +277,9 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 - [JNovel Codex](https://jnovelcodex.web.app/index.html)
 - [Kureha One](http://www.vn-meido.com/k1/index.php?board=17.0) ==kureha==
 - [Madokami](https://manga.madokami.al) :acc: [:help:](/guides/manga/madokami)
-- [Anna's Archive](https://annas-archive.gl/) [:js:](https://greasyfork.org/en/scripts/494262) ==m:https://open-slum.org== ==AnnasArchive==
-- [Library Genesis+](https://libgen.li/) ==m:https://open-slum.org==
-- [Z-Library](https://z-lib.sk/) ==m:https://open-slum.org==
+- [Library Genesis+](https://libgen.bz/) ==m:libgen==
+- [WeLib](https://welib.gl/)
+- [Z-Library](https://z-lib.sk/) ==m:https://www.reddit.com/r/zlibrary/wiki/index/access/#wiki_how_to_access_zlibrary_through_your_browser==
 
 == Legal
 
@@ -447,12 +446,11 @@ Some content may not be available depending on your region.
 - [XOXO Comics](https://xoxocomic.com/) [:alt:](https://comichubfree.com/)
 
 == Download
-- [Anna's Archive](https://annas-archive.gl/) [:js:](https://greasyfork.org/en/scripts/494262) ==m:https://open-slum.org== ==AnnasArchive==
 - [ComicsCodes](https://comics.codes/)
 - [Desuarchive](https://desuarchive.org/) :f:
 - :prev: [Win-O'-Thread](https://desuarchive.org/co/search/subject/Official%20Win-O'-Thread/) :f:
 - [GetComics](https://getcomics.org/) :s:
-- [Library Genesis+](https://libgen.li/) ==m:https://open-slum.org==
+- [Library Genesis+](https://libgen.bz/) ==m:libgen==
 - [Old Comics World](https://oldcomicsworld.blogspot.com/) ||Vintage||
 - [TheLongbox](https://thelongbox.net/) :host::acc:
 

@@ -289,7 +289,7 @@ og:
 :::
 
 ::: tip **Downloading books**
-Check out the [**Japanese Mega Learning Pack**](https://nyaa.si/user/Noelle) and the following sites: [**Learn Japanese Online**](https://tailieuhoctiengnhat.com/), [**Nyaa**](https://nyaa.si/?c=3_3), [**Anna's Archive**](https://annas-archive.gl/), [**Z-Library**](https://z-lib.sk/), [**OceanofPDF**](https://oceanofpdf.com/category/languages/japanese-language-books/).
+Check out the [**Japanese Mega Learning Pack**](https://nyaa.si/user/Noelle) and the following sites: [**Learn Japanese Online**](https://tailieuhoctiengnhat.com/), [**Nyaa**](https://nyaa.si/?c=3_3), [**WeLib**](https://welib.gl/), [**Z-Library**](https://z-lib.sk/), [**OceanofPDF**](https://oceanofpdf.com/category/languages/japanese-language-books/).
 :::
 
 
