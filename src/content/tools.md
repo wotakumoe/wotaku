@@ -69,7 +69,7 @@ og:
 | Category | Software |
 | :--- | :--- |
 | **Player** | [Outplayer](https://apps.apple.com/app/id1449923287) :cs: |
-| **Sideloading** | [Sideloadly](https://sideloadly.io/):cs: |
+| **Sideloading** | [Sideloadly](https://sideloadly.io/) :cs: |
 | ^^ | [SideStore](https://sidestore.io/) [:src:](https://github.com/SideStore/SideStore/) |
 
 :::

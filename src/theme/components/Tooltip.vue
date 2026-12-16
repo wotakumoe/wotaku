@@ -35,8 +35,8 @@ function restoreTriggerFocus() {
       :aria-label="title ? `More information about ${title}` : 'More information'"
       :aria-expanded="sheetOpen"
       aria-haspopup="dialog"
-      class="size-3 p-0 select-none font-bold cursor-pointer"
-      style="color: var(--wotaku-custom-block-tip-text)"
+      class="p-0 select-none font-bold cursor-pointer"
+      style="color: var(--wotaku-c-brand-1)"
       @click="sheetOpen = !sheetOpen"
     >
       <span class="i-lucide-info" aria-hidden="true" />
@@ -59,8 +59,8 @@ function restoreTriggerFocus() {
         type="button"
         :aria-label="title ? `More information about ${title}` : 'More information'"
         :aria-expanded="shown"
-        class="size-3 p-0 select-none font-bold cursor-pointer"
-        style="color: var(--wotaku-custom-block-tip-text)"
+        class="p-0 select-none font-bold cursor-pointer"
+        style="color: var(--wotaku-c-brand-1)"
         @keydown.esc="hide()"
       >
         <span class="i-lucide-info" aria-hidden="true" />

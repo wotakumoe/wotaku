@@ -182,7 +182,8 @@ export default defineConfig({
       extraProperties: {
         display: 'inline-block',
         'vertical-align': '-0.125em', // changed from 'middle'
-        'min-width': '1.2rem'
+        'min-width': '1.2rem',
+        'min-height': '1.2rem'
       },
       warn: false,
       collections: {

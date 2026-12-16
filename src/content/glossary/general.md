@@ -48,7 +48,7 @@ Demography refers to the target audience for a work. While studios / publisher m
 
 | Terms     | Meaning { class="compact" }  |
 | ------  | ------ |
-| Ahoge    | Literally 'Stupid Hair'. refers to a strand of hair that springs upwards from the character's head.  Example: [Izumi Konata](https://anidb.net/character/2999)  |
+| Ahoge    | Literally 'Stupid Hair'. refers to a strand of hair that springs upwards from the character's head. Example: [Izumi Konata](https://anidb.net/character/2999)  |
 | Baka  |   Stupid.  |
 | Chibi  |  Literally "Small/Short". In real life it can be insulting but in anime it's used for cutesy style. Example: [Doma Umaru](https://anidb.net/character/75170)  |
 | Chuunibyou  |   *It's not possible to make a justified explanation without oversimplifying things. So, read [this post](https://rentry.org/whatisChuunibyou) instead.*  |
@@ -71,7 +71,7 @@ Demography refers to the target audience for a work. While studios / publisher m
 | Nakama  |  Literally "Comrade". Popularized by the series 'One Piece', it is nowadays used for a group of people who are closer than family.   |
 | Seiso | "Seiso" (清楚) refers to a particular aesthetic of purity and cleanliness that is often emphasized in the presentation of female idols. This can involve elements such as modest clothing, subtle makeup, and a generally wholesome image. |
 | Senpai / Sempai  |   Senior. Can be in a workplace or school.  |
-| Sensei  |  Generally Teacher. But this can also be used to address someone  who is a respected professional or very senior in the position.   |
+| Sensei  |  Generally Teacher. But this can also be used to address someone who is a respected professional or very senior in the position.   |
 | Shikishi | It is a high-quality art board mainly used for calligraphy and painting. Due to its exceptional quality, it is often utilized for collecting autographs featuring both simple and highly detailed artwork. Additionally, it is sometimes used as a promotional material for the show. [Examples of shikishi](https://www.reddit.com/r/Shikishi/). |
 | Shota  |  Young or young-looking boy in anime and manga.  |
 | Tokusatsu  |   Literally "Special effects". This term can be applied to movies and tv shows with superheroes with a recognizable style of special effects. [Examples of Tokusatsu](https://www.youtube.com/watch?v=bBsDwQ1by_o) |
@@ -139,7 +139,7 @@ If you want to mention a family member in a formal way, here is [**the guide**](
 |  Inumimi   | Dog ears |
 |  Kitsunemimi | Fox ears |
 |  Nekomimi  | Cat ears |
-|  Nezumimi  | Mouse  ears |
+|  Nezumimi  | Mouse ears |
 |  Umamimi   | Horse ears |
 |  Usagimimi   | Rabbit ears |
 |  Ryumimi | Dragon ears |

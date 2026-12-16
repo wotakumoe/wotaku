@@ -7,7 +7,7 @@ og:
 
 ## Basic
 
-| Term             | Definition  { class="compact" }     |
+| Term             | Definition { class="compact" }     |
 |------------------|----------------------|
 | Magnet URL | Magnet URL is a link that starts with `magnet:`. It contains basic information about the torrent and uses it to retrieve all metadata. Can contain info hash, display name, trackers etc. |
 | Leech  | Can have two meanings: either a downloader in general or peers with a very low share ratio.  |
@@ -20,7 +20,7 @@ og:
 
 ## Tracker
 
-| Term             | Definition  { class="compact" }     |
+| Term             | Definition { class="compact" }     |
 |------------------|----------------------|
 | Cross-seeding | Cross-seeding means seeding the same files on multiple trackers. If you already have them from one source and they match exactly with a torrent on another tracker, you can simply recheck them and seed on both—without having to download them again. |
 | Freeleech        | Downloading torrents with this tag won't impact your ratio.  |
@@ -32,7 +32,7 @@ og:
 | Trackers         | A special type of server/website that enables and keeps track of torrent transfers. |
 
 ## Client
-| Term             | Definition  { class="compact" }     |
+| Term             | Definition { class="compact" }     |
 |------------------|----------------------|
 | Announce | Announcing means that your torrent client is pinging the tracker to send your upload/download stats and receive an updated peerlist for the given torrent. |
 | Availability | Availability indicates the health of the given torrent. Being equal or greater than 1 means that all files are available for download. If it's less than 1, you can't fully download the torrent. |
@@ -46,7 +46,7 @@ og:
 
 ## VPN
 
-| Term             | Definition  { class="compact" }     |
+| Term             | Definition { class="compact" }     |
 |------------------|----------------------|
 | Binding VPN | VPN binding is used so that your client only leeches and seeds through your desired VPN and isn't connecting to the internet otherwise. This method is preferred over kill switch for torrenting. |
 | Kill switch | This automatically disconnects the device from the internet if the VPN disconnects unexpectedly, preventing the real IP from leaking. But it can leak your real IP, if there is a software lag or other issues. |
@@ -57,6 +57,6 @@ og:
 
 ## Others
 
-| Term             | Definition  { class="compact" }     |
+| Term             | Definition { class="compact" }     |
 |------------------|----------------------|
 | Seedbox          | A server built/rented for the specific purpose of transferring torrents. You can securely download the files to your computer afterwards.  |

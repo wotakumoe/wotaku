@@ -139,7 +139,7 @@ og:
 ::: tabs
 
 == Browser
-- [Yomitan](https://yomitan.wiki/) :s: :ff::cr: [:src:](https://github.com/yomidevs/yomitan) [:help:](https://learnjapanese.moe/yomichan/)<tooltip>Pop-up dictionary. Can be used on mobile, with browsers that support extensions.</tooltip>
+- [Yomitan](https://yomitan.wiki/) :s: :ff::cr: [:src:](https://github.com/yomidevs/yomitan) [:help:](https://learnjapanese.moe/yomichan/) <tooltip>Pop-up dictionary. Can be used on mobile, with browsers that support extensions.</tooltip>
 - :prev: [Yomitan Dictionaries](https://github.com/MarvNC/yomitan-dictionaries/)
 - :prev: [Collection of Yomitan dictionaries (japanese)](https://nyaa.si/user/1Selxo?c=6_0)
 - :prev: [Yomitan Grammar Dictionaries](https://github.com/aiko-tanaka/Grammar-Dictionaries)

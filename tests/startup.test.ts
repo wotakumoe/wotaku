@@ -832,6 +832,88 @@ test('extension directory stays wide and missing pages autoplay the original art
   }
 })
 
+test('mirror and tooltip button spacing matches inline spacing on desktop and mobile', async () => {
+  for (const [name, viewport, isMobile] of [
+    ['desktop', { width: 1280, height: 852 }, false],
+    ['mobile', { width: 393, height: 852 }, true]
+  ] as const) {
+    const context = await browser.newContext({
+      viewport,
+      isMobile,
+      hasTouch: isMobile,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin + '/websites')
+      const ani = page.locator('td').filter({
+        has: page.getByRole('link', { name: 'ani.pm', exact: true })
+      })
+      const infoTrigger = ani.getByRole('button', {
+        name: 'More information about anipm'
+      })
+      await infoTrigger.waitFor()
+      await ani
+        .locator(isMobile ? '.tooltip-mobile' : '.v-popper--theme-wotaku-tooltip')
+        .waitFor()
+
+      const gaps = await ani.evaluate((cell, label) => {
+        const link = cell.querySelector('a[href="https://anipm.pk/"]')
+        const mirror = cell.querySelector('.mirror-btn > *')
+        const tooltip = cell.querySelector(
+          '.tooltip-mobile button > *, .v-popper--theme-wotaku-tooltip button > *'
+        )
+        if (!link || !mirror || !tooltip) {
+          throw new Error(`Missing icon controls on ${label}`)
+        }
+        const linkRect = link.getBoundingClientRect()
+        const mirrorRect = mirror.getBoundingClientRect()
+        const tooltipRect = tooltip.getBoundingClientRect()
+        return {
+          nameToMirror: mirrorRect.left - linkRect.right,
+          mirrorToInfo: tooltipRect.left - mirrorRect.right,
+          mirrorWidth: mirrorRect.width,
+          mirrorHeight: mirrorRect.height,
+          tooltipWidth: tooltipRect.width,
+          tooltipHeight: tooltipRect.height
+        }
+      }, name)
+      const direct = page.locator('td').filter({
+        has: page.getByRole('link', { name: 'Re:ANIME', exact: true })
+      })
+      const directGap = await direct.evaluate((cell, label) => {
+        const link = cell.querySelector('a[href="https://reanime.cz/home"]')
+        const mirror = cell.querySelector('a[href="https://reindex.to"] .icon-tip > *')
+        if (!link || !mirror) throw new Error(`Missing direct mirror on ${label}`)
+        const linkRect = link.getBoundingClientRect()
+        const mirrorRect = mirror.getBoundingClientRect()
+        return {
+          gap: mirrorRect.left - linkRect.right,
+          width: mirrorRect.width,
+          height: mirrorRect.height
+        }
+      }, name)
+
+      expect(gaps.mirrorToInfo).toBeGreaterThan(0)
+      expect(directGap.gap).toBeGreaterThan(0)
+      expect(Math.abs(gaps.mirrorToInfo - gaps.nameToMirror)).toBeLessThan(0.75)
+      expect(Math.abs(directGap.gap - gaps.nameToMirror)).toBeLessThan(0.75)
+      for (const [width, height] of [
+        [gaps.mirrorWidth, gaps.mirrorHeight],
+        [gaps.tooltipWidth, gaps.tooltipHeight],
+        [directGap.width, directGap.height]
+      ]) {
+        expect(width).toBeGreaterThanOrEqual(19.1)
+        expect(height).toBeGreaterThanOrEqual(19.1)
+        expect(Math.abs(width - height)).toBeLessThan(0.75)
+      }
+    } finally {
+      await context.close()
+    }
+  }
+})
+
 test('table icon links and information tooltips work in both themes', async () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     const context = await browser.newContext({ colorScheme, serviceWorkers: 'block' })

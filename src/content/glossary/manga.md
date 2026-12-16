@@ -237,7 +237,7 @@ For publisher platforms, some of the series are website-exclusive, while others 
 | ^^           | [Manga UP! Global](https://global.manga-up.com/)                 | General              | Print       | Web + App    | Point + Sub |
 | Kadokawa     | [Kadokomi](https://comic-walker.com/) :ljp:                     | General              | Print       | Web + App    | Free        |
 | Naver        | [Naver WEBTOON](https://comic.naver.com/index) :lkr:             | General              | Long-Strip  | App Focused  | Point       |
-| ^^           | [WEBTOON](https://www.webtoons.com/en/)  ==linew==                    | General              | Long-Strip  | App Focused  | Point       |
+| ^^           | [WEBTOON](https://www.webtoons.com/en/) ==linew==                    | General              | Long-Strip  | App Focused  | Point       |
 | ^^           | [LINE Manga](https://manga.line.me/) :ljp:                      | General              | Long-Strip  | App Focused  | Point       |
 | ^^           | [Dongman Manhua](https://www.dongmanmanhua.cn/) :lcn:            | General              | Long-Strip  | App Focused  | Point       |
 | ^^           | [WEBTOON China](https://www.webtoons.com/zh-hant/) :lcn:          | General             | Long-Strip  | App Focused  | Point       |
