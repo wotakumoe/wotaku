@@ -19,7 +19,7 @@ og:
 - [Mynimeku](https://www.mynimeku.com/)
 - [NekoPoi](https://nekopoi.care/) :ero:
 - [SankanimeID](https://sankanime.web.id/id)
-- [Samehadaku](https://v2.samehadaku.how/) ==m:https://samehadaku.care==
+- [Samehadaku](https://v1.samehadaku.si/) ==m:https://samehadaku.fit/==
 
 == DDL
 
