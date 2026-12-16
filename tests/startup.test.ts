@@ -593,16 +593,30 @@ test('homepage customization contains focus and persists drag-based card orderin
   }
 })
 
-test('PWA updates reload all tabs without stale pages, and offline recovery keeps the route', async () => {
+test('PWA updates offer a reload to stale tabs, skip current ones, and offline recovery keeps the route', async () => {
   const context = await browser.newContext({ reducedMotion: 'reduce' })
   const workerPath = resolve(outDir, 'sw.js')
   const documentPath = resolve(outDir, 'software.html')
   const worker = readFileSync(workerPath, 'utf8')
   const renderedDocument = readFileSync(documentPath, 'utf8')
+  const buildMeta = /<meta name="wotaku-build" content="[^"]+" ?\/?>/
   expect(worker).not.toContain('__WOTAKU_BUILD__')
+  expect(renderedDocument).toMatch(buildMeta)
   const pages = await Promise.all([context.newPage(), context.newPage()])
   const errors: string[] = []
   const navigations = [0, 0]
+  const deploy = (release: number) => {
+    writeFileSync(
+      documentPath,
+      renderedDocument
+        .replace('</head>', `<meta name="test-release" content="${release}"></head>`)
+        .replace(buildMeta, `<meta name="wotaku-build" content="release-${release}" />`)
+    )
+    writeFileSync(
+      workerPath,
+      worker.replace(/const BUILD = '[^']*'/, `const BUILD = 'release-${release}'`)
+    )
+  }
 
   try {
     await context.addInitScript(() => {
@@ -637,44 +651,85 @@ test('PWA updates reload all tabs without stale pages, and offline recovery keep
       expect(response.headers()['content-type']).toContain('image/png')
     }
 
-    // Simulate two consecutive content-only deployments. The HTML marker is
-    // deliberately absent from application JS: only a full reload can see it.
-    for (const release of [1, 2]) {
-      writeFileSync(
-        documentPath,
-        renderedDocument.replace(
-          '</head>',
-          `<meta name="test-release" content="${release}"></head>`
-        )
+    // Simulate a content-only deployment.
+    deploy(1)
+    await pages[0].bringToFront()
+    await pages[0].evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    for (const page of pages) await page.locator('.update-toast').waitFor()
+    expect(navigations).toEqual([1, 1])
+
+    // "Reload" applies the update; "Not now" keeps the old document.
+    await pages[0].getByRole('button', { name: 'Reload' }).click()
+    await pages[0].waitForFunction(
+      () =>
+        document.querySelector('meta[name="test-release"]')?.getAttribute('content') ===
+        '1'
+    )
+    await pages[0].waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    expect(pages[0].url()).toBe(`${origin}/software?source=pwa#software`)
+    expect(await pages[0].title()).toBe('Software • Wotaku.wiki by Duck')
+    expect(await pages[0].locator('main').innerText()).toContain('Anime')
+    expect(
+      await pages[0].evaluate(() => localStorage.getItem('preference-effects-v2'))
+    ).toBe('off')
+
+    await pages[1].getByRole('button', { name: 'Not now' }).click()
+    expect(await pages[1].locator('.update-toast').isVisible()).toBe(false)
+    await pages[1].waitForTimeout(250)
+    expect(navigations).toEqual([2, 1])
+    expect(
+      await pages[1].evaluate(
+        () =>
+          document.querySelector('meta[name="test-release"]')?.getAttribute('content') ??
+          null
       )
-      writeFileSync(
-        workerPath,
-        worker.replace('wotaku-offline-', `wotaku-offline-${release}-`)
+    ).toBeNull()
+
+    // A fresh visit already has the new release.
+    deploy(2)
+    const fresh = await context.newPage()
+    let freshNavigations = 0
+    fresh.on('domcontentloaded', () => {
+      freshNavigations++
+    })
+    await fresh.goto(`${origin}/software`)
+    await pages[1].bringToFront()
+    await pages[1].evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await fresh.waitForFunction(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const controller = navigator.serviceWorker.controller
+          if (!controller) return resolve(false)
+
+          const channel = new MessageChannel()
+          channel.port1.onmessage = (event) => resolve(event.data?.build === 'release-2')
+          controller.postMessage({ type: 'wotaku:build' }, [channel.port2])
+        })
+    )
+    await fresh.waitForTimeout(250)
+    expect(freshNavigations).toBe(1)
+    expect(await fresh.locator('.update-toast').isVisible()).toBe(false)
+    await fresh.close()
+
+    // A newer release asks again after dismissal.
+    await pages[1].locator('.update-toast').waitFor()
+    await pages[0].locator('.update-toast').waitFor()
+    await pages[0].getByRole('button', { name: 'Reload' }).click()
+    await pages[1].getByRole('button', { name: 'Reload' }).click()
+    for (const page of pages) {
+      await page.waitForFunction(
+        () =>
+          document.querySelector('meta[name="test-release"]')?.getAttribute('content') ===
+          '2'
       )
-      await pages[0].bringToFront()
-      await pages[0].evaluate(() => {
-        document.dispatchEvent(new Event('visibilitychange'))
-      })
-      for (const page of pages) {
-        await page.waitForFunction(
-          (release) =>
-            document
-              .querySelector('meta[name="test-release"]')
-              ?.getAttribute('content') === String(release),
-          release
-        )
-        await page.waitForFunction(
-          () => !document.documentElement.classList.contains('mobile-navigation-pending')
-        )
-        expect(page.url()).toBe(`${origin}/software?source=pwa#software`)
-        expect(await page.title()).toBe('Software • Wotaku.wiki by Duck')
-        expect(await page.locator('main').innerText()).toContain('Anime')
-        expect(
-          await page.evaluate(() => localStorage.getItem('preference-effects-v2'))
-        ).toBe('off')
-      }
-      expect(navigations).toEqual([release + 1, release + 1])
     }
+    expect(navigations).toEqual([3, 2])
 
     const cached = await pages[0].evaluate(async () => {
       const names = (await caches.keys()).filter((name) =>

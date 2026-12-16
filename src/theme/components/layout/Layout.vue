@@ -18,6 +18,7 @@ import NavActions from '../nav/NavActions.vue'
 import NotFoundComponent from '../not-found/NotFound.vue'
 import SidebarCard from '../sidebar/SidebarCard.vue'
 import SiteFooter from './SiteFooter.vue'
+import UpdateToast from '../UpdateToast.vue'
 import { BOOKMARK_CHANGE_EVENT, useBookmarks } from '../../composables/use-bookmarks'
 import { useEffects } from '../../composables/use-effects'
 import {
@@ -2046,4 +2047,5 @@ onUnmounted(() => {
       </span>
     </template>
   </Layout>
+  <UpdateToast />
 </template>

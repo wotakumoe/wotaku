@@ -235,11 +235,14 @@ for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' }).sort
     release.update(file).update(readFileSync(join(dist, file)))
   }
 }
-const worker = readFileSync(join(dist, 'sw.js'), 'utf8')
-writeFileSync(
-  join(dist, 'sw.js'),
-  worker.replace('__WOTAKU_BUILD__', release.digest('hex'))
-)
+// Stamp sw.js and every prerendered document with the release build.
+const build = release.digest('hex')
+for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
+  if (file === 'sw.js' || file.endsWith('.html')) {
+    const path = join(dist, file)
+    writeFileSync(path, readFileSync(path, 'utf8').replaceAll('__WOTAKU_BUILD__', build))
+  }
+}
 console.log(
   `[wotaku] prerendered ${pages.length} pages in ${(
     (performance.now() - started) /

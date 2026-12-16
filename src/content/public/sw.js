@@ -1,6 +1,14 @@
 // Replaced after prerendering; content-only deployments also update the worker.
-const CACHE = 'wotaku-offline-__WOTAKU_BUILD__'
+const BUILD = '__WOTAKU_BUILD__'
+const CACHE = `wotaku-offline-${BUILD}`
 const OFFLINE = '/offline.html'
+
+// Let tabs query which build this worker belongs to.
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'wotaku:build') {
+    event.ports[0]?.postMessage({ build: BUILD })
+  }
+})
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

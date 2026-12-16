@@ -6,21 +6,51 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
+import { offerUpdate } from './update'
+
+const BUILD_SELECTOR = 'meta[name="wotaku-build"]'
+const BUILD_REQUEST = 'wotaku:build'
+const BUILD_TIMEOUT_MS = 1000
+
+function documentBuild(): string | null {
+  return document.querySelector(BUILD_SELECTOR)?.getAttribute('content') ?? null
+}
+
+function workerBuild(worker: ServiceWorker): Promise<string | null> {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel()
+    const timer = window.setTimeout(() => resolve(null), BUILD_TIMEOUT_MS)
+
+    channel.port1.onmessage = (event: MessageEvent<{ build?: string }>) => {
+      window.clearTimeout(timer)
+      resolve(event.data?.build ?? null)
+    }
+
+    worker.postMessage({ type: BUILD_REQUEST }, [channel.port2])
+  })
+}
+
 export function registerPWA() {
   if (!('serviceWorker' in navigator)) return
 
+  const build = documentBuild()
   let controller = navigator.serviceWorker.controller
-  let refreshing = false
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const next = navigator.serviceWorker.controller
     // Claiming the first installation must not interrupt the initial visit.
-    // Later releases reload the whole document, never hot-swap its chunk map.
-    if (controller && !refreshing) {
-      refreshing = true
-      location.reload()
-    }
+    const wasControlled = controller !== null
 
-    controller = navigator.serviceWorker.controller
+    controller = next
+
+    if (!wasControlled || !next || !build) return
+
+    void workerBuild(next).then((workerBuildId) => {
+      // Only offer updates to tabs still on an older document.
+      if (!workerBuildId || workerBuildId === build) return
+
+      offerUpdate(workerBuildId)
+    })
   })
 
   void navigator.serviceWorker
