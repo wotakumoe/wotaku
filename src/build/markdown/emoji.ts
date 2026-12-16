@@ -78,7 +78,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   cc: ['map-closed-captioning', 'Soft Subtitle / CC'],
   oc: ['map-open-captioning', 'Hard Subtitle / OC'],
   mdub: ['material-symbols-volume-up-rounded', 'Multi Dub'],
-  hd: ['lucide-hd', 'Video quality up to 720p'],
+  hd: ['bi-badge-hd-fill', 'Video quality up to 720p'],
   sup: ['mingcute-server-fill', 'Self-uploaded (Own storage or video host)'],
   scrpr: ['lucide-shovel', 'Scraper (Pulling from other host sites)'],
   tv: ['material-symbols-tv-gen-outline-rounded', 'Native TV support'],
@@ -127,7 +127,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   fm: ['ic-round-add-shopping-cart', 'Freemium'],
   free: ['streamline-sharp-tag-free-circle-remix', 'Has free / demo content'],
   sub: ['ic-round-currency-exchange', 'Subscription'],
-  coin: ['lucide-coins', 'Coins / Points'],
+  coin: ['akar-icons-coin', 'Coins / Points'],
 
   // Region
   global: ['twemoji-globe-showing-asia-australia', 'Global'],
