@@ -601,6 +601,8 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
   const renderedDocument = readFileSync(documentPath, 'utf8')
   const buildMeta = /<meta name="wotaku-build" content="[^"]+" ?\/?>/
   expect(worker).not.toContain('__WOTAKU_BUILD__')
+  expect(worker).not.toContain('__WOTAKU_BUILD_TS__')
+  expect(worker).not.toContain('__WOTAKU_COMMIT__')
   expect(renderedDocument).toMatch(buildMeta)
   const pages = await Promise.all([context.newPage(), context.newPage()])
   const errors: string[] = []
@@ -614,7 +616,13 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
     )
     writeFileSync(
       workerPath,
-      worker.replace(/const BUILD = '[^']*'/, `const BUILD = 'release-${release}'`)
+      worker
+        .replace(/const BUILD = '[^']*'/, `const BUILD = 'release-${release}'`)
+        .replace(
+          /const BUILD_TS = \d+/,
+          `const BUILD_TS = ${Math.floor(Date.now() / 1000) - release * 300}`
+        )
+        .replace(/const COMMIT = '[^']*'/, `const COMMIT = 'commit-${release}'`)
     )
   }
 
@@ -658,10 +666,19 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
       document.dispatchEvent(new Event('visibilitychange'))
     })
     for (const page of pages) await page.locator('.update-toast').waitFor()
+    const age = pages[0].locator('.update-toast-commit')
+    await age.waitFor()
+    expect(await age.innerText()).toMatch(/^.+ ago$/)
+    expect(await age.getAttribute('href')).toBe(
+      'https://github.com/wotakumoe/Wotaku/commit/commit-1'
+    )
+    expect(await pages[0].locator('.update-toast-description').innerText()).toMatch(
+      /^Wotaku has been updated .+ ago\. Refresh to get it\.$/
+    )
     expect(navigations).toEqual([1, 1])
 
-    // "Reload" applies the update; "Not now" keeps the old document.
-    await pages[0].getByRole('button', { name: 'Reload' }).click()
+    // "Refresh" applies the update; "Not now" keeps the old document.
+    await pages[0].getByRole('button', { name: 'Refresh' }).click()
     await pages[0].waitForFunction(
       () =>
         document.querySelector('meta[name="test-release"]')?.getAttribute('content') ===
@@ -720,8 +737,8 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
     // A newer release asks again after dismissal.
     await pages[1].locator('.update-toast').waitFor()
     await pages[0].locator('.update-toast').waitFor()
-    await pages[0].getByRole('button', { name: 'Reload' }).click()
-    await pages[1].getByRole('button', { name: 'Reload' }).click()
+    await pages[0].getByRole('button', { name: 'Refresh' }).click()
+    await pages[1].getByRole('button', { name: 'Refresh' }).click()
     for (const page of pages) {
       await page.waitForFunction(
         () =>

@@ -1,12 +1,16 @@
 // Replaced after prerendering; content-only deployments also update the worker.
 const BUILD = '__WOTAKU_BUILD__'
+// Unix timestamp (seconds) of the release, replaced at build time.
+const BUILD_TS = __WOTAKU_BUILD_TS__
+// Release commit SHA, replaced at build time.
+const COMMIT = '__WOTAKU_COMMIT__'
 const CACHE = `wotaku-offline-${BUILD}`
 const OFFLINE = '/offline.html'
 
 // Let tabs query which build this worker belongs to.
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'wotaku:build') {
-    event.ports[0]?.postMessage({ build: BUILD })
+    event.ports[0]?.postMessage({ build: BUILD, updatedAt: BUILD_TS, commit: COMMIT })
   }
 })
 

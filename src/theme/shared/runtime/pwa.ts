@@ -6,7 +6,7 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-import { offerUpdate } from './update'
+import { offerUpdate, type PendingUpdate } from './update'
 
 const BUILD_SELECTOR = 'meta[name="wotaku-build"]'
 const BUILD_REQUEST = 'wotaku:build'
@@ -16,14 +16,26 @@ function documentBuild(): string | null {
   return document.querySelector(BUILD_SELECTOR)?.getAttribute('content') ?? null
 }
 
-function workerBuild(worker: ServiceWorker): Promise<string | null> {
+function workerBuild(worker: ServiceWorker): Promise<PendingUpdate | null> {
   return new Promise((resolve) => {
     const channel = new MessageChannel()
     const timer = window.setTimeout(() => resolve(null), BUILD_TIMEOUT_MS)
 
-    channel.port1.onmessage = (event: MessageEvent<{ build?: string }>) => {
+    channel.port1.onmessage = (
+      event: MessageEvent<{ build?: string; updatedAt?: number; commit?: string }>
+    ) => {
       window.clearTimeout(timer)
-      resolve(event.data?.build ?? null)
+      const build = event.data?.build
+      resolve(
+        build
+          ? {
+              build,
+              updatedAt:
+                typeof event.data?.updatedAt === 'number' ? event.data.updatedAt : null,
+              commit: typeof event.data?.commit === 'string' ? event.data.commit : null
+            }
+          : null
+      )
     }
 
     worker.postMessage({ type: BUILD_REQUEST }, [channel.port2])
@@ -45,11 +57,11 @@ export function registerPWA() {
 
     if (!wasControlled || !next || !build) return
 
-    void workerBuild(next).then((workerBuildId) => {
+    void workerBuild(next).then((worker) => {
       // Only offer updates to tabs still on an older document.
-      if (!workerBuildId || workerBuildId === build) return
+      if (!worker || worker.build === build) return
 
-      offerUpdate(workerBuildId)
+      offerUpdate(worker.build, worker.updatedAt, worker.commit)
     })
   })
 

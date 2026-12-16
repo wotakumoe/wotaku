@@ -17,7 +17,13 @@ import {
   ToastViewport
 } from 'reka-ui'
 import { computed } from 'vue'
-import { dismissUpdate, reloadForUpdate, updateAvailable } from '../shared/runtime/update'
+import {
+  dismissUpdate,
+  reloadForUpdate,
+  updateAge,
+  updateAvailable,
+  updateCommit
+} from '../shared/runtime/update'
 
 const open = computed({
   get: () => updateAvailable.value,
@@ -34,7 +40,22 @@ const open = computed({
         <div class="update-toast-copy">
           <ToastTitle class="update-toast-title">Update available</ToastTitle>
           <ToastDescription class="update-toast-description">
-            A newer version of Wotaku is ready. Refresh to get it.
+            <template v-if="updateAge">
+              Wotaku has been updated
+              <template v-if="updateCommit"
+                ><a
+                  :href="`https://github.com/wotakumoe/Wotaku/commit/${updateCommit}`"
+                  class="update-toast-commit"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ updateAge }}</a
+                >. Refresh to get it.</template
+              >
+              <template v-else>{{ updateAge }}. Refresh to get it.</template>
+            </template>
+            <template v-else
+              >A newer version of Wotaku is ready. Refresh to get it.</template
+            >
           </ToastDescription>
         </div>
         <div class="update-toast-actions">
@@ -98,6 +119,18 @@ const open = computed({
   color: var(--wotaku-c-text-2);
 }
 
+.update-toast-commit {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.update-toast-commit:hover {
+  color: var(--wotaku-c-text-1);
+}
+
 .update-toast-actions {
   display: flex;
   justify-content: flex-end;
@@ -121,7 +154,7 @@ const open = computed({
 }
 
 .update-toast-dismiss {
-  border: 1px solid #3d3d3d;
+  border: 2px solid #3d3d3d;
   background-color: transparent;
   color: var(--wotaku-c-text-1);
 }

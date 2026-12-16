@@ -7,6 +7,7 @@
  */
 
 import { getIconsCSS } from '@iconify/utils'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -235,12 +236,44 @@ for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' }).sort
     release.update(file).update(readFileSync(join(dist, file)))
   }
 }
+// Same commit metadata the homepage footer uses for its "Updated ... ago" line.
+function commitInfo() {
+  try {
+    const timestamp = Number(
+      execFileSync('git', ['log', '-1', '--format=%ct', 'HEAD'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      }).trim()
+    )
+    const commit =
+      process.env.GITHUB_SHA ||
+      execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      }).trim()
+
+    if (Number.isFinite(timestamp) && timestamp > 0 && commit) {
+      return { timestamp, commit }
+    }
+  } catch {}
+  return { timestamp: Math.floor(Date.now() / 1000), commit: 'standalone' }
+}
+
 // Stamp sw.js and every prerendered document with the release build.
 const build = release.digest('hex')
+const { timestamp: buildTs, commit } = commitInfo()
 for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
   if (file === 'sw.js' || file.endsWith('.html')) {
     const path = join(dist, file)
-    writeFileSync(path, readFileSync(path, 'utf8').replaceAll('__WOTAKU_BUILD__', build))
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8')
+        .replaceAll('__WOTAKU_BUILD__', build)
+        .replaceAll('__WOTAKU_BUILD_TS__', String(buildTs))
+        .replaceAll('__WOTAKU_COMMIT__', commit)
+    )
   }
 }
 console.log(
