@@ -127,8 +127,8 @@ Some content may not be available depending on your region.
 | :--- | :--- |
 | [**One Pace Project**](https://onepace.carrd.co/) | [Official Site](https://onepace.net/en) |
 | ^^ | [Unofficial Site](https://onepace.co/) |
-| ^^ | [Stremio Addon](https://stremio-addons.net/addons/one-pace-addon) |
-| ^^ | [Public Subtitles](https://github.com/one-pace/one-pace-public-subtitles) |
+| ^^ | [Dub Guide](https://www.reddit.com/r/onepace/comments/1rtpukk/one_pace_dub_watch_guide/) [:alt:](https://steamcommunity.com/sharedfiles/filedetails/?id=3685024934) |
+| ^^ | [Stremio Addon](https://onepace.e6ip.com/configure) [:src:](https://github.com/6ip/onepace-streams) |
 | **Rerun Sites** :hd: | [BackWhenTV](https://www.backwhentv.com/tv/) :iarch: |
 | ^^ | [BumpWorthy](https://www.bumpworthy.com/) |
 | ^^ | [RetroBlast](https://retroblast.tv/) |
