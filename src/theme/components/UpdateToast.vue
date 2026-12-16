@@ -34,17 +34,17 @@ const open = computed({
         <div class="update-toast-copy">
           <ToastTitle class="update-toast-title">Update available</ToastTitle>
           <ToastDescription class="update-toast-description">
-            A newer version of Wotaku is ready. Reload to get it.
+            A newer version of Wotaku is ready. Refresh to get it.
           </ToastDescription>
         </div>
         <div class="update-toast-actions">
           <ToastAction
-            alt-text="Reload Wotaku to the latest version"
+            alt-text="Refresh Wotaku to the latest version"
             :close-on-click="false"
             class="update-toast-reload"
             @click="reloadForUpdate"
           >
-            Reload
+            Refresh
           </ToastAction>
           <ToastClose class="update-toast-dismiss">Not now</ToastClose>
         </div>
