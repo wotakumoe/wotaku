@@ -85,19 +85,19 @@ og:
 |-|-|-|-|-|
 | [AB Download Manager](https://abdownloadmanager.com/) [:src:](https://github.com/amir1376/ab-download-manager) | :win::lin: | :yes: | :no: | :yes: |
 | [Deluge](https://www.deluge-torrent.org/) [:src:](https://github.com/deluge-torrent/deluge) | :win::app::lin: | :no: | :yes: | :yes: |
-| [Internet Download Manager](https://www.internetdownloadmanager.com/) | :win: | :yes: | :no: | :no: |
-| [JDownloader](https://jdownloader.org/) | :win::app::lin: | :yes: | :no: | :no: |
-| [qBittorrent](https://www.qbittorrent.org/) [:alt:](https://qbittorrent.github.io/qBittorrent-website/) [:src:](https://github.com/qbittorrent/qBittorrent/) | :win::app::lin: | :no: | :yes: | :yes: |
-| [Transmission](https://transmissionbt.com/) [:src:](https://github.com/transmission/transmission) | :win::app::lin: | :no: | :yes: | :yes: |
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | :win::app::lin::cmd: | :yes: | :no: | :yes: |
+| [Internet Download Manager](https://www.internetdownloadmanager.com/) ==r:internet-download-manager== | :win: | :yes: | :no: | :no: |
+| [JDownloader](https://jdownloader.org/) ==r:jdownloader== | :win::app::lin: | :yes: | :no: | :no: |
+| [qBittorrent](https://www.qbittorrent.org/) [:alt:](https://qbittorrent.github.io/qBittorrent-website/) [:src:](https://github.com/qbittorrent/qBittorrent/) ==r:qbittorrent== | :win::app::lin: | :no: | :yes: | :yes: |
+| [Transmission](https://transmissionbt.com/) [:src:](https://github.com/transmission/transmission) ==r:transmission== | :win::app::lin: | :no: | :yes: | :yes: |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) ==r:yt-dlp== | :win::app::lin::cmd: | :yes: | :no: | :yes: |
 
 <more>
 
-| [aria2](https://aria2.github.io/) [:src:](https://github.com/aria2/aria2) | :win::app::lin::cmd: | :yes: | :yes: | :yes: |
+| [aria2](https://aria2.github.io/) [:src:](https://github.com/aria2/aria2) ==r:aria2== | :win::app::lin::cmd: | :yes: | :yes: | :yes: |
 | [BiglyBT](https://www.biglybt.com/) [:src:](https://github.com/BiglySoftware/BiglyBT) | :win::app::lin::bsd: | :no: | :yes: | :yes: |
 | [Gopeed](https://gopeed.com/) [:src:](https://github.com/GopeedLab/gopeed) | :win::app::lin: | :yes: | :yes: | :yes: |
 | [Media Downloader](https://github.com/mhogomchungu/media-downloader) | :win::app::lin: | :yes: | :yes: | :yes: |
-| [MegaBasterd](https://github.com/tonikelope/megabasterd) | :win::app::lin: | :yes: | :no: | :yes: |
+| [MegaBasterd](https://github.com/tonikelope/megabasterd) ==r:megabasterd== | :win::app::lin: | :yes: | :no: | :yes: |
 | [Persepolis](https://persepolisdm.github.io/) [:src:](https://github.com/persepolisdm/persepolis) | :win::app::lin: | :yes: | :no: | :yes: |
 | [TIXATI](https://www.tixati.com/) | :win::lin: | :no: | :yes: | :no: |
 
