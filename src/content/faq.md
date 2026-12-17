@@ -131,7 +131,7 @@ Use [**Komga**](https://komga.org/). Read their [**docs**](https://komga.org/doc
 
 The quality of the anime file depends on the [**source**](/glossary/anime#source) as well as how it's been ripped and encoded. In general blu-ray release contains the best quality with reanimated, uncensored or extra scenes. [**Nyaa**](https://nyaa.si/) and some DDL websites don't compress the uploaded file.
 
-On the other hand, aggregators like [**KickassAnime**](https://kaa.lt/) & [**AniZone**](https://anizone.to/) re-encode them further. They sacrifice some of the quality in favor of smaller file sizes, thereby maintaining a smoother user experience on their sites.
+On the other hand, aggregators like [**KickassAnime**](https://kaa.al/) & [**AniZone**](https://anizone.to/) re-encode them further. They sacrifice some of the quality in favor of smaller file sizes, thereby maintaining a smoother user experience on their sites.
 
 [**SeaDex**](https://seadex.moe/) & [**Sneedex**](https://static.sneedex.moe/) rank their picks of the best quality rips for a variety of shows.
 
