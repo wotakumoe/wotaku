@@ -176,6 +176,9 @@ function findMatchingLinksForResult(result: WorkerSearchResult, query: string) {
   if (!terms.length) return []
 
   return urlLinks.filter((link) => {
+    // Text search matches text mentions only; mirrors are handled by URL search.
+    if (link.mirror) return false
+
     if (link.pageId.replace(/\/$/, '') !== pageId || link.anchor !== anchor) {
       return false
     }
