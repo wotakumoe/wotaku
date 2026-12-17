@@ -2,7 +2,6 @@
 title: Shosetsu Extension Repositories
 customDescription: Extension Repositories for Shosetsu
 outline: 2
-feedback: no
 og:
     image: /embed/extension.png
 ---

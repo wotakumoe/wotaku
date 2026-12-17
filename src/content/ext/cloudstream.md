@@ -1,7 +1,6 @@
 ---
 title: Cloudstream Extension Repos
 customDescription: Extension Repos for Cloudstream
-feedback: no
 og:
     image: /embed/extension.png
 ---

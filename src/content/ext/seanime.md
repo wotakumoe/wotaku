@@ -1,7 +1,6 @@
 ---
 title: Seanime Extension Repos
 customDescription: Extension Repos for Seanime
-feedback: no
 og:
     image: /embed/extension.png
 ---

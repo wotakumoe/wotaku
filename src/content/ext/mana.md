@@ -1,7 +1,6 @@
 ---
 title: Mana Extension Repos
 customDescription: Extension Repos for Mana
-feedback: no
 og:
     image: /embed/ios.png
 ---

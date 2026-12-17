@@ -1,7 +1,6 @@
 ---
 title: Paperback Extension Repos
 customDescription: Extension Repos for Paperback
-feedback: no
 og:
     image: /embed/ios.png
 ---

@@ -1,7 +1,6 @@
 ---
 title: IReader Extension Repos
 customDescription: Extension Repos for IReader
-feedback: no
 og:
     image: /embed/extension.png
 ---

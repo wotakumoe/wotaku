@@ -1,7 +1,6 @@
 ---
 title: Hayase Extension Repos
 customDescription: Extension Repos for Hayase
-feedback: no
 og:
     image: /embed/extension.png
 ---

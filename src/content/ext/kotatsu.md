@@ -1,7 +1,6 @@
 ---
 title: Kotatsu Extension Repos
 customDescription: Extension Repos for Kotatsu
-feedback: no
 og:
     image: /embed/extension.png
 ---

@@ -1,7 +1,6 @@
 ---
 title: Suwatte Extension Repos
 customDescription: Extension Repos for Suwatte
-feedback: no
 og:
     image: /embed/ios.png
 ---

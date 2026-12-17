@@ -2,7 +2,6 @@
 title: Mihon Extension Stores
 customDescription: Extension Stores & Guides for Mihon
 outline: 2
-feedback: no
 og:
     image: /embed/extension.png
 ---

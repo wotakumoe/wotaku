@@ -1,7 +1,6 @@
 ---
 title: LNReader Extension Repos
 customDescription: Extension Repos for LNReader
-feedback: no
 og:
     image: /embed/extension.png
 ---

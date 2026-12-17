@@ -1,7 +1,6 @@
 ---
 title: Tsundoku Extension Repos
 customDescription: Extension Repos for Tsundoku
-feedback: no
 og:
     image: /embed/extension.png
 ---

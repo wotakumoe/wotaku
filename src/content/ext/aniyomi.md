@@ -2,7 +2,6 @@
 title: Aniyomi Extension Stores
 customDescription: Extension Stores & Guides Aniyomi
 outline: 2
-feedback: no
 og:
     image: /embed/extension.png
 ---

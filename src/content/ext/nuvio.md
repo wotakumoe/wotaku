@@ -1,7 +1,6 @@
 ---
 title: Nuvio Extension Repos
 customDescription: Provider manifests for Nuvio
-feedback: no
 og:
     image: /embed/extension.png
 ---

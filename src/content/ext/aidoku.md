@@ -1,7 +1,6 @@
 ---
 title: Aidoku Extension Repos
 customDescription: Extension Repos for Aidoku
-feedback: no
 og:
     image: /embed/ios.png
 ---

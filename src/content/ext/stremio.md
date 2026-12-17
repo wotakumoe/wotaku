@@ -1,7 +1,6 @@
 ---
 title: Stremio Extension Repos
 customDescription: Extension collections for Stremio
-feedback: no
 og:
     image: /embed/extension.png
 ---

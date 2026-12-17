@@ -2,7 +2,6 @@
 title: Echo Extension Repos
 customDescription: Extension Repos for Echo
 outline: 2
-feedback: no
 og:
     image: /embed/extension.png
 ---

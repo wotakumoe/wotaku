@@ -1,7 +1,6 @@
 ---
 title: Sora Extension Repos
 customDescription: Extension Repos for Sora
-feedback: no
 og:
     image: /embed/ios.png
 ---
