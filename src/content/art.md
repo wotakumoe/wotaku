@@ -100,7 +100,6 @@ og:
 | ^^ | [Sakuga Booru](https://www.sakugabooru.com/) |
 | ^^ | :prev: [Sakuga.video](https://sakuga.video/) [:src:](https://github.com/sakuga-video/sakuga-video.github.io) |
 | **Promo** | [Apple TV Artwork Finder](https://bendodson.com/projects/apple-tv-movies-artwork-finder/) |
-| ^^ | [Japanese Movie Global Poster Archive](https://www.jamgpa.jp/?lang=en) :ded: |
 | ^^ | [MoviePosterDB](https://www.movieposterdb.com/) |
 | ^^ | [The Movie Database](https://www.themoviedb.org/) :s: |
 
