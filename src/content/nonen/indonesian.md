@@ -15,7 +15,6 @@ og:
 - [Anichin](https://anichin.blog/) ==m:https://anichin.bio==
 - [AnimeAct](https://animeact.net/) :acc:
 - [Kuramanime](https://v20.kuramanime.ing/)
-- [Kiyocomics](https://kiyocomics.netlify.app/) [:src:](https://github.com/Bilhaq12/kiyoanime)
 - [Mynimeku](https://www.mynimeku.com/)
 - [NekoPoi](https://nekopoi.care/) :ero:
 - [SankanimeID](https://sankanime.web.id/id)
