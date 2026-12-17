@@ -16,14 +16,22 @@ import {
   ToastTitle,
   ToastViewport
 } from 'reka-ui'
+import { useTimestamp } from '@vueuse/core'
 import { computed } from 'vue'
+import { formatRelativeAge } from '../shared/runtime/time'
 import {
   dismissUpdate,
   reloadForUpdate,
-  updateAge,
   updateAvailable,
-  updateCommit
+  updateCommit,
+  updateUpdatedAt
 } from '../shared/runtime/update'
+
+const now = useTimestamp({ interval: 30_000 })
+const updateAge = computed(() => {
+  const updatedAt = updateUpdatedAt.value
+  return updatedAt ? formatRelativeAge(updatedAt, now.value) : null
+})
 
 const open = computed({
   get: () => updateAvailable.value,

@@ -8,25 +8,22 @@
 
 <script setup lang="ts">
 import { useData } from '@/theme/shared/client'
+import { useTimestamp } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
+import { formatRelativeAge } from '../../shared/runtime/time'
 
 const { page } = useData()
 const isHome = computed(() => page.value.relativePath === 'index.md')
 
 const commit = __GIT_COMMIT__
-const buildAge = ref('')
+const mounted = ref(false)
+const now = useTimestamp({ interval: 30_000 })
+const buildAge = computed(() =>
+  mounted.value ? `Updated ${formatRelativeAge(__GIT_COMMIT_TS__, now.value)}` : ''
+)
 
 onMounted(() => {
-  const diff = Math.floor(Date.now() / 1000 - __GIT_COMMIT_TS__)
-  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-  let label: string
-
-  if (diff < 3600) label = rtf.format(-Math.floor(diff / 60), 'minute')
-  else if (diff < 86400) label = rtf.format(-Math.floor(diff / 3600), 'hour')
-  else if (diff < 2592000) label = rtf.format(-Math.floor(diff / 86400), 'day')
-  else label = rtf.format(-Math.floor(diff / 2592000), 'month')
-
-  buildAge.value = `Updated ${label}`
+  mounted.value = true
 })
 </script>
 

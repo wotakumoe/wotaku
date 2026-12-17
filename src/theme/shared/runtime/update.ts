@@ -21,24 +21,7 @@ const pendingUpdate = ref<PendingUpdate | null>(null)
 let dismissedBuild: string | null = null
 
 export const updateAvailable = computed(() => pendingUpdate.value !== null)
-
-// Same formatting as the homepage footer's build age.
-export const updateAge = computed(() => {
-  const updatedAt = pendingUpdate.value?.updatedAt
-  if (!updatedAt) return null
-
-  const diff = Math.floor(Date.now() / 1000 - updatedAt)
-  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-  let label: string
-
-  if (diff < 3600) label = rtf.format(-Math.floor(diff / 60), 'minute')
-  else if (diff < 86400) label = rtf.format(-Math.floor(diff / 3600), 'hour')
-  else if (diff < 2592000) label = rtf.format(-Math.floor(diff / 86400), 'day')
-  else label = rtf.format(-Math.floor(diff / 2592000), 'month')
-
-  return label
-})
-
+export const updateUpdatedAt = computed(() => pendingUpdate.value?.updatedAt ?? null)
 export const updateCommit = computed(() => pendingUpdate.value?.commit ?? null)
 
 export function offerUpdate(
