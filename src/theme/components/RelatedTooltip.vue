@@ -354,4 +354,41 @@ watch(faviconsEnabled, (enabled) => {
   height: 14px;
   font-size: 14px;
 }
+
+.related-content li:has(> a + a) {
+  gap: 4px;
+}
+
+.related-content li:has(> a + a) > a:first-child,
+.related-content--sheet li:has(> a + a) > a:first-child {
+  flex: 0 1 auto;
+  padding-right: 0;
+}
+
+.related-content li > a + a,
+.related-content--sheet li > a + a {
+  flex: none;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.related-content li > a > .icon-tip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  font-size: 12px;
+  color: var(--wotaku-c-text-3);
+}
+
+.related-content li > a > .icon-tip > span {
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+  min-height: 0;
+}
 </style>
