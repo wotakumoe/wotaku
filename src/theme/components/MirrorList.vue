@@ -18,6 +18,8 @@ export interface MirrorRow {
 </script>
 
 <script setup lang="ts">
+import LinkIcon from './LinkIcon.vue'
+
 withDefaults(
   defineProps<{
     note: string
@@ -53,23 +55,12 @@ const emit = defineEmits<{
             :title="row.key"
             @click="emit('select')"
           >
-            <img
-              v-if="faviconsEnabled && !row.isOnion && faviconMap[row.key]"
-              :src="faviconMap[row.key] ?? undefined"
-              class="mirror-favicon"
-              alt=""
-              width="14"
-              height="14"
-              loading="lazy"
-              decoding="async"
+            <LinkIcon
+              :enabled="faviconsEnabled"
+              :src="faviconMap[row.key] ?? null"
+              :is-onion="row.isOnion"
               @error="emit('favicon-error', row.key)"
             />
-            <span
-              v-else-if="row.isOnion"
-              class="i-simple-icons-torbrowser mirror-link-icon"
-              aria-hidden="true"
-            />
-            <span v-else class="i-lucide-globe mirror-link-icon" aria-hidden="true" />
             <span class="mirror-link-text"
               >{{ row.pre }}<strong class="mirror-tld">{{ row.tld }}</strong
               >{{ row.post }}</span
@@ -128,19 +119,6 @@ const emit = defineEmits<{
 
 .mirror-link:hover {
   color: var(--wotaku-c-brand-1);
-}
-
-.mirror-link-icon {
-  flex: none;
-  font-size: 12px;
-  color: var(--wotaku-c-text-3);
-}
-
-.mirror-favicon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
 }
 
 .mirror-link-text {
@@ -223,13 +201,5 @@ const emit = defineEmits<{
   padding: 12px 10px;
   font-size: 14px;
   border-radius: 10px;
-}
-
-/* Normalize the fallback icon to the favicon width so list text keeps the
-   same inset whether or not favicons are enabled. */
-.mirror-content--sheet .mirror-link-icon {
-  width: 14px;
-  height: 14px;
-  min-width: 0;
 }
 </style>

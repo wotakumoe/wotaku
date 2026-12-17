@@ -83,6 +83,22 @@ function ensureFaviconObserver() {
 }
 
 // Only plain `[text](url)` prose links
+function getExternalLinkHostname(link: HTMLAnchorElement, origin: string) {
+  const href = link.getAttribute('href') ?? ''
+
+  if (!/^https?:\/\//i.test(href) || href.startsWith(origin)) return null
+
+  if (link.querySelector('.highlight-pill, .icon-tip, img, svg')) return null
+
+  if (!link.textContent?.trim()) return null
+
+  try {
+    return new URL(href).hostname
+  } catch {
+    return null
+  }
+}
+
 export function applyFavicons(
   root: ParentNode,
   selector = '.wotaku-doc a[href]:not([data-favicon-applied])'
@@ -91,21 +107,9 @@ export function applyFavicons(
   const observer = ensureFaviconObserver()
 
   root.querySelectorAll<HTMLAnchorElement>(selector).forEach((link) => {
-    const href = link.getAttribute('href') ?? ''
+    const hostname = getExternalLinkHostname(link, origin)
 
-    if (!/^https?:\/\//i.test(href) || href.startsWith(origin)) return
-
-    if (link.querySelector('.highlight-pill, .icon-tip, img, svg')) return
-
-    if (!link.textContent?.trim()) return
-
-    let hostname: string
-
-    try {
-      hostname = new URL(href).hostname
-    } catch {
-      return
-    }
+    if (!hostname) return
 
     link.dataset.faviconApplied = '1'
     const img = document.createElement('img')

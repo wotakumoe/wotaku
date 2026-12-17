@@ -8,11 +8,11 @@
 
 <script setup lang="ts">
 import { useMediaQuery, useMounted } from '@vueuse/core'
-import type { VNode } from 'vue'
 import { computed, nextTick, ref, useSlots, useTemplateRef, watch } from 'vue'
-import { applyFavicons, useFavicons } from '../composables/use-favicons'
+import { resolveFaviconUrl, useFavicons } from '../composables/use-favicons'
 
 import MobileSheet from './MobileSheet.vue'
+import { collectRelatedLinks, RelatedContent } from './RelatedContent'
 
 const props = withDefaults(defineProps<{ title?: string }>(), {
   title: 'Related'
@@ -26,49 +26,26 @@ const wrapperRef = useTemplateRef<HTMLElement>('wrapper')
 const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
 const panelRef = useTemplateRef<HTMLElement>('panel')
 const panelStyle = ref<Record<string, string>>({})
-const desktopContent = useTemplateRef<HTMLElement>('desktopContent')
-const mobileContent = useTemplateRef<HTMLElement>('mobileContent')
-const { faviconsEnabled } = useFavicons()
 const slots = useSlots()
+const { faviconsEnabled } = useFavicons()
+const faviconMap = ref<Record<string, string | null>>({})
 
 const title = computed(() => props.title || 'Related')
 
-function countLinks(node: unknown): number {
-  if (Array.isArray(node))
-    return node.reduce((total, child) => total + countLinks(child), 0)
+async function loadFavicons() {
+  if (!faviconsEnabled.value) return
 
-  if (!(node && typeof node === 'object')) return 0
+  for (const link of collectRelatedLinks(slots.default?.() ?? [])) {
+    if (link.isOnion || !link.domain || faviconMap.value[link.href] !== undefined)
+      continue
 
-  const vnode = node as VNode
-  const isLink =
-    vnode.type === 'a' &&
-    typeof vnode.props?.href === 'string' &&
-    Boolean(vnode.props.href)
-
-  return (
-    (isLink ? 1 : 0) + (Array.isArray(vnode.children) ? countLinks(vnode.children) : 0)
-  )
+    faviconMap.value[link.href] = await resolveFaviconUrl(link.domain)
+  }
 }
 
-const linkCount = computed(() => countLinks(slots.default?.() ?? []))
-
-function applyContentFavicons() {
-  const el = desktopContent.value ?? mobileContent.value
-
-  if (!el || !faviconsEnabled.value) return
-
-  applyFavicons(el, 'a[href]:not([data-favicon-applied])')
+function onFaviconError(href: string) {
+  faviconMap.value[href] = null
 }
-
-watch(
-  [desktopContent, mobileContent, faviconsEnabled],
-  ([desktop, mobile, enabled]) => {
-    if ((!desktop && !mobile) || !enabled) return
-
-    void nextTick(applyContentFavicons)
-  },
-  { immediate: true }
-)
 
 function positionPanel() {
   const btn = wrapperRef.value
@@ -134,6 +111,8 @@ watch(isOpen, (open) => {
     return
   }
 
+  void loadFavicons()
+
   if (isMobile.value) return
 
   void nextTick(positionPanel)
@@ -141,6 +120,10 @@ watch(isOpen, (open) => {
   document.addEventListener('scroll', onScroll, true)
   window.addEventListener('keydown', onKey)
   window.addEventListener('resize', onResize)
+})
+
+watch(faviconsEnabled, (enabled) => {
+  if (enabled && isOpen.value) void loadFavicons()
 })
 </script>
 
@@ -169,15 +152,14 @@ watch(isOpen, (open) => {
     fit-content
     flush
   >
-    <template #title-extra>
-      <span class="related-head-count">{{ linkCount }}</span>
-    </template>
-    <div
-      ref="mobileContent"
-      class="related-content related-content--sheet"
-      @click="onContentClick"
-    >
-      <slot />
+    <div class="related-content related-content--sheet" @click="onContentClick">
+      <RelatedContent
+        :favicons-enabled="faviconsEnabled"
+        :favicon-map="faviconMap"
+        @favicon-error="onFaviconError"
+      >
+        <slot />
+      </RelatedContent>
     </div>
   </MobileSheet>
 
@@ -193,11 +175,16 @@ watch(isOpen, (open) => {
       >
         <div class="related-head">
           <span class="related-head-title">{{ title }}</span>
-          <span class="related-head-count">{{ linkCount }}</span>
         </div>
         <div class="related-scroll">
-          <div ref="desktopContent" class="related-content" @click="onContentClick">
-            <slot />
+          <div class="related-content" @click="onContentClick">
+            <RelatedContent
+              :favicons-enabled="faviconsEnabled"
+              :favicon-map="faviconMap"
+              @favicon-error="onFaviconError"
+            >
+              <slot />
+            </RelatedContent>
           </div>
         </div>
       </div>
@@ -245,17 +232,6 @@ watch(isOpen, (open) => {
   font-size: 14px;
   font-weight: 600;
   color: var(--wotaku-c-text-1);
-}
-
-.related-head-count {
-  flex: none;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--wotaku-c-text-3);
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 999px;
-  padding: 0 7px;
-  line-height: 18px;
 }
 
 .related-panel-enter-active,
@@ -346,20 +322,6 @@ watch(isOpen, (open) => {
   justify-content: center;
   margin-left: 6px;
   font-size: 12px;
-  color: var(--wotaku-c-text-3);
-}
-
-.related-content .wk-favicon {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  border-radius: 3px;
-}
-
-.related-content .wk-favicon-fallback {
-  top: 0;
-  background: none;
   color: var(--wotaku-c-text-3);
 }
 

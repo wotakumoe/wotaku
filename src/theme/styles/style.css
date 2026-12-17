@@ -1668,11 +1668,11 @@ html.effects-disabled .settings-popup-leave-to {
   margin: 0 0.3em 0 0.1em;
   vertical-align: -2px;
   border-radius: 3px;
-  background: var(--wotaku-c-default-soft);
+  background-color: var(--wotaku-c-default-soft);
 }
 
-.wk-favicon-fallback {
-  background: none;
+.wk-favicon.wk-favicon-fallback {
+  background-color: currentColor;
   color: var(--wotaku-c-text-3);
   position: relative;
   top: 2px;

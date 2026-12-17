@@ -1940,7 +1940,6 @@ onUnmounted(() => {
   copyButtonObserver?.disconnect()
   tableResizeObserver?.disconnect()
   tocMutationObserver?.disconnect()
-  faviconObserver?.disconnect()
   cancelAnimationFrame(outlineFollowRaf)
   cancelAnimationFrame(tocRaf)
   window.removeEventListener(BOOKMARK_CHANGE_EVENT, syncTocBookmarkStates)
