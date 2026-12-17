@@ -172,7 +172,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 
 - [Bandcamp](https://bandcamp.com/)
 - [Mora](https://mora.jp/) :cjp:
-- [Ototoy](https://ototoy.jp/) :cjp:
+- [Ototoy](https://ototoy.jp/top/) :cjp:
 - [Qobuz](https://www.qobuz.com/us-en/shop)
 - [Recochoku](https://recochoku.jp/) :cjp:
 - [YESASIA](https://www.yesasia.com/global/en/home.html)
