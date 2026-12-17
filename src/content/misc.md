@@ -326,7 +326,6 @@ outline: 2
 | ^^ | [Let's Anime](https://letsanime.blogspot.com/) |
 | ^^ | :rd: [More in Arts](/art#official-art) |
 | **Manga** | [Comic Bibliographic and Cover Archives](http://www.eshita.jp/comics/index.html) :ljp: |
-| ^^ | [MANGA bookshelf](https://manga-bookshelf.com/) :ljp: [:x:](https://x.com/MANGA10412607) |
 | **Games** | [Forgotten Worlds](https://www.forgottenworlds.net/) [:x:](https://x.com/american80s) |
 | ^^ | [Gaming Alexandria](https://www.gamingalexandria.com/wp/) [:x:](https://x.com/dushubz) |
 | ^^ | [Old Game Mags](https://oldgamemags.tumblr.com/) [:x:](https://x.com/OldGameMags) |
@@ -405,7 +404,6 @@ outline: 2
 | Category | Websites | Customizable | Max RxC |
 | :--- | :--- | :---: | :---: |
 | **General** | [3x3 Generator](https://gqgs.github.io/3x3-generator/) [:src:](https://github.com/gqgs/3x3-generator/) | :no: | 5x5 |
-| ^^ | [GomiTier](https://www.gomitier.tech/) | :yes: | - |
 | ^^ | [grids.fun](https://grids.fun/) | :yes: | 6x6 |
 | ^^ | [Topsters 3](https://topsters.org/) :s: | :yes: | 12x12 |
 | **Games** | [My 9 Games](https://my9games.com/) | :no: | 3x3 |
