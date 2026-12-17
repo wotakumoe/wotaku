@@ -34,7 +34,7 @@ og:
 
 | Type | Reader |
 | :--- | :--- |
-| **Mihon** | [Mihon](https://mihon.app/) :s: [:src:](https://github.com/mihonapp/mihon) [:n:](https://github.com/mihonapp/mihon-preview) |
+| **Mihon** | [Mihon](https://mihon.app/) :s: [:src:](https://github.com/mihonapp/mihon) [:n:](https://github.com/mihonapp/mihon-preview) ==r:mihon== |
 | ^^ | [Komikku](https://komikku-app.github.io/) [:src:](https://github.com/komikku-app/komikku) [:n:](https://github.com/komikku-app/komikku-preview) |
 | ^^ | [TachiyomiSY](https://mihon.app/forks/TachiyomiSY/) [:src:](https://github.com/jobobby04/TachiyomiSY) [:n:](https://github.com/jobobby04/TachiyomiSYPreview) |
 | ^^ | [TachiyomiAZ](https://mihon.app/forks/TachiyomiAZ/) [:src:](https://github.com/az4521/tachiyomiAZ) [:n:](https://crafty.moe/tachiyomiAZ.apk) |
@@ -53,15 +53,6 @@ og:
 | ^^ | [Dantotsu](https://github.com/itsmechinmoy/dantotsu-updater) [:src:](https://git.rebelonion.dev/rebelonion/Dantotsu) [:d:](https://discord.gg/4HPZ5nAWwM) |
 
 ![Tachiyomi forks flowchart](/diagram/tachi.svg)
-
-<collapsible title="Mihon related utilities">
-
-- [Tachibk Viewer](https://tachibk.netlify.app/) [:src:](https://github.com/Animeboynz/Mihon-Backup-Viewer)
-- [Aniyomi Local Manager](https://gitlab.com/Secozzi/aniyomi-local-manager)
-- [Mihon Local Source JSON Generator](https://mihonlocal.netlify.app/) [:src:](https://github.com/Animeboynz/mihon-local)
-- [Kihon](https://github.com/tbvns/Kihon)
-
-</collapsible>
 
 == Novel
 
@@ -98,25 +89,6 @@ og:
 :::
 
 <Block link="/ext/" icon="i-mdi-puzzle">All the extensions can be found here</Block>
-
-## E-reader
-
-| Category | Software | Platform |
-|-|-|-|
-| **Reader** | [KOReader](https://koreader.rocks/) [:src:](https://github.com/koreader/koreader) | :and::lin: |
-| **General**    | [Calibre](https://calibre-ebook.com/) :s: [:src:](https://github.com/kovidgoyal/calibre) | :win::app::lin: |
-| **Conversion** | [Kindle Comic Converter](https://github.com/ciromattia/kcc)                         | :win::app::lin::dock: |
-| **Transfer**   | [send2ereader](https://github.com/daniel-j/send2ereader)                            | :win::app::lin::dock: |
-| ^^         | [Send to Kindle](https://www.amazon.com/sendtokindle)                               | :web::win::app::lin: |
- 
-<Collapsible title="Related resources">
-
-- [Kindle Modding Wiki](https://kindlemodding.org/)
-- [Manga tools](#manga-tools)
-- [OPDS to E-reader](/guides/manga/opds)
-
-</Collapsible>
-
 
 ## iOS
 
@@ -262,6 +234,24 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 :::
 
 <Block link="/ext/" icon="i-mdi-puzzle">All the extensions can be found here</Block>
+
+## E-reader
+
+| Category | Software | Platform |
+|-|-|-|
+| **Reader** | [KOReader](https://koreader.rocks/) [:src:](https://github.com/koreader/koreader) | :and::lin: |
+| **General**    | [Calibre](https://calibre-ebook.com/) :s: [:src:](https://github.com/kovidgoyal/calibre) | :win::app::lin: |
+| **Conversion** | [Kindle Comic Converter](https://github.com/ciromattia/kcc)                         | :win::app::lin::dock: |
+| **Transfer**   | [send2ereader](https://github.com/daniel-j/send2ereader)                            | :win::app::lin::dock: |
+| ^^         | [Send to Kindle](https://www.amazon.com/sendtokindle)                               | :web::win::app::lin: |
+ 
+<Collapsible title="Related resources">
+
+- [Kindle Modding Wiki](https://kindlemodding.org/)
+- [Manga tools](#manga-tools)
+- [OPDS to E-reader](/guides/manga/opds)
+
+</Collapsible>
 
 
 ## Tools

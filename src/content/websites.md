@@ -125,18 +125,15 @@ Some content may not be available depending on your region.
 
 | Category | Websites |
 | :--- | :--- |
-| [**One Pace Project**](https://onepace.carrd.co/) | [Official Site](https://onepace.net/en) |
-| ^^ | [Unofficial Site](https://onepace.co/) |
-| ^^ | [Dub Guide](https://www.reddit.com/r/onepace/comments/1rtpukk/one_pace_dub_watch_guide/) [:alt:](https://steamcommunity.com/sharedfiles/filedetails/?id=3685024934) |
-| ^^ | [Stremio Addon](https://onepace.e6ip.com/configure) [:src:](https://github.com/6ip/onepace-streams) |
+| **Fan Edit** | [Gabby's Anime Edits](https://linktr.ee/gabby5202) | 
+| ^^ | [One Pace](https://onepace.carrd.co/) ==r:onepace== |
 | **Rerun Sites** :hd: | [BackWhenTV](https://www.backwhentv.com/tv/) :iarch: |
 | ^^ | [BumpWorthy](https://www.bumpworthy.com/) |
 | ^^ | [RetroBlast](https://retroblast.tv/) |
 | ^^ | [Spelunkr](https://spelunkr.tv/) :iarch: |
 | ^^ | [Toonami Aftermath](https://www.toonamiaftermath.com/) |
 | ^^ | [Toonami Remastered](https://www.toonamiremastered.com/) |
-| **Others** | [Gabby's Anime Edits](https://linktr.ee/gabby5202) |
-| ^^ | [SBY Stream](https://sbystream.com/) |
+| **Others** | [SBY Stream](https://sbystream.com/) |
 | ^^ | [Sonic Zone TV](https://soniczone.net/tv/home.html) |
 | ^^ | [JP Animated Classics](https://animation.filmarchives.jp/en/index.html) :hd: |
 
