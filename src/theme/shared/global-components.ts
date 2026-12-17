@@ -18,6 +18,7 @@ import Highlight from '../components/Highlight.vue'
 import LibrarySize from '../components/LibrarySize.vue'
 import LinkInline from '../components/LinkInline.vue'
 import MirrorTooltip from '../components/MirrorTooltip.vue'
+import RelatedTooltip from '../components/RelatedTooltip.vue'
 import ScrapeTable from '../components/ScrapeTable.vue'
 import Tooltip from '../components/Tooltip.vue'
 
@@ -36,6 +37,7 @@ export function registerGlobalComponents(app: App) {
   app.component('Authors', Authors)
   app.component('Tooltip', Tooltip)
   app.component('MirrorTooltip', MirrorTooltip)
+  app.component('RelatedTooltip', RelatedTooltip)
   app.component('LibrarySize', LibrarySize)
   app.component('Feedback', Feedback)
   app.component('fb', Fb)

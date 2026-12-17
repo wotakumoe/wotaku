@@ -39,6 +39,7 @@ export interface Result {
   titles: string[]
   text?: string
   _linkIndex?: number
+  related?: string
 }
 
 export interface PageGroupCount {
@@ -50,6 +51,7 @@ export interface UrlResult {
   tabs?: string[]
   tables?: string[]
   mirror?: string
+  related?: string
   href: string
   linkText: string
   pageId: string

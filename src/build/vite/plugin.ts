@@ -429,6 +429,7 @@ if (import.meta.hot) {
             markdownRoot,
             dataRoot,
             join(contentRoot, 'mirrors'),
+            join(contentRoot, 'related'),
             join(contentRoot, 'tooltips'),
             join(repositoryRoot, 'src/shared')
           ].some((dir) => ctx.file.startsWith(dir + '/')) &&

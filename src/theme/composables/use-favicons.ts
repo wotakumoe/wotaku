@@ -83,51 +83,48 @@ function ensureFaviconObserver() {
 }
 
 // Only plain `[text](url)` prose links
-export function applyFavicons(root: ParentNode) {
+export function applyFavicons(
+  root: ParentNode,
+  selector = '.wotaku-doc a[href]:not([data-favicon-applied])'
+) {
   const origin = window.location.origin
   const observer = ensureFaviconObserver()
 
-  root
-    .querySelectorAll<HTMLAnchorElement>(
-      '.wotaku-doc a[href]:not([data-favicon-applied])'
-    )
-    .forEach((link) => {
-      const href = link.getAttribute('href') ?? ''
+  root.querySelectorAll<HTMLAnchorElement>(selector).forEach((link) => {
+    const href = link.getAttribute('href') ?? ''
 
-      if (!/^https?:\/\//i.test(href) || href.startsWith(origin)) return
+    if (!/^https?:\/\//i.test(href) || href.startsWith(origin)) return
 
-      if (link.querySelector('.highlight-pill, .icon-tip, img, svg')) return
+    if (link.querySelector('.highlight-pill, .icon-tip, img, svg')) return
 
-      if (!link.textContent?.trim()) return
+    if (!link.textContent?.trim()) return
 
-      let hostname: string
+    let hostname: string
 
-      try {
-        hostname = new URL(href).hostname
-      } catch {
-        return
-      }
+    try {
+      hostname = new URL(href).hostname
+    } catch {
+      return
+    }
 
-      link.dataset.faviconApplied = '1'
-      const img = document.createElement('img')
-      img.className = 'wk-favicon'
-      img.alt = ''
-      img.width = 14
-      img.height = 14
-      img.decoding = 'async'
-      img.dataset.domain = hostname
-      link.prepend(img)
-      observer.observe(img)
-    })
+    link.dataset.faviconApplied = '1'
+    const img = document.createElement('img')
+    img.className = 'wk-favicon'
+    img.alt = ''
+    img.width = 14
+    img.height = 14
+    img.decoding = 'async'
+    img.dataset.domain = hostname
+    link.prepend(img)
+    observer.observe(img)
+  })
 }
 
 export function removeFavicons() {
   faviconObserver?.disconnect()
   faviconObserver = null
   document.querySelectorAll('.wk-favicon').forEach((el) => el.remove())
-  document
-    .querySelectorAll<HTMLElement>('.wotaku-doc a[data-favicon-applied]')
-    .forEach((link) => {
-      delete link.dataset.faviconApplied
-    })
+  document.querySelectorAll<HTMLElement>('a[data-favicon-applied]').forEach((link) => {
+    delete link.dataset.faviconApplied
+  })
 }

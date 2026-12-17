@@ -11,6 +11,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { contentRoot } from '../paths.ts'
 import { renderEmojiShortcodes } from '../markdown/emoji.ts'
+import { readRelated } from '../data/related.ts'
 import {
   getCollapsibleHeadingAnchor,
   getTabAnchor,
@@ -30,6 +31,7 @@ export interface PageLink {
   tabs?: string[]
   tables?: string[]
   mirror?: string
+  related?: string
 }
 
 export interface TabTarget {
@@ -266,6 +268,20 @@ function extractSearchMetadataFromMarkdown(
     }
   }
 
+  const relatedCache = new Map<
+    string,
+    { title: string; links: { href: string; label: string }[] } | null
+  >()
+
+  const getRelatedData = (id: string) => {
+    if (relatedCache.has(id)) return relatedCache.get(id)
+
+    const item = readRelated(id)
+    const entry = item ? { title: item.title, links: item.links } : null
+    relatedCache.set(id, entry)
+    return entry
+  }
+
   const getMirrorMainLabel = (line: string, fallback: string) => {
     const linkRE = /\[([^\]]*)\]\((https?:\/\/[^)]+)\)/g
     let m: RegExpExecArray | null
@@ -339,7 +355,7 @@ function extractSearchMetadataFromMarkdown(
     href: string,
     linkText: string,
     lineIdx: number,
-    extra?: { mirror?: string }
+    extra?: { mirror?: string; related?: string }
   ) => {
     const tabs = getCurrentTabPath()
     const tables = tablesForLine(lineIdx)
@@ -358,6 +374,7 @@ function extractSearchMetadataFromMarkdown(
       }
 
       if (extra?.mirror && !existing.mirror) existing.mirror = extra.mirror
+      if (extra?.related && !existing.related) existing.related = extra.related
 
       return
     }
@@ -370,7 +387,8 @@ function extractSearchMetadataFromMarkdown(
       titles: getTitles(),
       ...(tabs.length ? { tabs } : {}),
       ...(tables.length ? { tables } : {}),
-      ...(extra?.mirror ? { mirror: extra.mirror } : {})
+      ...(extra?.mirror ? { mirror: extra.mirror } : {}),
+      ...(extra?.related ? { related: extra.related } : {})
     }
     seenLinks.set(key, link)
     links.push(link)
@@ -530,6 +548,38 @@ function extractSearchMetadataFromMarkdown(
         pushLink(h, label, i, isMainSrc ? undefined : { mirror: id })
       }
     }
+
+    const relatedRE = /==r:(.+?)==/g
+    let rm: RegExpExecArray | null
+
+    while ((rm = relatedRE.exec(line)) !== null) {
+      const id = rm[1].trim()
+
+      if (!id) continue
+
+      if (/^https?:\/\/\S+$/i.test(id)) {
+        let label = id
+
+        try {
+          label = new URL(id).hostname.replace(/^www\./i, '')
+        } catch {
+          /* keep raw */
+        }
+
+        pushLink(id, renderEmojiShortcodes(label), i, { related: id })
+        continue
+      }
+
+      const related = getRelatedData(id)
+
+      if (!related) continue
+
+      for (const link of related.links) {
+        pushLink(link.href, renderEmojiShortcodes(link.label), i, {
+          related: id
+        })
+      }
+    }
   }
 
   return { links, tabTargets: [...tabTargets.values()] }
@@ -557,8 +607,14 @@ function getDedupedLinks() {
       const idx = seen.get(key)
 
       if (idx !== undefined) {
-        // Keep the mirror-tagged entry so the indicator survives.
-        if (link.mirror && !deduped[idx].mirror) deduped[idx] = link
+        // Keep mirror/related tags so their indicators survive deduplication.
+        if (link.mirror && !deduped[idx].mirror) {
+          deduped[idx] = { ...deduped[idx], mirror: link.mirror }
+        }
+
+        if (link.related && !deduped[idx].related) {
+          deduped[idx] = { ...deduped[idx], related: link.related }
+        }
 
         continue
       }

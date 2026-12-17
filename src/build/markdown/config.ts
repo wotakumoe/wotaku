@@ -22,6 +22,7 @@ import {
   parseTabLabel
 } from '../../shared/tab-anchors.ts'
 import { getMirror } from '../data/mirrors.ts'
+import { getRelated } from '../data/related.ts'
 import { getTooltip } from '../data/tooltips.ts'
 import { emojiRender } from './emoji.ts'
 import { extRepoPlugin } from './ext-repo-plugin.ts'
@@ -52,6 +53,7 @@ export function configureMarkdown(md: MarkdownRenderer) {
   })
   md.use(compatiblePlugin(attrs))
   renderMirrorTooltip(md)
+  renderRelatedTooltip(md)
   renderLibrarySize(md)
   renderTooltip(md)
   renderInlineTooltip(md)
@@ -105,6 +107,27 @@ function renderMirrorTooltip(md: MarkdownRenderer) {
     const mirrorsAttr = JSON.stringify(item.mirrors).replace(/'/g, '&#39;')
 
     return `<MirrorTooltip id="${id}" title="${title}" src="${src}" note="${note}" note-type="${item.noteType}" mirrors='${mirrorsAttr}' />`
+  })
+  md.use(rule)
+}
+
+function renderRelatedTooltip(md: MarkdownRenderer) {
+  const rule = MdReg(/==r:(.+?)==/, ([, cont]: string[]) => {
+    const id = cont.trim()
+
+    if (/^https?:\/\/\S+$/i.test(id)) {
+      const safeUrl = id.replace(/"/g, '&quot;')
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Related" role="img" aria-label="Related" tabindex="-1"><span class="i-lucide:circle-plus"></span></span></a>`
+    }
+
+    const item = getRelated(id)
+
+    if (!item) return `No related found for ${id}`
+
+    const title = (item.title || item.id).replace(/"/g, '&quot;')
+    const renderedContent = md.render(item.content)
+
+    return `<RelatedTooltip title="${title}">${renderedContent}</RelatedTooltip>`
   })
   md.use(rule)
 }

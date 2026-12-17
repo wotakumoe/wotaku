@@ -19,6 +19,7 @@ interface Result {
   title: string
   titles: string[]
   text?: string
+  related?: string
 }
 
 type SearchMode = 'exact' | 'fuzzy' | 'url'
@@ -156,6 +157,7 @@ function stripMarkdown(value: string) {
   return value
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\|\|/g, '')
     .replace(/[*_~]/g, '')
     .trim()
 }
@@ -184,7 +186,10 @@ function findMatchingLinksForResult(result: WorkerSearchResult, query: string) {
     }
 
     const linkText = stripMarkdown(link.linkText).toLowerCase()
-    return terms.every((term) => linkText.includes(term))
+    const href = link.href.toLowerCase()
+    return terms.every(
+      (term) => linkText.includes(term) || (Boolean(link.related) && href.includes(term))
+    )
   })
 }
 
@@ -206,7 +211,8 @@ function withLinkPathTitles(results: WorkerSearchResult[], query: string) {
           title: stripMarkdown(link.linkText),
           titles: link.titles,
           _linkIndex: i,
-          ...(link.tabs?.length ? { tabs: link.tabs } : {})
+          ...(link.tabs?.length ? { tabs: link.tabs } : {}),
+          ...(link.related ? { related: link.related } : {})
         })
       }
     }

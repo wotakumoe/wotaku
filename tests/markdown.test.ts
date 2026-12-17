@@ -20,6 +20,10 @@ import {
   repositoryRoot as packageRoot
 } from '../src/build/markdown/compiler'
 import { nonPageDirectories } from '../src/build/paths'
+import {
+  collectPageLinks,
+  writeUrlSearchIndex
+} from '../src/build/vite/url-search-plugin'
 
 function publishedFiles(directory = pagesRoot): string[] {
   return readdirSync(directory, { withFileTypes: true })
@@ -408,7 +412,7 @@ describe('dependency-aware compilation cache', () => {
     expect(changed.includes).toEqual([snippet])
   })
 
-  test.each(['tooltips', 'mirrors'])(
+  test.each(['tooltips', 'mirrors', 'related'])(
     'shared %s data reloads, bypassing original permanent process caches',
     async (kind) => {
       const id = `__markdown-test-${randomUUID()}`
@@ -416,12 +420,17 @@ describe('dependency-aware compilation cache', () => {
       transientSharedFiles.add(sharedFile)
 
       try {
-        const marker = kind === 'tooltips' ? `==${id}==` : `==m:${id}==`
+        const marker =
+          kind === 'tooltips'
+            ? `==${id}==`
+            : kind === 'mirrors'
+              ? `==m:${id}==`
+              : `==r:${id}==`
         const source = `${prefix}${marker}\n`
         const data = (value: string) =>
           kind === 'tooltips'
             ? `${value}\n`
-            : `---\ntitle: ${value}\n---\nhttps://example.org/${value}\n`
+            : `---\ntitle: ${value}\n---\n- [Site](https://example.org/${value})\n`
         writeFileSync(sharedFile, data('initial-shared'))
         const initial = await compiler.compile(source, file)
         expect(initial.html).toContain('initial-shared')
@@ -439,6 +448,83 @@ describe('dependency-aware compilation cache', () => {
       }
     }
   )
+
+  test('related markers render popover content, direct links, icons and highlights', async () => {
+    const id = `__markdown-test-${randomUUID()}`
+    const sharedFile = path.join(repositoryRoot, 'src/content/related', `${id}.md`)
+    transientSharedFiles.add(sharedFile)
+
+    try {
+      writeFileSync(
+        sharedFile,
+        '---\ntitle: Related Test\n---\n\n- [Site](https://example.org) :yes: [:src:](https://source.example) ||Recommended||\n'
+      )
+      const source = `${prefix}==r:${id}== ==r:https://direct.example/path==\n`
+      const result = await compiler.compile(source, file)
+      expect(result.html).toContain('<RelatedTooltip title="Related Test">')
+      expect(result.html).toContain('https://example.org')
+      expect(result.html).toContain('https://source.example')
+      expect(result.html).toContain('data-tip="Yes / Available"')
+      expect(result.html).toContain('<hl variant="default">Recommended</hl>')
+      expect(result.html).toContain(
+        'href="https://direct.example/path" target="_blank" rel="noopener noreferrer"'
+      )
+      expect(result.html).toContain('i-lucide:circle-plus')
+    } finally {
+      rmSync(sharedFile, { force: true })
+      transientSharedFiles.delete(sharedFile)
+      compiler.invalidate(sharedFile)
+    }
+  })
+
+  test('related markers add tagged links to the url search index', async () => {
+    const id = `__markdown-test-${randomUUID()}`
+    const sharedFile = path.join(repositoryRoot, 'src/content/related', `${id}.md`)
+    transientSharedFiles.add(sharedFile)
+
+    try {
+      writeFileSync(
+        sharedFile,
+        '---\ntitle: Related Search\n---\n\n- [Related Site](https://related.example)\n- [:src:](https://source.example)\n'
+      )
+      collectPageLinks(
+        `${prefix}==r:${id}== ==r:https://direct.example/path==\n`,
+        '__related-search-fixture.md'
+      )
+      const outDir = mkdtempSync(path.join(scratch, 'url-search-'))
+      writeUrlSearchIndex(outDir)
+      const links = JSON.parse(
+        readFileSync(path.join(outDir, 'url-search-index.json'), 'utf8')
+      ) as Array<Record<string, unknown>>
+
+      expect(links).toContainEqual(
+        expect.objectContaining({
+          href: 'https://related.example',
+          linkText: 'Related Site',
+          pageId: '/__related-search-fixture',
+          related: id
+        })
+      )
+      expect(links).toContainEqual(
+        expect.objectContaining({
+          href: 'https://source.example',
+          linkText: 'source.example',
+          related: id
+        })
+      )
+      expect(links).toContainEqual(
+        expect.objectContaining({
+          href: 'https://direct.example/path',
+          linkText: 'direct.example',
+          related: 'https://direct.example/path'
+        })
+      )
+    } finally {
+      rmSync(sharedFile, { force: true })
+      transientSharedFiles.delete(sharedFile)
+      compiler.invalidate(sharedFile)
+    }
+  })
 
   test('concurrent callers do not mix highlighted output', async () => {
     const results = await Promise.all(

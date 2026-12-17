@@ -19,7 +19,13 @@ export const dataRoot = resolve(repositoryRoot, 'src/build/data')
  * Content directories consumed by dedicated loaders rather than compiled as pages.
  * They sit next to pages in the flat `src/content` layout.
  */
-export const nonPageDirectories = new Set(['mirrors', 'tooltips', 'post', 'public'])
+export const nonPageDirectories = new Set([
+  'mirrors',
+  'related',
+  'tooltips',
+  'post',
+  'public'
+])
 
 export function isPageFile(file: string): boolean {
   const relativePath = relative(pagesRoot, file).replaceAll('\\', '/')

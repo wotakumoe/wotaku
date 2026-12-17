@@ -95,13 +95,15 @@ function configFiles() {
     ...filesUnder(dataRoot).filter((file) => /\.(ts|json)$/.test(file)),
     ...filesUnder(path.join(repositoryRoot, 'src/shared')),
     ...filesUnder(path.join(contentRoot, 'tooltips')),
-    ...filesUnder(path.join(contentRoot, 'mirrors'))
+    ...filesUnder(path.join(contentRoot, 'mirrors')),
+    ...filesUnder(path.join(contentRoot, 'related'))
   ]
 }
 
 export async function createMarkdownCompiler(): Promise<MarkdownCompiler> {
   // Reload configuration and its dependency graph in an isolated runner so
-  // loadTooltips/loadMirrors caches cannot survive configuration/data changes.
+  // loadTooltips/loadMirrors/loadRelated caches cannot survive configuration/data
+  // changes.
   const runner = await createServer({
     root: repositoryRoot,
     configFile: false,

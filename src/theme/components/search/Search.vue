@@ -299,6 +299,7 @@ const filteredUrlResults = computed((): UrlResult[] => {
       tabs: link.tabs,
       tables: link.tables,
       mirror: link.mirror,
+      related: link.related,
       highlighted: highlightUrl(link.href, query)
     })
   }
@@ -1853,6 +1854,14 @@ function onMouseMove(e: MouseEvent) {
                             title="Mirror"
                           />
                         </template>
+                        <template v-if="item.related">
+                          <ArrowRight stroke-width="2" :size="18" class="mx-0.5" />
+                          <span
+                            class="i-lucide:circle-plus url-related-icon"
+                            title="Related"
+                            aria-label="Related"
+                          />
+                        </template>
                       </div>
                       <a
                         :href="item.href"
@@ -1916,6 +1925,12 @@ function onMouseMove(e: MouseEvent) {
                         <span class="title main">
                           <span class="text" v-html="p.title" />
                         </span>
+                        <span
+                          v-if="p.related"
+                          class="i-lucide:circle-plus related-result-icon"
+                          title="Related"
+                          aria-label="Related"
+                        />
                       </div>
                       <div
                         v-if="showDetailedList && hasExcerptPreview(p.text)"
@@ -2294,7 +2309,9 @@ svg {
   color: var(--wotaku-c-text-2);
 }
 
-.url-mirror-icon {
+.url-mirror-icon,
+.url-related-icon,
+.related-result-icon {
   flex: none;
   width: 18px;
   height: 18px;
