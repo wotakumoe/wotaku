@@ -276,8 +276,8 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 - [Ganba's DDL sheet](https://docs.google.com/spreadsheets/d/e/2PACX-1vSvd0SjjPYZKzhUwTYK2n2peZD_n6_wDmEKV3I37nuM-FnOtAU5xZkec35GabjrZ6olJTbr_CMXS6AH/pubhtml) :ded:
 - [JNovel Codex](https://jnovelcodex.web.app/index.html)
 - [Kureha One](http://www.vn-meido.com/k1/index.php?board=17.0) ==kureha==
-- [Madokami](https://manga.madokami.al) :acc: [:help:](/guides/manga/madokami)
 - [Library Genesis+](https://libgen.bz/) ==m:libgen==
+- [Madokami](https://manga.madokami.al) :acc: [:help:](/guides/manga/madokami)
 - [WeLib](https://welib.gl/)
 - [Z-Library](https://z-lib.sk/) ==m:https://www.reddit.com/r/zlibrary/wiki/index/access/#wiki_how_to_access_zlibrary_through_your_browser==
 
