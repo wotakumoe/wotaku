@@ -1755,11 +1755,16 @@ onMounted(() => {
     if (e.key === 'Escape') hideTooltip()
   }
 
+  const onTooltipClick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement | null)?.closest('.icon-tip')) hideTooltip()
+  }
+
   document.addEventListener('mouseover', onTooltipHover)
   document.addEventListener('mouseout', onTooltipLeave)
   document.addEventListener('focusin', onTooltipFocus)
   document.addEventListener('focusout', onTooltipBlur)
   document.addEventListener('keydown', onTooltipKey)
+  document.addEventListener('click', onTooltipClick)
   document.addEventListener('scroll', hideTooltip, true)
   window.addEventListener('resize', hideTooltip)
   watch(() => route.path, hideTooltip)
@@ -1864,6 +1869,7 @@ onMounted(() => {
     document.removeEventListener('focusin', onTooltipFocus)
     document.removeEventListener('focusout', onTooltipBlur)
     document.removeEventListener('keydown', onTooltipKey)
+    document.removeEventListener('click', onTooltipClick)
     document.removeEventListener('scroll', hideTooltip, true)
     window.removeEventListener('resize', hideTooltip)
     clearTimeout(hoverHideTimer)

@@ -246,7 +246,8 @@ watch(faviconsEnabled, (enabled) => {
       ref="triggerRef"
       type="button"
       aria-label="Mirrors"
-      class="mirror-btn p-0 select-none font-bold cursor-pointer"
+      class="mirror-btn icon-tip p-0 select-none font-bold cursor-pointer"
+      data-tip="Mirrors"
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >

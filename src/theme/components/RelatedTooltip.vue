@@ -15,7 +15,7 @@ import MobileSheet from './MobileSheet.vue'
 import { collectRelatedLinks, RelatedContent } from './RelatedContent'
 
 const props = withDefaults(defineProps<{ title?: string }>(), {
-  title: 'Related'
+  title: ''
 })
 
 const mounted = useMounted()
@@ -30,7 +30,8 @@ const slots = useSlots()
 const { faviconsEnabled } = useFavicons()
 const faviconMap = ref<Record<string, string | null>>({})
 
-const title = computed(() => props.title || 'Related')
+const title = computed(() => props.title.trim() || 'Related')
+const headingTitle = computed(() => `${title.value} Related Resources`)
 
 async function loadFavicons() {
   if (!faviconsEnabled.value) return
@@ -137,7 +138,8 @@ watch(faviconsEnabled, (enabled) => {
       "
       :aria-expanded="isOpen"
       aria-haspopup="dialog"
-      class="related-btn p-0 select-none font-bold cursor-pointer"
+      class="related-btn icon-tip p-0 select-none font-bold cursor-pointer"
+      data-tip="Related Resources"
       @click="isOpen = !isOpen"
     >
       <span class="i-lucide:circle-plus" aria-hidden="true" />
@@ -147,7 +149,7 @@ watch(faviconsEnabled, (enabled) => {
   <MobileSheet
     v-if="isMobile"
     v-model:open="isOpen"
-    :title="title"
+    :title="headingTitle"
     :return-focus="triggerRef"
     fit-content
     flush
@@ -174,7 +176,7 @@ watch(faviconsEnabled, (enabled) => {
         :aria-label="`Related resources for ${title}`"
       >
         <div class="related-head">
-          <span class="related-head-title">{{ title }}</span>
+          <span class="related-head-title">{{ headingTitle }}</span>
         </div>
         <div class="related-scroll">
           <div class="related-content" @click="onContentClick">
