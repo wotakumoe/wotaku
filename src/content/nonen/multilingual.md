@@ -17,7 +17,7 @@ og:
 | [Animotvslash](https://www.animotvslash.org/) ==m:https://animotv.ru== ==Animotvslash== | ==l:animotvslash== | :no: | :yes: | :cc::oc: | :cmnt::frm: |
 | [AniZone](https://anizone.to/) | ==l:anizone== | :msync: | :no: | :cc::mdub: | :no: |
 | [anv](https://anv.to/) | ==l:anv== | :sync: | :yes: | :cc: | :cmnt::frm: |
-| [KickAssAnime](https://kaa.lt/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
+| [KickAssAnime](https://kaa.al/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
 
 ::: tip Torrents
 Multi-sub/dub release groups: [**AnoZu**](https://nekobt.to/users/7252130668825), [**Erai-raws**](https://nyaa.si/user/Erai-raws), [**ToonsHub**](https://www.toonshub.my.id/) & [**Varyg**](https://nyaa.si/user/varyg1001).
