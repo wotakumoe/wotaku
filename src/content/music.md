@@ -19,7 +19,7 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 == Anime
 - [AnimeThemes](https://animethemes.moe/) :s: [:src:](https://github.com/AnimeThemes) [:alt:](https://themes.moe/)
 - [Animusic](https://animusic.moe/)
-- [Anisong Database](https://anisongdb.com/) [:src:](https://github.com/xSardine/AMQ-Artists-DB) [:alt:](https://43d.github.io/player/#/)
+- [Anisong Database](https://anisongdb.com/) [:src:](https://github.com/xSardine/AMQ-Artists-DB) [:alt:](https://player.43d.dev.br/)
 - [Karaoke Mugen](https://kara.moe)
 - [popDNSLC](https://pop.dnslc.net/)
 - [Squidify](https://www.squidify.org/) [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
