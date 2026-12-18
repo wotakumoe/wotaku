@@ -10,7 +10,8 @@
 import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
 import { AlignLeft, ArrowUp, List, Menu } from 'lucide-vue-next'
-import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { RubberTabsIndicator } from '@/theme/components/ui'
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
 import { useEffects } from '../../composables/use-effects'
@@ -254,7 +255,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   >
     <TabsRoot v-model="navigationView" :dir="dir" class="mobile-navigation-body">
       <TabsList v-if="tabbed" class="mobile-navigation-tabs" aria-label="Menu sections">
-        <TabsIndicator class="mobile-navigation-tabs-indicator" aria-hidden="true" />
+        <RubberTabsIndicator />
         <TabsTrigger value="navigation"
           ><List :size="18" aria-hidden="true" /><span>All pages</span></TabsTrigger
         >
@@ -469,23 +470,6 @@ html.mobile-nav-bar .mobile-go-to-top {
 }
 .mobile-navigation-tabs button[data-state='active'] {
   color: var(--wotaku-c-text-1);
-}
-.mobile-navigation-tabs-indicator {
-  position: absolute;
-  bottom: -1px;
-  left: calc(var(--reka-tabs-indicator-position) + 12px);
-  width: calc(var(--reka-tabs-indicator-size) - 24px);
-  height: 2px;
-  border-radius: 9999px;
-  background: var(--wotaku-c-brand-1);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mobile-navigation-tabs-indicator {
-    transition:
-      left 250ms cubic-bezier(0.3, 0, 0, 1),
-      width 250ms cubic-bezier(0.3, 0, 0, 1);
-  }
 }
 .mobile-navigation-content {
   flex: 1;

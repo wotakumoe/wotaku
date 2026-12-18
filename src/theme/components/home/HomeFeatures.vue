@@ -8,6 +8,7 @@
 
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
+import { RubberSegment } from '@/theme/components/ui'
 import { CircleHelp } from 'lucide-vue-next'
 import { renderCardIcon } from '../../shared/link-card/icon-markup'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -225,6 +226,15 @@ function loadPrefs() {
 
 const columnMode = ref<'default' | 'max'>('default')
 const viewMode = ref<'default' | 'mini'>('default')
+
+const viewModeOptions = [
+  { value: 'default', label: 'Default' },
+  { value: 'mini', label: 'Mini' }
+]
+const columnModeOptions = [
+  { value: 'default', label: 'Default' },
+  { value: 'max', label: 'Max' }
+]
 
 watch([columnMode, viewMode], () => {
   localStorage.setItem(
@@ -525,20 +535,11 @@ function onHandlePointerUp() {
                 class="dropdown-group"
                 :class="{ 'is-highlighted': activeHelpSection === 'view' }"
               >
-                <button
-                  class="tool-btn"
-                  :class="{ 'is-active': viewMode === 'default' }"
-                  @click="viewMode = 'default'"
-                >
-                  Default
-                </button>
-                <button
-                  class="tool-btn"
-                  :class="{ 'is-active': viewMode === 'mini' }"
-                  @click="viewMode = 'mini'"
-                >
-                  Mini
-                </button>
+                <RubberSegment
+                  v-model="viewMode"
+                  :items="viewModeOptions"
+                  aria-label="View"
+                />
               </div>
             </div>
             <div class="dropdown-section">
@@ -563,20 +564,11 @@ function onHandlePointerUp() {
                 class="dropdown-group"
                 :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
               >
-                <button
-                  class="tool-btn"
-                  :class="{ 'is-active': columnMode === 'default' }"
-                  @click="columnMode = 'default'"
-                >
-                  Default
-                </button>
-                <button
-                  class="tool-btn"
-                  :class="{ 'is-active': columnMode === 'max' }"
-                  @click="columnMode = 'max'"
-                >
-                  Max
-                </button>
+                <RubberSegment
+                  v-model="columnMode"
+                  :items="columnModeOptions"
+                  aria-label="Columns"
+                />
               </div>
             </div>
           </div>
@@ -1447,10 +1439,6 @@ html.effects-disabled .card-search-clear:active {
 }
 
 .settings-dropdown {
-  --seg-track: var(--wk-c-menu-bg);
-  --seg-pill-bg: var(--wotaku-c-bg);
-  --seg-pill-text: var(--wotaku-c-text-1);
-  --seg-pill-shadow: 0 2px 4px 0 #bababa8c;
   position: absolute;
   bottom: calc(100% + 8px);
   right: 0;
@@ -1461,13 +1449,6 @@ html.effects-disabled .card-search-clear:active {
   border-radius: 12px;
   padding: 12px;
   box-shadow: var(--wotaku-shadow-3);
-}
-
-.dark .settings-dropdown {
-  --seg-track: var(--wk-c-menu-bg);
-  --seg-pill-bg: var(--wotaku-c-text-1);
-  --seg-pill-text: var(--wotaku-c-bg-elv);
-  --seg-pill-shadow: 0 2px 4px 0 #535353db;
 }
 
 .dropdown-section + .dropdown-section {
@@ -1493,11 +1474,7 @@ html.effects-disabled .card-search-clear:active {
 }
 
 .dropdown-group {
-  display: flex;
-  gap: 4px;
-  background: var(--seg-track);
-  border-radius: 8px;
-  padding: 4px;
+  border-radius: 12px;
   outline: 2px dashed transparent;
   outline-offset: 4px;
   transition: outline-color 0.2s ease;
@@ -1505,28 +1482,6 @@ html.effects-disabled .card-search-clear:active {
 
 .dropdown-group.is-highlighted {
   outline-color: var(--wotaku-c-brand-1);
-}
-
-.dropdown-group .tool-btn {
-  flex: 1;
-  justify-content: center;
-  border-radius: 6px;
-  color: var(--wotaku-c-text-1);
-  transition:
-    color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
-}
-
-.dropdown-group .tool-btn:hover,
-.dropdown-group .tool-btn.is-active {
-  color: var(--seg-pill-text);
-  background: var(--seg-pill-bg);
-  box-shadow: var(--seg-pill-shadow);
-}
-
-.dropdown-group .tool-btn.is-active {
-  font-weight: 700;
 }
 
 .drag-ghost {

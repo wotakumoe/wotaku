@@ -7,12 +7,9 @@
 -->
 
 <script setup lang="ts">
-import {
-  WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup
-} from '@/theme/components/ui'
+import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
 import { Sparkles } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 import MenuHelp from './SettingsMenuHelp.vue'
 import MenuTitle from './SettingsMenuTitle.vue'
@@ -24,26 +21,14 @@ const isMenuHelpPoppedUp = ref(false)
 
 const { effects } = useEffects()
 
-const fieldOptions = computed(() => [
-  {
-    value: 'on',
-    title: 'On',
-    ariaLabel: 'On',
-    text: 'ON',
-    name: 'Effects'
-  },
-  {
-    value: 'off',
-    title: 'Off',
-    ariaLabel: 'Off',
-    text: 'OFF',
-    name: 'Effects'
-  }
-])
+const fieldOptions = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' }
+]
 </script>
 
 <template>
-  <div space-y-2 role="radiogroup">
+  <div space-y-2>
     <div ref="menuTitleElementRef" relative flex items-center>
       <MenuTitle title="Effects" aria-label="Effects" flex="1" pr-4>
         <template #icon>
@@ -63,12 +48,7 @@ const fieldOptions = computed(() => [
       </MenuHelp>
     </div>
     <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <WotakuInputHorizontalRadioGroup
-        v-model="effects"
-        bg="$wotaku-menu-background-color"
-        text="sm $wotaku-menu-text-color"
-        :options="fieldOptions"
-      />
+      <RubberSegment v-model="effects" :items="fieldOptions" aria-label="Effects" />
     </WotakuInputHighlight>
   </div>
 </template>

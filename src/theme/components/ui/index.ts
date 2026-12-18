@@ -9,5 +9,13 @@
 import WotakuInputHighlight from '../WotakuInputHighlight.vue'
 import WotakuInputHorizontalRadioGroup from '../wotaku-input-horizontal-radio-group/WotakuInputHorizontalRadioGroup.vue'
 import WotakuVerticalTransition from '../WotakuVerticalTransition.vue'
+import RubberSegment from './RubberSegment.vue'
+import RubberTabsIndicator from './RubberTabsIndicator.vue'
 
-export { WotakuInputHighlight, WotakuInputHorizontalRadioGroup, WotakuVerticalTransition }
+export {
+  RubberSegment,
+  RubberTabsIndicator,
+  WotakuInputHighlight,
+  WotakuInputHorizontalRadioGroup,
+  WotakuVerticalTransition
+}

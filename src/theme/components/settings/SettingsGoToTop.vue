@@ -8,12 +8,12 @@
 
 <script setup lang="ts">
 import {
+  RubberSegment,
   WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup,
   WotakuVerticalTransition
 } from '@/theme/components/ui'
 import { ArrowUp } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 import MenuHelp from './SettingsMenuHelp.vue'
 import MenuTitle from './SettingsMenuTitle.vue'
@@ -27,36 +27,19 @@ const isProgressHelpPoppedUp = ref(false)
 
 const { goToTop, goToTopProgress, goToTopEnabled } = useMobileNavigation()
 
-const fieldOptions = computed(() => [
-  {
-    value: 'on',
-    title: 'On',
-    ariaLabel: 'On',
-    text: 'ON',
-    name: 'Go to top'
-  },
-  {
-    value: 'off',
-    title: 'Off',
-    ariaLabel: 'Off',
-    text: 'OFF',
-    name: 'Go to top'
-  }
-])
+const fieldOptions = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' }
+]
 
-const progressOptions = computed(() =>
-  [20, 40, 60, 80, 100].map((v) => ({
-    value: v,
-    title: `${v}%`,
-    ariaLabel: `${v}%`,
-    text: `${v}`,
-    name: 'Go to Top Scroll Progress'
-  }))
-)
+const progressOptions = [20, 40, 60, 80, 100].map((v) => ({
+  value: v,
+  label: String(v)
+}))
 </script>
 
 <template>
-  <div select-none role="radiogroup">
+  <div select-none>
     <div space-y-2>
       <div ref="menuTitleElementRef" relative flex items-center>
         <MenuTitle title="Go to Top" aria-label="Go to Top" flex="1" pr-4>
@@ -76,16 +59,11 @@ const progressOptions = computed(() =>
         </MenuHelp>
       </div>
       <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-        <WotakuInputHorizontalRadioGroup
-          v-model="goToTop"
-          bg="$wotaku-menu-background-color"
-          text="sm $wotaku-menu-text-color"
-          :options="fieldOptions"
-        />
+        <RubberSegment v-model="goToTop" :items="fieldOptions" aria-label="Go to Top" />
       </WotakuInputHighlight>
     </div>
     <WotakuVerticalTransition :duration="200">
-      <div v-show="goToTopEnabled" mt-5 space-y-2 role="radiogroup">
+      <div v-show="goToTopEnabled" mt-5 space-y-2>
         <div ref="progressTitleElementRef" relative flex items-center>
           <MenuTitle title="Show Arrow at" aria-label="Show Arrow at" flex="1" pr-4>
             <template #icon>
@@ -104,11 +82,10 @@ const progressOptions = computed(() =>
           </MenuHelp>
         </div>
         <WotakuInputHighlight :active="isProgressHelpPoppedUp" class="rounded-md">
-          <WotakuInputHorizontalRadioGroup
+          <RubberSegment
             v-model="goToTopProgress"
-            bg="$wotaku-menu-background-color"
-            text="sm $wotaku-menu-text-color"
-            :options="progressOptions"
+            :items="progressOptions"
+            aria-label="Show Arrow at"
           />
         </WotakuInputHighlight>
       </div>

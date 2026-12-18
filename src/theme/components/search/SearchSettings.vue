@@ -22,6 +22,7 @@ import {
   Search,
   TextAlignStart
 } from 'lucide-vue-next'
+import { RubberSegment } from '@/theme/components/ui'
 import { computed, nextTick, ref, watch } from 'vue'
 import {
   excerptPreload,
@@ -31,7 +32,6 @@ import {
   searchResultHighlightMode,
   showDetailedList
 } from '../../shared/search-state'
-import type { SearchSortMode } from '../../shared/search-state'
 
 const props = withDefaults(
   defineProps<{
@@ -49,6 +49,34 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:showSettingsPopup': [value: boolean]
 }>()
+
+const searchModeOptions = [
+  { value: 'exact', label: 'Exact' },
+  { value: 'fuzzy', label: 'Fuzzy' },
+  { value: 'url', label: 'Url' }
+]
+const viewOptions = [
+  { value: true, label: 'Detail' },
+  { value: false, label: 'List' }
+]
+const ribbonOptions = [
+  { value: 'tabs', label: 'Tabs' },
+  { value: 'list', label: 'List' }
+]
+const preloadOptions = [
+  { value: 'all', label: 'All' },
+  { value: 'next', label: 'Next' },
+  { value: 'off', label: 'Off' }
+]
+const highlightOptions = [
+  { value: 'soft', label: 'Soft' },
+  { value: 'solid', label: 'Solid' },
+  { value: 'off', label: 'Off' }
+]
+const historyOptions = [
+  { value: true, label: 'On' },
+  { value: false, label: 'Off' }
+]
 
 const settingsPopupRef = ref<HTMLDivElement>()
 const settingsBounding = useElementBounding(() => props.settingsButtonRef)
@@ -216,10 +244,6 @@ onClickOutside(
   },
   { ignore: [settingsBtnEl] }
 )
-
-function setSearchMode(mode: string) {
-  searchMode.value = mode as SearchSortMode
-}
 </script>
 
 <template>
@@ -260,30 +284,11 @@ function setSearchMode(mode: string) {
             class="settings-options"
             :class="{ 'is-highlighted': activeHelpSection === 'search' }"
           >
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: searchMode === 'exact' }"
-              @click="setSearchMode('exact')"
-            >
-              <span>Exact</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: searchMode === 'fuzzy' }"
-              @click="setSearchMode('fuzzy')"
-            >
-              <span>Fuzzy</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: searchMode === 'url' }"
-              @click="setSearchMode('url')"
-            >
-              <span>URL</span>
-            </button>
+            <RubberSegment
+              v-model="searchMode"
+              :items="searchModeOptions"
+              aria-label="Search mode"
+            />
           </div>
         </div>
 
@@ -310,22 +315,11 @@ function setSearchMode(mode: string) {
             class="settings-options"
             :class="{ 'is-highlighted': activeHelpSection === 'view' }"
           >
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: showDetailedList }"
-              @click="showDetailedList = true"
-            >
-              <span>Detail</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: !showDetailedList }"
-              @click="showDetailedList = false"
-            >
-              <span>List</span>
-            </button>
+            <RubberSegment
+              v-model="showDetailedList"
+              :items="viewOptions"
+              aria-label="Result view"
+            />
           </div>
         </div>
 
@@ -352,22 +346,11 @@ function setSearchMode(mode: string) {
             class="settings-options"
             :class="{ 'is-highlighted': activeHelpSection === 'ribbon' }"
           >
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: ribbonStyle === 'tabs' }"
-              @click="ribbonStyle = 'tabs'"
-            >
-              <span>Tabs</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: ribbonStyle === 'list' }"
-              @click="ribbonStyle = 'list'"
-            >
-              <span>List</span>
-            </button>
+            <RubberSegment
+              v-model="ribbonStyle"
+              :items="ribbonOptions"
+              aria-label="Ribbon style"
+            />
           </div>
         </div>
 
@@ -394,30 +377,11 @@ function setSearchMode(mode: string) {
             class="settings-options"
             :class="{ 'is-highlighted': activeHelpSection === 'preload' }"
           >
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: excerptPreload === 'all' }"
-              @click="excerptPreload = 'all'"
-            >
-              <span>All</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: excerptPreload === 'next' }"
-              @click="excerptPreload = 'next'"
-            >
-              <span>Next</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: excerptPreload === 'off' }"
-              @click="excerptPreload = 'off'"
-            >
-              <span>Off</span>
-            </button>
+            <RubberSegment
+              v-model="excerptPreload"
+              :items="preloadOptions"
+              aria-label="Excerpt preload"
+            />
           </div>
         </div>
 
@@ -444,30 +408,11 @@ function setSearchMode(mode: string) {
             class="settings-options"
             :class="{ 'is-highlighted': activeHelpSection === 'highlight' }"
           >
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: searchResultHighlightMode === 'soft' }"
-              @click="searchResultHighlightMode = 'soft'"
-            >
-              <span>Soft</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: searchResultHighlightMode === 'solid' }"
-              @click="searchResultHighlightMode = 'solid'"
-            >
-              <span>Solid</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: searchResultHighlightMode === 'off' }"
-              @click="searchResultHighlightMode = 'off'"
-            >
-              <span>Off</span>
-            </button>
+            <RubberSegment
+              v-model="searchResultHighlightMode"
+              :items="highlightOptions"
+              aria-label="Result highlight"
+            />
           </div>
         </div>
 
@@ -494,22 +439,11 @@ function setSearchMode(mode: string) {
             class="settings-options"
             :class="{ 'is-highlighted': activeHelpSection === 'history' }"
           >
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: saveHistoryEnabled }"
-              @click="saveHistoryEnabled = true"
-            >
-              <span>On</span>
-            </button>
-            <button
-              type="button"
-              class="settings-option"
-              :class="{ active: !saveHistoryEnabled }"
-              @click="saveHistoryEnabled = false"
-            >
-              <span>Off</span>
-            </button>
+            <RubberSegment
+              v-model="saveHistoryEnabled"
+              :items="historyOptions"
+              aria-label="Search history"
+            />
           </div>
         </div>
       </div>
@@ -644,10 +578,6 @@ function setSearchMode(mode: string) {
 
 <style>
 .search-settings-popup {
-  --seg-track: var(--wk-c-menu-bg);
-  --seg-pill-bg: var(--wotaku-c-bg);
-  --seg-pill-text: var(--wotaku-c-text-1);
-  --seg-pill-shadow: 0 2px 4px 0 #bababa8c;
   position: fixed;
   z-index: 200;
   transform-origin: top left;
@@ -658,7 +588,8 @@ function setSearchMode(mode: string) {
   box-shadow: var(--wotaku-shadow-3);
   display: flex;
   flex-direction: column;
-  min-width: 196px;
+  width: 228px;
+  max-width: calc(100vw - 24px);
   max-height: min(320px, 60vh);
   overflow-y: auto;
   overflow-x: hidden;
@@ -683,13 +614,6 @@ function setSearchMode(mode: string) {
   max-width: calc(100vw - 24px);
   max-height: min(320px, 40dvh);
   transform-origin: top right;
-}
-
-.dark .search-settings-popup {
-  --seg-track: var(--wk-c-menu-bg);
-  --seg-pill-bg: var(--wotaku-c-text-1);
-  --seg-pill-text: var(--wotaku-c-bg-elv);
-  --seg-pill-shadow: 0 2px 4px 0 #535353db;
 }
 
 .settings-section {
@@ -748,11 +672,7 @@ function setSearchMode(mode: string) {
 }
 
 .settings-options {
-  display: flex;
-  gap: 4px;
-  background: var(--seg-track);
-  border-radius: 8px;
-  padding: 4px;
+  border-radius: 12px;
   outline: 2px dashed transparent;
   outline-offset: 4px;
   transition: outline-color 0.2s ease;
@@ -760,37 +680,6 @@ function setSearchMode(mode: string) {
 
 .settings-options.is-highlighted {
   outline-color: var(--wotaku-c-brand-1);
-}
-
-.settings-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 5px 6px;
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  color: var(--wotaku-c-text-1);
-  font-size: 14px;
-  font-weight: 500;
-  transition:
-    background-color 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
-  flex: 1;
-}
-
-.settings-option:hover,
-.settings-option.active {
-  color: var(--seg-pill-text);
-  background: var(--seg-pill-bg);
-  box-shadow: var(--seg-pill-shadow);
-}
-
-.settings-option.active {
-  font-weight: 700;
 }
 
 .settings-popup-enter-active,

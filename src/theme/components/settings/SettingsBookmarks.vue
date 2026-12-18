@@ -7,11 +7,8 @@
 -->
 
 <script setup lang="ts">
-import {
-  WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup
-} from '@/theme/components/ui'
-import { computed, ref } from 'vue'
+import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
+import { ref } from 'vue'
 
 import MenuHelp from './SettingsMenuHelp.vue'
 import MenuTitle from './SettingsMenuTitle.vue'
@@ -23,26 +20,14 @@ const isMenuHelpPoppedUp = ref(false)
 
 const { enabledPref: bookmarks } = useBookmarks()
 
-const fieldOptions = computed(() => [
-  {
-    value: 'on',
-    title: 'On',
-    ariaLabel: 'On',
-    text: 'ON',
-    name: 'Bookmarks'
-  },
-  {
-    value: 'off',
-    title: 'Off',
-    ariaLabel: 'Off',
-    text: 'OFF',
-    name: 'Bookmarks'
-  }
-])
+const fieldOptions = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' }
+]
 </script>
 
 <template>
-  <div space-y-2 role="radiogroup">
+  <div space-y-2>
     <div ref="menuTitleElementRef" relative flex items-center>
       <MenuTitle title="Bookmarks" aria-label="Bookmarks" flex="1" pr-4>
         <template #icon>
@@ -61,12 +46,7 @@ const fieldOptions = computed(() => [
       </MenuHelp>
     </div>
     <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <WotakuInputHorizontalRadioGroup
-        v-model="bookmarks"
-        bg="$wotaku-menu-background-color"
-        text="sm $wotaku-menu-text-color"
-        :options="fieldOptions"
-      />
+      <RubberSegment v-model="bookmarks" :items="fieldOptions" aria-label="Bookmarks" />
     </WotakuInputHighlight>
   </div>
 </template>

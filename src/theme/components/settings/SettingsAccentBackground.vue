@@ -8,8 +8,8 @@
 
 <script setup lang="ts">
 import {
+  RubberSegment,
   WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup,
   WotakuVerticalTransition
 } from '@/theme/components/ui'
 import { useStorage } from '@vueuse/core'
@@ -41,36 +41,19 @@ const strengthValue = computed({
   }
 })
 
-const fieldOptions = computed(() => [
-  {
-    value: true,
-    title: 'On',
-    ariaLabel: 'On',
-    text: 'ON',
-    name: 'Accent Background Toggle Switch'
-  },
-  {
-    value: false,
-    title: 'Off',
-    ariaLabel: 'Off',
-    text: 'OFF',
-    name: 'Accent Background Toggle Switch'
-  }
-])
+const fieldOptions = [
+  { value: true, label: 'On' },
+  { value: false, label: 'Off' }
+]
 
-const strengthOptions = computed(() =>
-  [20, 40, 60, 80, 100].map((v) => ({
-    value: v,
-    title: `${v}%`,
-    ariaLabel: `${v}%`,
-    text: `${v}`,
-    name: 'Accent Background Strength'
-  }))
-)
+const strengthOptions = [20, 40, 60, 80, 100].map((v) => ({
+  value: v,
+  label: String(v)
+}))
 </script>
 
 <template>
-  <div select-none role="radiogroup">
+  <div select-none>
     <div space-y-2>
       <div ref="menuTitleElementRef" relative flex items-center>
         <MenuTitle title="Accent Background" aria-label="Accent Background" flex="1" pr-4>
@@ -89,16 +72,15 @@ const strengthOptions = computed(() =>
         </MenuHelp>
       </div>
       <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-        <WotakuInputHorizontalRadioGroup
+        <RubberSegment
           v-model="accentBg"
-          bg="$wotaku-menu-background-color"
-          text="sm $wotaku-menu-text-color"
-          :options="fieldOptions"
+          :items="fieldOptions"
+          aria-label="Accent Background"
         />
       </WotakuInputHighlight>
     </div>
     <WotakuVerticalTransition :duration="200">
-      <div v-show="accentBg" mt-5 space-y-2 role="radiogroup">
+      <div v-show="accentBg" mt-5 space-y-2>
         <div ref="intensityTitleElementRef" relative flex items-center>
           <MenuTitle title="Tint Intensity" aria-label="Tint Intensity" flex="1" pr-4>
             <template #icon>
@@ -116,11 +98,10 @@ const strengthOptions = computed(() =>
           </MenuHelp>
         </div>
         <WotakuInputHighlight :active="isIntensityHelpPoppedUp" class="rounded-md">
-          <WotakuInputHorizontalRadioGroup
+          <RubberSegment
             v-model="strengthValue"
-            bg="$wotaku-menu-background-color"
-            text="sm $wotaku-menu-text-color"
-            :options="strengthOptions"
+            :items="strengthOptions"
+            aria-label="Tint Intensity"
           />
         </WotakuInputHighlight>
       </div>

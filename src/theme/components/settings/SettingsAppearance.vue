@@ -7,28 +7,14 @@
 -->
 
 <script setup lang="ts">
-import { WotakuInputHorizontalRadioGroup } from '@/theme/components/ui'
+import { RubberSegment } from '@/theme/components/ui'
 import { useData } from '@/theme/shared/client'
-import { useId } from 'vue'
 
 const { appearancePreference, site } = useData()
-const groupName = useId()
 const options = [
-  { value: 'dark', title: 'Dark', text: 'Dark', name: groupName, ariaLabel: 'Dark' },
-  {
-    value: 'light',
-    title: 'Light',
-    text: 'Light',
-    name: groupName,
-    ariaLabel: 'Light'
-  },
-  {
-    value: 'auto',
-    title: 'Device',
-    text: 'Device',
-    name: groupName,
-    ariaLabel: 'Device'
-  }
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+  { value: 'auto', label: 'Device' }
 ]
 </script>
 
@@ -45,12 +31,7 @@ const options = [
       <span i-lucide:sun-moon mr-1 aria-hidden="true" />
       Theme
     </legend>
-    <WotakuInputHorizontalRadioGroup
-      v-model="appearancePreference"
-      bg="$wotaku-menu-background-color"
-      text="sm $wotaku-menu-text-color"
-      :options="options"
-    />
+    <RubberSegment v-model="appearancePreference" :items="options" aria-label="Theme" />
   </fieldset>
 </template>
 
