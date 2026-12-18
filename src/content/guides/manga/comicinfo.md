@@ -90,7 +90,7 @@ Information about various types of publishers for manga and manhwa. Image qualit
 | [Coolmic](https://coolmic.me/)                    | x1536               | :no:  |
 | [INKR](https://comics.inkr.com/)                  | Varies<sup>1</sup>  | :yes: |
 | [K Manga](https://kmanga.kodansha.com/)<sup>4</sup>| x1378              | :yes: |
-| [Mangamo](https://www.mangamo.com/)               | ~x17xx              | :yes: |
+| Mangamo                                           | ~x17xx              | :yes: |
 | [MangaPlus](https://mangaplus.shueisha.co.jp/)    | x2100<sup>2</sup>   | :yes: |
 | [MangaUp!](https://global.manga-up.com/)          | x3072+<sup>3</sup>  | :yes: |
 | [Omoi](https://www.omoi.com/)                     | x2400-3000          | :yes: |
