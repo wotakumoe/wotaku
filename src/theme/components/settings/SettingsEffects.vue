@@ -22,8 +22,8 @@ const isMenuHelpPoppedUp = ref(false)
 const { effects } = useEffects()
 
 const fieldOptions = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'On', ariaLabel: 'On' },
+  { value: 'off', label: 'Off', ariaLabel: 'Off' }
 ]
 </script>
 

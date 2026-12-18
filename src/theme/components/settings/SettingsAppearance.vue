@@ -12,9 +12,9 @@ import { useData } from '@/theme/shared/client'
 
 const { appearancePreference, site } = useData()
 const options = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-  { value: 'auto', label: 'Device' }
+  { value: 'dark', label: 'Dark', ariaLabel: 'Dark' },
+  { value: 'light', label: 'Light', ariaLabel: 'Light' },
+  { value: 'auto', label: 'Device', ariaLabel: 'Device' }
 ]
 </script>
 

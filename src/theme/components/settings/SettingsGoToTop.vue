@@ -28,13 +28,15 @@ const isProgressHelpPoppedUp = ref(false)
 const { goToTop, goToTopProgress, goToTopEnabled } = useMobileNavigation()
 
 const fieldOptions = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'On', ariaLabel: 'On' },
+  { value: 'off', label: 'Off', ariaLabel: 'Off' }
 ]
 
 const progressOptions = [20, 40, 60, 80, 100].map((v) => ({
   value: v,
-  label: String(v)
+  label: String(v),
+  ariaLabel: `${v}%`,
+  title: `${v}%`
 }))
 </script>
 

@@ -346,9 +346,7 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     ])
     const underline = () =>
       menu.evaluate((dialog) => {
-        const indicator = dialog.querySelector<HTMLElement>(
-          '.mobile-navigation-tabs-indicator'
-        )!
+        const indicator = dialog.querySelector<HTMLElement>('.rubber-tab-indicator')!
         const active = dialog.querySelector<HTMLElement>(
           '.mobile-navigation-tabs [role="tab"][data-state="active"]'
         )!
@@ -364,11 +362,23 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await mobile.keyboard.press('ArrowRight')
     expect(await pageTab.getAttribute('aria-selected')).toBe('true')
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
+    const mobileIndicator = menu.locator('.rubber-tab-indicator')
+    expect(await mobileIndicator.getAttribute('aria-hidden')).toBe('true')
     expect(
-      await menu
-        .locator('.mobile-navigation-tabs-indicator')
-        .evaluate((el) => getComputedStyle(el).transitionDuration)
-    ).toBe('0.25s, 0.25s')
+      await mobileIndicator.evaluate((el) => ({
+        position: getComputedStyle(el).position,
+        height: getComputedStyle(el).height,
+        transition: getComputedStyle(el).transitionDuration,
+        left: el.style.left,
+        width: el.style.width
+      }))
+    ).toMatchObject({
+      position: 'absolute',
+      height: '2px',
+      transition: '0s',
+      left: expect.stringMatching(/px$/),
+      width: expect.stringMatching(/px$/)
+    })
     const toc = menu.getByRole('navigation', {
       name: 'On this page',
       exact: true
@@ -563,7 +573,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
     const underline = () =>
       settings.evaluate((dialog) => {
-        const indicator = dialog.querySelector<HTMLElement>('.settings-tabs-indicator')!
+        const indicator = dialog.querySelector<HTMLElement>('.rubber-tab-indicator')!
         const active = dialog.querySelector<HTMLElement>(
           '[role="tab"][data-state="active"]'
         )!
@@ -576,11 +586,23 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       })
     // The underline glides to the selected tab instead of jumping between them.
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
+    const settingsIndicator = settings.locator('.rubber-tab-indicator')
+    expect(await settingsIndicator.getAttribute('aria-hidden')).toBe('true')
     expect(
-      await settings
-        .locator('.settings-tabs-indicator')
-        .evaluate((el) => getComputedStyle(el).transitionDuration)
-    ).toBe('0.25s, 0.25s')
+      await settingsIndicator.evaluate((el) => ({
+        position: getComputedStyle(el).position,
+        height: getComputedStyle(el).height,
+        transition: getComputedStyle(el).transitionDuration,
+        left: el.style.left,
+        width: el.style.width
+      }))
+    ).toMatchObject({
+      position: 'absolute',
+      height: '2px',
+      transition: '0s',
+      left: expect.stringMatching(/px$/),
+      width: expect.stringMatching(/px$/)
+    })
     const tabGap = await settings.locator('.settings-tabs').evaluate((el) => ({
       height: getComputedStyle(el, '::after').height,
       gapBackground: getComputedStyle(el, '::after').backgroundColor,
@@ -645,11 +667,9 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await mobile.keyboard.press('Escape')
     await accentHelp.waitFor({ state: 'hidden' })
     expect(await settings.isVisible()).toBe(true)
-    const background = settings.getByRole('radiogroup').filter({
-      has: mobile.getByRole('heading', {
-        name: 'Accent Background',
-        exact: true
-      })
+    const background = settings.getByRole('radiogroup', {
+      name: 'Accent Background',
+      exact: true
     })
     const backgroundOff = background.getByRole('radio', {
       name: 'Off',

@@ -17,6 +17,8 @@ interface SegmentItem {
   value: SegmentValue
   label: string
   icon?: string
+  ariaLabel?: string
+  title?: string
 }
 type SegmentInput = string | SegmentItem
 
@@ -478,6 +480,8 @@ const rootStyle = computed<CSSProperties>(() => {
       role="radio"
       class="rs-cell rs-option"
       :aria-checked="i === index"
+      :aria-label="item.ariaLabel"
+      :title="item.title"
       :tabindex="i === index ? 0 : -1"
       :disabled="disabled"
       @pointerdown="handlePointerDown($event, i)"

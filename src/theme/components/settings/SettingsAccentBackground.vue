@@ -42,13 +42,15 @@ const strengthValue = computed({
 })
 
 const fieldOptions = [
-  { value: true, label: 'On' },
-  { value: false, label: 'Off' }
+  { value: true, label: 'On', ariaLabel: 'On' },
+  { value: false, label: 'Off', ariaLabel: 'Off' }
 ]
 
 const strengthOptions = [20, 40, 60, 80, 100].map((v) => ({
   value: v,
-  label: String(v)
+  label: String(v),
+  ariaLabel: `${v}%`,
+  title: `${v}%`
 }))
 </script>
 

@@ -20,20 +20,23 @@ interface NavOption {
   title: string
   text: string
   description: string
+  ariaLabel: string
 }
 const layouts: NavOption[] = [
   {
     value: false,
     title: 'Combined',
     text: 'Combined',
-    description: 'Show page headings within All pages. Open Settings with the gear.'
+    description: 'Show page headings within All pages. Open Settings with the gear.',
+    ariaLabel: 'Combined'
   },
   {
     value: true,
     title: 'Tabs',
     text: 'Tabs',
     description:
-      'Separate site links and page headings into All pages and On this page tabs. Open Settings with the gear.'
+      'Separate site links and page headings into All pages and On this page tabs. Open Settings with the gear.',
+    ariaLabel: 'Tabs'
   }
 ]
 const pinOptions: NavOption[] = [
@@ -41,14 +44,16 @@ const pinOptions: NavOption[] = [
     value: true,
     title: 'On',
     text: 'On',
-    description: 'The navbar stays pinned in place while you scroll.'
+    description: 'The navbar stays pinned in place while you scroll.',
+    ariaLabel: 'Pin Navbar On'
   },
   {
     value: false,
     title: 'Off',
     text: 'Off',
     description:
-      'The navbar slides away while you scroll down and comes back when you scroll up.'
+      'The navbar slides away while you scroll down and comes back when you scroll up.',
+    ariaLabel: 'Pin Navbar Off'
   }
 ]
 const floatingOptions: NavOption[] = [
@@ -57,13 +62,16 @@ const floatingOptions: NavOption[] = [
     title: 'On',
     text: 'On',
     description:
-      'The controls sit in a compact floating pill above the bottom edge of the screen.'
+      'The controls sit in a compact floating pill above the bottom edge of the screen.',
+    ariaLabel: 'Floating Navbar On'
   },
   {
     value: false,
     title: 'Off',
     text: 'Off',
-    description: 'The controls become a full-width bottom bar with evenly spaced buttons.'
+    description:
+      'The controls become a full-width bottom bar with evenly spaced buttons.',
+    ariaLabel: 'Floating Navbar Off'
   }
 ]
 const groups = reactive([
@@ -130,7 +138,8 @@ const groups = reactive([
             :items="
               group.options.map((option) => ({
                 value: option.value,
-                label: option.text
+                label: option.text,
+                ariaLabel: option.ariaLabel
               }))
             "
           />
