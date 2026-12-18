@@ -8,13 +8,12 @@
 
 <script setup lang="ts">
 import { useData } from '@/theme/shared/client'
-import { WotakuInputHighlight, WotakuVerticalTransition } from '@/theme/components/ui'
+import { WotakuVerticalTransition } from '@/theme/components/ui'
 import { useStorage } from '@vueuse/core'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import { AccentColorStorageKey } from '../../shared/constants'
-import MenuHelp from './SettingsMenuHelp.vue'
-import MenuTitle from './SettingsMenuTitle.vue'
+import SettingsField from './SettingsField.vue'
 
 const { isDark } = useData()
 
@@ -131,8 +130,6 @@ const accentColor = useStorage(AccentColorStorageKey, 'ayanami')
 
 const open = ref(false)
 const rootRef = ref<HTMLDivElement>()
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
 
 const selectedOption = computed(
   () => accentOptions.find((o) => o.key === accentColor.value) ?? accentOptions[0]
@@ -159,24 +156,12 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
 
 <template>
   <div ref="rootRef" class="accent-color">
-    <div ref="menuTitleElementRef" relative flex items-center mb-2>
-      <MenuTitle title="Accent Color" aria-label="Accent Color" flex="1" pr-4>
-        <template #icon>
-          <span i-lucide:swatch-book mr-1 aria-hidden="true" />
-        </template>
-      </MenuTitle>
-      <MenuHelp
-        v-model:is-popped-up="isMenuHelpPoppedUp"
-        :menu-title-element-ref="menuTitleElementRef"
-      >
-        <h4 text-md mb-1 font-semibold>Accent Color</h4>
-        <p text="sm" mb-2 max-w-100>
-          Sets the accent color used for links, buttons, and highlights across the site.
-        </p>
-      </MenuHelp>
-    </div>
-
-    <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
+    <SettingsField
+      v-slot="{ labelledby }"
+      title="Accent Color"
+      icon="i-lucide:swatch-book"
+      help="Sets the accent color used for links, buttons, and highlights across the site."
+    >
       <div class="accent-select" :class="{ 'accent-select--open': open }">
         <button
           type="button"
@@ -203,7 +188,12 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
         </button>
 
         <WotakuVerticalTransition :duration="200">
-          <div v-show="open" class="accent-options" role="listbox">
+          <div
+            v-show="open"
+            class="accent-options"
+            role="listbox"
+            :aria-labelledby="labelledby"
+          >
             <button
               v-for="option in accentOptions"
               :key="option.key"
@@ -228,7 +218,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
           </div>
         </WotakuVerticalTransition>
       </div>
-    </WotakuInputHighlight>
+    </SettingsField>
   </div>
 </template>
 

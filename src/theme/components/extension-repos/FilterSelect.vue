@@ -7,11 +7,10 @@
 -->
 
 <script setup lang="ts">
-import { WotakuInputHighlight, WotakuVerticalTransition } from '@/theme/components/ui'
-import { computed, ref } from 'vue'
-import MenuHelp from '../settings/SettingsMenuHelp.vue'
-import MenuTitle from '../settings/SettingsMenuTitle.vue'
+import { WotakuVerticalTransition } from '@/theme/components/ui'
+import { computed } from 'vue'
 import { useDropdown } from '../../composables/extension-repos/use-dropdown'
+import SettingsField from '../settings/SettingsField.vue'
 
 export interface FilterOption {
   value: string
@@ -23,7 +22,7 @@ const props = withDefaults(
   defineProps<{
     title: string
     icon: string
-    helpText: string
+    help: string
     options: FilterOption[]
     modelValue: string
     triggerLabel?: string
@@ -38,8 +37,6 @@ const emit = defineEmits<{
 }>()
 
 const { rootRef, triggerRef, open, toggle, close } = useDropdown()
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
 
 const currentLabel = computed(() => {
   if (props.triggerLabel) return props.triggerLabel
@@ -55,65 +52,58 @@ function select(value: string) {
 
 <template>
   <div ref="rootRef" class="ext-fselect" :class="{ 'ext-fselect--open': open }">
-    <div ref="menuTitleElementRef" relative flex items-center mb-2>
-      <MenuTitle :title="title" :aria-label="title" flex="1" pr-4>
-        <template #icon>
-          <span :class="icon" mr-1 aria-hidden="true" />
-        </template>
-      </MenuTitle>
-      <MenuHelp
-        v-model:is-popped-up="isMenuHelpPoppedUp"
-        :menu-title-element-ref="menuTitleElementRef"
-      >
-        <h4 text-md mb-1 font-semibold>{{ title }}</h4>
-        <p text="sm" mb-2 max-w-100>
-          {{ helpText }}
-        </p>
+    <SettingsField :title="title" :icon="icon" :help="help">
+      <template #help-extra>
         <slot name="help-extra" />
-      </MenuHelp>
-    </div>
-    <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <button
-        ref="triggerRef"
-        type="button"
-        class="ext-fselect-trigger"
-        :aria-label="`${title}: ${currentLabel}`"
-        aria-haspopup="listbox"
-        :aria-expanded="open"
-        @click="toggle"
-      >
-        <span class="ext-fselect-label">{{ currentLabel }}</span>
-        <span
-          class="ext-fselect-chevron i-lucide:chevron-down"
-          :class="{ 'ext-fselect-chevron--open': open }"
-        />
-      </button>
+      </template>
+      <template #default="{ labelledby }">
+        <button
+          ref="triggerRef"
+          type="button"
+          class="ext-fselect-trigger"
+          :aria-label="`${title}: ${currentLabel}`"
+          aria-haspopup="listbox"
+          :aria-expanded="open"
+          @click="toggle"
+        >
+          <span class="ext-fselect-label">{{ currentLabel }}</span>
+          <span
+            class="ext-fselect-chevron i-lucide:chevron-down"
+            :class="{ 'ext-fselect-chevron--open': open }"
+          />
+        </button>
 
-      <WotakuVerticalTransition :duration="200">
-        <div v-show="open" class="ext-fselect-options" role="listbox" :aria-label="title">
-          <button
-            v-for="option in options"
-            :key="option.value"
-            type="button"
-            role="option"
-            class="ext-fselect-option"
-            :class="{
-              'ext-fselect-option--selected': modelValue === option.value
-            }"
-            :aria-selected="modelValue === option.value"
-            @click="select(option.value)"
+        <WotakuVerticalTransition :duration="200">
+          <div
+            v-show="open"
+            class="ext-fselect-options"
+            role="listbox"
+            :aria-labelledby="labelledby"
           >
-            <span class="ext-fselect-option-label">{{ option.label }}</span>
-            <span
-              v-if="option.flag"
-              class="ext-fselect-option-flag"
-              :class="option.flag"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      </WotakuVerticalTransition>
-    </WotakuInputHighlight>
+            <button
+              v-for="option in options"
+              :key="option.value"
+              type="button"
+              role="option"
+              class="ext-fselect-option"
+              :class="{
+                'ext-fselect-option--selected': modelValue === option.value
+              }"
+              :aria-selected="modelValue === option.value"
+              @click="select(option.value)"
+            >
+              <span class="ext-fselect-option-label">{{ option.label }}</span>
+              <span
+                v-if="option.flag"
+                class="ext-fselect-option-flag"
+                :class="option.flag"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </WotakuVerticalTransition>
+      </template>
+    </SettingsField>
   </div>
 </template>
 

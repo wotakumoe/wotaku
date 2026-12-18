@@ -11,16 +11,12 @@ import { useEffects } from '@/theme/composables/use-effects'
 import { animate, motion, motionValue, useTransform, type MotionValue } from 'motion-v'
 import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue'
 
-type SegmentValue = string | number | boolean
-type SegmentSize = 'sm' | 'md' | 'lg'
-interface SegmentItem {
-  value: SegmentValue
-  label: string
-  icon?: string
-  ariaLabel?: string
-  title?: string
-}
-type SegmentInput = string | SegmentItem
+import type {
+  SegmentInput,
+  SegmentItem,
+  SegmentSize,
+  SegmentValue
+} from './segmented-control'
 
 interface SegmentedControlProps {
   items: SegmentInput[]
@@ -480,7 +476,7 @@ const rootStyle = computed<CSSProperties>(() => {
       role="radio"
       class="segmented-control__cell segmented-control__option"
       :aria-checked="i === index"
-      :aria-label="item.ariaLabel"
+      :aria-label="item.ariaLabel ?? item.title"
       :title="item.title"
       :tabindex="i === index ? 0 : -1"
       :disabled="disabled"

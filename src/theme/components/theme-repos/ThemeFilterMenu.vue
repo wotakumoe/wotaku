@@ -7,10 +7,8 @@
 -->
 
 <script setup lang="ts">
-import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import MenuHelp from '../settings/SettingsMenuHelp.vue'
-import MenuTitle from '../settings/SettingsMenuTitle.vue'
+import SettingsSegmentedField from '../settings/SettingsSegmentedField.vue'
 
 const props = defineProps<{ modelValue: boolean; bigSwatches?: boolean }>()
 const emit = defineEmits<{
@@ -83,11 +81,6 @@ onUnmounted(() => {
   if (raf) cancelAnimationFrame(raf)
 })
 
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
-const bigMenuTitleElementRef = ref<HTMLDivElement>()
-const isBigMenuHelpPoppedUp = ref(false)
-
 const options = [
   {
     value: 'main',
@@ -150,54 +143,20 @@ const bigMode = computed({
         class="theme-settings-menu WotakuMenu"
         :style="menuStyle"
       >
-        <div class="theme-filter">
-          <div ref="menuTitleElementRef" relative flex items-center mb-2>
-            <MenuTitle title="Swatches" aria-label="Swatches" flex="1" pr-4>
-              <template #icon>
-                <span i-lucide:palette mr-1 aria-hidden="true" />
-              </template>
-            </MenuTitle>
-            <MenuHelp
-              v-model:is-popped-up="isMenuHelpPoppedUp"
-              :menu-title-element-ref="menuTitleElementRef"
-            >
-              <h4 text-md mb-1 font-semibold>Swatches</h4>
-              <p text="sm" mb-2 max-w-100>Show main colors or all the colors</p>
-            </MenuHelp>
-          </div>
-          <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-            <SegmentedControl
-              v-model="swatchMode"
-              :items="options"
-              aria-label="Swatches"
-            />
-          </WotakuInputHighlight>
-        </div>
-        <div class="theme-filter">
-          <div ref="bigMenuTitleElementRef" relative flex items-center mb-2>
-            <MenuTitle title="Big swatches" aria-label="Big swatches" flex="1" pr-4>
-              <template #icon>
-                <span i-lucide:layout-grid mr-1 aria-hidden="true" />
-              </template>
-            </MenuTitle>
-            <MenuHelp
-              v-model:is-popped-up="isBigMenuHelpPoppedUp"
-              :menu-title-element-ref="bigMenuTitleElementRef"
-            >
-              <h4 text-md mb-1 font-semibold>Big swatches</h4>
-              <p text="sm" mb-2 max-w-100>
-                Shows each color as a larger tile with its hex value underneath.
-              </p>
-            </MenuHelp>
-          </div>
-          <WotakuInputHighlight :active="isBigMenuHelpPoppedUp" class="rounded-md">
-            <SegmentedControl
-              v-model="bigMode"
-              :items="bigOptions"
-              aria-label="Big swatches"
-            />
-          </WotakuInputHighlight>
-        </div>
+        <SettingsSegmentedField
+          v-model="swatchMode"
+          title="Swatches"
+          icon="i-lucide:palette"
+          help="Show main colors or all the colors"
+          :items="options"
+        />
+        <SettingsSegmentedField
+          v-model="bigMode"
+          title="Big swatches"
+          icon="i-lucide:layout-grid"
+          help="Shows each color as a larger tile with its hex value underneath."
+          :items="bigOptions"
+        />
       </div>
     </Teleport>
   </div>

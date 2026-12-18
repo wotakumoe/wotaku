@@ -7,50 +7,40 @@
 -->
 
 <script setup lang="ts">
-import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
-import { reactive, useId } from 'vue'
+import { reactive } from 'vue'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
-import MenuHelp from './SettingsMenuHelp.vue'
-import MenuTitle from './SettingsMenuTitle.vue'
+import SettingsSegmentedField from './SettingsSegmentedField.vue'
 
 const { mobile, tabs, pinned, floating } = useMobileNavigation()
-const id = useId()
 interface NavOption {
   value: boolean
-  title: string
-  text: string
+  label: string
   description: string
-  ariaLabel: string
+  ariaLabel?: string
 }
 const layouts: NavOption[] = [
   {
     value: false,
-    title: 'Combined',
-    text: 'Combined',
-    description: 'Show page headings within All pages. Open Settings with the gear.',
-    ariaLabel: 'Combined'
+    label: 'Combined',
+    description: 'Show page headings within All pages. Open Settings with the gear.'
   },
   {
     value: true,
-    title: 'Tabs',
-    text: 'Tabs',
+    label: 'Tabs',
     description:
-      'Separate site links and page headings into All pages and On this page tabs. Open Settings with the gear.',
-    ariaLabel: 'Tabs'
+      'Separate site links and page headings into All pages and On this page tabs. Open Settings with the gear.'
   }
 ]
 const pinOptions: NavOption[] = [
   {
     value: true,
-    title: 'On',
-    text: 'On',
+    label: 'On',
     description: 'The navbar stays pinned in place while you scroll.',
     ariaLabel: 'Pin Navbar On'
   },
   {
     value: false,
-    title: 'Off',
-    text: 'Off',
+    label: 'Off',
     description:
       'The navbar slides away while you scroll down and comes back when you scroll up.',
     ariaLabel: 'Pin Navbar Off'
@@ -59,16 +49,14 @@ const pinOptions: NavOption[] = [
 const floatingOptions: NavOption[] = [
   {
     value: true,
-    title: 'On',
-    text: 'On',
+    label: 'On',
     description:
       'The controls sit in a compact floating pill above the bottom edge of the screen.',
     ariaLabel: 'Floating Navbar On'
   },
   {
     value: false,
-    title: 'Off',
-    text: 'Off',
+    label: 'Off',
     description:
       'The controls become a full-width bottom bar with evenly spaced buttons.',
     ariaLabel: 'Floating Navbar Off'
@@ -79,25 +67,19 @@ const groups = reactive([
     title: 'Floating Navbar',
     icon: 'i-lucide:square-padding-bottom',
     value: floating,
-    options: floatingOptions,
-    help: false,
-    element: undefined as HTMLDivElement | undefined
+    options: floatingOptions
   },
   {
     title: 'Navigation Layout',
     icon: 'i-lucide:columns-2',
     value: tabs,
-    options: layouts,
-    help: false,
-    element: undefined as HTMLDivElement | undefined
+    options: layouts
   },
   {
     title: 'Pin Navbar',
     icon: 'i-lucide:pin',
     value: pinned,
-    options: pinOptions,
-    help: false,
-    element: undefined as HTMLDivElement | undefined
+    options: pinOptions
   }
 ])
 </script>
@@ -108,44 +90,20 @@ const groups = reactive([
     class="settings-mobile-navigation"
     aria-label="Mobile navigation"
   >
-    <template v-for="(group, index) in groups" :key="group.title">
-      <div class="settings-mobile-option">
-        <div
-          :ref="(el) => (group.element = el as HTMLDivElement)"
-          relative
-          flex
-          items-center
-        >
-          <MenuTitle :id="`${id}-${index}`" :title="group.title" flex="1" pr-4>
-            <template #icon
-              ><span :class="group.icon" mr-1 aria-hidden="true"
-            /></template>
-          </MenuTitle>
-          <MenuHelp
-            v-model:is-popped-up="group.help"
-            :menu-title-element-ref="group.element"
-          >
-            <h4 text-md mb-2 font-semibold>{{ group.title }}</h4>
-            <p v-for="option in group.options" :key="option.title" text-sm mb-2>
-              <strong>{{ option.title }}:</strong> {{ option.description }}
-            </p>
-          </MenuHelp>
-        </div>
-        <WotakuInputHighlight :active="group.help" class="rounded-md">
-          <SegmentedControl
-            v-model="group.value"
-            :aria-labelledby="`${id}-${index}`"
-            :items="
-              group.options.map((option) => ({
-                value: option.value,
-                label: option.text,
-                ariaLabel: option.ariaLabel
-              }))
-            "
-          />
-        </WotakuInputHighlight>
-      </div>
-    </template>
+    <SettingsSegmentedField
+      v-for="group in groups"
+      :key="group.title"
+      v-model="group.value"
+      :title="group.title"
+      :icon="group.icon"
+      :items="group.options"
+    >
+      <template #help-extra>
+        <p v-for="option in group.options" :key="option.label" text-sm mb-2>
+          <strong>{{ option.label }}:</strong> {{ option.description }}
+        </p>
+      </template>
+    </SettingsSegmentedField>
   </section>
 </template>
 
@@ -154,10 +112,5 @@ const groups = reactive([
   display: grid;
   gap: 20px;
   color: var(--wotaku-c-text-1);
-}
-.settings-mobile-option {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
 }
 </style>
