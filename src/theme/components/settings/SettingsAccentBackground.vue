@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import {
-  RubberSegment,
+  SegmentedControl,
   WotakuInputHighlight,
   WotakuVerticalTransition
 } from '@/theme/components/ui'
@@ -74,7 +74,7 @@ const strengthOptions = [20, 40, 60, 80, 100].map((v) => ({
         </MenuHelp>
       </div>
       <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-        <RubberSegment
+        <SegmentedControl
           v-model="accentBg"
           :items="fieldOptions"
           aria-label="Accent Background"
@@ -100,7 +100,7 @@ const strengthOptions = [20, 40, 60, 80, 100].map((v) => ({
           </MenuHelp>
         </div>
         <WotakuInputHighlight :active="isIntensityHelpPoppedUp" class="rounded-md">
-          <RubberSegment
+          <SegmentedControl
             v-model="strengthValue"
             :items="strengthOptions"
             aria-label="Tint Intensity"

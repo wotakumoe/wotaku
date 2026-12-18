@@ -2008,11 +2008,6 @@ html.effects-disabled .settings-popup-leave-to {
   padding-bottom: 16px;
 }
 
-html:not(.dark) .wotaku-ui-input-horizontal-option {
-  --wotaku-ui-input-horizontal-option-active-bg: var(--wotaku-c-bg);
-  --wotaku-ui-input-horizontal-option-active-text: var(--wotaku-c-text-1);
-}
-
 @media (min-width: 768px) {
   .mobile-island {
     display: none !important;

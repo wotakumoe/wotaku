@@ -7,10 +7,7 @@
 -->
 
 <script setup lang="ts">
-import {
-  WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup
-} from '@/theme/components/ui'
+import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { computed, ref } from 'vue'
 import MenuHelp from '../settings/SettingsMenuHelp.vue'
 import MenuTitle from '../settings/SettingsMenuTitle.vue'
@@ -27,8 +24,8 @@ const menuTitleElementRef = ref<HTMLDivElement>()
 const isMenuHelpPoppedUp = ref(false)
 
 const options = [
-  { value: 'on', title: 'On', ariaLabel: 'On', text: 'ON', name: 'ShowBroken' },
-  { value: 'off', title: 'Off', ariaLabel: 'Off', text: 'OFF', name: 'ShowBroken' }
+  { value: 'on', label: 'ON', title: 'On', ariaLabel: 'On' },
+  { value: 'off', label: 'OFF', title: 'Off', ariaLabel: 'Off' }
 ]
 
 const showBroken = computed({
@@ -38,7 +35,7 @@ const showBroken = computed({
 </script>
 
 <template>
-  <div class="ext-broken" role="radiogroup">
+  <div class="ext-broken">
     <div ref="menuTitleElementRef" relative flex items-center mb-2>
       <MenuTitle title="Show broken urls" aria-label="Show broken urls" flex="1" pr-4>
         <template #icon>
@@ -56,11 +53,10 @@ const showBroken = computed({
       </MenuHelp>
     </div>
     <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <WotakuInputHorizontalRadioGroup
+      <SegmentedControl
         v-model="showBroken"
-        bg="$wotaku-menu-background-color"
-        text="sm $wotaku-menu-text-color"
-        :options="options"
+        :items="options"
+        aria-label="Show broken urls"
       />
     </WotakuInputHighlight>
   </div>

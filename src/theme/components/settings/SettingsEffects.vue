@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
+import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { Sparkles } from 'lucide-vue-next'
 import { ref } from 'vue'
 
@@ -48,7 +48,7 @@ const fieldOptions = [
       </MenuHelp>
     </div>
     <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <RubberSegment v-model="effects" :items="fieldOptions" aria-label="Effects" />
+      <SegmentedControl v-model="effects" :items="fieldOptions" aria-label="Effects" />
     </WotakuInputHighlight>
   </div>
 </template>

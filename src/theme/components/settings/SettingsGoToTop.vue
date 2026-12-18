@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import {
-  RubberSegment,
+  SegmentedControl,
   WotakuInputHighlight,
   WotakuVerticalTransition
 } from '@/theme/components/ui'
@@ -61,7 +61,11 @@ const progressOptions = [20, 40, 60, 80, 100].map((v) => ({
         </MenuHelp>
       </div>
       <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-        <RubberSegment v-model="goToTop" :items="fieldOptions" aria-label="Go to Top" />
+        <SegmentedControl
+          v-model="goToTop"
+          :items="fieldOptions"
+          aria-label="Go to Top"
+        />
       </WotakuInputHighlight>
     </div>
     <WotakuVerticalTransition :duration="200">
@@ -84,7 +88,7 @@ const progressOptions = [20, 40, 60, 80, 100].map((v) => ({
           </MenuHelp>
         </div>
         <WotakuInputHighlight :active="isProgressHelpPoppedUp" class="rounded-md">
-          <RubberSegment
+          <SegmentedControl
             v-model="goToTopProgress"
             :items="progressOptions"
             aria-label="Show Arrow at"

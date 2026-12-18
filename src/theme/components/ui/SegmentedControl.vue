@@ -22,7 +22,7 @@ interface SegmentItem {
 }
 type SegmentInput = string | SegmentItem
 
-interface RubberSegmentProps {
+interface SegmentedControlProps {
   items: SegmentInput[]
   modelValue?: SegmentValue
   defaultValue?: SegmentValue
@@ -68,12 +68,12 @@ const FLICK = 110
 const MAX_VELOCITY = 2000
 const DEADZONE = 4
 const SLOP = 10
-const RUBBER = 0.55
+const RESISTANCE = 0.55
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
-const rubber = (over: number, dim: number) =>
-  (over * dim * RUBBER) / (dim + RUBBER * Math.abs(over))
+const resist = (over: number, dim: number) =>
+  (over * dim * RESISTANCE) / (dim + RESISTANCE * Math.abs(over))
 const project = (v: number, glide: number) => {
   const d = 1 - 0.1 * Math.pow(0.05, glide / 100)
   return ((v / 1000) * d) / (1 - d)
@@ -95,7 +95,7 @@ const nearestSlot = (slots: Slot[], x: number) => {
   return best
 }
 
-const props = withDefaults(defineProps<RubberSegmentProps>(), {
+const props = withDefaults(defineProps<SegmentedControlProps>(), {
   modelValue: undefined,
   defaultValue: undefined,
   trackColor: undefined,
@@ -156,7 +156,7 @@ const innerW = motionValue(0)
 const clipPath = useTransform(
   [edgeL, edgeR, innerW] as MotionValue<number>[],
   ([l, r, w]: number[]) =>
-    `inset(0 ${Math.max(0, w - r)}px 0 ${Math.max(0, l)}px round var(--rs-thumb-radius))`
+    `inset(0 ${Math.max(0, w - r)}px 0 ${Math.max(0, l)}px round var(--seg-thumb-radius))`
 )
 
 const t = (seconds: number) => seconds / props.speed
@@ -366,10 +366,10 @@ const handlePointerMove = (e: PointerEvent) => {
     edgeR.set(c + d.w)
   } else if (l < 0) {
     edgeL.set(0)
-    edgeR.set(d.w - rubber(-l, d.w))
+    edgeR.set(d.w - resist(-l, d.w))
   } else if (l > maxL) {
     edgeR.set(width)
-    edgeL.set(maxL + rubber(l - maxL, d.w))
+    edgeL.set(maxL + resist(l - maxL, d.w))
   } else {
     edgeL.set(l)
     edgeR.set(l + d.w)
@@ -442,14 +442,14 @@ const handleKeyDown = (e: KeyboardEvent) => {
 
 const rootStyle = computed<CSSProperties>(() => {
   const style: Record<string, string> = {
-    '--rs-radius': `${props.radius}px`,
-    '--rs-inset': `${props.inset}px`,
-    '--rs-thumb-radius': `${Math.max(0, props.radius - props.inset)}px`
+    '--seg-radius': `${props.radius}px`,
+    '--seg-inset': `${props.inset}px`,
+    '--seg-thumb-radius': `${Math.max(0, props.radius - props.inset)}px`
   }
-  if (props.trackColor) style['--rs-track'] = props.trackColor
-  if (props.thumbColor) style['--rs-thumb'] = props.thumbColor
-  if (props.textColor) style['--rs-ink'] = props.textColor
-  if (props.activeTextColor) style['--rs-ink-active'] = props.activeTextColor
+  if (props.trackColor) style['--seg-track'] = props.trackColor
+  if (props.thumbColor) style['--seg-thumb'] = props.thumbColor
+  if (props.textColor) style['--seg-ink'] = props.textColor
+  if (props.activeTextColor) style['--seg-ink-active'] = props.activeTextColor
   return style as CSSProperties
 })
 </script>
@@ -464,8 +464,8 @@ const rootStyle = computed<CSSProperties>(() => {
     :data-equal="equalSlots ? '' : undefined"
     :data-draggable="draggable && !disabled ? '' : undefined"
     :data-no-effects="!effectsEnabled ? '' : undefined"
-    class="rubber-segment"
-    :class="[`rubber-segment--${size}`, className]"
+    class="segmented-control"
+    :class="[`segmented-control--${size}`, className]"
     :style="rootStyle"
     @pointermove="handlePointerMove"
     @pointerup="handlePointerUp"
@@ -478,7 +478,7 @@ const rootStyle = computed<CSSProperties>(() => {
       :ref="(el) => (itemEls[i] = el as HTMLButtonElement | null)"
       type="button"
       role="radio"
-      class="rs-cell rs-option"
+      class="segmented-control__cell segmented-control__option"
       :aria-checked="i === index"
       :aria-label="item.ariaLabel"
       :title="item.title"
@@ -487,12 +487,26 @@ const rootStyle = computed<CSSProperties>(() => {
       @pointerdown="handlePointerDown($event, i)"
       @keydown="handleKeyDown"
     >
-      <span v-if="item.icon" :class="item.icon" class="rs-icon" aria-hidden="true" />
+      <span
+        v-if="item.icon"
+        :class="item.icon"
+        class="segmented-control__icon"
+        aria-hidden="true"
+      />
       {{ item.label }}
     </button>
-    <motion.div class="rs-thumb" aria-hidden="true" :style="{ clipPath }">
-      <span v-for="item in list" :key="String(item.value)" class="rs-cell rs-thumb-label">
-        <span v-if="item.icon" :class="item.icon" class="rs-icon" aria-hidden="true" />
+    <motion.div class="segmented-control__thumb" aria-hidden="true" :style="{ clipPath }">
+      <span
+        v-for="item in list"
+        :key="String(item.value)"
+        class="segmented-control__cell segmented-control__thumb-label"
+      >
+        <span
+          v-if="item.icon"
+          :class="item.icon"
+          class="segmented-control__icon"
+          aria-hidden="true"
+        />
         {{ item.label }}
       </span>
     </motion.div>
@@ -500,12 +514,12 @@ const rootStyle = computed<CSSProperties>(() => {
 </template>
 
 <style scoped>
-.rubber-segment {
-  --rs-track: var(--wotaku-menu-background-color, var(--wk-c-menu-bg, #f4f4f5));
-  --rs-thumb: var(--wotaku-c-bg);
-  --rs-ink: var(--wotaku-c-text-1);
-  --rs-ink-active: var(--wotaku-c-text-1);
-  --rs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+.segmented-control {
+  --seg-track: var(--wotaku-menu-background-color, var(--wk-c-menu-bg, #f4f4f5));
+  --seg-thumb: var(--wotaku-c-bg);
+  --seg-ink: var(--wotaku-c-text-1);
+  --seg-ink-active: var(--wotaku-c-text-1);
+  --seg-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
   display: grid;
   grid-auto-flow: column;
@@ -514,10 +528,10 @@ const rootStyle = computed<CSSProperties>(() => {
   align-self: center;
   box-sizing: border-box;
   width: 100%;
-  height: var(--rs-h);
-  padding: var(--rs-inset);
-  border-radius: var(--rs-radius);
-  background: var(--rs-track);
+  height: var(--seg-h);
+  padding: var(--seg-inset);
+  border-radius: var(--seg-radius);
+  background: var(--seg-track);
   font-family: inherit;
   touch-action: pan-y;
   user-select: none;
@@ -526,57 +540,57 @@ const rootStyle = computed<CSSProperties>(() => {
   -webkit-tap-highlight-color: transparent;
 }
 
-html.dark .rubber-segment {
-  --rs-track: var(--wotaku-menu-background-color, var(--wk-c-menu-bg, #18181b));
-  --rs-thumb: var(--wotaku-c-text-1);
-  --rs-ink-active: var(--wotaku-c-bg-elv);
+html.dark .segmented-control {
+  --seg-track: var(--wotaku-menu-background-color, var(--wk-c-menu-bg, #18181b));
+  --seg-thumb: var(--wotaku-c-text-1);
+  --seg-ink-active: var(--wotaku-c-bg-elv);
 }
 
-.rubber-segment--sm {
-  --rs-h: 28px;
-  --rs-font: 12px;
-  --rs-pad: 10px;
-  --rs-min: 36px;
+.segmented-control--sm {
+  --seg-h: 28px;
+  --seg-font: 12px;
+  --seg-pad: 10px;
+  --seg-min: 36px;
 }
 
-.rubber-segment--md {
-  --rs-h: 36px;
-  --rs-font: 13px;
-  --rs-pad: 14px;
-  --rs-min: 44px;
+.segmented-control--md {
+  --seg-h: 36px;
+  --seg-font: 13px;
+  --seg-pad: 14px;
+  --seg-min: 44px;
 }
 
-.rubber-segment--lg {
-  --rs-h: 44px;
-  --rs-font: 14px;
-  --rs-pad: 18px;
-  --rs-min: 48px;
+.segmented-control--lg {
+  --seg-h: 44px;
+  --seg-font: 14px;
+  --seg-pad: 18px;
+  --seg-min: 48px;
 }
 
-.rubber-segment[data-equal] {
+.segmented-control[data-equal] {
   grid-auto-columns: minmax(0, 1fr);
 }
 
-.rubber-segment[aria-disabled] {
+.segmented-control[aria-disabled] {
   opacity: 0.5;
   pointer-events: none;
 }
 
-.rs-cell {
+.segmented-control__cell {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  min-width: var(--rs-min);
+  min-width: var(--seg-min);
   height: 100%;
   margin: 0;
-  padding: 0 var(--rs-pad);
+  padding: 0 var(--seg-pad);
   border: 0;
-  border-radius: var(--rs-thumb-radius);
+  border-radius: var(--seg-thumb-radius);
   background: transparent;
   font: inherit;
-  font-size: var(--rs-font);
+  font-size: var(--seg-font);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -584,108 +598,109 @@ html.dark .rubber-segment {
   outline: none;
 }
 
-.rs-option {
+.segmented-control__option {
   position: relative;
   z-index: 0;
-  color: var(--rs-ink);
+  color: var(--seg-ink);
   opacity: 0.72;
   cursor: pointer;
   appearance: none;
   transition:
     opacity 160ms ease,
-    transform 160ms var(--rs-ease-out);
+    transform 160ms var(--seg-ease-out);
 }
 
-.rs-option[aria-checked='true'] {
+.segmented-control__option[aria-checked='true'] {
   opacity: 1;
   font-weight: 700;
 }
 
-.rubber-segment[data-draggable] .rs-option[aria-checked='true'] {
+.segmented-control[data-draggable] .segmented-control__option[aria-checked='true'] {
   cursor: grab;
 }
 
-.rubber-segment[data-held] .rs-option[aria-checked='true'] {
+.segmented-control[data-held] .segmented-control__option[aria-checked='true'] {
   cursor: grabbing;
 }
 
-.rs-option[data-pressed] {
+.segmented-control__option[data-pressed] {
   transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .rubber-segment[data-draggable] .rs-option[aria-checked='false']:not(:disabled):hover {
+  .segmented-control[data-draggable]
+    .segmented-control__option[aria-checked='false']:not(:disabled):hover {
     opacity: 0.9;
   }
 }
 
-.rs-option:focus-visible {
+.segmented-control__option:focus-visible {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: 2px;
 }
 
-.rs-thumb {
+.segmented-control__thumb {
   position: absolute;
-  inset: var(--rs-inset);
+  inset: var(--seg-inset);
   z-index: 1;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: auto;
   grid-template-rows: minmax(0, 1fr);
-  background: var(--rs-thumb);
-  color: var(--rs-ink-active);
-  border-radius: var(--rs-thumb-radius);
+  background: var(--seg-thumb);
+  color: var(--seg-ink-active);
+  border-radius: var(--seg-thumb-radius);
   box-shadow: 0 2px 4px 0 #bababa8c;
 }
 
-html.dark .rs-thumb {
+html.dark .segmented-control__thumb {
   box-shadow: 0 2px 4px 0 #535353db;
 }
 
-.rubber-segment .rs-thumb,
-.rubber-segment .rs-thumb * {
+.segmented-control .segmented-control__thumb,
+.segmented-control .segmented-control__thumb * {
   pointer-events: none;
 }
 
-.rubber-segment[data-equal] .rs-thumb {
+.segmented-control[data-equal] .segmented-control__thumb {
   grid-auto-columns: minmax(0, 1fr);
 }
 
-.rs-thumb-label {
+.segmented-control__thumb-label {
   opacity: 1;
   color: inherit;
   font-weight: 700;
   cursor: default;
 }
 
-.rubber-segment[data-no-effects] .rs-option {
+.segmented-control[data-no-effects] .segmented-control__option {
   transition: none;
 }
 
-.rubber-segment[data-no-effects] .rs-option[data-pressed] {
+.segmented-control[data-no-effects] .segmented-control__option[data-pressed] {
   transform: none;
 }
 
-html.effects-disabled .rubber-segment .rs-option {
+html.effects-disabled .segmented-control .segmented-control__option {
   transition: none;
 }
 
-html.effects-disabled .rubber-segment .rs-option[data-pressed] {
+html.effects-disabled .segmented-control .segmented-control__option[data-pressed] {
   transform: none;
 }
 
 @media (max-width: 767px) {
-  .rubber-segment {
-    height: max(44px, var(--rs-h));
+  .segmented-control {
+    height: max(44px, var(--seg-h));
   }
 
-  .rubber-segment .rs-cell {
-    font-size: max(14px, var(--rs-font));
+  .segmented-control .segmented-control__cell {
+    font-size: max(14px, var(--seg-font));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rubber-segment .rs-option {
+  .segmented-control .segmented-control__option {
     transition: none;
   }
 }

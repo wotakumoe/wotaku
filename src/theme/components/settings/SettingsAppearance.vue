@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { RubberSegment } from '@/theme/components/ui'
+import { SegmentedControl } from '@/theme/components/ui'
 import { useData } from '@/theme/shared/client'
 
 const { appearancePreference, site } = useData()
@@ -31,7 +31,11 @@ const options = [
       <span i-lucide:sun-moon mr-1 aria-hidden="true" />
       Theme
     </legend>
-    <RubberSegment v-model="appearancePreference" :items="options" aria-label="Theme" />
+    <SegmentedControl
+      v-model="appearancePreference"
+      :items="options"
+      aria-label="Theme"
+    />
   </fieldset>
 </template>
 

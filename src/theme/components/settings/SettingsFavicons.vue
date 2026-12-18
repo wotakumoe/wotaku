@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
+import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { ref } from 'vue'
 
 import MenuHelp from './SettingsMenuHelp.vue'
@@ -43,7 +43,7 @@ const fieldOptions = [
       </MenuHelp>
     </div>
     <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <RubberSegment v-model="favicons" :items="fieldOptions" aria-label="Favicons" />
+      <SegmentedControl v-model="favicons" :items="fieldOptions" aria-label="Favicons" />
     </WotakuInputHighlight>
   </div>
 </template>

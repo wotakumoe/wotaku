@@ -7,10 +7,7 @@
 -->
 
 <script setup lang="ts">
-import {
-  WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup
-} from '@/theme/components/ui'
+import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { computed, ref } from 'vue'
 import MenuHelp from '../settings/SettingsMenuHelp.vue'
 import MenuTitle from '../settings/SettingsMenuTitle.vue'
@@ -29,17 +26,15 @@ const isMenuHelpPoppedUp = ref(false)
 const options = [
   {
     value: 'on',
+    label: 'ON',
     title: 'On',
-    ariaLabel: 'On',
-    text: 'ON',
-    name: 'ShowUpdated'
+    ariaLabel: 'On'
   },
   {
     value: 'off',
+    label: 'OFF',
     title: 'Off',
-    ariaLabel: 'Off',
-    text: 'OFF',
-    name: 'ShowUpdated'
+    ariaLabel: 'Off'
   }
 ]
 
@@ -50,14 +45,9 @@ const showUpdated = computed({
 </script>
 
 <template>
-  <div class="ext-updated-filter" role="radiogroup">
+  <div class="ext-updated-filter">
     <div ref="menuTitleElementRef" relative flex items-center mb-2>
-      <MenuTitle
-        title="Show last updated"
-        aria-label="Show last updated"
-        flex="1"
-        pr-4
-      >
+      <MenuTitle title="Show last updated" aria-label="Show last updated" flex="1" pr-4>
         <template #icon>
           <span i-lucide:clock-fading mr-1 aria-hidden="true" />
         </template>
@@ -73,11 +63,10 @@ const showUpdated = computed({
       </MenuHelp>
     </div>
     <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <WotakuInputHorizontalRadioGroup
+      <SegmentedControl
         v-model="showUpdated"
-        bg="$wotaku-menu-background-color"
-        text="sm $wotaku-menu-text-color"
-        :options="options"
+        :items="options"
+        aria-label="Show last updated"
       />
     </WotakuInputHighlight>
   </div>

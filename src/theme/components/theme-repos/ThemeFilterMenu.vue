@@ -7,10 +7,7 @@
 -->
 
 <script setup lang="ts">
-import {
-  WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup
-} from '@/theme/components/ui'
+import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import MenuHelp from '../settings/SettingsMenuHelp.vue'
 import MenuTitle from '../settings/SettingsMenuTitle.vue'
@@ -94,34 +91,30 @@ const isBigMenuHelpPoppedUp = ref(false)
 const options = [
   {
     value: 'main',
+    label: 'MAIN',
     title: 'Main',
-    ariaLabel: 'Main colors only',
-    text: 'MAIN',
-    name: 'Swatches'
+    ariaLabel: 'Main colors only'
   },
   {
     value: 'all',
+    label: 'ALL',
     title: 'All',
-    ariaLabel: 'All colors',
-    text: 'ALL',
-    name: 'Swatches'
+    ariaLabel: 'All colors'
   }
 ]
 
 const bigOptions = [
   {
     value: 'on',
+    label: 'ON',
     title: 'On',
-    ariaLabel: 'Big swatches on',
-    text: 'ON',
-    name: 'BigSwatches'
+    ariaLabel: 'Big swatches on'
   },
   {
     value: 'off',
+    label: 'OFF',
     title: 'Off',
-    ariaLabel: 'Big swatches off',
-    text: 'OFF',
-    name: 'BigSwatches'
+    ariaLabel: 'Big swatches off'
   }
 ]
 
@@ -157,7 +150,7 @@ const bigMode = computed({
         class="theme-settings-menu WotakuMenu"
         :style="menuStyle"
       >
-        <div class="theme-filter" role="radiogroup">
+        <div class="theme-filter">
           <div ref="menuTitleElementRef" relative flex items-center mb-2>
             <MenuTitle title="Swatches" aria-label="Swatches" flex="1" pr-4>
               <template #icon>
@@ -173,15 +166,14 @@ const bigMode = computed({
             </MenuHelp>
           </div>
           <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-            <WotakuInputHorizontalRadioGroup
+            <SegmentedControl
               v-model="swatchMode"
-              bg="$wotaku-menu-background-color"
-              text="sm $wotaku-menu-text-color"
-              :options="options"
+              :items="options"
+              aria-label="Swatches"
             />
           </WotakuInputHighlight>
         </div>
-        <div class="theme-filter" role="radiogroup">
+        <div class="theme-filter">
           <div ref="bigMenuTitleElementRef" relative flex items-center mb-2>
             <MenuTitle title="Big swatches" aria-label="Big swatches" flex="1" pr-4>
               <template #icon>
@@ -199,11 +191,10 @@ const bigMode = computed({
             </MenuHelp>
           </div>
           <WotakuInputHighlight :active="isBigMenuHelpPoppedUp" class="rounded-md">
-            <WotakuInputHorizontalRadioGroup
+            <SegmentedControl
               v-model="bigMode"
-              bg="$wotaku-menu-background-color"
-              text="sm $wotaku-menu-text-color"
-              :options="bigOptions"
+              :items="bigOptions"
+              aria-label="Big swatches"
             />
           </WotakuInputHighlight>
         </div>

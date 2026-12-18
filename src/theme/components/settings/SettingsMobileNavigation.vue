@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
+import { SegmentedControl, WotakuInputHighlight } from '@/theme/components/ui'
 import { reactive, useId } from 'vue'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import MenuHelp from './SettingsMenuHelp.vue'
@@ -132,7 +132,7 @@ const groups = reactive([
           </MenuHelp>
         </div>
         <WotakuInputHighlight :active="group.help" class="rounded-md">
-          <RubberSegment
+          <SegmentedControl
             v-model="group.value"
             :aria-labelledby="`${id}-${index}`"
             :items="
