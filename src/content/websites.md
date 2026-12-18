@@ -209,7 +209,6 @@ Some of the series/services may not be available depending on your region.
 | ^^ | [KManga](https://kmanga.kodansha.com/) | :free::coin::sub: |
 | ^^ | [Manga Plus](https://mangaplus.shueisha.co.jp/) | :free::sub: |
 | ^^ | [Manga UP!](https://global.manga-up.com/) | :free::coin::sub: |
-| ^^ | [Mangamo](https://www.mangamo.com/) | :free::coin::sub: |
 | ^^ | [Shonen Jump](https://www.viz.com/sj-offer) | :free::sub: |
 | **Volume** | [Kodansha USA](https://kodansha.us/) | :paid: |
 | ^^ | [Manga Mavericks](https://store.mangamavericks.com/) | :paid: |
