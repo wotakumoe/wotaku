@@ -16,7 +16,7 @@ import {
   DrawerRoot,
   DrawerTitle
 } from 'reka-ui'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useEffects } from '../composables/use-effects'
 
 const { effectsEnabled } = useEffects()
@@ -60,6 +60,37 @@ const emit = defineEmits<{
 const activeSnapPoint = ref<number | string | null>(props.initialSnapPoint)
 const previousFocus = ref<HTMLElement | null>(null)
 const finalFocus = computed(() => props.returnFocus ?? previousFocus.value ?? false)
+// Continue the exit animation from the dragged position instead of snapping back.
+const swipeExitOffset = ref(0)
+// Play the entrance only on open so toggling Effects doesn't replay it.
+const opening = ref(props.open && effectsEnabled.value)
+let openingTimer: ReturnType<typeof setTimeout> | undefined
+
+function stopOpening() {
+  opening.value = false
+  if (openingTimer !== undefined) {
+    clearTimeout(openingTimer)
+    openingTimer = undefined
+  }
+}
+
+function startOpening() {
+  stopOpening()
+  if (!effectsEnabled.value || typeof window === 'undefined') return
+
+  opening.value = true
+  openingTimer = setTimeout(stopOpening, 500)
+}
+
+if (opening.value && typeof window !== 'undefined') {
+  openingTimer = setTimeout(stopOpening, 500)
+}
+
+onBeforeUnmount(stopOpening)
+
+watch(effectsEnabled, (enabled) => {
+  if (!enabled) stopOpening()
+})
 
 const bodyRef = ref<HTMLElement>()
 const contentRef = ref<HTMLElement>()
@@ -137,8 +168,14 @@ watch(restingSnapPoint, (point) => {
 watch(
   () => props.open,
   async (open) => {
-    if (!open || typeof document === 'undefined') return
+    if (!open) {
+      stopOpening()
+      return
+    }
+    if (typeof document === 'undefined') return
 
+    startOpening()
+    swipeExitOffset.value = 0
     // Reset to the resting snap so a previously expanded sheet doesn't reopen full height.
     activeSnapPoint.value = restingSnapPoint.value
     previousFocus.value =
@@ -151,7 +188,19 @@ watch(
   }
 )
 
-function onOpenChange(open: boolean) {
+function onOpenChange(open: boolean, details?: { reason?: string }) {
+  if (!open) {
+    const card = bodyRef.value?.closest<HTMLElement>('.mobile-sheet-card')
+    const movement =
+      details?.reason === 'swipe'
+        ? Number.parseFloat(
+            card?.style.getPropertyValue('--drawer-swipe-movement-y') ?? ''
+          )
+        : 0
+
+    swipeExitOffset.value = Number.isFinite(movement) && movement > 0 ? movement : 0
+  }
+
   emit('update:open', open)
 }
 
@@ -183,14 +232,21 @@ function onCloseAutoFocus(event: Event) {
     <DrawerPortal>
       <DrawerOverlay
         class="mobile-sheet-backdrop"
-        :class="{ 'mobile-sheet-no-effects': !effectsEnabled }"
+        :class="{
+          'mobile-sheet-no-effects': !effectsEnabled,
+          'mobile-sheet-opening': opening
+        }"
       />
       <!-- No DrawerDescription, so drop reka's aria-describedby instead of
            leaving it pointing at a missing element. -->
       <DrawerContent
         v-bind="id ? { id } : {}"
         class="mobile-sheet-card"
-        :class="{ 'mobile-sheet-no-effects': !effectsEnabled }"
+        :class="{
+          'mobile-sheet-no-effects': !effectsEnabled,
+          'mobile-sheet-opening': opening
+        }"
+        :style="{ '--wk-sheet-exit-offset': `${swipeExitOffset}px` }"
         :aria-describedby="undefined"
         :aria-label="label || undefined"
         :final-focus="finalFocus"
@@ -228,7 +284,7 @@ function onCloseAutoFocus(event: Event) {
   -webkit-backdrop-filter: blur(4px);
 }
 
-.mobile-sheet-backdrop[data-state='open'] {
+.mobile-sheet-backdrop.mobile-sheet-opening {
   animation: mobile-sheet-backdrop-in 0.2s ease;
 }
 
@@ -273,7 +329,7 @@ function onCloseAutoFocus(event: Event) {
   will-change: transform, translate;
 }
 
-.mobile-sheet-card[data-state='open'] {
+.mobile-sheet-card.mobile-sheet-opening {
   animation: mobile-sheet-in 450ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -348,6 +404,9 @@ function onCloseAutoFocus(event: Event) {
 }
 
 @keyframes mobile-sheet-out {
+  from {
+    translate: 0 var(--wk-sheet-exit-offset, 0px);
+  }
   to {
     translate: 0 100dvh;
   }
