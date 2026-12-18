@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { onClickOutside, useElementBounding } from '@vueuse/core'
 import {
-  CircleHelp,
   Clock,
   Globe,
   Highlighter,
@@ -22,16 +21,9 @@ import {
   Search,
   TextAlignStart
 } from 'lucide-vue-next'
-import { RubberSegment } from '@/theme/components/ui'
 import { computed, nextTick, ref, watch } from 'vue'
-import {
-  excerptPreload,
-  ribbonStyle,
-  saveHistoryEnabled,
-  searchMode,
-  searchResultHighlightMode,
-  showDetailedList
-} from '../../shared/search-state'
+import MobileSheet from '../MobileSheet.vue'
+import SearchSettingsSections from './SearchSettingsSections.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -49,34 +41,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:showSettingsPopup': [value: boolean]
 }>()
-
-const searchModeOptions = [
-  { value: 'exact', label: 'Exact' },
-  { value: 'fuzzy', label: 'Fuzzy' },
-  { value: 'url', label: 'Url' }
-]
-const viewOptions = [
-  { value: true, label: 'Detail' },
-  { value: false, label: 'List' }
-]
-const ribbonOptions = [
-  { value: 'tabs', label: 'Tabs' },
-  { value: 'list', label: 'List' }
-]
-const preloadOptions = [
-  { value: 'all', label: 'All' },
-  { value: 'next', label: 'Next' },
-  { value: 'off', label: 'Off' }
-]
-const highlightOptions = [
-  { value: 'soft', label: 'Soft' },
-  { value: 'solid', label: 'Solid' },
-  { value: 'off', label: 'Off' }
-]
-const historyOptions = [
-  { value: true, label: 'On' },
-  { value: false, label: 'Off' }
-]
 
 const settingsPopupRef = ref<HTMLDivElement>()
 const settingsBounding = useElementBounding(() => props.settingsButtonRef)
@@ -110,7 +74,7 @@ function onSettingsScroll() {
   showFade.value = scrollTop + clientHeight < scrollHeight - 4
 }
 
-type HelpSection = 'search' | 'view' | 'ribbon' | 'preload' | 'highlight' | 'history'
+type HelpSection = 'mode' | 'view' | 'ribbon' | 'preload' | 'highlight' | 'history'
 const activeHelpSection = ref<HelpSection | null>(null)
 const helpPopupEl = ref<HTMLDivElement>()
 const helpPopupPos = ref({ top: -9999, left: -9999 })
@@ -123,6 +87,8 @@ watch(
       helpPopupPos.value = { top: -9999, left: -9999 }
       return
     }
+
+    if (props.mobile) return
 
     await nextTick()
     settingsBounding.update()
@@ -237,6 +203,8 @@ function isSettingsTrigger(target: EventTarget | null) {
 onClickOutside(
   settingsPopupRef,
   (event) => {
+    if (props.mobile) return
+
     // The trigger toggles the popup itself; never let the outside handler race it.
     if (isSettingsTrigger(event.target)) return
 
@@ -247,211 +215,50 @@ onClickOutside(
 </script>
 
 <template>
+  <MobileSheet
+    v-if="mobile"
+    :open="showSettingsPopup"
+    id="search-settings-popup"
+    title="Search settings"
+    fit-content
+    :return-focus="settingsButtonRef ?? null"
+    @update:open="emit('update:showSettingsPopup', $event)"
+  >
+    <div class="search-settings-sheet" @click="closeHelpSection">
+      <SearchSettingsSections
+        :active-help-section="activeHelpSection"
+        @toggle-help="toggleHelpSection"
+        @help-enter="onHelpEnter"
+        @help-leave="onHelpLeave"
+      />
+    </div>
+  </MobileSheet>
+
   <!-- Escape the animated shell so fixed positioning is viewport-based. -->
-  <Teleport :to="portalTarget ?? 'body'" :disabled="mobile || !portalTarget">
+  <Teleport v-else :to="portalTarget ?? 'body'" :disabled="!portalTarget">
     <Transition name="settings-popup">
       <div
         v-if="showSettingsPopup"
         ref="settingsPopupRef"
         id="search-settings-popup"
         class="search-settings-popup"
-        :class="{ 'search-settings-popup--mobile': mobile }"
         :inert="!showSettingsPopup"
         :style="settingsPopupStyle"
         @scroll.passive="onSettingsScroll"
         @click="closeHelpSection"
       >
-        <!-- Search Mode -->
-        <div class="settings-section">
-          <div class="settings-section-header">
-            <div class="settings-section-label">
-              <Search :size="14" stroke-width="1.75" />
-              Search
-            </div>
-            <button
-              type="button"
-              class="settings-help-btn"
-              :class="{ active: activeHelpSection === 'search' }"
-              aria-label="Search mode help"
-              @click.stop="toggleHelpSection('search', $event)"
-              @mouseenter="onHelpEnter('search', $event)"
-              @mouseleave="onHelpLeave"
-            >
-              <CircleHelp class="settings-help-icon" aria-hidden="true" />
-            </button>
-          </div>
-          <div
-            class="settings-options"
-            :class="{ 'is-highlighted': activeHelpSection === 'search' }"
-          >
-            <RubberSegment
-              v-model="searchMode"
-              :items="searchModeOptions"
-              aria-label="Search mode"
-            />
-          </div>
-        </div>
-
-        <!-- View -->
-        <div v-if="searchMode !== 'url'" class="settings-section">
-          <div class="settings-section-header">
-            <div class="settings-section-label">
-              <LayoutList :size="14" stroke-width="1.75" />
-              View
-            </div>
-            <button
-              type="button"
-              class="settings-help-btn"
-              :class="{ active: activeHelpSection === 'view' }"
-              aria-label="Result view help"
-              @click.stop="toggleHelpSection('view', $event)"
-              @mouseenter="onHelpEnter('view', $event)"
-              @mouseleave="onHelpLeave"
-            >
-              <CircleHelp class="settings-help-icon" aria-hidden="true" />
-            </button>
-          </div>
-          <div
-            class="settings-options"
-            :class="{ 'is-highlighted': activeHelpSection === 'view' }"
-          >
-            <RubberSegment
-              v-model="showDetailedList"
-              :items="viewOptions"
-              aria-label="Result view"
-            />
-          </div>
-        </div>
-
-        <!-- Ribbon -->
-        <div class="settings-section">
-          <div class="settings-section-header">
-            <div class="settings-section-label">
-              <Menu :size="14" stroke-width="1.75" />
-              Ribbon
-            </div>
-            <button
-              type="button"
-              class="settings-help-btn"
-              :class="{ active: activeHelpSection === 'ribbon' }"
-              aria-label="Ribbon style help"
-              @click.stop="toggleHelpSection('ribbon', $event)"
-              @mouseenter="onHelpEnter('ribbon', $event)"
-              @mouseleave="onHelpLeave"
-            >
-              <CircleHelp class="settings-help-icon" aria-hidden="true" />
-            </button>
-          </div>
-          <div
-            class="settings-options"
-            :class="{ 'is-highlighted': activeHelpSection === 'ribbon' }"
-          >
-            <RubberSegment
-              v-model="ribbonStyle"
-              :items="ribbonOptions"
-              aria-label="Ribbon style"
-            />
-          </div>
-        </div>
-
-        <!-- Preload -->
-        <div v-if="searchMode !== 'url' && showDetailedList" class="settings-section">
-          <div class="settings-section-header">
-            <div class="settings-section-label">
-              <Layers :size="14" stroke-width="1.75" />
-              Preload
-            </div>
-            <button
-              type="button"
-              class="settings-help-btn"
-              :class="{ active: activeHelpSection === 'preload' }"
-              aria-label="Excerpt preload help"
-              @click.stop="toggleHelpSection('preload', $event)"
-              @mouseenter="onHelpEnter('preload', $event)"
-              @mouseleave="onHelpLeave"
-            >
-              <CircleHelp class="settings-help-icon" aria-hidden="true" />
-            </button>
-          </div>
-          <div
-            class="settings-options"
-            :class="{ 'is-highlighted': activeHelpSection === 'preload' }"
-          >
-            <RubberSegment
-              v-model="excerptPreload"
-              :items="preloadOptions"
-              aria-label="Excerpt preload"
-            />
-          </div>
-        </div>
-
-        <!-- Highlight -->
-        <div class="settings-section">
-          <div class="settings-section-header">
-            <div class="settings-section-label">
-              <Highlighter :size="14" stroke-width="1.75" />
-              Highlight
-            </div>
-            <button
-              type="button"
-              class="settings-help-btn"
-              :class="{ active: activeHelpSection === 'highlight' }"
-              aria-label="Search result highlight help"
-              @click.stop="toggleHelpSection('highlight', $event)"
-              @mouseenter="onHelpEnter('highlight', $event)"
-              @mouseleave="onHelpLeave"
-            >
-              <CircleHelp class="settings-help-icon" aria-hidden="true" />
-            </button>
-          </div>
-          <div
-            class="settings-options"
-            :class="{ 'is-highlighted': activeHelpSection === 'highlight' }"
-          >
-            <RubberSegment
-              v-model="searchResultHighlightMode"
-              :items="highlightOptions"
-              aria-label="Result highlight"
-            />
-          </div>
-        </div>
-
-        <!-- History -->
-        <div class="settings-section">
-          <div class="settings-section-header">
-            <div class="settings-section-label">
-              <Clock :size="14" stroke-width="1.75" />
-              History
-            </div>
-            <button
-              type="button"
-              class="settings-help-btn"
-              :class="{ active: activeHelpSection === 'history' }"
-              aria-label="Search history help"
-              @click.stop="toggleHelpSection('history', $event)"
-              @mouseenter="onHelpEnter('history', $event)"
-              @mouseleave="onHelpLeave"
-            >
-              <CircleHelp class="settings-help-icon" aria-hidden="true" />
-            </button>
-          </div>
-          <div
-            class="settings-options"
-            :class="{ 'is-highlighted': activeHelpSection === 'history' }"
-          >
-            <RubberSegment
-              v-model="saveHistoryEnabled"
-              :items="historyOptions"
-              aria-label="Search history"
-            />
-          </div>
-        </div>
+        <SearchSettingsSections
+          :active-help-section="activeHelpSection"
+          @toggle-help="toggleHelpSection"
+          @help-enter="onHelpEnter"
+          @help-leave="onHelpLeave"
+        />
       </div>
     </Transition>
 
     <Transition name="settings-fade">
       <div
-        v-if="showSettingsPopup && showFade && settingsFadeReady && !mobile"
+        v-if="showSettingsPopup && showFade && settingsFadeReady"
         class="search-settings-fade-overlay"
         :style="settingsFadeStyle"
       />
@@ -467,7 +274,7 @@ onClickOutside(
         class="search-help-popup"
         :style="{ top: helpPopupPos.top + 'px', left: helpPopupPos.left + 'px' }"
       >
-        <template v-if="activeHelpSection === 'search'">
+        <template v-if="activeHelpSection === 'mode'">
           <h4 class="sh-title">
             <Search :size="16" stroke-width="1.75" class="sh-title-icon" />
             Search Mode
@@ -602,20 +409,6 @@ onClickOutside(
   display: none;
 }
 
-.search-settings-popup--mobile {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  left: auto;
-  z-index: 30;
-  box-sizing: border-box;
-  width: 228px;
-  min-width: 0;
-  max-width: calc(100vw - 24px);
-  max-height: min(320px, 40dvh);
-  transform-origin: top right;
-}
-
 .settings-section {
   display: flex;
   flex-direction: column;
@@ -719,7 +512,7 @@ onClickOutside(
 
 .search-help-popup {
   position: fixed;
-  z-index: 9999;
+  z-index: 10000;
   width: 280px;
   background: var(--wotaku-c-bg-elv);
   border: 1px solid var(--wotaku-c-divider);
@@ -798,10 +591,6 @@ onClickOutside(
 }
 
 @media (max-width: 767px) {
-  .search-settings-popup {
-    max-width: 280px;
-  }
-
   .search-help-popup {
     position: fixed !important;
     width: calc(100vw - 16px);

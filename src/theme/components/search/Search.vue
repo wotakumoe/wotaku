@@ -1624,6 +1624,7 @@ watch(
   () => showSearch.value,
   (val) => {
     if (!val) {
+      showSettingsPopup.value = false
       if (!isMobile.value) deactivate()
 
       isLocked.value = false
