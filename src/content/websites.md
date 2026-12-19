@@ -255,17 +255,6 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | ^^ | [Baka-tsuki](https://www.baka-tsuki.org/project/index.php?title=Main_Page) |
 | ^^ | [Ranobes](https://ranobes.top/) |
 
-== Nyaa
-- [AlpinDale](https://nyaa.si/user/AlpinDale)
-- [Antithetical](https://nyaa.si/?q=Antithetical)
-- [CleanBookGuy](https://nyaa.si/?q=CleanBookGuy)
-- [Ganba](https://nyaa.si/user/Ganba?c=3_1) :ded:
-- [HowUnfortunate](https://nyaa.si/user/HowUnfortunate) :ded:
-- [LuCaZ](https://nyaa.si/?c=3_1&q=%22%5BLuCaZ%5D%22)
-- [Oak](https://nyaa.si/user/Oakminati?q=Hanashi%7CRegin)
-- [Stick](https://nyaa.si/?c=3_1&q=%22%5BStick%5D%22)
-- [Audiobooks](https://nyaa.si/?q=Audiobook)
-
 == DDL
 - [bunkobon](https://bunkobon.moe/)
 - [cyrisia](https://cyrisia.com/?type=ln) :acc:
@@ -277,6 +266,17 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 - [Madokami](https://manga.madokami.al) :acc: [:help:](/guides/manga/madokami)
 - [WeLib](https://welib.gl/)
 - [Z-Library](https://z-lib.sk/) ==m:https://www.reddit.com/r/zlibrary/wiki/index/access/#wiki_how_to_access_zlibrary_through_your_browser==
+
+== Nyaa
+- [AlpinDale](https://nyaa.si/user/AlpinDale)
+- [Antithetical](https://nyaa.si/?q=Antithetical)
+- [CleanBookGuy](https://nyaa.si/?q=CleanBookGuy)
+- [Ganba](https://nyaa.si/user/Ganba?c=3_1) :ded:
+- [HowUnfortunate](https://nyaa.si/user/HowUnfortunate) :ded:
+- [LuCaZ](https://nyaa.si/?c=3_1&q=%22%5BLuCaZ%5D%22)
+- [Oak](https://nyaa.si/user/Oakminati?q=Hanashi%7CRegin)
+- [Stick](https://nyaa.si/?c=3_1&q=%22%5BStick%5D%22)
+- [Audiobooks](https://nyaa.si/?q=Audiobook)
 
 == Legal
 
