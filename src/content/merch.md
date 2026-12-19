@@ -137,7 +137,8 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 | ^^ | [Deep Discount](https://www.deepdiscount.com/) |
 | ^^ | [HMV&Books](https://www.hmv.co.jp/) :cjp: |
 | ^^ | [Playasia](https://www.play-asia.com/) |
-| **Special** | [Mandarake](https://www.mandarake.co.jp/) :cjp: |
+| **Special** | [Doujin Republic](https://doujinrepublic.com/) :cjp: |
+| ^^ | [Mandarake](https://www.mandarake.co.jp/) :cjp: |
 | ^^ | [Melonbooks](https://www.melonbooks.co.jp/) :cjp: |
 | ^^ | [Mercari](https://jp.mercari.com/en) :cjp: |
 | **Lesser Known** | [Media Blasters](https://mb-storefront.com/) |
