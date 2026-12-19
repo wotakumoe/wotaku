@@ -65,7 +65,6 @@ og:
 | ^^          | [Anime Garden](https://animes.garden/) |
 | ^^          | [Bangumi.moe](https://bangumi.moe/) |
 | ^^          | [Mikan Project](https://mikanani.me/) [:src:](https://github.com/iota9star/mikan_flutter) |
-| ^^          | [Nyaa Pantsu](https://ouo.si/) |
 
 == Others
 
