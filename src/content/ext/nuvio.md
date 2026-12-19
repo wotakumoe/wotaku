@@ -13,8 +13,8 @@ og:
 - raw: https://codeberg.org/CENSORED/Nuvio-Plugin/raw/branch/main/manifest.json
 
 == Eclipsia
-- url: https://codeberg.org/eclipsia/nuvio-plugin
-- raw: https://codeberg.org/eclipsia/nuvio-plugin/raw/branch/main/manifest.json
+- url: https://codefloe.com/eclipsia/nuvio-plugin-es5
+- raw: https://codefloe.com/eclipsia/nuvio-plugin-es5/raw/branch/main/manifest.json
 
 == Gowaru
 - url: https://github.com/Gowaru/gowaru-nuvio-providers
