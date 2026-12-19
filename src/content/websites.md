@@ -247,13 +247,13 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 
 | Category | Websites |
 | :--- | :--- |
+| **General** | [bunkobon](https://bunkobon.moe/) |
+| ^^ | [Elscione's Library](https://server.elscione.com/) [:alt:](https://server.elsci.one/) |
 | **Official** | [cyrisia](https://cyrisia.com/?type=ln) |
 | ^^ | [LNori](https://lnori.com/) |
-| ^^ | [Ranobe](https://staging.ranobe.app/) :acc: ||AlpinDale|| |
 | **FanTL** | [Novel Updates](https://www.novelupdates.com/) |
 | ^^ | [Baka-tsuki](https://www.baka-tsuki.org/project/index.php?title=Main_Page) |
 | ^^ | [Ranobes](https://ranobes.top/) |
-| **General** | [Elscione's Library](https://server.elscione.com/) :ddl: [:alt:](https://server.elsci.one/) |
 
 == Nyaa
 - [AlpinDale](https://nyaa.si/user/AlpinDale)
@@ -267,6 +267,8 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 - [Audiobooks](https://nyaa.si/?q=Audiobook)
 
 == DDL
+- [bunkobon](https://bunkobon.moe/)
+- [cyrisia](https://cyrisia.com/?type=ln) :acc:
 - [Elscione's Library](https://server.elscione.com/) [:alt:](https://server.elsci.one/)
 - [Ganba's DDL sheet](https://docs.google.com/spreadsheets/d/e/2PACX-1vSvd0SjjPYZKzhUwTYK2n2peZD_n6_wDmEKV3I37nuM-FnOtAU5xZkec35GabjrZ6olJTbr_CMXS6AH/pubhtml) :ded:
 - [JNovel Codex](https://jnovelcodex.web.app/index.html)
