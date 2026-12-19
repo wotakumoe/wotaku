@@ -15,6 +15,7 @@ export function generateMeta(context: { pageData: PageData }, hostname: string) 
 
   if (
     pageData.isNotFound ||
+    pageData.isOffline ||
     excludedFiles.includes(pageData.filePath) ||
     pageData.frontmatter.exclude
   ) {

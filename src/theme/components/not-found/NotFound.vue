@@ -7,7 +7,10 @@
 -->
 
 <script setup lang="ts">
-import { openSearch } from '../../shared/search-state'
+import { ref } from 'vue'
+import Feedback from '../Feedback.vue'
+
+const feedbackOpen = ref(false)
 </script>
 
 <template>
@@ -23,14 +26,25 @@ import { openSearch } from '../../shared/search-state'
         This page may have moved, or the link may be incorrect.
       </p>
       <div class="recovery-actions">
-        <a class="recovery-action primary" href="/">Back to home</a>
-        <button class="recovery-action" type="button" @click="openSearch()">
-          Search Wotaku
+        <button
+          class="recovery-action primary"
+          type="button"
+          :aria-expanded="feedbackOpen"
+          aria-controls="not-found-feedback"
+          @click="feedbackOpen = !feedbackOpen"
+        >
+          Report
         </button>
       </div>
-      <a class="report-link" href="https://github.com/wotakumoe/wotaku/issues/new">
-        Report a broken link
-      </a>
+      <div id="not-found-feedback" class="not-found-feedback">
+        <Feedback
+          :open="feedbackOpen"
+          hide-trigger
+          hide-rules
+          fixed-type="report"
+          @update:open="feedbackOpen = $event"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -58,14 +72,8 @@ import { openSearch } from '../../shared/search-state'
   object-fit: contain;
 }
 
-.report-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  color: var(--wotaku-c-text-2);
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.not-found-feedback {
+  text-align: left;
 }
 
 .error-code {
@@ -115,7 +123,10 @@ h1 {
   border-radius: 12px;
   background: var(--wotaku-c-bg-soft);
   color: var(--wotaku-c-text-1);
+  font: inherit;
   font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .recovery-action.primary {

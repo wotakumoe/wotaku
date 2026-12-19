@@ -18,6 +18,13 @@ import { resolvePrompts } from '../shared/feedback-prompts'
 
 const props = defineProps<{
   heading?: string
+  open?: boolean
+  hideTrigger?: boolean
+  hideRules?: boolean
+  fixedType?: FeedbackType['type']
+}>()
+const emit = defineEmits<{
+  'update:open': [value: boolean]
 }>()
 
 const sluggify = (text: string) =>
@@ -28,8 +35,10 @@ const sluggify = (text: string) =>
     .replace(/(^-+|-+$)/g, '')
     .substring(0, 60)
 
-const getURL = (heading: string) =>
-  `https://wotaku.wiki${withBase(router.route.path)}#${sluggify(heading)}`
+const getURL = (heading?: string) =>
+  `https://wotaku.wiki${withBase(router.route.path)}${
+    heading ? `#${sluggify(heading)}` : ''
+  }`
 
 const router = useRouter()
 
@@ -74,10 +83,10 @@ const isDisabled = computed(() => {
 const feedback = reactive<
   Pick<FeedbackType, 'content' | 'page'> & Partial<Pick<FeedbackType, 'type' | 'name'>>
 >({
-  page: getURL(props.heading!),
+  page: getURL(props.heading),
   content: '',
   name: '',
-  type: undefined
+  type: props.fixedType
 })
 
 async function handleSubmit() {
@@ -122,7 +131,14 @@ async function handleSubmit() {
   }
 }
 
-const isCardShown = ref<boolean>(false)
+const localCardShown = ref<boolean>(false)
+const isCardShown = computed({
+  get: () => props.open ?? localCardShown.value,
+  set: (value: boolean) => {
+    if (props.open === undefined) localCardShown.value = value
+    else emit('update:open', value)
+  }
+})
 const prompt = computed(() => getPrompt())
 const toggleCard = () => {
   isCardShown.value = !isCardShown.value
@@ -130,7 +146,7 @@ const toggleCard = () => {
   if (!isCardShown.value && success.value) {
     success.value = false
     feedback.content = ''
-    feedback.type = undefined
+    feedback.type = props.fixedType
     error.value = null
   }
 }
@@ -265,25 +281,27 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
 </script>
 
 <template>
-  <template v-if="props.heading">
-    <button
-      @click="toggleCard()"
-      class="bg-$wotaku-c-default-soft text-primary border-$wotaku-c-default-soft hover:border-primary ml-3 inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border-2 border-solid px-1.5 py-3.5 text-sm font-medium transition-all duration-300 sm:h-6"
-      style="vertical-align: middle"
-    >
-      <span :class="isCardShown === false ? `i-lucide:mail` : `i-lucide:mail-x`" />
-    </button>
-  </template>
-  <template v-else>
-    <button
-      class="bg-$wotaku-c-default-soft text-primary px2 py1 border-$wotaku-c-default-soft hover:border-primary mt-2 select-none rounded border-2 border-solid font-bold transition-all duration-300"
-      @click="toggleCard()"
-    >
-      <span
-        :class="isCardShown === false ? `i-lucide:mail mr-2` : `i-lucide:mail-x mr-2`"
-      />
-      <span>Send Feedback</span>
-    </button>
+  <template v-if="!props.hideTrigger">
+    <template v-if="props.heading">
+      <button
+        @click="toggleCard()"
+        class="bg-$wotaku-c-default-soft text-primary border-$wotaku-c-default-soft hover:border-primary ml-3 inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border-2 border-solid px-1.5 py-3.5 text-sm font-medium transition-all duration-300 sm:h-6"
+        style="vertical-align: middle"
+      >
+        <span :class="isCardShown === false ? `i-lucide:mail` : `i-lucide:mail-x`" />
+      </button>
+    </template>
+    <template v-else>
+      <button
+        class="bg-$wotaku-c-default-soft text-primary px2 py1 border-$wotaku-c-default-soft hover:border-primary mt-2 select-none rounded border-2 border-solid font-bold transition-all duration-300"
+        @click="toggleCard()"
+      >
+        <span
+          :class="isCardShown === false ? `i-lucide:mail mr-2` : `i-lucide:mail-x mr-2`"
+        />
+        <span>Send Feedback</span>
+      </button>
+    </template>
   </template>
 
   <Transition name="fade" mode="out-in">
@@ -297,7 +315,10 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
             :placeholder="prompt"
           />
 
-          <div class="feedback-row">
+          <div
+            class="feedback-row"
+            :class="{ 'feedback-row--fixed-type': props.fixedType }"
+          >
             <input
               v-model="feedback.name"
               maxlength="50"
@@ -305,6 +326,7 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
               placeholder="Name (optional)"
             />
             <div
+              v-if="!props.fixedType"
               ref="typeRootRef"
               class="fb-type-select"
               :class="{ 'fb-type-select--open': typeOpen }"
@@ -362,7 +384,7 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
           <p v-if="error" class="text-red-400 text-sm mt-1">
             Failed to send: {{ String(error) }}
           </p>
-          <div class="tip custom-block mt-2">
+          <div v-if="!props.hideRules" class="tip custom-block mt-2">
             <p class="custom-block-title">README</p>
             <p>
               Read the
@@ -521,6 +543,10 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
   gap: 8px;
   margin-top: 8px;
   align-items: stretch;
+}
+
+.feedback-row--fixed-type {
+  grid-template-columns: 1fr auto;
 }
 
 @media (max-width: 640px) {

@@ -41,6 +41,22 @@ export const notFoundPageData: PageData = {
   isNotFound: true
 }
 
+export const offlinePageData: PageData = {
+  relativePath: 'offline.html',
+  filePath: '',
+  title: "You're offline",
+  description:
+    "Connect to the internet to read the latest wiki. Pages aren't saved offline, so you won't be shown outdated content.",
+  headers: [],
+  frontmatter: {
+    sidebar: false,
+    layout: 'page',
+    head: [['meta', { name: 'robots', content: 'noindex' }]]
+  },
+  lastUpdated: 0,
+  isOffline: true
+}
+
 export function isActive(
   currentPath: string,
   matchPath?: string,

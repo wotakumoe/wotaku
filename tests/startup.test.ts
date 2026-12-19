@@ -603,6 +603,7 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
   expect(worker).not.toContain('__WOTAKU_BUILD__')
   expect(worker).not.toContain('__WOTAKU_BUILD_TS__')
   expect(worker).not.toContain('__WOTAKU_COMMIT__')
+  expect(worker).not.toContain('__WOTAKU_OFFLINE_ASSETS__')
   expect(renderedDocument).toMatch(buildMeta)
   const pages = await Promise.all([context.newPage(), context.newPage()])
   const errors: string[] = []
@@ -758,13 +759,27 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
         paths: (await cache.keys()).map((request) => new URL(request.url).pathname)
       }
     })
-    expect(cached).toEqual({ count: 1, paths: ['/offline.html'] })
+    expect(cached.count).toBe(1)
+    expect(cached.paths.filter((path) => path.endsWith('.html'))).toEqual([
+      '/offline.html'
+    ])
+    expect(cached.paths).toContain('/asset/offline.gif')
+    expect(cached.paths.some((path) => path.endsWith('.css'))).toBe(true)
+    expect(cached.paths.some((path) => path.endsWith('.js'))).toBe(true)
+    expect(cached.paths).not.toContain('/hashmap.json')
 
     await context.setOffline(true)
     const offline = await pages[0].reload()
     expect(offline?.status()).toBe(503)
     expect(await pages[0].locator('h1').innerText()).toBe("You're offline")
     expect(pages[0].url()).toBe(`${origin}/software?source=pwa#software`)
+    await expect
+      .poll(() =>
+        pages[0]
+          .locator('.offline-art')
+          .evaluate((el: HTMLImageElement) => el.naturalWidth)
+      )
+      .toBeGreaterThan(0)
     await context.setOffline(false)
     await pages[0].getByRole('button', { name: 'Try again' }).click()
     await expect.poll(() => pages[0].title()).toBe('Software • Wotaku.wiki by Duck')
@@ -825,8 +840,13 @@ test('extension directory stays wide and missing pages autoplay the original art
     const ina = page.getByRole('heading').getByRole('img', { name: 'Inahuh' })
     expect(await ina.getAttribute('src')).toBe('/asset/inahuh.png')
     expect(await page.getByRole('button', { name: /animation/i }).count()).toBe(0)
-    await page.getByRole('button', { name: 'Search Wotaku' }).click()
-    await page.getByRole('searchbox').waitFor()
+    expect(await page.getByRole('button', { name: 'Search Wotaku' }).count()).toBe(0)
+    const actions = page.locator('.recovery-actions .recovery-action')
+    expect(await actions.first().innerText()).toBe('Report')
+    await actions.first().click()
+    await page.locator('.feedback-textarea').waitFor()
+    expect(await page.locator('.fb-type-select').count()).toBe(0)
+    expect(await page.locator('.feedback-wrap .tip').count()).toBe(0)
   } finally {
     await context.close()
   }
