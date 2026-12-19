@@ -30,7 +30,6 @@ og:
 - [DMHY](https://dmhy.org/)
 - [Mikan Project](https://mikanani.me/) [:src:](https://github.com/iota9star/mikan_flutter)
 - [MioBT](http://www.miobt.com/)
-- [Nyaa Pantsu](https://ouo.si/)
 
 == Others
 
