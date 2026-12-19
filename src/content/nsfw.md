@@ -131,7 +131,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 | **General** | [Komikku](https://komikku-app.github.io/) [:src:](https://github.com/komikku-app/komikku) [:e:](/ext/mihon) |
 | ^^ | [Hentoid](https://codeberg.org/VioletKnight/Hentoid) |
 | ^^ | [Jasmine](https://github.com/ComicSparks/jasmine) |
-| ^^ | [Animiru](https://github.com/quickdesh/Animiru) [:e:](/ext/aniyomi) |
+| ^^ | [Animiru](https://github.com/animiruorg/Animiru) [:e:](/ext/aniyomi) |
 | **E-Hentai** | [EhViewer-UjuiUjuMandan](https://github.com/UjuiUjuMandan/EhViewer) |
 | ^^ | [EhViewer-NekoInverter](https://github.com/EhViewer-NekoInverter/EhViewer) |
 | ^^ | [JHenTai](https://github.com/jiangtian616/JHenTai) |
