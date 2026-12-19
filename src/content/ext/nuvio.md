@@ -14,7 +14,7 @@ og:
 
 == Eclipsia
 - url: https://codefloe.com/eclipsia/nuvio-plugin-es5
-- raw: https://codefloe.com/eclipsia/nuvio-plugin-es5/raw/branch/main/manifest.json
+- raw: https://eclipsia.dpdns.org/manifest.json
 
 == Gowaru
 - url: https://github.com/Gowaru/gowaru-nuvio-providers
