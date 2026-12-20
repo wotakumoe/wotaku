@@ -69,8 +69,7 @@ outline: 2
 | ^^ | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
 | **Reuploads** :ddl: | [Tokyo Insider](https://tokyoinsider.com/library) |
 | ^^ | [ChauThanh](https://chauthanh.info/) :acc: |
-| **BDMV** :ljp::host: | [JPFiles](https://jpfiles.net/) |
-| ^^ | [AnimeRSS](https://animerss.com/) |
+| **BDMV** :ljp::host: | [AnimeRSS](https://animerss.com/) |
 | ^^ | [Asia Media Blog](https://asiamediablog.com/media/anime/) ==m:asia-media-blog== |
 | ^^ | [urajp](https://urajp.se/) |
 | **Dubtitles** | [Closed Caption Browser](https://cc.edatribe.com/#/) :ded: |
@@ -319,8 +318,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | ^^ | [Dramaday](https://dramaday.me/) :ckr: |
 | ^^ | [DramaSuki](https://i.wotaku.wiki/p/redirect) :ded: |
 | ^^ | [Rare Doramas](https://www.raredoramas.com/) :cjp: |
-| **JP Sites** :host: | [JPFiles](https://jpfiles.net/) |
-| ^^ | [AnimeRSS](https://animerss.com/) |
+| **JP Sites** :host: | [AnimeRSS](https://animerss.com/) |
 | ^^ | [Asia Media Blog](https://asiamediablog.com/) ==m:asia-media-blog== |
 | ^^ | [urajp](https://urajp.se/) |
 
