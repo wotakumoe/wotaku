@@ -19,7 +19,7 @@ const { compactBar } = useCompactBar()
     v-model="compactBar"
     title="Compact Bar"
     icon="i-lucide:panel-left"
-    help="Collapses the sidebar into a slim icon rail. Hover an icon to open its links, or hover a section to browse nested pages."
+    help="Collapses the sidebar into an icon rail."
     :items="ON_OFF_OPTIONS"
   />
 </template>
