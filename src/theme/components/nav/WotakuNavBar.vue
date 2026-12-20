@@ -240,11 +240,6 @@ watchPostEffect(() => {
 @media (min-width: 768px) {
   html.compact-bar .WotakuNavBar:not(.home.top) .content-body {
     position: relative;
-    background-color: var(--wotaku-nav-bg-color);
-  }
-
-  html.compact-bar .WotakuNavBar:not(.has-sidebar):not(.home.top) .content-body {
-    background-color: transparent;
   }
 }
 
