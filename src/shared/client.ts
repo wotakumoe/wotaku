@@ -41,6 +41,22 @@ export const notFoundPageData: PageData = {
   isNotFound: true
 }
 
+export const offlinePageData: PageData = {
+  relativePath: 'offline.html',
+  filePath: '',
+  title: "You're offline",
+  description:
+    "Connect to the internet to read the latest wiki. Pages aren't saved offline, so you won't be shown outdated content.",
+  headers: [],
+  frontmatter: {
+    sidebar: false,
+    layout: 'page',
+    head: [['meta', { name: 'robots', content: 'noindex' }]]
+  },
+  lastUpdated: 0,
+  isOffline: true
+}
+
 export function isActive(
   currentPath: string,
   matchPath?: string,
@@ -70,7 +86,11 @@ export function isActive(
 }
 
 export function normalize(path: string): string {
-  return decodeURI(path).replace(HASH_OR_QUERY_RE, '').replace(INDEX_OR_EXT_RE, '$1')
+  const normalized = decodeURI(path)
+    .replace(HASH_OR_QUERY_RE, '')
+    .replace(INDEX_OR_EXT_RE, '$1')
+
+  return normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized
 }
 
 export function isExternal(path: string): boolean {
@@ -88,7 +108,9 @@ export function getLocaleForPath(
   return (
     Object.keys(siteData?.locales || {}).find(
       (key) =>
-        key !== 'root' && !isExternal(key) && isActive(relativePath, `^/${key}/`, true)
+        key !== 'root' &&
+        !isExternal(key) &&
+        isActive(relativePath, `^/${key}(?:/|$)`, true)
     ) || 'root'
   )
 }

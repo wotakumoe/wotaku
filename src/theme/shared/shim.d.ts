@@ -26,6 +26,7 @@ interface Window {
   __WOTAKU_HASH_MAP__?: Record<string, string>
   __WOTAKU_SSG__?: boolean
   __WOTAKU_SSR_IMPORTS__?: string[]
+  __WOTAKU_OFFLINE__?: boolean
 }
 
 declare const __GIT_COMMIT__: string

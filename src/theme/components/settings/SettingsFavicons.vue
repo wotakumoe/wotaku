@@ -7,43 +7,19 @@
 -->
 
 <script setup lang="ts">
-import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
-import { ref } from 'vue'
-
-import MenuHelp from './SettingsMenuHelp.vue'
-import MenuTitle from './SettingsMenuTitle.vue'
-
 import { useFavicons } from '../../composables/use-favicons'
-
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
+import { ON_OFF_OPTIONS } from './options'
+import SettingsSegmentedField from './SettingsSegmentedField.vue'
 
 const { favicons } = useFavicons()
-
-const fieldOptions = [
-  { value: 'on', label: 'On', ariaLabel: 'On' },
-  { value: 'off', label: 'Off', ariaLabel: 'Off' }
-]
 </script>
 
 <template>
-  <div space-y-2>
-    <div ref="menuTitleElementRef" relative flex items-center>
-      <MenuTitle title="Favicons" aria-label="Favicons" flex="1" pr-4>
-        <template #icon>
-          <span i-lucide:globe mr-1 aria-hidden="true" />
-        </template>
-      </MenuTitle>
-      <MenuHelp
-        v-model:is-popped-up="isMenuHelpPoppedUp"
-        :menu-title-element-ref="menuTitleElementRef"
-      >
-        <h4 text-md mb-1 font-semibold>Favicons</h4>
-        <p text="sm" mb-2 max-w-100>Shows favicons beside external links.</p>
-      </MenuHelp>
-    </div>
-    <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <RubberSegment v-model="favicons" :items="fieldOptions" aria-label="Favicons" />
-    </WotakuInputHighlight>
-  </div>
+  <SettingsSegmentedField
+    v-model="favicons"
+    title="Favicons"
+    icon="i-lucide:globe"
+    help="Shows favicons beside external links."
+    :items="ON_OFF_OPTIONS"
+  />
 </template>

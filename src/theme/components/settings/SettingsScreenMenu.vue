@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
-import { RubberTabsIndicator } from '@/theme/components/ui'
+import { TabsIndicator } from '@/theme/components/ui'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { ref } from 'vue'
 
@@ -35,7 +35,7 @@ function onTabChange() {
   <div v-if="mounted" ref="menuEl" class="settings-menu">
     <TabsRoot v-model="activeTab" @update:model-value="onTabChange">
       <TabsList class="settings-tabs" aria-label="Settings sections">
-        <RubberTabsIndicator />
+        <TabsIndicator />
         <TabsTrigger value="theme">
           <span i-lucide:paintbrush-vertical aria-hidden="true" />
           <span>Look</span>

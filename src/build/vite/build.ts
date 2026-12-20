@@ -9,7 +9,14 @@
 import { getIconsCSS } from '@iconify/utils'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -160,14 +167,13 @@ for (const [file] of pages) {
   writeFileSync(output, document)
 }
 
-const { html, title, description, head, context } = await render('/404')
-const imports = hydrationImports(context)
+async function renderSpecialPage(route: string) {
+  const { html, title, description, head, context } = await render(route)
+  const imports = hydrationImports(context)
 
-for (const icon of context.wotakuSocialIcons) usedIcons.add(icon)
+  for (const icon of context.wotakuSocialIcons) usedIcons.add(icon)
 
-writeFileSync(
-  join(dist, '404.html'),
-  template
+  return template
     .replace('<!--wotaku-app-->', html)
     .replace('<body>', `<body>${context.teleports.body || ''}`)
     .replace(
@@ -180,7 +186,14 @@ writeFileSync(
         imports
       )}</script>`
     )
+}
+
+writeFileSync(join(dist, '404.html'), await renderSpecialPage('/404'))
+const offlineDocument = (await renderSpecialPage('/offline.html')).replace(
+  '</head>',
+  '<script>window.__WOTAKU_OFFLINE__=true</script></head>'
 )
+writeFileSync(join(dist, 'offline.html'), offlineDocument)
 const icons = createRequire(import.meta.url)('@iconify-json/simple-icons/icons.json')
 writeFileSync(
   join(dist, 'wotaku-icons.css'),
@@ -192,6 +205,56 @@ writeFileSync(
     mode: 'mask'
   }).replace(/[^]*?}\n*/, '')
 )
+const manifestByFile = new Map(
+  Object.values(manifest).map((entry) => ['/' + entry.file, entry])
+)
+function collectOfflineAssets(document: string) {
+  const assets = new Set<string>()
+  const addUrl = (value: string, base = 'http://offline/') => {
+    const raw = value.trim()
+    if (!raw || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(raw)) return
+
+    let pathname: string
+    try {
+      pathname = new URL(raw, base).pathname
+    } catch {
+      return
+    }
+
+    if (pathname === '/offline.html' || assets.has(pathname)) return
+
+    const file = join(dist, decodeURIComponent(pathname))
+    if (!existsSync(file) || !statSync(file).isFile()) return
+
+    assets.add(pathname)
+    const entry = manifestByFile.get(pathname)
+
+    if (entry) {
+      for (const css of entry.css || []) addUrl('/' + css)
+      for (const imported of entry.imports || []) {
+        const importedEntry = manifest[imported]
+        if (importedEntry) addUrl('/' + importedEntry.file)
+      }
+    }
+
+    if (pathname.endsWith('.css')) {
+      for (const match of readFileSync(file, 'utf8').matchAll(
+        /url\(\s*(['"]?)(.*?)\1\s*\)/g
+      )) {
+        addUrl(match[2], `http://offline${pathname}`)
+      }
+    }
+  }
+
+  for (const tag of document.matchAll(/<(?:script|link|img|source)\b[^>]*>/gi)) {
+    for (const attr of tag[0].matchAll(/\b(?:src|href)="([^"]+)"/g)) {
+      addUrl(attr[1])
+    }
+  }
+
+  return [...assets].sort()
+}
+const offlineAssets = collectOfflineAssets(offlineDocument)
 writeFileSync(
   join(dist, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">' +
@@ -273,6 +336,7 @@ for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
         .replaceAll('__WOTAKU_BUILD__', build)
         .replaceAll('__WOTAKU_BUILD_TS__', String(buildTs))
         .replaceAll('__WOTAKU_COMMIT__', commit)
+        .replaceAll('__WOTAKU_OFFLINE_ASSETS__', JSON.stringify(offlineAssets))
     )
   }
 }

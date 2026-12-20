@@ -80,6 +80,16 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
   }
 }
 
+@media (min-width: 768px) {
+  html.compact-bar .WotakuDoc.has-sidebar {
+    padding-top: 24px;
+  }
+
+  html.compact-bar .reading-tools {
+    display: none;
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuDoc {
     padding: 48px 32px 0;
@@ -108,6 +118,10 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
 
   .WotakuDoc .aside {
     display: block;
+  }
+
+  html.compact-bar .WotakuDoc .aside:not(.left-aside) {
+    display: none;
   }
 }
 

@@ -350,6 +350,17 @@ main figure figcaption {
     max-width: 70% !important;
   }
 }
+@media (min-width: 768px) {
+  html.compact-bar {
+    --wotaku-sidebar-width: 72px;
+    --wotaku-z-index-sidebar: 25;
+  }
+}
+@media (min-width: 1440px) {
+  html.compact-bar {
+    --wotaku-sidebar-width: 72px !important;
+  }
+}
 .custom-block {
   --uno: 'rounded-xl';
 }
@@ -1507,6 +1518,10 @@ table tbody th[rowspan] {
   .home-menu-btn {
     display: inline-flex;
   }
+
+  html.compact-bar .home-menu-btn {
+    display: none;
+  }
 }
 
 .home-menu-icon {
@@ -2006,11 +2021,6 @@ html.effects-disabled .settings-popup-leave-to {
 /* so that the gap only applies to title only blocks. check Layout.vue for initTitleOnly() */
 .wotaku-doc .custom-block.title-only {
   padding-bottom: 16px;
-}
-
-html:not(.dark) .wotaku-ui-input-horizontal-option {
-  --wotaku-ui-input-horizontal-option-active-bg: var(--wotaku-c-bg);
-  --wotaku-ui-input-horizontal-option-active-text: var(--wotaku-c-text-1);
 }
 
 @media (min-width: 768px) {

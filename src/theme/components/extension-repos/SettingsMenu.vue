@@ -187,77 +187,79 @@ const typeTrigger = computed(() =>
       <Teleport to="body">
         <div
           v-show="open"
-        ref="menuRef"
-        class="ext-settings-menu WotakuMenu"
-        :class="{
-          'ext-settings-menu--wide': hasMixed || hasSuggestive || hasContentTypes
-        }"
-        :style="menuStyle"
-      >
-        <FilterSelect
-          v-if="availableLangs.length > 0"
-          :model-value="langFilter"
-          :options="langOptions"
-          :trigger-label="langTrigger"
-          title="Language"
-          icon="i-lucide:languages"
-          help-text="Filters extensions by translated language (not original language)."
-          @update:model-value="$emit('update:langFilter', $event)"
-        />
-        <FilterSelect
-          v-if="hasRatings"
-          :model-value="ratingFilter"
-          :options="ratingOptions"
-          title="Rating"
-          icon="i-lucide:shield"
-          help-text="Choose the highest content rating to include."
-          @update:model-value="$emit('update:ratingFilter', $event as RatingFilterValue)"
+          ref="menuRef"
+          class="ext-settings-menu WotakuMenu"
+          :class="{
+            'ext-settings-menu--wide': hasMixed || hasSuggestive || hasContentTypes
+          }"
+          :style="menuStyle"
         >
-          <template #help-extra>
-            <div class="rating-help-options">
-              <div class="rating-help-option">
-                <strong>All</strong>
-                <span>Shows entries at every rating level</span>
+          <FilterSelect
+            v-if="availableLangs.length > 0"
+            :model-value="langFilter"
+            :options="langOptions"
+            :trigger-label="langTrigger"
+            title="Language"
+            icon="i-lucide:languages"
+            help="Filters extensions by translated language (not original language)."
+            @update:model-value="$emit('update:langFilter', $event)"
+          />
+          <FilterSelect
+            v-if="hasRatings"
+            :model-value="ratingFilter"
+            :options="ratingOptions"
+            title="Rating"
+            icon="i-lucide:shield"
+            help="Choose the highest content rating to include."
+            @update:model-value="
+              $emit('update:ratingFilter', $event as RatingFilterValue)
+            "
+          >
+            <template #help-extra>
+              <div class="rating-help-options">
+                <div class="rating-help-option">
+                  <strong>All</strong>
+                  <span>Shows entries at every rating level</span>
+                </div>
+                <div class="rating-help-option">
+                  <strong>Safe</strong>
+                  <span>Only entries with no mature content</span>
+                </div>
+                <div v-if="hasMixed" class="rating-help-option">
+                  <strong>Mixed</strong>
+                  <span>Includes mixed content</span>
+                </div>
+                <div v-if="hasSuggestive" class="rating-help-option">
+                  <strong>Mature</strong>
+                  <span>Includes mature content</span>
+                </div>
+                <div class="rating-help-option">
+                  <strong>{{ hasMixed || hasSuggestive ? 'Adult' : 'NSFW' }}</strong>
+                  <span>Includes explicit adult content</span>
+                </div>
               </div>
-              <div class="rating-help-option">
-                <strong>Safe</strong>
-                <span>Only entries with no mature content</span>
-              </div>
-              <div v-if="hasMixed" class="rating-help-option">
-                <strong>Mixed</strong>
-                <span>Includes mixed content</span>
-              </div>
-              <div v-if="hasSuggestive" class="rating-help-option">
-                <strong>Mature</strong>
-                <span>Includes mature content</span>
-              </div>
-              <div class="rating-help-option">
-                <strong>{{ hasMixed || hasSuggestive ? 'Adult' : 'NSFW' }}</strong>
-                <span>Includes explicit adult content</span>
-              </div>
-            </div>
-          </template>
-        </FilterSelect>
-        <FilterSelect
-          v-if="hasContentTypes"
-          :model-value="contentTypeFilter"
-          :options="typeOptions"
-          :trigger-label="typeTrigger"
-          title="Type"
-          icon="i-lucide:tags"
-          help-text="Filters extensions by type."
-          @update:model-value="$emit('update:contentTypeFilter', $event)"
-        />
-        <BrokenFilter
-          v-if="hasBroken"
-          :model-value="showBroken"
-          @update:model-value="$emit('update:showBroken', $event)"
-        />
-        <UpdatedFilter
-          v-if="hasUpdated"
-          :model-value="showUpdated"
-          @update:model-value="$emit('update:showUpdated', $event)"
-        />
+            </template>
+          </FilterSelect>
+          <FilterSelect
+            v-if="hasContentTypes"
+            :model-value="contentTypeFilter"
+            :options="typeOptions"
+            :trigger-label="typeTrigger"
+            title="Type"
+            icon="i-lucide:tags"
+            help="Filters extensions by type."
+            @update:model-value="$emit('update:contentTypeFilter', $event)"
+          />
+          <BrokenFilter
+            v-if="hasBroken"
+            :model-value="showBroken"
+            @update:model-value="$emit('update:showBroken', $event)"
+          />
+          <UpdatedFilter
+            v-if="hasUpdated"
+            :model-value="showUpdated"
+            @update:model-value="$emit('update:showUpdated', $event)"
+          />
         </div>
       </Teleport>
     </ClientOnly>

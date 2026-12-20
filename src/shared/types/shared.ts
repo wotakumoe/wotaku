@@ -39,6 +39,7 @@ export interface PageData {
   frontmatter: Record<string, any>
   params?: Record<string, any>
   isNotFound?: boolean
+  isOffline?: boolean
   lastUpdated?: number
 }
 

@@ -7,48 +7,19 @@
 -->
 
 <script setup lang="ts">
-import { RubberSegment, WotakuInputHighlight } from '@/theme/components/ui'
-import { Sparkles } from 'lucide-vue-next'
-import { ref } from 'vue'
-
-import MenuHelp from './SettingsMenuHelp.vue'
-import MenuTitle from './SettingsMenuTitle.vue'
-
 import { useEffects } from '../../composables/use-effects'
-
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
+import { ON_OFF_OPTIONS } from './options'
+import SettingsSegmentedField from './SettingsSegmentedField.vue'
 
 const { effects } = useEffects()
-
-const fieldOptions = [
-  { value: 'on', label: 'On', ariaLabel: 'On' },
-  { value: 'off', label: 'Off', ariaLabel: 'Off' }
-]
 </script>
 
 <template>
-  <div space-y-2>
-    <div ref="menuTitleElementRef" relative flex items-center>
-      <MenuTitle title="Effects" aria-label="Effects" flex="1" pr-4>
-        <template #icon>
-          <Sparkles :size="20" class="mr-1" aria-hidden="true" />
-        </template>
-      </MenuTitle>
-      <MenuHelp
-        v-model:is-popped-up="isMenuHelpPoppedUp"
-        :menu-title-element-ref="menuTitleElementRef"
-      >
-        <h4 text-md mb-1 font-semibold>Effects</h4>
-        <p text="sm" mb-2 max-w-100>
-          Adds backdrop blur, smooth page transitions, and scaling animations. Keep off
-          for the best performance on slower devices. Your device’s reduced motion setting
-          takes priority.
-        </p>
-      </MenuHelp>
-    </div>
-    <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-      <RubberSegment v-model="effects" :items="fieldOptions" aria-label="Effects" />
-    </WotakuInputHighlight>
-  </div>
+  <SettingsSegmentedField
+    v-model="effects"
+    title="Effects"
+    icon="i-lucide:sparkles text-[20px]"
+    help="Adds backdrop blur, smooth page transitions, and scaling animations. Keep off for the best performance on slower devices. Your device’s reduced motion setting takes priority."
+    :items="ON_OFF_OPTIONS"
+  />
 </template>

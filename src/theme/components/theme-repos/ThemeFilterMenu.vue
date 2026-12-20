@@ -7,13 +7,8 @@
 -->
 
 <script setup lang="ts">
-import {
-  WotakuInputHighlight,
-  WotakuInputHorizontalRadioGroup
-} from '@/theme/components/ui'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import MenuHelp from '../settings/SettingsMenuHelp.vue'
-import MenuTitle from '../settings/SettingsMenuTitle.vue'
+import SettingsSegmentedField from '../settings/SettingsSegmentedField.vue'
 
 const props = defineProps<{ modelValue: boolean; bigSwatches?: boolean }>()
 const emit = defineEmits<{
@@ -86,42 +81,33 @@ onUnmounted(() => {
   if (raf) cancelAnimationFrame(raf)
 })
 
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
-const bigMenuTitleElementRef = ref<HTMLDivElement>()
-const isBigMenuHelpPoppedUp = ref(false)
-
 const options = [
   {
     value: 'main',
+    label: 'MAIN',
     title: 'Main',
-    ariaLabel: 'Main colors only',
-    text: 'MAIN',
-    name: 'Swatches'
+    ariaLabel: 'Main colors only'
   },
   {
     value: 'all',
+    label: 'ALL',
     title: 'All',
-    ariaLabel: 'All colors',
-    text: 'ALL',
-    name: 'Swatches'
+    ariaLabel: 'All colors'
   }
 ]
 
 const bigOptions = [
   {
     value: 'on',
+    label: 'ON',
     title: 'On',
-    ariaLabel: 'Big swatches on',
-    text: 'ON',
-    name: 'BigSwatches'
+    ariaLabel: 'Big swatches on'
   },
   {
     value: 'off',
+    label: 'OFF',
     title: 'Off',
-    ariaLabel: 'Big swatches off',
-    text: 'OFF',
-    name: 'BigSwatches'
+    ariaLabel: 'Big swatches off'
   }
 ]
 
@@ -157,56 +143,20 @@ const bigMode = computed({
         class="theme-settings-menu WotakuMenu"
         :style="menuStyle"
       >
-        <div class="theme-filter" role="radiogroup">
-          <div ref="menuTitleElementRef" relative flex items-center mb-2>
-            <MenuTitle title="Swatches" aria-label="Swatches" flex="1" pr-4>
-              <template #icon>
-                <span i-lucide:palette mr-1 aria-hidden="true" />
-              </template>
-            </MenuTitle>
-            <MenuHelp
-              v-model:is-popped-up="isMenuHelpPoppedUp"
-              :menu-title-element-ref="menuTitleElementRef"
-            >
-              <h4 text-md mb-1 font-semibold>Swatches</h4>
-              <p text="sm" mb-2 max-w-100>Show main colors or all the colors</p>
-            </MenuHelp>
-          </div>
-          <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-            <WotakuInputHorizontalRadioGroup
-              v-model="swatchMode"
-              bg="$wotaku-menu-background-color"
-              text="sm $wotaku-menu-text-color"
-              :options="options"
-            />
-          </WotakuInputHighlight>
-        </div>
-        <div class="theme-filter" role="radiogroup">
-          <div ref="bigMenuTitleElementRef" relative flex items-center mb-2>
-            <MenuTitle title="Big swatches" aria-label="Big swatches" flex="1" pr-4>
-              <template #icon>
-                <span i-lucide:layout-grid mr-1 aria-hidden="true" />
-              </template>
-            </MenuTitle>
-            <MenuHelp
-              v-model:is-popped-up="isBigMenuHelpPoppedUp"
-              :menu-title-element-ref="bigMenuTitleElementRef"
-            >
-              <h4 text-md mb-1 font-semibold>Big swatches</h4>
-              <p text="sm" mb-2 max-w-100>
-                Shows each color as a larger tile with its hex value underneath.
-              </p>
-            </MenuHelp>
-          </div>
-          <WotakuInputHighlight :active="isBigMenuHelpPoppedUp" class="rounded-md">
-            <WotakuInputHorizontalRadioGroup
-              v-model="bigMode"
-              bg="$wotaku-menu-background-color"
-              text="sm $wotaku-menu-text-color"
-              :options="bigOptions"
-            />
-          </WotakuInputHighlight>
-        </div>
+        <SettingsSegmentedField
+          v-model="swatchMode"
+          title="Swatches"
+          icon="i-lucide:palette"
+          help="Show main colors or all the colors"
+          :items="options"
+        />
+        <SettingsSegmentedField
+          v-model="bigMode"
+          title="Big swatches"
+          icon="i-lucide:layout-grid"
+          help="Shows each color as a larger tile with its hex value underneath."
+          :items="bigOptions"
+        />
       </div>
     </Teleport>
   </div>

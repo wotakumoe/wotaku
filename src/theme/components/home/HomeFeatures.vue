@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { RubberSegment } from '@/theme/components/ui'
+import { SegmentedControl } from '@/theme/components/ui'
 import { CircleHelp } from 'lucide-vue-next'
 import { renderCardIcon } from '../../shared/link-card/icon-markup'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -535,7 +535,7 @@ function onHandlePointerUp() {
                 class="dropdown-group"
                 :class="{ 'is-highlighted': activeHelpSection === 'view' }"
               >
-                <RubberSegment
+                <SegmentedControl
                   v-model="viewMode"
                   :items="viewModeOptions"
                   aria-label="View"
@@ -564,7 +564,7 @@ function onHandlePointerUp() {
                 class="dropdown-group"
                 :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
               >
-                <RubberSegment
+                <SegmentedControl
                   v-model="columnMode"
                   :items="columnModeOptions"
                   aria-label="Columns"

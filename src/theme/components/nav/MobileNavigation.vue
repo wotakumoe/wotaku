@@ -10,7 +10,7 @@
 import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
 import { AlignLeft, ArrowUp, List, Menu } from 'lucide-vue-next'
-import { RubberTabsIndicator } from '@/theme/components/ui'
+import { TabsIndicator } from '@/theme/components/ui'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
@@ -255,7 +255,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   >
     <TabsRoot v-model="navigationView" :dir="dir" class="mobile-navigation-body">
       <TabsList v-if="tabbed" class="mobile-navigation-tabs" aria-label="Menu sections">
-        <RubberTabsIndicator />
+        <TabsIndicator />
         <TabsTrigger value="navigation"
           ><List :size="18" aria-hidden="true" /><span>All pages</span></TabsTrigger
         >

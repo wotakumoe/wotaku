@@ -346,7 +346,7 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     ])
     const underline = () =>
       menu.evaluate((dialog) => {
-        const indicator = dialog.querySelector<HTMLElement>('.rubber-tab-indicator')!
+        const indicator = dialog.querySelector<HTMLElement>('.tabs-indicator')!
         const active = dialog.querySelector<HTMLElement>(
           '.mobile-navigation-tabs [role="tab"][data-state="active"]'
         )!
@@ -362,7 +362,7 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await mobile.keyboard.press('ArrowRight')
     expect(await pageTab.getAttribute('aria-selected')).toBe('true')
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
-    const mobileIndicator = menu.locator('.rubber-tab-indicator')
+    const mobileIndicator = menu.locator('.tabs-indicator')
     expect(await mobileIndicator.getAttribute('aria-hidden')).toBe('true')
     expect(
       await mobileIndicator.evaluate((el) => ({
@@ -573,7 +573,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
     const underline = () =>
       settings.evaluate((dialog) => {
-        const indicator = dialog.querySelector<HTMLElement>('.rubber-tab-indicator')!
+        const indicator = dialog.querySelector<HTMLElement>('.tabs-indicator')!
         const active = dialog.querySelector<HTMLElement>(
           '[role="tab"][data-state="active"]'
         )!
@@ -586,7 +586,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       })
     // The underline glides to the selected tab instead of jumping between them.
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
-    const settingsIndicator = settings.locator('.rubber-tab-indicator')
+    const settingsIndicator = settings.locator('.tabs-indicator')
     expect(await settingsIndicator.getAttribute('aria-hidden')).toBe('true')
     expect(
       await settingsIndicator.evaluate((el) => ({

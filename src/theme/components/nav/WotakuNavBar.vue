@@ -69,6 +69,16 @@ watchPostEffect(() => {
   background-color: var(--wotaku-nav-bg-color);
 }
 
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBar:not(.home) {
+    background-color: transparent;
+  }
+
+  html.compact-bar .WotakuNavBar:not(.has-sidebar):not(.home.top) {
+    background-color: transparent;
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuNavBar:not(.home) {
     background-color: transparent;
@@ -86,6 +96,10 @@ watchPostEffect(() => {
 @media (min-width: 768px) {
   .wrapper {
     padding: 0 32px;
+  }
+
+  html.compact-bar .WotakuNavBar .wrapper {
+    padding: 0;
   }
 }
 
@@ -113,6 +127,12 @@ watchPostEffect(() => {
   pointer-events: auto;
 }
 
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBar .container {
+    max-width: 100%;
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuNavBar.has-sidebar .container {
     max-width: 100%;
@@ -123,6 +143,20 @@ watchPostEffect(() => {
   flex-shrink: 0;
   height: calc(var(--wotaku-nav-height) - 1px);
   transition: background-color 0.5s;
+}
+
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBar .title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    justify-content: center;
+    padding: 0;
+    width: var(--wotaku-sidebar-width);
+    height: var(--wotaku-nav-height);
+    background-color: transparent;
+  }
 }
 
 @media (min-width: 960px) {
@@ -146,10 +180,27 @@ watchPostEffect(() => {
         32px
     );
   }
+
+  html.compact-bar .WotakuNavBar .title {
+    padding-left: 0;
+    width: var(--wotaku-sidebar-width);
+  }
 }
 
 .content {
   flex-grow: 1;
+}
+
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBar .content {
+    position: relative;
+    z-index: 1;
+    padding-left: var(--wotaku-sidebar-width);
+  }
+
+  html.compact-bar .WotakuNavBar .content-body {
+    padding-right: 32px;
+  }
 }
 
 @media (min-width: 960px) {
@@ -165,13 +216,15 @@ watchPostEffect(() => {
 }
 
 @media (min-width: 1440px) {
-  .WotakuNavBar.has-sidebar .content {
+  .WotakuNavBar.has-sidebar .content,
+  html.compact-bar .WotakuNavBar .content {
     padding-left: calc(
       (100vw - var(--wotaku-layout-max-width)) / 2 + var(--wotaku-sidebar-width)
     );
   }
 
-  .WotakuNavBar.has-sidebar .content-body {
+  .WotakuNavBar.has-sidebar .content-body,
+  html.compact-bar .WotakuNavBar .content-body {
     padding-right: calc((100vw - var(--wotaku-layout-max-width)) / 2 + 32px);
   }
 }
@@ -182,6 +235,12 @@ watchPostEffect(() => {
   align-items: center;
   height: var(--wotaku-nav-height);
   transition: background-color 0.5s;
+}
+
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBar:not(.home.top) .content-body {
+    position: relative;
+  }
 }
 
 @media (min-width: 960px) {
@@ -232,6 +291,12 @@ watchPostEffect(() => {
   height: 1px;
 }
 
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBar .divider {
+    padding-left: var(--wotaku-sidebar-width);
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuNavBar.has-sidebar .divider {
     padding-left: var(--wotaku-sidebar-width);
@@ -239,7 +304,8 @@ watchPostEffect(() => {
 }
 
 @media (min-width: 1440px) {
-  .WotakuNavBar.has-sidebar .divider {
+  .WotakuNavBar.has-sidebar .divider,
+  html.compact-bar .WotakuNavBar .divider {
     padding-left: calc(
       (100vw - var(--wotaku-layout-max-width)) / 2 + var(--wotaku-sidebar-width)
     );

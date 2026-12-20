@@ -16,7 +16,7 @@ import {
   Menu,
   Search
 } from 'lucide-vue-next'
-import { RubberSegment } from '@/theme/components/ui'
+import { SegmentedControl } from '@/theme/components/ui'
 import {
   excerptPreload,
   ribbonStyle,
@@ -91,7 +91,7 @@ const historyOptions = [
       class="settings-options"
       :class="{ 'is-highlighted': activeHelpSection === 'mode' }"
     >
-      <RubberSegment
+      <SegmentedControl
         v-model="searchMode"
         :items="searchModeOptions"
         aria-label="Search mode"
@@ -122,7 +122,7 @@ const historyOptions = [
       class="settings-options"
       :class="{ 'is-highlighted': activeHelpSection === 'highlight' }"
     >
-      <RubberSegment
+      <SegmentedControl
         v-model="searchResultHighlightMode"
         :items="highlightOptions"
         aria-label="Result highlight"
@@ -153,7 +153,7 @@ const historyOptions = [
       class="settings-options"
       :class="{ 'is-highlighted': activeHelpSection === 'history' }"
     >
-      <RubberSegment
+      <SegmentedControl
         v-model="saveHistoryEnabled"
         :items="historyOptions"
         aria-label="Search history"
@@ -184,7 +184,7 @@ const historyOptions = [
       class="settings-options"
       :class="{ 'is-highlighted': activeHelpSection === 'preload' }"
     >
-      <RubberSegment
+      <SegmentedControl
         v-model="excerptPreload"
         :items="preloadOptions"
         aria-label="Excerpt preload"
@@ -215,7 +215,7 @@ const historyOptions = [
       class="settings-options"
       :class="{ 'is-highlighted': activeHelpSection === 'ribbon' }"
     >
-      <RubberSegment
+      <SegmentedControl
         v-model="ribbonStyle"
         :items="ribbonOptions"
         aria-label="Ribbon style"
@@ -246,7 +246,7 @@ const historyOptions = [
       class="settings-options"
       :class="{ 'is-highlighted': activeHelpSection === 'view' }"
     >
-      <RubberSegment
+      <SegmentedControl
         v-model="showDetailedList"
         :items="viewOptions"
         aria-label="Result view"

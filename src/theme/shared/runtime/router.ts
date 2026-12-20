@@ -34,6 +34,8 @@ export interface Router {
     options?: {
       // @internal
       initialLoad?: boolean
+      // Keep the current browser URL (used by the offline fallback document).
+      preserveUrl?: boolean
       // Whether to smoothly scroll to the target position.
       smoothScroll?: boolean
       // Whether to replace the current history entry.
@@ -129,18 +131,20 @@ export function createRouter(
 
         if (inBrowser) {
           void nextTick(() => {
-            let actualPathname =
-              siteDataRef.value.base +
-              __pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/, '$1')
+            if (!__pageData.isOffline) {
+              let actualPathname =
+                siteDataRef.value.base +
+                __pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/, '$1')
 
-            if (!siteDataRef.value.cleanUrls && !actualPathname.endsWith('/')) {
-              actualPathname += '.html'
-            }
+              if (!siteDataRef.value.cleanUrls && !actualPathname.endsWith('/')) {
+                actualPathname += '.html'
+              }
 
-            if (actualPathname !== targetLoc.pathname) {
-              targetLoc.pathname = actualPathname
-              href = actualPathname + targetLoc.search + targetLoc.hash
-              history.replaceState({}, '', href)
+              if (actualPathname !== targetLoc.pathname) {
+                targetLoc.pathname = actualPathname
+                href = actualPathname + targetLoc.search + targetLoc.hash
+                history.replaceState({}, '', href)
+              }
             }
 
             return scrollTo(targetLoc.hash, false, scrollPosition)
@@ -342,7 +346,7 @@ function normalizeHref(href: string): string {
 
 async function changeRoute(
   href: string,
-  { smoothScroll = false, initialLoad = false, replace = false } = {}
+  { smoothScroll = false, initialLoad = false, preserveUrl = false, replace = false } = {}
 ): Promise<boolean> {
   const loc = normalizeHref(location.href)
   const nextUrl = new URL(href, location.origin)
@@ -354,7 +358,9 @@ async function changeRoute(
       return false
     }
   } else {
-    if (replace) {
+    if (preserveUrl) {
+      // The offline fallback keeps the URL of the navigation that failed.
+    } else if (replace) {
       history.replaceState({}, '', href)
     } else {
       // save scroll position before changing URL

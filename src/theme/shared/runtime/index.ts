@@ -18,8 +18,10 @@ import {
   onMounted,
   watchEffect
 } from 'vue'
+import { offlinePageData } from '../../../shared/client'
 import { ClientOnly } from '../../components/client-only'
 import { Content } from '../../components/content'
+import Offline from '../../components/offline/Offline.vue'
 import { useCodeGroups } from '../../composables/runtime/code-groups'
 import { useCopyCode } from '../../composables/runtime/copy-code'
 import { useUpdateHead } from '../../composables/runtime/head'
@@ -134,6 +136,10 @@ function newApp(): App {
 
 function newRouter(): Router {
   return createRouter((path) => {
+    if (/^\/offline(?:\.html)?$/.test(path)) {
+      return Promise.resolve({ default: Offline, __pageData: offlinePageData })
+    }
+
     if (inBrowser && import.meta.env.PROD) {
       const file = pathToFile(path)
       // The router refreshes hashmap.json when a newer deployment has
@@ -165,23 +171,29 @@ if (inBrowser) {
   void Promise.all(imports.map((file) => import(/* @vite-ignore */ file)))
     .then(() => createApp())
     .then(({ app, router, data }) => {
+      const offline = window.__WOTAKU_OFFLINE__ === true
       // wait until page component is fetched before mounting
-      return router.go(location.href, { initialLoad: true }).then(() => {
-        // dynamically update head tags
-        useUpdateHead(router.route, data.site)
-        app.mount('#app')
-        if (import.meta.env.PROD) registerPWA()
-        void nextTick(() => {
-          document.documentElement.classList.remove(
-            'mobile-navigation-pending',
-            'mobile-bookmarks-disabled'
-          )
+      return router
+        .go(offline ? '/offline.html' : location.href, {
+          initialLoad: true,
+          preserveUrl: offline
         })
+        .then(() => {
+          // dynamically update head tags
+          useUpdateHead(router.route, data.site)
+          app.mount('#app')
+          if (import.meta.env.PROD) registerPWA()
+          void nextTick(() => {
+            document.documentElement.classList.remove(
+              'mobile-navigation-pending',
+              'mobile-bookmarks-disabled'
+            )
+          })
 
-        // scroll to hash on new tab during dev
-        if (import.meta.env.DEV && location.hash) {
-          scrollTo(location.hash)
-        }
-      })
+          // scroll to hash on new tab during dev
+          if (import.meta.env.DEV && location.hash) {
+            scrollTo(location.hash)
+          }
+        })
     })
 }

@@ -7,23 +7,13 @@
 -->
 
 <script setup lang="ts">
-import {
-  RubberSegment,
-  WotakuInputHighlight,
-  WotakuVerticalTransition
-} from '@/theme/components/ui'
+import { WotakuVerticalTransition } from '@/theme/components/ui'
 import { useStorage } from '@vueuse/core'
-import { computed, ref } from 'vue'
-
-import MenuHelp from './SettingsMenuHelp.vue'
-import MenuTitle from './SettingsMenuTitle.vue'
+import { computed } from 'vue'
 
 import { AccentBgStorageKey, AccentBgStrengthStorageKey } from '../../shared/constants'
-
-const menuTitleElementRef = ref<HTMLDivElement>()
-const isMenuHelpPoppedUp = ref(false)
-const intensityTitleElementRef = ref<HTMLDivElement>()
-const isIntensityHelpPoppedUp = ref(false)
+import { BOOLEAN_ON_OFF_OPTIONS, PERCENT_OPTIONS } from './options'
+import SettingsSegmentedField from './SettingsSegmentedField.vue'
 
 const accentBg = useStorage(AccentBgStorageKey, false)
 const strengthStorageValue = useStorage(AccentBgStrengthStorageKey, 60)
@@ -40,72 +30,26 @@ const strengthValue = computed({
     strengthStorageValue.value = val
   }
 })
-
-const fieldOptions = [
-  { value: true, label: 'On', ariaLabel: 'On' },
-  { value: false, label: 'Off', ariaLabel: 'Off' }
-]
-
-const strengthOptions = [20, 40, 60, 80, 100].map((v) => ({
-  value: v,
-  label: String(v),
-  ariaLabel: `${v}%`,
-  title: `${v}%`
-}))
 </script>
 
 <template>
   <div select-none>
-    <div space-y-2>
-      <div ref="menuTitleElementRef" relative flex items-center>
-        <MenuTitle title="Accent Background" aria-label="Accent Background" flex="1" pr-4>
-          <template #icon>
-            <span i-lucide:paint-roller mr-1 aria-hidden="true" />
-          </template>
-        </MenuTitle>
-        <MenuHelp
-          v-model:is-popped-up="isMenuHelpPoppedUp"
-          :menu-title-element-ref="menuTitleElementRef"
-        >
-          <h4 text-md mb-1 font-semibold>Accent Background</h4>
-          <p text="sm" mb-2 max-w-100>
-            Tints backgrounds, surfaces, and text with your accent color.
-          </p>
-        </MenuHelp>
-      </div>
-      <WotakuInputHighlight :active="isMenuHelpPoppedUp" class="rounded-md">
-        <RubberSegment
-          v-model="accentBg"
-          :items="fieldOptions"
-          aria-label="Accent Background"
-        />
-      </WotakuInputHighlight>
-    </div>
+    <SettingsSegmentedField
+      v-model="accentBg"
+      title="Accent Background"
+      icon="i-lucide:paint-roller"
+      help="Tints backgrounds, surfaces, and text with your accent color."
+      :items="BOOLEAN_ON_OFF_OPTIONS"
+    />
     <WotakuVerticalTransition :duration="200">
-      <div v-show="accentBg" mt-5 space-y-2>
-        <div ref="intensityTitleElementRef" relative flex items-center>
-          <MenuTitle title="Tint Intensity" aria-label="Tint Intensity" flex="1" pr-4>
-            <template #icon>
-              <span i-lucide:chart-no-axes-column-increasing mr-1 aria-hidden="true" />
-            </template>
-          </MenuTitle>
-          <MenuHelp
-            v-model:is-popped-up="isIntensityHelpPoppedUp"
-            :menu-title-element-ref="intensityTitleElementRef"
-          >
-            <h4 text-md mb-1 font-semibold>Tint Intensity</h4>
-            <p text="sm" mb-2 max-w-100>
-              How strongly the accent color tints the background.
-            </p>
-          </MenuHelp>
-        </div>
-        <WotakuInputHighlight :active="isIntensityHelpPoppedUp" class="rounded-md">
-          <RubberSegment
-            v-model="strengthValue"
-            :items="strengthOptions"
-            aria-label="Tint Intensity"
-          />
-        </WotakuInputHighlight>
+      <div v-show="accentBg" mt-5>
+        <SettingsSegmentedField
+          v-model="strengthValue"
+          title="Tint Intensity"
+          icon="i-lucide:chart-no-axes-column-increasing"
+          help="How strongly the accent color tints the background."
+          :items="PERCENT_OPTIONS"
+        />
       </div>
     </WotakuVerticalTransition>
   </div>

@@ -32,12 +32,17 @@ const target = computed(() =>
 </script>
 
 <template>
-  <div class="WotakuNavBarTitle" :class="{ 'has-sidebar': hasSidebar }">
+  <div
+    class="WotakuNavBarTitle"
+    :class="{ 'has-sidebar': hasSidebar, 'has-logo': !!theme.logo }"
+  >
     <a class="title" :href="link ?? withBase('/')" :rel :target>
       <slot name="nav-bar-title-before" />
       <WotakuImage v-if="theme.logo" class="logo" :image="theme.logo" />
-      <span v-if="theme.siteTitle" v-html="theme.siteTitle"></span>
-      <span v-else-if="theme.siteTitle === undefined">{{ site.title }}</span>
+      <span v-if="theme.siteTitle" class="site-title" v-html="theme.siteTitle"></span>
+      <span v-else-if="theme.siteTitle === undefined" class="site-title">{{
+        site.title
+      }}</span>
       <slot name="nav-bar-title-after" />
     </a>
   </div>
@@ -54,6 +59,32 @@ const target = computed(() =>
   font-weight: 600;
   color: var(--wotaku-c-text-1);
   transition: opacity 0.25s;
+}
+
+@media (min-width: 768px) {
+  html.compact-bar .WotakuNavBarTitle .title {
+    flex-shrink: 0;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    border-bottom-color: var(--wotaku-c-divider);
+  }
+
+  html.compact-bar .WotakuNavBarTitle.has-logo .site-title {
+    display: none;
+  }
+
+  html.compact-bar .WotakuNavBarTitle:not(.has-logo) .site-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html.compact-bar .WotakuNavBarTitle .title :deep(.logo) {
+    margin-right: 0;
+  }
 }
 
 @media (min-width: 960px) {

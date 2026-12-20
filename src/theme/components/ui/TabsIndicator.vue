@@ -187,7 +187,7 @@ onUnmounted(() => {
 <template>
   <motion.span
     v-if="ready"
-    class="rubber-tab-indicator"
+    class="tabs-indicator"
     aria-hidden="true"
     :data-no-effects="!effectsEnabled ? '' : undefined"
     :style="{ left: leftPx, width: widthPx }"
@@ -195,7 +195,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.rubber-tab-indicator {
+.tabs-indicator {
   position: absolute;
   bottom: -1px;
   z-index: 1;
