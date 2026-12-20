@@ -12,6 +12,7 @@ import { useMounted } from '@vueuse/core'
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
 import Bookmarks from './SettingsBookmarks.vue'
+import CompactBar from './SettingsCompactBar.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import SettingsFlyout from './SettingsFlyout.vue'
@@ -25,6 +26,7 @@ const mounted = useMounted()
       <AccentBackground />
       <AccentColor />
       <Bookmarks />
+      <CompactBar />
       <Effects />
       <Favicons />
     </div>

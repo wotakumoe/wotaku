@@ -350,6 +350,17 @@ main figure figcaption {
     max-width: 70% !important;
   }
 }
+@media (min-width: 768px) {
+  html.compact-bar {
+    --wotaku-sidebar-width: 72px;
+    --wotaku-z-index-sidebar: 25;
+  }
+}
+@media (min-width: 1440px) {
+  html.compact-bar {
+    --wotaku-sidebar-width: 72px !important;
+  }
+}
 .custom-block {
   --uno: 'rounded-xl';
 }
@@ -1506,6 +1517,10 @@ table tbody th[rowspan] {
 @media (min-width: 960px) {
   .home-menu-btn {
     display: inline-flex;
+  }
+
+  html.compact-bar .home-menu-btn {
+    display: none;
   }
 }
 

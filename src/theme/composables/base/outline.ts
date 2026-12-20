@@ -6,7 +6,7 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-import { getScrollOffset } from '@/theme/shared/client'
+import { getScrollOffset, useRoute } from '@/theme/shared/client'
 import type * as DefaultTheme from '@/shared/types/default-theme'
 import { onMounted, onUnmounted, onUpdated, type Ref } from 'vue'
 import { throttleAndDebounce } from '../../shared/base/utils'
@@ -82,8 +82,8 @@ export function resolveHeaders(
 }
 
 export function useActiveAnchor(
-  container: Ref<HTMLElement>,
-  marker: Ref<HTMLElement>
+  container: Ref<HTMLElement | null | undefined>,
+  marker: Ref<HTMLElement | null | undefined>
 ): void {
   const { isAsideEnabled } = useAside()
 
@@ -96,8 +96,14 @@ export function useActiveAnchor(
     window.addEventListener('scroll', onScroll)
   })
 
+  const route = useRoute()
+  let activeRoute = route.path
+
   onUpdated(() => {
-    // sidebar update means a route change
+    // Re-apply only on route changes; local updates keep the active link.
+    if (route.path === activeRoute) return
+
+    activeRoute = route.path
     activateLink(location.hash)
   })
 
@@ -164,18 +170,21 @@ export function useActiveAnchor(
     if (hash == null) {
       prevActiveLink = null
     } else {
-      prevActiveLink = container.value.querySelector(
-        `a[href="${decodeURIComponent(hash)}"]`
-      )
+      prevActiveLink =
+        container.value?.querySelector<HTMLAnchorElement>(
+          `a[href="${decodeURIComponent(hash)}"]`
+        ) ?? null
     }
 
-    const activeLink = prevActiveLink
+    const link = prevActiveLink
 
-    if (activeLink) {
-      activeLink.classList.add('active')
-      marker.value.style.top = activeLink.offsetTop + 39 + 'px'
-      marker.value.style.opacity = '1'
-    } else {
+    if (link) {
+      link.classList.add('active')
+      if (marker.value) {
+        marker.value.style.top = link.offsetTop + 39 + 'px'
+        marker.value.style.opacity = '1'
+      }
+    } else if (marker.value) {
       marker.value.style.top = '33px'
       marker.value.style.opacity = '0'
     }

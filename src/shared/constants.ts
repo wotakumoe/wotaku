@@ -8,6 +8,7 @@
 
 import type { HeadConfig } from '@/theme/shared/client'
 import type * as DefaultTheme from '@/shared/types/default-theme'
+import { CompactBarStorageKey } from '../theme/shared/constants.ts'
 
 export interface HomeCard {
   id: string
@@ -932,6 +933,12 @@ export const siteConfig = {
       'script',
       {},
       `(function(){try{localStorage.removeItem('preference-effects');var e=localStorage.getItem('preference-effects-v2');if(e==='off'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('effects-disabled')}catch(e){}})()`
+    ],
+    // Apply Compact Bar before first paint to avoid a layout flash.
+    [
+      'script',
+      {},
+      `(function(){try{if(localStorage.getItem('${CompactBarStorageKey}')==='on')document.documentElement.classList.add('compact-bar')}catch(e){}})()`
     ],
     [
       'script',

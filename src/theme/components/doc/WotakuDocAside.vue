@@ -7,7 +7,15 @@
 -->
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useLayout } from '../../composables/base/layout'
+import { useCompactBar } from '../../composables/use-compact-bar'
 import WotakuDocAsideOutline from './WotakuDocAsideOutline.vue'
+
+const { leftAside } = useLayout()
+const { compactBarEnabled } = useCompactBar()
+// Compact mode moves the outline into the rail footer.
+const showOutline = computed(() => !(compactBarEnabled.value && !leftAside.value))
 </script>
 
 <template>
@@ -15,7 +23,7 @@ import WotakuDocAsideOutline from './WotakuDocAsideOutline.vue'
     <slot name="aside-top" />
 
     <slot name="aside-outline-before" />
-    <WotakuDocAsideOutline />
+    <WotakuDocAsideOutline v-if="showOutline" />
     <slot name="aside-outline-after" />
 
     <div class="spacer" />

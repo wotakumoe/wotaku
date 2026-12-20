@@ -8,14 +8,21 @@
 
 import { useMediaQuery } from '@vueuse/core'
 import { computed } from 'vue'
+import { useCompactBar } from '../use-compact-bar'
 import { useLayout } from './layout'
 
 export function useAside() {
   const { hasSidebar } = useLayout()
+  const { compactBarEnabled } = useCompactBar()
+  const is768 = useMediaQuery('(min-width: 768px)')
   const is960 = useMediaQuery('(min-width: 960px)')
   const is1280 = useMediaQuery('(min-width: 1280px)')
 
   const isAsideEnabled = computed(() => {
+    if (compactBarEnabled.value && is768.value) {
+      return true
+    }
+
     if (!is1280.value && !is960.value) {
       return false
     }

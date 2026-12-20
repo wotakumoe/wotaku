@@ -53,6 +53,12 @@ const { isHome, hasSidebar } = useLayout()
   background-color: var(--wotaku-local-nav-bg-color);
 }
 
+@media (min-width: 768px) {
+  html.compact-bar .WotakuLocalNav {
+    display: none;
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuLocalNav {
     display: none;

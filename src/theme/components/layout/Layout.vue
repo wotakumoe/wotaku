@@ -21,6 +21,7 @@ import SiteFooter from './SiteFooter.vue'
 import UpdateToast from '../UpdateToast.vue'
 import { BOOKMARK_CHANGE_EVENT, useBookmarks } from '../../composables/use-bookmarks'
 import { useEffects } from '../../composables/use-effects'
+import { useCompactBar } from '../../composables/use-compact-bar'
 import {
   applyFavicons,
   removeFavicons,
@@ -1230,6 +1231,7 @@ const breadcrumbs = computed(() => {
 })
 
 const { effectsEnabled } = useEffects()
+const { compactBarEnabled } = useCompactBar()
 
 watchEffect(() => {
   if (import.meta.env.SSR) return
@@ -1237,6 +1239,17 @@ watchEffect(() => {
   // Effects are on by default; the class strips blur/transitions/scaling.
   document.documentElement.classList.toggle('effects-disabled', !effectsEnabled.value)
 })
+
+if (!import.meta.env.SSR) {
+  // Sync after storage loads; the head script sets the class before paint.
+  onMounted(() => {
+    document.documentElement.classList.toggle('compact-bar', compactBarEnabled.value)
+  })
+
+  watch(compactBarEnabled, (enabled) => {
+    document.documentElement.classList.toggle('compact-bar', enabled)
+  })
+}
 
 const { faviconsEnabled } = useFavicons()
 

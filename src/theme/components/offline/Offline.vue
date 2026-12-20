@@ -24,9 +24,7 @@ function retry() {
       />
       <p class="error-code">Offline</p>
       <h1>Connection lost</h1>
-      <p class="error-description">
-        Connect to the internet again to read the wiki.
-      </p>
+      <p class="error-description">Connect to the internet again to read the wiki.</p>
       <div class="recovery-actions">
         <button class="recovery-action primary" type="button" @click="retry">
           Refresh

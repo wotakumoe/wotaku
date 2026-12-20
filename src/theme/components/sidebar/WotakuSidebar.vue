@@ -12,8 +12,9 @@ import { inBrowser } from '@/theme/shared/client'
 import { ref, watch } from 'vue'
 import { useLayout } from '../../composables/base/layout'
 import WotakuSidebarGroup from './WotakuSidebarGroup.vue'
+import CompactBar from './CompactBar.vue'
 
-const { sidebarGroups, hasSidebar } = useLayout()
+const { sidebar, sidebarGroups, hasSidebar } = useLayout()
 
 const props = defineProps<{
   open: boolean
@@ -47,26 +48,31 @@ watch(
 
 <template>
   <aside
-    v-if="hasSidebar"
+    v-if="sidebar.length"
     class="WotakuSidebar"
-    :class="{ open }"
+    :class="{ open, 'has-content-sidebar': hasSidebar }"
     ref="navEl"
     @click.stop
   >
-    <div class="curtain" />
+    <div class="compact-bar-curtain" aria-hidden="true" />
+    <CompactBar :items="sidebar" />
 
-    <nav
-      class="nav"
-      id="WotakuSidebarNav"
-      aria-labelledby="sidebar-aria-label"
-      tabindex="-1"
-    >
-      <span class="visually-hidden" id="sidebar-aria-label"> Sidebar Navigation </span>
+    <div v-if="hasSidebar" class="expanded-sidebar">
+      <div class="curtain" />
 
-      <slot name="sidebar-nav-before" />
-      <WotakuSidebarGroup :items="sidebarGroups" :key />
-      <slot name="sidebar-nav-after" />
-    </nav>
+      <nav
+        class="nav"
+        id="WotakuSidebarNav"
+        aria-labelledby="sidebar-aria-label"
+        tabindex="-1"
+      >
+        <span class="visually-hidden" id="sidebar-aria-label"> Sidebar Navigation </span>
+
+        <slot name="sidebar-nav-before" />
+        <WotakuSidebarGroup :items="sidebarGroups" :key />
+        <slot name="sidebar-nav-after" />
+      </nav>
+    </div>
   </aside>
 </template>
 
@@ -109,6 +115,59 @@ html.effects-disabled .WotakuSidebar {
   transition: none !important;
 }
 
+.compact-bar-curtain {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .WotakuSidebar:not(.has-content-sidebar) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  html.compact-bar .WotakuSidebar {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    width: var(--wotaku-sidebar-width);
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    background-color: var(--wotaku-sidebar-bg-color);
+    opacity: 1;
+    visibility: visible;
+    /* Override the mobile drawer styles from style.css. */
+    border: 0;
+    border-right: 1px solid var(--wotaku-c-divider);
+    border-radius: 0;
+    box-shadow: none;
+    --un-translate-x: 0px;
+    --un-translate-y: 0px;
+    transform: translateX(0);
+    backdrop-filter: none;
+    overflow: hidden;
+  }
+
+  html.compact-bar.dark .WotakuSidebar {
+    box-shadow: none;
+  }
+
+  html.compact-bar .WotakuSidebar .expanded-sidebar {
+    display: none;
+  }
+
+  html.compact-bar .compact-bar-curtain {
+    display: block;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    height: var(--wotaku-nav-height);
+    background-color: var(--wotaku-sidebar-bg-color);
+    pointer-events: none;
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuSidebar {
     padding-top: var(--wotaku-nav-height);
@@ -119,6 +178,10 @@ html.effects-disabled .WotakuSidebar {
     visibility: visible;
     box-shadow: none;
     transform: translateX(0);
+  }
+
+  .WotakuSidebar:not(.has-content-sidebar) {
+    display: none;
   }
 }
 

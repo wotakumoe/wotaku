@@ -68,6 +68,23 @@ const { isHome, hasSidebar } = useLayout()
   margin: 0;
 }
 
+@media (min-width: 768px) {
+  html.compact-bar .WotakuContent {
+    padding-top: var(--wotaku-nav-height);
+  }
+
+  html.compact-bar .WotakuContent.has-sidebar {
+    margin: var(--wotaku-layout-top-height, 0px) 0 0;
+    padding-top: 0;
+    padding-left: var(--wotaku-sidebar-width);
+  }
+
+  html.compact-bar .WotakuContent:not(.has-sidebar),
+  html.compact-bar .WotakuContent.has-sidebar:has(> .NotFoundPage) {
+    padding-left: var(--wotaku-sidebar-width);
+  }
+}
+
 @media (min-width: 960px) {
   .WotakuContent {
     padding-top: var(--wotaku-nav-height);
@@ -76,6 +93,10 @@ const { isHome, hasSidebar } = useLayout()
   .WotakuContent.has-sidebar {
     margin: var(--wotaku-layout-top-height, 0px) 0 0;
     padding-top: 0;
+    padding-left: var(--wotaku-sidebar-width);
+  }
+
+  html.compact-bar .WotakuContent.has-sidebar:has(> .NotFoundPage) {
     padding-left: var(--wotaku-sidebar-width);
   }
 }
