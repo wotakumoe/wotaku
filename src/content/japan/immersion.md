@@ -61,7 +61,6 @@ og:
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
 | **Direct** :ddl: | [DramaSuki](https://i.wotaku.wiki/p/redirect) :ded: |
 | ^^ | [Rare Doramas](https://www.raredoramas.com/) |
-| ^^ | [JPFiles](https://jpfiles.net/) :host: |
 
 == Subtitles
 - [Kitsunekko](https://kitsunekko.net/)
