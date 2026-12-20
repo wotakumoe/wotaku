@@ -152,7 +152,10 @@ const innerW = motionValue(0)
 const clipPath = useTransform(
   [edgeL, edgeR, innerW] as MotionValue<number>[],
   ([l, r, w]: number[]) =>
-    `inset(0 ${Math.max(0, w - r)}px 0 ${Math.max(0, l)}px round var(--seg-thumb-radius))`
+    // Hidden until measured; a zero width would otherwise clip to the full track.
+    w > 0
+      ? `inset(0 ${Math.max(0, w - r)}px 0 ${Math.max(0, l)}px round var(--seg-thumb-radius))`
+      : 'inset(0 100% 0 0 round var(--seg-thumb-radius))'
 )
 
 const t = (seconds: number) => seconds / props.speed
