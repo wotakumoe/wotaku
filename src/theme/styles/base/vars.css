@@ -437,6 +437,16 @@
   --wotaku-custom-block-font-size: 14px;
   --wotaku-custom-block-code-font-size: 13px;
 
+  --wotaku-custom-block-duck-400: oklch(0.762 0.073 302.02);
+  --wotaku-custom-block-duck-500: oklch(0.663 0.102 301.22);
+  --wotaku-custom-block-duck-600: oklch(0.58 0.119 301.34);
+  --wotaku-custom-block-duck-700: oklch(0.508 0.114 301);
+  --wotaku-custom-block-duck-800: oklch(0.452 0.094 302.2);
+  --wotaku-custom-block-duck-border: transparent;
+  --wotaku-custom-block-duck-text: var(--wotaku-c-text-1);
+  --wotaku-custom-block-duck-bg: var(--wotaku-c-default-soft);
+  --wotaku-custom-block-duck-code-bg: var(--wotaku-c-default-soft);
+
   --wotaku-custom-block-info-border: transparent;
   --wotaku-custom-block-info-text: var(--wotaku-c-text-1);
   --wotaku-custom-block-info-bg: var(--wotaku-c-default-soft);

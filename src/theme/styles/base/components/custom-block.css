@@ -174,6 +174,26 @@
   background-color: var(--wotaku-custom-block-details-code-bg);
 }
 
+.custom-block.duck {
+  border-color: var(--wotaku-custom-block-duck-border);
+  color: var(--wotaku-custom-block-duck-text);
+  background-color: var(--wotaku-custom-block-duck-bg);
+}
+
+.custom-block.duck a,
+.custom-block.duck code {
+  color: var(--wotaku-custom-block-duck-text);
+}
+
+.custom-block.duck a:hover,
+.custom-block.duck a:hover > code {
+  color: var(--wotaku-custom-block-duck-text);
+}
+
+.custom-block.duck code {
+  background-color: var(--wotaku-custom-block-duck-code-bg);
+}
+
 .custom-block-title {
   font-weight: 600;
 }

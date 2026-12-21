@@ -54,6 +54,10 @@ og:
 
 ![Tachiyomi forks flowchart](/diagram/tachi.svg)
 
+::: duck Duck's note
+this flowchart probably wont receive any update anytime soon; too many slop forks. 
+:::
+
 == Novel
 
 | Category | Apps |

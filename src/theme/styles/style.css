@@ -91,6 +91,19 @@
   --wotaku-custom-block-danger-border: theme('colors.carnation.800');
   --wotaku-custom-block-danger-text: theme('colors.carnation.800');
   --wotaku-custom-block-danger-text-deep: theme('colors.carnation.900');
+  /** Duck */
+  --wotaku-custom-block-duck-bg: color-mix(
+    in oklch,
+    var(--wotaku-custom-block-duck-400) 18%,
+    var(--wotaku-c-bg)
+  );
+  --wotaku-custom-block-duck-border: var(--wotaku-custom-block-duck-700);
+  --wotaku-custom-block-duck-text: var(--wotaku-custom-block-duck-800);
+  --wotaku-custom-block-duck-code-bg: color-mix(
+    in oklch,
+    var(--wotaku-custom-block-duck-500) 16%,
+    var(--wotaku-c-bg)
+  );
   /** Collapsible */
   --wotaku-collapsible-bg: color-mix(in srgb, var(--wotaku-c-brand-1) 15%, transparent);
   --wotaku-collapsible-border: var(--wotaku-c-brand-3);
@@ -167,6 +180,19 @@
   --wotaku-custom-block-danger-border: theme('colors.carnation.800');
   --wotaku-custom-block-danger-text: theme('colors.carnation.200');
   --wotaku-custom-block-danger-text-deep: theme('colors.carnation.200');
+  /** Duck */
+  --wotaku-custom-block-duck-bg: color-mix(
+    in oklch,
+    var(--wotaku-custom-block-duck-800) 30%,
+    var(--wotaku-c-bg)
+  );
+  --wotaku-custom-block-duck-border: var(--wotaku-custom-block-duck-600);
+  --wotaku-custom-block-duck-text: var(--wotaku-custom-block-duck-400);
+  --wotaku-custom-block-duck-code-bg: color-mix(
+    in oklch,
+    var(--wotaku-custom-block-duck-500) 20%,
+    var(--wotaku-c-bg)
+  );
   /** Collapsible */
   --wotaku-collapsible-bg: color-mix(in srgb, var(--wotaku-c-brand-1) 10%, transparent);
   --wotaku-collapsible-border: var(--wotaku-c-brand-3);
@@ -455,6 +481,21 @@ main figure figcaption {
   color: var(--wotaku-custom-block-danger-text-deep);
 }
 
+.duck.custom-block a {
+  color: var(--wotaku-custom-block-duck-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  transition: opacity 0.25s;
+}
+
+.duck.custom-block a:hover {
+  opacity: 0.7;
+  color: var(--wotaku-custom-block-duck-text);
+}
+
 .info.custom-block {
   --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIvPjxwYXRoIGQ9Ik0xMiAxNnYtNG0tLjEyNS0zLjc1SDEybS0uMjUgMGEuMjUuMjUgMCAxIDEgLjUgMGEuMjUuMjUgMCAwIDEtLjUgMCIvPjwvZz48L3N2Zz4=');
 }
@@ -473,6 +514,10 @@ main figure figcaption {
 
 .danger.custom-block {
   --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBkPSJNMTIgM2MtNC45NyAwLTkgMy41ODItOSA4YzAgMi4zNyAxLjE2IDQuNSAzLjAwMiA1Ljk2NGwuMjkuMjMyYy41LjQyMy42ODcuODExLjcwNyAxLjQ2N2wuMDAxLjIwM2MwIC4xMjQgMCAuMTg3LjAwMy4yMzlhMiAyIDAgMCAwIDEuODkyIDEuODkyYy4wNTIuMDAzLjExNS4wMDMuMjM5LjAwM2g1LjczMmMuMTI0IDAgLjE4NyAwIC4yMzktLjAwM2EyIDIgMCAwIDAgMS44OTItMS44OTJjLjAwMy0uMDUyLjAwMy0uMTE1LjAwMy0uMjM5di0uMjAzYy4wMi0uNjU2LjIwOC0xLjA0NC43MDktMS40NjdjLjAyMy0uMDIuMTExLS4wOS4yOS0uMjMyQzE5Ljg0IDE1LjUgMjEgMTMuMzcgMjEgMTFjMC00LjQxOC00LjAzLTgtOS04bS0yIDE4di0ybTQgMnYtMiIvPjxwYXRoIGQ9Ik04IDExdi0uNW0xIC41YTEgMSAwIDEgMS0yIDBhMSAxIDAgMCAxIDIgMG03IDB2LS41bTEgLjVhMSAxIDAgMSAxLTIgMGExIDEgMCAwIDEgMiAwbS00LjUgNGwtLjUtMWwtLjUgMXoiLz48L2c+PC9zdmc+');
+}
+
+.duck.custom-block {
+  --icon: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuNSI+PHBhdGggZD0iTTE0IDE2YzAtMS44ODYgMC0yLjgyOC41ODYtMy40MTRTMTYuMTE0IDEyIDE4IDEyczIuODI4IDAgMy40MTQuNTg2UzIyIDE0LjExNCAyMiAxNnMwIDIuODI4LS41ODYgMy40MTRTMTkuODg2IDIwIDE4IDIwcy0yLjgyOCAwLTMuNDE0LS41ODZTMTQgMTcuODg2IDE0IDE2WiIvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTE0IDE2di00LjEzN0MxNCA4LjE5NiAxNi41MTYgNS4wODYgMjAgNCIvPjxwYXRoIGQ9Ik0yIDE2YzAtMS44ODYgMC0yLjgyOC41ODYtMy40MTRTNC4xMTQgMTIgNiAxMnMyLjgyOCAwIDMuNDE0LjU4NlMxMCAxNC4xMTQgMTAgMTZzMCAyLjgyOC0uNTg2IDMuNDE0UzcuODg2IDIwIDYgMjBzLTIuODI4IDAtMy40MTQtLjU4NlMyIDE3Ljg4NiAyIDE2WiIvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTIgMTZ2LTQuMTM3QzIgOC4xOTYgNC41MTYgNS4wODYgOCA0Ii8+PC9nPjwvc3ZnPg==');
 }
 
 .custom-block-title {
@@ -651,6 +696,13 @@ table tbody th[rowspan] {
 .danger.custom-block table td,
 .danger.custom-block table th {
   border-color: theme('colors.carnation.800') !important;
+}
+
+.duck.custom-block table,
+.duck.custom-block table tr,
+.duck.custom-block table td,
+.duck.custom-block table th {
+  border-color: var(--wotaku-custom-block-duck-border) !important;
 }
 
 .details.custom-block table:not(.scrape-table),

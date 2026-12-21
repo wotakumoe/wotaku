@@ -368,6 +368,58 @@ describe('asymmetric plugins and Vue SFC contract', () => {
   })
 })
 
+describe('duck custom block', () => {
+  const file = path.join(pagesRoot, '__markdown-fixture.md')
+  const prefix = '---\nlastUpdated: false\n---\n'
+
+  test('renders default and custom titles, content and nested blocks', async () => {
+    const source = `${prefix}::: duck
+Default duck content.
+:::
+
+::: duck Optional title
+Custom duck content with [a link](https://example.org) and \`inline code\`.
+:::
+
+::: tabs
+== First
+::: duck Inside tabs
+Nested duck content.
+:::
+== Second
+Second tab content.
+:::
+
+::: duck Outer duck
+Outer content.
+
+::: duck Inner duck
+Inner content.
+:::
+
+After inner.
+:::
+
+Outside after tabs.
+`
+    const result = await compiler.compile(source, file)
+
+    expect(result.html).toMatch(
+      /<div\s+class="duck custom-block"><p class="custom-block-title custom-block-title-default">DUCK<\/p>\n<p>Default duck content\.<\/p>\n<\/div>/
+    )
+    expect(result.html).toMatch(
+      /<div\s+class="duck custom-block"><p class="custom-block-title">Optional title<\/p>\n<p>Custom duck content with .*?<\/p>\n<\/div>/
+    )
+    expect(result.html).toContain(
+      '<div  class="duck custom-block"><p class="custom-block-title">Inside tabs</p>\n<p>Nested duck content.</p>\n</div>'
+    )
+    expect(result.html).toContain('Second tab content.')
+    expect(result.html).toMatch(
+      /<p class="custom-block-title">Outer duck<\/p>[\s\S]*<p class="custom-block-title">Inner duck<\/p>[\s\S]*<p>After inner\.<\/p>\n<\/div>\n<p>Outside after tabs\.<\/p>/
+    )
+  })
+})
+
 describe('dependency-aware compilation cache', () => {
   const file = path.join(pagesRoot, '__markdown-fixture.md')
   const prefix = '---\nlastUpdated: false\n---\n'
