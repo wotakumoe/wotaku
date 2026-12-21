@@ -7,6 +7,12 @@ import { wotakuPlugins } from './src/build/vite/plugin.ts'
 import { pagesRoot } from './src/build/paths.ts'
 
 const root = import.meta.dirname
+const feedbackProxy = {
+  '/api/feedback': {
+    target: 'https://wotaku-feedback.duckling.workers.dev',
+    changeOrigin: true
+  }
+}
 
 function gitValue(args: string[], fallback: string) {
   try {
@@ -128,5 +134,6 @@ export default defineConfig(({ command }) => ({
       await builder.build(builder.environments.ssr)
     }
   },
-  server: { host: '0.0.0.0', fs: { allow: [root] } }
+  server: { host: '0.0.0.0', fs: { allow: [root] }, proxy: feedbackProxy },
+  preview: { proxy: feedbackProxy }
 }))

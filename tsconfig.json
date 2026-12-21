@@ -16,5 +16,12 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["*.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tools/**/*.ts"]
+  "include": [
+    "*.ts",
+    "functions/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/**/*.ts",
+    "tools/**/*.ts"
+  ]
 }

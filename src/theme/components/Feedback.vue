@@ -112,16 +112,13 @@ async function handleSubmit() {
   }
 
   try {
-    const response = await fetch(
-      'https://wotaku-feedback.duckling.workers.dev/api/feedback',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      }
-    )
+    const response = await fetch(withBase('/api/feedback'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    })
 
     const data = await response.json()
 
