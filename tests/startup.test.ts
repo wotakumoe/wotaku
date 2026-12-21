@@ -969,3 +969,230 @@ test('table icon links and information tooltips work in both themes', async () =
     }
   }
 })
+
+test('heading feedback button toggles the feedback card', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/software')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const trigger = page
+      .getByRole('button', { name: /^(Send feedback|Close feedback)$/ })
+      .first()
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(await trigger.getAttribute('aria-label')).toBe('Send feedback')
+
+    await trigger.tap()
+    await page.locator('.feedback-wrap').waitFor()
+    expect(await page.locator('.feedback-textarea').isVisible()).toBe(true)
+    expect(await trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(await trigger.getAttribute('aria-label')).toBe('Close feedback')
+
+    await trigger.tap()
+    await expect.poll(() => page.locator('.feedback-wrap').count()).toBe(0)
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+  } finally {
+    await context.close()
+  }
+})
+
+test('icon hints open on touch, fit the viewport, and dismiss cleanly', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const tip = await page.evaluate(() => {
+      const candidates = [
+        ...document.querySelectorAll<HTMLElement>('.icon-tip[data-tip]')
+      ].filter(
+        (element) =>
+          !element.closest('button, a[href], summary, [role="button"]') &&
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility !== 'hidden'
+      )
+      candidates.sort(
+        (a, b) => (b.dataset.tip?.length ?? 0) - (a.dataset.tip?.length ?? 0)
+      )
+      const target = candidates[0]
+      if (!target) return null
+      target.setAttribute('data-test-icon-tip', '')
+      return target.dataset.tip ?? null
+    })
+    expect(tip).not.toBeNull()
+
+    const icon = page.locator('[data-test-icon-tip]')
+    const popup = page.locator('.icon-tip-popup')
+    await icon.scrollIntoViewIfNeeded()
+    expect(await popup.getAttribute('aria-hidden')).toBe('true')
+
+    await icon.tap()
+    await expect.poll(() => popup.getAttribute('aria-hidden')).toBe('false')
+    expect(await popup.textContent()).toBe(tip)
+    const bounds = await popup.evaluate((element) => {
+      const rect = element.getBoundingClientRect()
+      return {
+        left: rect.left,
+        right: rect.right,
+        viewportWidth: innerWidth,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth
+      }
+    })
+    expect(bounds.left).toBeGreaterThanOrEqual(7.5)
+    expect(bounds.right).toBeLessThanOrEqual(bounds.viewportWidth - 7.5)
+    expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth + 1)
+
+    await icon.tap()
+    await expect.poll(() => popup.getAttribute('aria-hidden')).toBe('true')
+
+    await icon.tap()
+    await expect.poll(() => popup.getAttribute('aria-hidden')).toBe('false')
+    await page.touchscreen.tap(4, 400)
+    await expect.poll(() => popup.getAttribute('aria-hidden')).toBe('true')
+
+    // Interactive icon buttons keep their own action and mobile sheet.
+    const interactive = page.locator('button.icon-tip:visible').first()
+    await interactive.scrollIntoViewIfNeeded()
+    await interactive.tap()
+    await page.locator('.mobile-sheet-card').waitFor()
+    expect(await popup.getAttribute('aria-hidden')).toBe('true')
+  } finally {
+    await context.close()
+  }
+})
+
+test('expanding a table on mobile keeps its horizontal and page scroll position', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    await page.evaluate(() => {
+      const label = [...document.querySelectorAll<HTMLElement>('.table-more-label')].find(
+        (element) => {
+          const scroll = element.closest<HTMLElement>('.table-scroll')
+          return scroll && scroll.scrollWidth > scroll.clientWidth + 100
+        }
+      )
+      if (!label) throw new Error('No wide table-more table found')
+      const scroll = label.closest<HTMLElement>('.table-scroll')!
+      const checkbox = scroll.querySelector<HTMLInputElement>('.table-more-checkbox')!
+      checkbox.checked = false
+      label.scrollIntoView({ block: 'center' })
+      scroll.scrollLeft = 0
+      label.setAttribute('data-test-table-more', '')
+    })
+
+    const label = page.locator('[data-test-table-more]')
+    const before = await label.evaluate((element) => {
+      const scroll = element.closest<HTMLElement>('.table-scroll')!
+      const rect = element.getBoundingClientRect()
+      return {
+        pageY: scrollY,
+        scrollLeft: scroll.scrollLeft,
+        centerY: rect.top + rect.height / 2
+      }
+    })
+    expect(before.scrollLeft).toBe(0)
+
+    const width = page.viewportSize()!.width
+    await page.touchscreen.tap(width / 2, before.centerY)
+    await expect
+      .poll(() =>
+        label.evaluate(
+          (element) =>
+            element
+              .closest('.table-scroll')!
+              .querySelector<HTMLInputElement>('.table-more-checkbox')!.checked
+        )
+      )
+      .toBe(true)
+
+    const expanded = await label.evaluate((element) => {
+      const scroll = element.closest<HTMLElement>('.table-scroll')!
+      const hidden = [...scroll.querySelectorAll<HTMLElement>('tbody.table-more-hidden')]
+      const icon = element.querySelector<HTMLElement>('.table-more-icon')!
+      return {
+        pageY: scrollY,
+        scrollLeft: scroll.scrollLeft,
+        hiddenDisplay: hidden.map((tbody) => getComputedStyle(tbody).display),
+        iconTransform: getComputedStyle(icon).transform,
+        moreDisplay: getComputedStyle(element.querySelector('.table-more-text--more')!)
+          .display,
+        lessDisplay: getComputedStyle(element.querySelector('.table-more-text--less')!)
+          .display
+      }
+    })
+    expect(expanded.pageY).toBe(before.pageY)
+    expect(expanded.scrollLeft).toBe(0)
+    expect(expanded.hiddenDisplay.length).toBeGreaterThan(0)
+    expect(expanded.hiddenDisplay[0]).toBe('table-row-group')
+    expect(expanded.iconTransform).toContain('-1')
+    expect(expanded.moreDisplay).toBe('none')
+    expect(expanded.lessDisplay).not.toBe('none')
+
+    const collapsedCenterY = await label.evaluate((element) => {
+      const rect = element.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    })
+    await page.touchscreen.tap(width / 2, collapsedCenterY)
+    await expect
+      .poll(() =>
+        label.evaluate(
+          (element) =>
+            element
+              .closest('.table-scroll')!
+              .querySelector<HTMLInputElement>('.table-more-checkbox')!.checked
+        )
+      )
+      .toBe(false)
+    const collapsed = await label.evaluate((element) => {
+      const scroll = element.closest<HTMLElement>('.table-scroll')!
+      const hidden = [...scroll.querySelectorAll<HTMLElement>('tbody.table-more-hidden')]
+      return {
+        pageY: scrollY,
+        scrollLeft: scroll.scrollLeft,
+        hiddenDisplay: hidden.map((tbody) => getComputedStyle(tbody).display),
+        iconTransform: getComputedStyle(element.querySelector('.table-more-icon')!)
+          .transform
+      }
+    })
+    expect(collapsed.pageY).toBe(before.pageY)
+    expect(collapsed.scrollLeft).toBe(0)
+    expect(collapsed.hiddenDisplay.every((display) => display === 'none')).toBe(true)
+    expect(collapsed.iconTransform).not.toContain('-1')
+  } finally {
+    await context.close()
+  }
+})

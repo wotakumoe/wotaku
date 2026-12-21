@@ -600,6 +600,7 @@ table tbody th[rowspan] {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   padding: 1px;
+  border-radius: 4px;
 }
 
 .wotaku-doc .table-scroll > table {
@@ -607,7 +608,6 @@ table tbody th[rowspan] {
   display: table;
   margin: 0;
   overflow: visible;
-  clip-path: inset(0 round 4px);
 }
 
 .wotaku-doc .table-scroll > table::after {
@@ -1710,13 +1710,16 @@ html.effects-disabled .settings-popup-leave-to {
 /* Fixed-position tooltip rendered into <body> by JS to escape table overflow clipping */
 .icon-tip-popup {
   position: fixed;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
   padding: 4px 8px;
   border-radius: 6px;
   background: var(--wotaku-c-bg-elv);
   color: var(--wotaku-c-text-1);
   font-size: 12px;
   line-height: 1.4;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   pointer-events: none;
   z-index: 9999;

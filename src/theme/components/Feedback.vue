@@ -16,13 +16,19 @@ import {
 } from '../../shared/types/feedback'
 import { resolvePrompts } from '../shared/feedback-prompts'
 
-const props = defineProps<{
-  heading?: string
-  open?: boolean
-  hideTrigger?: boolean
-  hideRules?: boolean
-  fixedType?: FeedbackType['type']
-}>()
+const props = withDefaults(
+  defineProps<{
+    heading?: string
+    open?: boolean
+    hideTrigger?: boolean
+    hideRules?: boolean
+    fixedType?: FeedbackType['type']
+  }>(),
+  {
+    // Preserve undefined for uncontrolled usage.
+    open: undefined
+  }
+)
 const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
@@ -284,21 +290,28 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
   <template v-if="!props.hideTrigger">
     <template v-if="props.heading">
       <button
+        type="button"
         @click="toggleCard()"
         class="bg-$wotaku-c-default-soft text-primary border-$wotaku-c-default-soft hover:border-primary ml-3 inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border-2 border-solid px-1.5 py-3.5 text-sm font-medium transition-all duration-300 sm:h-6"
         style="vertical-align: middle"
+        :aria-label="isCardShown ? 'Close feedback' : 'Send feedback'"
+        :aria-expanded="isCardShown"
       >
         <span
+          aria-hidden="true"
           :class="isCardShown === false ? `i-hugeicons:mail-01` : `i-hugeicons:mail-x`"
         />
       </button>
     </template>
     <template v-else>
       <button
+        type="button"
         class="bg-$wotaku-c-default-soft text-primary px2 py1 border-$wotaku-c-default-soft hover:border-primary mt-2 select-none rounded border-2 border-solid font-bold transition-all duration-300"
+        :aria-expanded="isCardShown"
         @click="toggleCard()"
       >
         <span
+          aria-hidden="true"
           :class="
             isCardShown === false ? `i-hugeicons:mail-01 mr-2` : `i-hugeicons:mail-x mr-2`
           "

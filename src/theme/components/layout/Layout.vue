@@ -1690,7 +1690,15 @@ onMounted(() => {
 
   let hoveredIcon: HTMLElement | null = null
   let focusedIcon: HTMLElement | null = null
+  let touchIcon: HTMLElement | null = null
+  let lastInputType = ''
   let hoverHideTimer: ReturnType<typeof setTimeout> | undefined
+
+  // Interactive icons keep their native action.
+  const isInteractiveIcon = (icon: HTMLElement) =>
+    !!icon.closest('button, a[href], summary, [role="button"]')
+
+  const isTooltipVisible = () => tooltipEl.classList.contains('visible')
 
   const showTooltip = (target: HTMLElement | null) => {
     const tip = target?.dataset.tip
@@ -1718,12 +1726,16 @@ onMounted(() => {
 
   const hideTooltip = () => {
     clearTimeout(hoverHideTimer)
-    hoveredIcon = focusedIcon = null
+    hoveredIcon = focusedIcon = touchIcon = null
     showTooltip(null)
   }
 
-  const onTooltipHover = (e: MouseEvent) => {
-    const element = e.target as HTMLElement
+  const onTooltipHover = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return
+
+    const element = e.target as HTMLElement | null
+
+    if (!element) return
 
     if (tooltipEl.contains(element)) {
       clearTimeout(hoverHideTimer)
@@ -1735,11 +1747,14 @@ onMounted(() => {
     if (!icon) return
 
     clearTimeout(hoverHideTimer)
+    touchIcon = null
     hoveredIcon = icon
     showTooltip(icon)
   }
 
-  const onTooltipLeave = (e: MouseEvent) => {
+  const onTooltipLeave = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return
+
     const next = e.relatedTarget as Node | null
 
     if (next && (hoveredIcon?.contains(next) || tooltipEl.contains(next))) return
@@ -1747,33 +1762,70 @@ onMounted(() => {
     clearTimeout(hoverHideTimer)
     hoverHideTimer = setTimeout(() => {
       hoveredIcon = null
-      showTooltip(focusedIcon)
+      showTooltip(focusedIcon ?? touchIcon)
     }, 100)
   }
 
+  const onTooltipPointerDown = (e: PointerEvent) => {
+    lastInputType = e.pointerType
+  }
+
   const onTooltipFocus = (e: FocusEvent) => {
-    const element = e.target as HTMLElement
+    // Touch opens hints on click instead.
+    if (lastInputType === 'touch') return
+
+    const element = e.target as HTMLElement | null
+
+    if (!element) return
+
     focusedIcon =
       element.closest<HTMLElement>('.icon-tip') ??
       element.querySelector<HTMLElement>('.icon-tip')
-    showTooltip(focusedIcon ?? hoveredIcon)
+    showTooltip(focusedIcon ?? hoveredIcon ?? touchIcon)
   }
 
   const onTooltipBlur = () => {
     focusedIcon = null
-    showTooltip(hoveredIcon)
+    showTooltip(hoveredIcon ?? touchIcon)
   }
 
   const onTooltipKey = (e: KeyboardEvent) => {
+    lastInputType = 'keyboard'
+
     if (e.key === 'Escape') hideTooltip()
   }
 
   const onTooltipClick = (e: MouseEvent) => {
-    if ((e.target as HTMLElement | null)?.closest('.icon-tip')) hideTooltip()
+    const target = e.target as HTMLElement | null
+
+    if (!target) return
+
+    if (lastInputType === 'touch') {
+      const icon = target.closest<HTMLElement>('.icon-tip')
+
+      if (icon && !isInteractiveIcon(icon)) {
+        if (touchIcon === icon && isTooltipVisible()) {
+          hideTooltip()
+        } else {
+          clearTimeout(hoverHideTimer)
+          hoveredIcon = focusedIcon = null
+          touchIcon = icon
+          showTooltip(icon)
+        }
+
+        return
+      }
+
+      hideTooltip()
+      return
+    }
+
+    if (target.closest('.icon-tip') || !tooltipEl.contains(target)) hideTooltip()
   }
 
-  document.addEventListener('mouseover', onTooltipHover)
-  document.addEventListener('mouseout', onTooltipLeave)
+  document.addEventListener('pointerover', onTooltipHover)
+  document.addEventListener('pointerout', onTooltipLeave)
+  document.addEventListener('pointerdown', onTooltipPointerDown)
   document.addEventListener('focusin', onTooltipFocus)
   document.addEventListener('focusout', onTooltipBlur)
   document.addEventListener('keydown', onTooltipKey)
@@ -1877,8 +1929,9 @@ onMounted(() => {
 
   onUnmounted(() => {
     document.removeEventListener('click', onCaptureClick, { capture: true })
-    document.removeEventListener('mouseover', onTooltipHover)
-    document.removeEventListener('mouseout', onTooltipLeave)
+    document.removeEventListener('pointerover', onTooltipHover)
+    document.removeEventListener('pointerout', onTooltipLeave)
+    document.removeEventListener('pointerdown', onTooltipPointerDown)
     document.removeEventListener('focusin', onTooltipFocus)
     document.removeEventListener('focusout', onTooltipBlur)
     document.removeEventListener('keydown', onTooltipKey)

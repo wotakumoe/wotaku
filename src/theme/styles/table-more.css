@@ -60,18 +60,21 @@
   color: var(--wotaku-c-brand-1);
 }
 
-/* Keep the checkbox keyboard-focusable but invisible. */
+/* Hidden but focusable; fixed so wide tables don't scroll on focus. */
 .table-more-checkbox {
-  position: absolute;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
   opacity: 0;
   pointer-events: none;
 }
 
-.table-more-icon {
-  transition: transform 0.2s;
-}
-
-.table-more-toggle:has(.table-more-checkbox:checked) .table-more-icon {
+/* Direct selectors avoid :has() for label state. */
+.table-more-checkbox:checked ~ .table-more-icon {
   transform: rotate(180deg);
 }
 
@@ -79,23 +82,23 @@
   display: none;
 }
 
-.table-more-toggle:has(.table-more-checkbox:checked) .table-more-text--more {
+.table-more-checkbox:checked ~ .table-more-text--more {
   display: none;
 }
 
-.table-more-toggle:has(.table-more-checkbox:checked) .table-more-text--less {
+.table-more-checkbox:checked ~ .table-more-text--less {
   display: inline;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   .table-more-icon {
+    transition: transform 0.25s;
+  }
+
+  /* Respect the "Effects: OFF" site setting. */
+  html.effects-disabled .table-more-icon {
     transition: none;
   }
-}
-
-/* Respect the "Effects: OFF" site setting. */
-html.effects-disabled .table-more-icon {
-  transition: none;
 }
 
 @media print {
