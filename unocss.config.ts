@@ -22,22 +22,14 @@ import { LANG_FLAG_FALLBACK, LANG_FLAG_ICONS } from './src/build/markdown/lang-f
 
 const require = createRequire(import.meta.url)
 const iconPrefixes = [
-  'octicon-',
-  'logos-',
   'ic-',
-  'mingcute-',
   'mdi-',
   'material-symbols-',
   'simple-icons-',
   'hugeicons-',
-  'uil-',
-  'akar-icons-',
   'map-',
   'bi-',
-  'streamline-logos-',
-  'streamline-ultimate-',
-  'streamline-sharp-',
-  'iconoir-'
+  'streamline-logos-'
 ]
 
 const emojiShortcodeExtractor = {
@@ -91,7 +83,6 @@ const safelist = [
   'i-hugeicons:cog',
   'i-hugeicons:download-01',
   'i-hugeicons:chevron-down',
-  'i-mdi-chevron-down',
   'i-hugeicons:search-01',
   'i-hugeicons:languages',
   'i-hugeicons:shield-01',

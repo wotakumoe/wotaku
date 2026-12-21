@@ -135,9 +135,6 @@ importers:
         specifier: 4.1.12
         version: 4.1.12
     devDependencies:
-      '@iconify-json/akar-icons':
-        specifier: 1.2.7
-        version: 1.2.7
       '@iconify-json/bi':
         specifier: 1.2.7
         version: 1.2.7
@@ -147,12 +144,6 @@ importers:
       '@iconify-json/ic':
         specifier: 1.2.4
         version: 1.2.4
-      '@iconify-json/iconoir':
-        specifier: 1.2.10
-        version: 1.2.10
-      '@iconify-json/logos':
-        specifier: 1.2.10
-        version: 1.2.10
       '@iconify-json/map':
         specifier: 1.2.2
         version: 1.2.2
@@ -162,30 +153,15 @@ importers:
       '@iconify-json/mdi':
         specifier: 1.2.3
         version: 1.2.3
-      '@iconify-json/mingcute':
-        specifier: 1.2.5
-        version: 1.2.5
-      '@iconify-json/octicon':
-        specifier: 1.2.17
-        version: 1.2.17
       '@iconify-json/simple-icons':
         specifier: 1.2.57
         version: 1.2.57
       '@iconify-json/streamline-logos':
         specifier: 1.2.0
         version: 1.2.0
-      '@iconify-json/streamline-sharp':
-        specifier: 1.2.0
-        version: 1.2.0
-      '@iconify-json/streamline-ultimate':
-        specifier: 1.2.2
-        version: 1.2.2
       '@iconify-json/twemoji':
         specifier: 1.2.4
         version: 1.2.4
-      '@iconify-json/uil':
-        specifier: 1.2.3
-        version: 1.2.3
       '@iconify/utils':
         specifier: 3.0.2
         version: 3.0.2
@@ -313,9 +289,6 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@iconify-json/akar-icons@1.2.7':
-    resolution: {integrity: sha512-cw44dCnZgGhm6Tywxm0WALAnDB9AyGkDk7kiLMo2B/Ayt7duZu/uyrsqb55weWUN8Ge2sQAOl8MRtT6bFcLzPg==}
-
   '@iconify-json/bi@1.2.7':
     resolution: {integrity: sha512-IPz8WNxmLkH1I9msl+0Q4OnmjjvP4uU0Z61a4i4sqonB6vKSbMGUWuGn8/YuuszlReVj8rf+3gNv5JU8Xoljyg==}
 
@@ -324,12 +297,6 @@ packages:
 
   '@iconify-json/ic@1.2.4':
     resolution: {integrity: sha512-pzPMmrZrBQuwT7nmtrYdkttun8KalRGgZPIL1Ny9KpF2zjRGIUPN+npTfuD3lrgO/OnSwAoJWuekQwBpt/Cqrw==}
-
-  '@iconify-json/iconoir@1.2.10':
-    resolution: {integrity: sha512-NnbdB9S5G++6wE5aEZhzpFR0HRcaZFSbJJIHOGF2axaNVKnSUs4NBW2z0uhZnM00iUkiK848Sp81EZPg52DL+w==}
-
-  '@iconify-json/logos@1.2.10':
-    resolution: {integrity: sha512-qxaXKJ6fu8jzTMPQdHtNxlfx6tBQ0jXRbHZIYy5Ilh8Lx9US9FsAdzZWUR8MXV8PnWTKGDFO4ZZee9VwerCyMA==}
 
   '@iconify-json/map@1.2.2':
     resolution: {integrity: sha512-UnxUR7AxBZwucqg47ueqmQ8jrQG2Us15Pu1/6BAPEBmoOT/MNt8EPN2Wc/NkjTjbRyV5Wqd8U173scR0KqbgJQ==}
@@ -340,29 +307,14 @@ packages:
   '@iconify-json/mdi@1.2.3':
     resolution: {integrity: sha512-O3cLwbDOK7NNDf2ihaQOH5F9JglnulNDFV7WprU2dSoZu3h3cWH//h74uQAB87brHmvFVxIOkuBX2sZSzYhScg==}
 
-  '@iconify-json/mingcute@1.2.5':
-    resolution: {integrity: sha512-LKlW4wahStprbfJcpzUnuayObOVAuztgYSy3v5oTke6cBJNfqEeE/mtMhHgpoSgGJvo5hhde2Q0+DoxKEldY2A==}
-
-  '@iconify-json/octicon@1.2.17':
-    resolution: {integrity: sha512-U/mznjeCeZzuqpP25zWGcF4amLaYnNLs9sTN2hYALa+28n33KUXj/XjLmpAjIUvsyvn91jxfwdxSE79HfM4jCg==}
-
   '@iconify-json/simple-icons@1.2.57':
     resolution: {integrity: sha512-/yWbO502M6WfvmcV5OjEgA4uoPN/76nrn7Hri/8g9L4GiNQ6VMgXWE9vFp4tDsmGMAe4ZCov3NbH6vJCgXZ1hA==}
 
   '@iconify-json/streamline-logos@1.2.0':
     resolution: {integrity: sha512-eEMC8BvJTCUiR/xdAjKuJwRGnKV5v9Prp2wgONFLKILq1om/5Pz+EUsFXVqYSVeIAUfguaB2tjy1wM7wJbs0IQ==}
 
-  '@iconify-json/streamline-sharp@1.2.0':
-    resolution: {integrity: sha512-36c6zxkoA9sKGnbc4sV13MlSVSTjCDCk/j9viEjJF1Eznkf+WF91KBzFmmCm49SKh+S1I76f820j226AECE7tw==}
-
-  '@iconify-json/streamline-ultimate@1.2.2':
-    resolution: {integrity: sha512-0Vz9UHgMrmRUYt3JFqm0E6PDdroItVqK4fKf3T72jVwS2MAmc8dcqvCy+f0hzOVzJfo3G34ejFA9Y8l/K44hTQ==}
-
   '@iconify-json/twemoji@1.2.4':
     resolution: {integrity: sha512-REYJeXhzaLktNe32DxJJf3t65sYC5KO9K0Jh+RApXRBAo1/IB+jBqd8rny2sXci+wtQLBEfD4z4AGCLBrTMGWA==}
-
-  '@iconify-json/uil@1.2.3':
-    resolution: {integrity: sha512-if91+UBhDQc6glPsIaXecGIcXnbQZfEO4Gdv89TV2xQ+V5e9GWbY5rNl2fsKZd8COsRQ5lRQAKimVQVL0CZZVg==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -2916,10 +2868,6 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.24(typescript@5.6.3)
 
-  '@iconify-json/akar-icons@1.2.7':
-    dependencies:
-      '@iconify/types': 2.0.0
-
   '@iconify-json/bi@1.2.7':
     dependencies:
       '@iconify/types': 2.0.0
@@ -2929,14 +2877,6 @@ snapshots:
       '@iconify/types': 2.0.0
 
   '@iconify-json/ic@1.2.4':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/iconoir@1.2.10':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/logos@1.2.10':
     dependencies:
       '@iconify/types': 2.0.0
 
@@ -2952,14 +2892,6 @@ snapshots:
     dependencies:
       '@iconify/types': 2.0.0
 
-  '@iconify-json/mingcute@1.2.5':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/octicon@1.2.17':
-    dependencies:
-      '@iconify/types': 2.0.0
-
   '@iconify-json/simple-icons@1.2.57':
     dependencies:
       '@iconify/types': 2.0.0
@@ -2968,19 +2900,7 @@ snapshots:
     dependencies:
       '@iconify/types': 2.0.0
 
-  '@iconify-json/streamline-sharp@1.2.0':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/streamline-ultimate@1.2.2':
-    dependencies:
-      '@iconify/types': 2.0.0
-
   '@iconify-json/twemoji@1.2.4':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/uil@1.2.3':
     dependencies:
       '@iconify/types': 2.0.0
 

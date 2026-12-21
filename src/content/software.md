@@ -88,7 +88,7 @@ og:
 
 :::
 
-<Block link="/ext/" icon="i-mdi-puzzle">All the extensions can be found here</Block>
+<Block link="/ext/" icon="i-hugeicons:puzzle">All the extensions can be found here</Block>
 
 ## iOS
 
@@ -147,7 +147,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 
 :::
 
-<Block link="/ext/" icon="i-mdi-puzzle">All the extensions can be found here</Block>
+<Block link="/ext/" icon="i-hugeicons:puzzle">All the extensions can be found here</Block>
 
 <collapsible title="iOS app not working. What should i do?">
 
@@ -164,7 +164,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 
 | Program | OS | Source | Tracker |
 |-|-|-|-|
-| [Hayase](https://hayase.watch/) [:src:](https://github.com/hayase-app) [:e:](/ext/hayase) | :win::app::lin: | :mag::material-symbols-newspaper-rounded: | :mal::al::k::simkl: |
+| [Hayase](https://hayase.watch/) [:src:](https://github.com/hayase-app) [:e:](/ext/hayase) | :win::app::lin: | :mag::hugeicons-newspaper: | :mal::al::k::simkl: |
 | [Stremio](https://www.stremio.com/) :cs::fm::sub: [:e:](#tab-stremio) | :win::app::lin: | :mag::ddl: | :mal::al::simkl: |
 | [Seanime](https://seanime.app/) [:src:](https://github.com/5rahim/seanime) [:e:](/ext/seanime) | :win::app::lin: | :mag::ddl: | :mal::al::k::simkl: |
 | [Unyo](https://github.com/K3vinb5/unyo-app) | :win::app::lin: | :ddl: | :al: |
@@ -233,7 +233,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 :::
 
-<Block link="/ext/" icon="i-mdi-puzzle">All the extensions can be found here</Block>
+<Block link="/ext/" icon="i-hugeicons:puzzle">All the extensions can be found here</Block>
 
 ## E-reader
 

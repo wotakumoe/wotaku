@@ -93,11 +93,29 @@ for (const record of baseline) {
     '@/$1/'
   )
 
+  // Mirror the icon migration in frozen sources so they compile with the current collections.
+  for (const [from, to] of [
+    [':mdi-arrow-top-right:', ':hugeicons-arrow-up-right-01:'],
+    [':material-symbols-add-circle-outline-rounded:', ':hugeicons-add-circle:'],
+    [':material-symbols-newspaper-rounded:', ':hugeicons-newspaper:'],
+    [':mdi-magnet:', ':hugeicons-magnet:'],
+    [':pin:', ':e:'],
+    ['i-mdi-lightbulb-outline', 'i-hugeicons:lightbulb'],
+    ['i-bi-box-arrow-up-right', 'i-hugeicons:square-arrow-out-up-right'],
+    ['i-mdi-puzzle', 'i-hugeicons:puzzle']
+  ]) {
+    record.source = record.source.replaceAll(from, to)
+  }
+
   // Preserve the independent render baseline apart from intentional accessibility changes.
   for (const key of ['html', 'vueSrc'] as const) {
     record.result[key] = record.result[key].replaceAll(
       '--shiki-dark:#6A737D',
       '--shiki-dark:var(--wotaku-c-text-3)'
+    )
+    record.result[key] = record.result[key].replaceAll(
+      'data-tip="Extra plugin/script"',
+      'data-tip="Extension"'
     )
     record.result[key] = record.result[key].replaceAll(
       /<span class=(\\?")icon-tip\1 data-tip=\1(.+?)\1 tabindex=\1-1\1>/g,
@@ -109,20 +127,62 @@ for (const record of baseline) {
       (_, block, quote) =>
         `${block}<p class=${quote}code-copy-feedback visually-hidden${quote} role=${quote}status${quote}></p>`
     )
+    // Block icon attributes use CSS-class markup, unlike emoji alias classes.
+    record.result[key] = record.result[key].replaceAll(
+      'icon="i-mdi-puzzle"',
+      'icon="i-hugeicons:puzzle"'
+    )
     for (const [from, to] of [
-      ['i-ic-round-looks-two', 'i-hugeicons-two-circle'],
+      ['i-material-symbols-chrome-reader-mode-outline-rounded', 'i-hugeicons-tablet-01'],
+      ['i-material-symbols-cloud-download-outline-rounded', 'i-hugeicons-cloud-download'],
+      ['i-streamline-ultimate-cash-payment-bills-bold', 'i-hugeicons-wallet-01'],
+      ['i-streamline-sharp-tag-free-circle-remix', 'i-hugeicons-money-not-found-03'],
+      ['i-bi-badge-hd-fill', 'i-hugeicons-hd'],
+      ['i-bi-box-arrow-up-right', 'i-hugeicons:square-arrow-out-up-right'],
+      ['i-material-symbols-add-circle-outline-rounded', 'i-hugeicons-add-circle'],
+      ['i-material-symbols-tv-gen-outline-rounded', 'i-hugeicons-tv-01'],
+      ['i-material-symbols-rule-settings-rounded', 'i-hugeicons-setup-01'],
+      ['i-material-symbols-play-circle-outline', 'i-hugeicons-play-circle'],
+      ['i-material-symbols-newspaper-rounded', 'i-hugeicons-newspaper'],
+      ['i-material-symbols-volume-up-rounded', 'i-hugeicons-volume-high'],
+      ['i-material-symbols-package-2-outline', 'i-hugeicons-package'],
+      ['i-mdi-package-variant-closed-remove', 'i-hugeicons-package-remove'],
+      ['i-material-symbols-directions-alt', 'i-hugeicons:circle-arrow-right-02'],
+      ['i-material-symbols-cast-outline', 'i-hugeicons-cast'],
+      ['i-material-symbols-person-add', 'i-hugeicons-user-add-01'],
+      ['i-ic-round-add-shopping-cart', 'i-hugeicons-shopping-cart-add-02'],
+      ['i-ic-round-currency-exchange', 'i-hugeicons-exchange-dollar'],
       ['i-mingcute-transfer-2-fill', 'i-hugeicons-arrow-left-right'],
-      ['i-lucide-external-link', 'i-hugeicons-link-square-02'],
-      ['i-lucide-book-open', 'i-hugeicons-book-open-02'],
-      ['i-lucide-magnet', 'i-hugeicons-magnet'],
-      ['i-lucide-check', 'i-hugeicons-check'],
-      ['i-lucide-file', 'i-hugeicons-file-empty-02'],
-      ['i-lucide-scroll', 'i-hugeicons-scroll'],
+      ['i-material-symbols-science', 'i-hugeicons-flask-conical'],
+      ['i-material-symbols-upload', 'i-hugeicons-upload-01'],
       ['i-lucide-square-terminal', 'i-hugeicons-square-terminal'],
-      ['i-lucide-x', 'i-hugeicons-x'],
+      ['i-material-symbols-sync', 'i-hugeicons-refresh-04'],
+      ['i-ic-round-mode-comment', 'i-hugeicons-message-square'],
+      ['i-mdi-arrow-right-thick', 'i-hugeicons-arrow-right-01'],
+      ['i-mdi-lightbulb-outline', 'i-hugeicons:lightbulb'],
+      ['i-lucide-external-link', 'i-hugeicons-link-square-02'],
       ['i-mingcute-shovel-fill', 'i-hugeicons-shovel'],
-      ['i-material-symbols-directions-alt', 'i-hugeicons:circle-arrow-right-02']
-    ]) {
+      ['i-mingcute-classify-add-2-fill', 'i-hugeicons-puzzle'],
+      ['i-mdi-package-variant', 'i-hugeicons-package-open'],
+      ['i-akar-icons-coin', 'i-hugeicons-coins-dollar'],
+      ['i-mdi-arrow-top-right', 'i-hugeicons-arrow-up-right-01'],
+      ['i-ic-round-looks-two', 'i-hugeicons-two-circle'],
+      ['i-mdi-language-css3', 'i-hugeicons-css-3'],
+      ['i-lucide-book-open', 'i-hugeicons-book-open-02'],
+      ['i-simple-icons-rss', 'i-hugeicons-rss'],
+      ['i-mdi-chevron-down', 'i-hugeicons:chevron-down'],
+      ['i-ic-round-forum', 'i-hugeicons-messages-square'],
+      ['i-lucide-magnet', 'i-hugeicons-magnet'],
+      ['i-lucide-scroll', 'i-hugeicons-scroll'],
+      ['i-lucide-check', 'i-hugeicons-check'],
+      ['i-mdi-airplane', 'i-hugeicons-airplane-01'],
+      ['i-lucide-file', 'i-hugeicons-file-empty-02'],
+      ['i-mdi-puzzle', 'i-hugeicons-puzzle'],
+      ['i-mdi-magnet', 'i-hugeicons-magnet'],
+      ['i-mdi-snail', 'i-hugeicons-snail'],
+      ['i-lucide-x', 'i-hugeicons-x'],
+      ['i-mdi-web', 'i-hugeicons-globe-02']
+    ].sort(([a], [b]) => b.length - a.length)) {
       record.result[key] = record.result[key].replaceAll(from, to)
     }
   }

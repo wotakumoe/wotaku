@@ -29,7 +29,7 @@ function buildToggleHtml(cols: number, anchor: string): string {
     `<input type="checkbox" class="table-more-checkbox" aria-label="Toggle more rows">\n` +
     `<span class="table-more-text table-more-text--more">Show more</span>\n` +
     `<span class="table-more-text table-more-text--less">Show less</span>\n` +
-    `<span class="table-more-icon i-mdi-chevron-down" aria-hidden="true"></span>\n` +
+    `<span class="table-more-icon i-hugeicons:chevron-down" aria-hidden="true"></span>\n` +
     `</label>\n</td>\n</tr>\n</tbody>\n`
   )
 }

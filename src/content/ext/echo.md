@@ -19,7 +19,7 @@ og:
 
 1. Open the Echo app.
 2. Tap the :material-symbols-stream-rounded: **Extension** icon in the app.
-3. Tap :material-symbols-add-circle-outline-rounded: **Add Extension**.
+3. Tap :hugeicons-add-circle: **Add Extension**.
 4. Enter a shortcode or paste a URL from the table below.
 5. Tap **Add**.
 6. A list of available extensions will appear.
@@ -43,7 +43,7 @@ og:
 2. Download the latest `.apk` or `.eapk` file from the **Releases**.
 3. Open the Echo app.
 4. Tap the :material-symbols-stream-rounded: **Extension** icon.
-5. Tap :material-symbols-add-circle-outline-rounded: **Add Extension**, then select **File**.
+5. Tap :hugeicons-add-circle: **Add Extension**, then select **File**.
 6. Tap **Add** and select the downloaded `.apk` or `.eapk` file.
 7. The **Extension Installer** will appear. Tap **Install** to finish.
 

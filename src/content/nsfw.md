@@ -81,7 +81,7 @@ og:
 | [Toonily](https://toonily.com/) | :yes: | :no: |
 | [ToonTop](https://toontop.io/home) | :no: | :yes: |
 
-<Block link="/nonen/korean" icon="i-bi-box-arrow-up-right">Raw only websites are listed here</Block>
+<Block link="/nonen/korean" icon="i-hugeicons:square-arrow-out-up-right">Raw only websites are listed here</Block>
 
 == Illustrations
 
