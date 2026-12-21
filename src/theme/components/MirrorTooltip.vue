@@ -251,7 +251,7 @@ watch(faviconsEnabled, (enabled) => {
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
-      <div class="i-material-symbols-directions-alt" />
+      <div class="i-hugeicons:circle-arrow-right-02" />
     </button>
   </span>
 

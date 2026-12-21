@@ -103,7 +103,7 @@ const swatches = computed(() => {
         :title="`Add ${theme.name} to Mana`"
         @click.stop
       >
-        <span class="i-lucide:download" />
+        <span class="i-hugeicons:download-01" />
         <span class="ext-btn-install-label">Install</span>
       </a>
 
@@ -118,8 +118,8 @@ const swatches = computed(() => {
         :title="copiedKey === theme.raw ? 'Copied!' : `Copy ${theme.name} JSON URL`"
         @click.stop="copy(theme.raw, theme.raw)"
       >
-        <span v-if="copiedKey === theme.raw" class="i-lucide:check" />
-        <span v-else class="i-lucide:copy" />
+        <span v-if="copiedKey === theme.raw" class="i-hugeicons:check" />
+        <span v-else class="i-hugeicons:copy" />
       </button>
     </div>
   </div>

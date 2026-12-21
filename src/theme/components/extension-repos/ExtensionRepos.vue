@@ -126,13 +126,13 @@ const busy = computed(() => loading.value || refreshing.value)
 const failed = computed(() => loadFailed.value || refreshFailed.value)
 
 const statusIcon = computed(() => {
-  if (busy.value) return 'i-lucide:loader-circle'
+  if (busy.value) return 'i-hugeicons:loader-circle'
 
-  if (failed.value) return 'i-lucide:x'
+  if (failed.value) return 'i-hugeicons:x'
 
-  if (ticked.value) return 'i-lucide:check'
+  if (ticked.value) return 'i-hugeicons:check'
 
-  return 'i-lucide:refresh-cw'
+  return 'i-hugeicons:refresh-cw'
 })
 
 const statusTitle = computed(() => {
@@ -279,7 +279,7 @@ const searchPlaceholder = computed(() => {
   <div class="ext-repos">
     <div class="ext-toolbar">
       <div class="ext-search">
-        <span class="i-lucide:search" />
+        <span class="i-hugeicons:search-01" />
         <input
           v-model="query"
           type="text"
@@ -294,7 +294,7 @@ const searchPlaceholder = computed(() => {
           aria-label="Clear search"
           @click="query = ''"
         >
-          <span class="i-lucide:x" />
+          <span class="i-hugeicons:x" />
         </button>
       </div>
       <button

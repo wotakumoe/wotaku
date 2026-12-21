@@ -9,14 +9,12 @@
 <script setup lang="ts">
 import { onClickOutside, useEventListener, useMediaQuery, useMounted } from '@vueuse/core'
 import { inBrowser } from '@/theme/shared/client'
-import { Bookmark } from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useBookmarks } from '../../composables/use-bookmarks'
 import MobileSheet from '../MobileSheet.vue'
 import BookmarksContent from './BookmarksContent.vue'
 
 const ICON_SIZE = 18
-const ICON_STROKE = 2
 
 const { bookmarks, enabled } = useBookmarks()
 const isOpen = ref(false)
@@ -130,7 +128,16 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
-      <Bookmark :size="ICON_SIZE" :stroke-width="ICON_STROKE" />
+      <span
+        class="i-hugeicons:bookmark-01"
+        :style="{
+          width: `${ICON_SIZE}px`,
+          height: `${ICON_SIZE}px`,
+          minWidth: `${ICON_SIZE}px`,
+          minHeight: `${ICON_SIZE}px`
+        }"
+        aria-hidden="true"
+      />
     </button>
 
     <Transition name="bookmarks-panel">

@@ -80,7 +80,7 @@ onUnmounted(() => {
       @click="toggle"
     >
       <span class="text">
-        <span class="i-lucide:settings option-icon" />
+        <span class="i-hugeicons:cog option-icon" />
       </span>
     </button>
 

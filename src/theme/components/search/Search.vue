@@ -45,8 +45,6 @@ import { AnimatePresence } from 'motion-v'
 // @ts-ignore
 import localSearchIndex from '@localSearchIndex'
 
-import { ArrowRight, File, Hash } from 'lucide-vue-next'
-
 import Mark from 'mark.js/dist/mark.es6.js'
 import { sidebar } from '../../../shared/constants'
 import { LRUCache } from '../../shared/search/lru-cache'
@@ -1700,7 +1698,7 @@ function onMouseMove(e: MouseEvent) {
               @pointerdown.stop
               @click.stop="showSettingsPopup = !showSettingsPopup"
             >
-              <span class="i-lucide:settings" aria-hidden="true" />
+              <span class="i-hugeicons:cog" aria-hidden="true" />
             </button>
 
             <SearchSettings
@@ -1829,19 +1827,26 @@ function onMouseMove(e: MouseEvent) {
                   >
                     <div class="url-result-body">
                       <div class="url-path">
-                        <Hash
+                        <span
                           v-if="item.anchor || item.titles.length > 0"
-                          stroke-width="2"
-                          :size="18"
+                          class="i-hugeicons:hash url-path-icon"
+                          aria-hidden="true"
                         />
-                        <File v-else stroke-width="2" :size="18" />
+                        <span
+                          v-else
+                          class="i-hugeicons:file-empty-02 url-path-icon"
+                          aria-hidden="true"
+                        />
                         <span
                           v-for="(t, ti) in item.titles"
                           :key="ti"
                           class="url-path-segment"
                         >
                           <span class="text" v-html="t" />
-                          <ArrowRight stroke-width="2" :size="18" class="mx-0.5" />
+                          <span
+                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
+                            aria-hidden="true"
+                          />
                         </span>
                         <span
                           v-if="item.linkText"
@@ -1849,16 +1854,22 @@ function onMouseMove(e: MouseEvent) {
                           v-html="item.linkText"
                         />
                         <template v-if="item.mirror">
-                          <ArrowRight stroke-width="2" :size="18" class="mx-0.5" />
                           <span
-                            class="i-material-symbols-directions-alt url-mirror-icon"
+                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
+                            aria-hidden="true"
+                          />
+                          <span
+                            class="i-hugeicons:circle-arrow-right-02 url-mirror-icon"
                             title="Mirror"
                           />
                         </template>
                         <template v-if="item.related">
-                          <ArrowRight stroke-width="2" :size="18" class="mx-0.5" />
                           <span
-                            class="i-lucide:circle-plus url-related-icon"
+                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
+                            aria-hidden="true"
+                          />
+                          <span
+                            class="i-hugeicons:plus-sign-circle url-related-icon"
                             title="Related"
                             aria-label="Related"
                           />
@@ -1913,22 +1924,29 @@ function onMouseMove(e: MouseEvent) {
                   >
                     <div>
                       <div class="titles">
-                        <Hash
+                        <span
                           v-if="getDocAnchor(p.id) || p.titles.length > 0"
-                          stroke-width="2"
-                          :size="18"
+                          class="i-hugeicons:hash url-path-icon"
+                          aria-hidden="true"
                         />
-                        <File v-else stroke-width="2" :size="18" />
+                        <span
+                          v-else
+                          class="i-hugeicons:file-empty-02 url-path-icon"
+                          aria-hidden="true"
+                        />
                         <span v-for="(t, index) in p.titles" :key="index" class="title">
                           <span class="text" v-html="t" />
-                          <ArrowRight stroke-width="2" :size="18" class="mx-0.5" />
+                          <span
+                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
+                            aria-hidden="true"
+                          />
                         </span>
                         <span class="title main">
                           <span class="text" v-html="p.title" />
                         </span>
                         <span
                           v-if="p.related"
-                          class="i-lucide:circle-plus related-result-icon"
+                          class="i-hugeicons:plus-sign-circle related-result-icon"
                           title="Related"
                           aria-label="Related"
                         />
@@ -2172,13 +2190,22 @@ html.effects-disabled .search-header-btn:active {
   font-weight: 500;
 }
 
-.title svg {
+.title .url-path-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
   opacity: 0.5;
 }
 
-.titles > svg {
-  flex-shrink: 0;
+.titles > .url-path-icon {
+  flex: none;
   align-self: center;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 .titles mark,
@@ -2285,16 +2312,18 @@ svg {
   line-height: 1.2;
 }
 
-.url-path > svg,
-.url-path-segment svg {
+.url-path > .url-path-icon,
+.url-path-segment .url-path-icon {
   flex-shrink: 0;
   width: 1em;
   height: 1em;
+  min-width: 0;
+  min-height: 0;
   margin-top: -1px;
   opacity: 0.55;
 }
 
-.url-path > svg {
+.url-path > .url-path-icon {
   margin-top: -2px;
 }
 

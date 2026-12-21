@@ -128,7 +128,7 @@ og:
 
 :::
 
-<Block icon="i-mdi-lightbulb-outline" link="/nonen/japanese#direct" >More in raw direct download</Block>
+<Block icon="i-hugeicons:lightbulb" link="/nonen/japanese#direct" >More in raw direct download</Block>
 
 ## Listening
 

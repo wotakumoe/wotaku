@@ -18,7 +18,7 @@ const { enabledPref: bookmarks } = useBookmarks()
   <SettingsSegmentedField
     v-model="bookmarks"
     title="Bookmarks"
-    icon="i-lucide:bookmark"
+    icon="i-hugeicons:bookmark-01"
     help="Shows the bookmarks button in the navbar and the bookmark controls in the “On this page” outline."
     :items="ON_OFF_OPTIONS"
   />

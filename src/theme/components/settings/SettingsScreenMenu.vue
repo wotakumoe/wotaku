@@ -37,15 +37,15 @@ function onTabChange() {
       <TabsList class="settings-tabs" aria-label="Settings sections">
         <TabsIndicator />
         <TabsTrigger value="theme">
-          <span i-lucide:paintbrush-vertical aria-hidden="true" />
+          <span i-hugeicons:paintbrush-vertical aria-hidden="true" />
           <span>Look</span>
         </TabsTrigger>
         <TabsTrigger value="navbar">
-          <span i-lucide:gallery-thumbnails aria-hidden="true" />
+          <span i-hugeicons:gallery-thumbnails aria-hidden="true" />
           <span>Navbar</span>
         </TabsTrigger>
         <TabsTrigger value="others">
-          <span i-lucide:shelving-unit aria-hidden="true" />
+          <span i-hugeicons:shelving-unit aria-hidden="true" />
           <span>Others</span>
         </TabsTrigger>
       </TabsList>

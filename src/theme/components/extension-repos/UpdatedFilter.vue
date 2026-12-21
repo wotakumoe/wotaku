@@ -29,7 +29,7 @@ const showUpdated = computed({
   <SettingsSegmentedField
     v-model="showUpdated"
     title="Show last updated"
-    icon="i-lucide:clock-fading"
+    icon="i-hugeicons:clock-fading"
     help="Shows how long ago each repository was last updated, in hours or days."
     :items="DISPLAY_ON_OFF_OPTIONS"
   />

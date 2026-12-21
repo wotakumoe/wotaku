@@ -222,13 +222,13 @@ async function refresh(): Promise<void> {
 const busy = computed(() => loading.value || refreshing.value)
 const failed = computed(() => loadFailed.value || refreshFailed.value)
 const statusIcon = computed(() => {
-  if (busy.value) return 'i-lucide:loader-circle'
+  if (busy.value) return 'i-hugeicons:loader-circle'
 
-  if (failed.value) return 'i-lucide:x'
+  if (failed.value) return 'i-hugeicons:x'
 
-  if (ticked.value) return 'i-lucide:check'
+  if (ticked.value) return 'i-hugeicons:check'
 
-  return 'i-lucide:refresh-cw'
+  return 'i-hugeicons:refresh-cw'
 })
 const statusTitle = computed(() => {
   if (loading.value) return 'Loading themes…'
@@ -280,7 +280,7 @@ function toggleTheme(theme: LoadedTheme): void {
   <div class="theme-repos">
     <div class="theme-toolbar">
       <div class="theme-search">
-        <span class="i-lucide:search" />
+        <span class="i-hugeicons:search-01" />
         <input
           v-model="query"
           type="text"
@@ -295,7 +295,7 @@ function toggleTheme(theme: LoadedTheme): void {
           aria-label="Clear search"
           @click="query = ''"
         >
-          <span class="i-lucide:x" />
+          <span class="i-hugeicons:x" />
         </button>
       </div>
       <button
@@ -353,7 +353,7 @@ function toggleTheme(theme: LoadedTheme): void {
                 >
               </span>
               <span
-                class="theme-group-toggle i-lucide:chevron-down"
+                class="theme-group-toggle i-hugeicons:chevron-down"
                 :class="{ open: isGroupOpen(group.author) }"
               />
             </button>

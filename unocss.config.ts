@@ -22,22 +22,13 @@ import { LANG_FLAG_FALLBACK, LANG_FLAG_ICONS } from './src/build/markdown/lang-f
 
 const require = createRequire(import.meta.url)
 const iconPrefixes = [
-  'octicon-',
-  'logos-',
   'ic-',
-  'mingcute-',
   'mdi-',
   'material-symbols-',
   'simple-icons-',
-  'lucide-',
-  'uil-',
-  'akar-icons-',
+  'hugeicons-',
   'map-',
-  'bi-',
-  'streamline-logos-',
-  'streamline-ultimate-',
-  'streamline-sharp-',
-  'iconoir-'
+  'streamline-logos-'
 ]
 
 const emojiShortcodeExtractor = {
@@ -70,31 +61,30 @@ const platformIcons = ['and', 'ios', 'win', 'app', 'lin', 'bsd', 'cmd', 'web']
 
 const safelist = [
   ...platformIcons,
-  'i-lucide-monitor',
+  'i-hugeicons-monitor',
   ...Object.entries(colors).flatMap(([group, shades]) =>
     Object.keys(shades).flatMap((shade) => [
       `text-${group}-${shade}`,
       `bg-${group}-${shade}`
     ])
   ),
-  'i-lucide:circle-plus',
-  'i-lucide:circle-alert',
-  'i-lucide:circle-x',
-  'i-lucide:lightbulb',
-  'i-lucide:heart',
-  'i-lucide:message-circle',
-  'i-lucide:copy',
-  'i-lucide:check',
-  'i-lucide:x',
-  'i-lucide:loader-circle',
-  'i-lucide:refresh-cw',
-  'i-lucide:settings',
-  'i-lucide:download',
-  'i-lucide:chevron-down',
-  'i-mdi-chevron-down',
-  'i-lucide:search',
-  'i-lucide:languages',
-  'i-lucide:shield',
+  'i-hugeicons:plus-sign-circle',
+  'i-hugeicons:alert-circle',
+  'i-hugeicons:circle-x',
+  'i-hugeicons:lightbulb',
+  'i-hugeicons:heart',
+  'i-hugeicons:message-circle',
+  'i-hugeicons:copy',
+  'i-hugeicons:check',
+  'i-hugeicons:x',
+  'i-hugeicons:loader-circle',
+  'i-hugeicons:refresh-cw',
+  'i-hugeicons:cog',
+  'i-hugeicons:download-01',
+  'i-hugeicons:chevron-down',
+  'i-hugeicons:search-01',
+  'i-hugeicons:languages',
+  'i-hugeicons:shield-01',
   'i-twemoji-no-one-under-eighteen',
   'i-twemoji-red-heart',
   'i-twemoji-orange-heart',

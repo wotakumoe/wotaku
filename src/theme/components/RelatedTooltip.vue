@@ -142,7 +142,7 @@ watch(faviconsEnabled, (enabled) => {
       data-tip="Related Resources"
       @click="isOpen = !isOpen"
     >
-      <span class="i-lucide:circle-plus" aria-hidden="true" />
+      <span class="i-hugeicons:plus-sign-circle" aria-hidden="true" />
     </button>
   </span>
 

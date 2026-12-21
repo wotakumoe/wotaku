@@ -7,7 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { Settings, X } from 'lucide-vue-next'
 import { ref } from 'vue'
 
 defineProps<{
@@ -44,7 +43,7 @@ defineExpose({ searchInput, settingsButtonRef })
     @submit.prevent=""
   >
     <label :title="buttonText" id="localsearch-label" for="localsearch-input">
-      <span aria-hidden="true" class="i-lucide-search search-icon" />
+      <span aria-hidden="true" class="i-hugeicons-search-01 search-icon" />
       <span class="visually-hidden">{{ buttonText }}</span>
     </label>
     <input
@@ -83,7 +82,16 @@ defineExpose({ searchInput, settingsButtonRef })
         @pointerdown.stop
         @click.stop="emit('toggleSettings')"
       >
-        <Settings aria-hidden="true" :size="18" stroke-width="2" />
+        <span
+          class="i-hugeicons:cog"
+          aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
+        />
       </button>
       <button
         class="clear-button"
@@ -93,7 +101,16 @@ defineExpose({ searchInput, settingsButtonRef })
         :aria-label="translate('modal.resetButtonTitle')"
         @click="emit('resetSearch')"
       >
-        <X aria-hidden="true" :size="18" stroke-width="2" />
+        <span
+          class="i-hugeicons:x"
+          aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
+        />
       </button>
     </div>
   </component>

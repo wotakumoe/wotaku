@@ -43,7 +43,7 @@ export async function resolveFaviconUrl(domain: string): Promise<string | null> 
 
 function showGlobeFallback(el: HTMLElement) {
   const span = document.createElement('span')
-  span.className = 'wk-favicon wk-favicon-fallback i-lucide:globe'
+  span.className = 'wk-favicon wk-favicon-fallback i-hugeicons:globe-02'
   span.setAttribute('aria-hidden', 'true')
   el.replaceWith(span)
 }

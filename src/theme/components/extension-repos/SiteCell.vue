@@ -91,7 +91,7 @@ async function copyInstallUrl() {
       @mouseenter="showTooltip($event, `Install ${site.name}`)"
       @mouseleave="hideTooltip"
     >
-      <span class="i-lucide:download" />
+      <span class="i-hugeicons:download-01" />
     </a>
     <button
       v-if="copyTarget && hasSiteCopyButton(scheme ?? '')"
@@ -102,8 +102,8 @@ async function copyInstallUrl() {
       @mouseleave="hideTooltip"
       @click="copyInstallUrl"
     >
-      <span v-if="copiedKey === copyTarget" class="i-lucide:check" />
-      <span v-else class="i-lucide:copy" />
+      <span v-if="copiedKey === copyTarget" class="i-hugeicons:check" />
+      <span v-else class="i-hugeicons:copy" />
     </button>
     <p role="status" class="ext-copy-feedback" :class="{ 'visually-hidden': !copyError }">
       {{ copyMessage }}

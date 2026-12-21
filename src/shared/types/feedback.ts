@@ -26,32 +26,32 @@ export interface Option {
 export const feedbackOptions: Option[] = [
   {
     label: 'Submit URL',
-    icon: 'i-lucide:circle-plus',
+    icon: 'i-hugeicons:plus-sign-circle',
     value: 'submit'
   },
   {
     label: 'Update URL',
-    icon: 'i-lucide:circle-alert',
+    icon: 'i-hugeicons:alert-circle',
     value: 'update'
   },
   {
     label: 'Report URL',
-    icon: 'i-lucide:circle-x',
+    icon: 'i-hugeicons:circle-x',
     value: 'report'
   },
   {
     label: 'Suggest edit',
-    icon: 'i-lucide:lightbulb',
+    icon: 'i-hugeicons:lightbulb',
     value: 'suggestion'
   },
   {
     label: 'Love the wiki',
-    icon: 'i-lucide:heart',
+    icon: 'i-hugeicons:heart',
     value: 'appreciation'
   },
   {
     label: 'Something else',
-    icon: 'i-lucide:message-circle',
+    icon: 'i-hugeicons:message-circle',
     value: 'other'
   }
 ]

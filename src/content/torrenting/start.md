@@ -110,7 +110,7 @@ Default dark mode of qBittorrent is just too ugly. So we are using a custom them
 
 == Magnet URL
 
-1. Click on the ":mdi-magnet: Magnet".
+1. Click on the ":hugeicons-magnet: Magnet".
 2. Choose your torrent client (if it's your first time).
 3. It will open a pop-up window in qBittorrent. Client will retrieve all the metadata and then show all the files and folders, where to download them, and other settings. After adjusting everything, click **OK**.
 
@@ -142,7 +142,7 @@ For this guide, we are using [LibreTorrent](https://play.google.com/store/apps/d
 
 == Magnet URL
 
-1. Click on the ":mdi-magnet: Magnet".
+1. Click on the ":hugeicons-magnet: Magnet".
 2. Choose your torrent client (if it's your first time).
 3. It will open a pop-up window in LibreTorrent. It will show file count and download location. After adjusting everything, click ":material-symbols-check:".
 
@@ -176,7 +176,7 @@ For this guide, we will use [iTorrent](https://github.com/XITRIX/iTorrent). *Not
 
 == Magnet URL
 
-1. Click on the ":mdi-magnet: Magnet".
+1. Click on the ":hugeicons-magnet: Magnet".
 2. Click **Open** when it asks "Open in iTorrent?"
 3. It will start downloading automatically.
 

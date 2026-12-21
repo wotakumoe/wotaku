@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core'
 import { useData, useRoute } from '@/theme/shared/client'
-import { AlignLeft, ArrowUp, List, Menu } from 'lucide-vue-next'
 import { TabsIndicator } from '@/theme/components/ui'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
@@ -227,7 +226,16 @@ useEventListener(globalThis.window, 'keydown', (event) => {
         aria-controls="mobile-navigation-panel"
         @click="openNavigation()"
       >
-        <Menu :size="18" :stroke-width="2" />
+        <span
+          class="i-hugeicons:menu-01"
+          aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
+        />
       </button>
     </div>
     <button
@@ -240,7 +248,16 @@ useEventListener(globalThis.window, 'keydown', (event) => {
       aria-label="Back to top"
       @click="scrollToTop()"
     >
-      <ArrowUp :size="18" :stroke-width="2" />
+      <span
+        class="i-hugeicons:arrow-up-02"
+        aria-hidden="true"
+        :style="{
+          width: '18px',
+          height: '18px',
+          minWidth: '18px',
+          minHeight: '18px'
+        }"
+      />
     </button>
   </Teleport>
   <MobileSheet
@@ -257,12 +274,28 @@ useEventListener(globalThis.window, 'keydown', (event) => {
       <TabsList v-if="tabbed" class="mobile-navigation-tabs" aria-label="Menu sections">
         <TabsIndicator />
         <TabsTrigger value="navigation"
-          ><List :size="18" aria-hidden="true" /><span>All pages</span></TabsTrigger
+          ><span
+            class="i-hugeicons:list"
+            aria-hidden="true"
+            :style="{
+              width: '18px',
+              height: '18px',
+              minWidth: '18px',
+              minHeight: '18px'
+            }"
+          /><span>All pages</span></TabsTrigger
         >
         <TabsTrigger value="page"
-          ><AlignLeft :size="18" aria-hidden="true" /><span
-            >On this page</span
-          ></TabsTrigger
+          ><span
+            class="i-hugeicons:text-align-left"
+            aria-hidden="true"
+            :style="{
+              width: '18px',
+              height: '18px',
+              minWidth: '18px',
+              minHeight: '18px'
+            }"
+          /><span>On this page</span></TabsTrigger
         >
       </TabsList>
       <component

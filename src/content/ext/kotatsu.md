@@ -36,6 +36,6 @@ og:
 
 :::
 
-::: info duck note
+::: duck Duck's note
 i am so tired of this shit lol. every fork works differently. just use mihon or its forks.
 :::

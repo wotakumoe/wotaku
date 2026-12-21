@@ -158,7 +158,7 @@ og:
 
 | Software | Platform |
 |-|-|
-| [ImageMagick](https://imagemagick.org/index.php) [:src:](https://github.com/ImageMagick/ImageMagick) [:pin:](https://www.fmwconcepts.com/imagemagick/index.php) | :win::app::lin: |
+| [ImageMagick](https://imagemagick.org/index.php) [:src:](https://github.com/ImageMagick/ImageMagick) [:e:](https://www.fmwconcepts.com/imagemagick/index.php) | :win::app::lin: |
 | :prev: [FotoKilof](https://github.com/TeaM-TL/FotoKilof) | :py: |
 | [pingo](https://css-ig.net/pingo) :cs: | :win: |
 | :prev: [pinga](https://css-ig.net/pinga) :cs: | :win: |

@@ -40,7 +40,7 @@ function restoreTriggerFocus() {
       style="color: var(--wotaku-c-brand-1)"
       @click="sheetOpen = !sheetOpen"
     >
-      <span class="i-lucide-info" aria-hidden="true" />
+      <span class="i-hugeicons:info" aria-hidden="true" />
     </button>
     <MobileSheet
       v-model:open="sheetOpen"
@@ -65,7 +65,7 @@ function restoreTriggerFocus() {
         style="color: var(--wotaku-c-brand-1)"
         @keydown.esc="hide()"
       >
-        <span class="i-lucide-info" aria-hidden="true" />
+        <span class="i-hugeicons:info" aria-hidden="true" />
       </button>
     </template>
 

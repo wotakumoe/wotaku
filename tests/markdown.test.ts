@@ -93,11 +93,29 @@ for (const record of baseline) {
     '@/$1/'
   )
 
+  // Mirror the icon migration in frozen sources so they compile with the current collections.
+  for (const [from, to] of [
+    [':mdi-arrow-top-right:', ':hugeicons-arrow-up-right-01:'],
+    [':material-symbols-add-circle-outline-rounded:', ':hugeicons-add-circle:'],
+    [':material-symbols-newspaper-rounded:', ':hugeicons-newspaper:'],
+    [':mdi-magnet:', ':hugeicons-magnet:'],
+    [':pin:', ':e:'],
+    ['i-mdi-lightbulb-outline', 'i-hugeicons:lightbulb'],
+    ['i-bi-box-arrow-up-right', 'i-hugeicons:square-arrow-out-up-right'],
+    ['i-mdi-puzzle', 'i-hugeicons:puzzle']
+  ]) {
+    record.source = record.source.replaceAll(from, to)
+  }
+
   // Preserve the independent render baseline apart from intentional accessibility changes.
   for (const key of ['html', 'vueSrc'] as const) {
     record.result[key] = record.result[key].replaceAll(
       '--shiki-dark:#6A737D',
       '--shiki-dark:var(--wotaku-c-text-3)'
+    )
+    record.result[key] = record.result[key].replaceAll(
+      'data-tip="Extra plugin/script"',
+      'data-tip="Extension"'
     )
     record.result[key] = record.result[key].replaceAll(
       /<span class=(\\?")icon-tip\1 data-tip=\1(.+?)\1 tabindex=\1-1\1>/g,
@@ -109,6 +127,68 @@ for (const record of baseline) {
       (_, block, quote) =>
         `${block}<p class=${quote}code-copy-feedback visually-hidden${quote} role=${quote}status${quote}></p>`
     )
+    // Block icon attributes use CSS-class markup, unlike emoji alias classes.
+    record.result[key] = record.result[key].replaceAll(
+      'icon="i-mdi-puzzle"',
+      'icon="i-hugeicons:puzzle"'
+    )
+    for (const [from, to] of [
+      ['i-material-symbols-chrome-reader-mode-outline-rounded', 'i-hugeicons-tablet-01'],
+      ['i-material-symbols-cloud-download-outline-rounded', 'i-hugeicons-cloud-download'],
+      ['i-streamline-ultimate-cash-payment-bills-bold', 'i-hugeicons-wallet-01'],
+      ['i-streamline-sharp-tag-free-circle-remix', 'i-hugeicons-money-not-found-03'],
+      ['i-bi-badge-hd-fill', 'i-hugeicons-hd'],
+      ['i-twemoji-headstone', 'i-hugeicons-skull'],
+      ['i-material-symbols-file-copy-off-rounded', 'i-hugeicons-file-empty-01'],
+      ['i-material-symbols-file-copy-outline-rounded', 'i-hugeicons-file-unknown'],
+      ['i-material-symbols-file-copy-rounded', 'i-hugeicons-files-02'],
+      ['i-bi-box-arrow-up-right', 'i-hugeicons:square-arrow-out-up-right'],
+      ['i-material-symbols-add-circle-outline-rounded', 'i-hugeicons-add-circle'],
+      ['i-material-symbols-tv-gen-outline-rounded', 'i-hugeicons-tv-01'],
+      ['i-material-symbols-rule-settings-rounded', 'i-hugeicons-setup-01'],
+      ['i-material-symbols-play-circle-outline', 'i-hugeicons-play-circle'],
+      ['i-material-symbols-newspaper-rounded', 'i-hugeicons-newspaper'],
+      ['i-material-symbols-volume-up-rounded', 'i-hugeicons-volume-high'],
+      ['i-material-symbols-package-2-outline', 'i-hugeicons-package'],
+      ['i-mdi-package-variant-closed-remove', 'i-hugeicons-package-remove'],
+      ['i-material-symbols-directions-alt', 'i-hugeicons:circle-arrow-right-02'],
+      ['i-material-symbols-cast-outline', 'i-hugeicons-cast'],
+      ['i-material-symbols-person-add', 'i-hugeicons-user-add-01'],
+      ['i-ic-round-add-shopping-cart', 'i-hugeicons-shopping-cart-add-02'],
+      ['i-ic-round-currency-exchange', 'i-hugeicons-exchange-dollar'],
+      ['i-mingcute-transfer-2-fill', 'i-hugeicons-arrow-left-right'],
+      ['i-material-symbols-science', 'i-hugeicons-flask-conical'],
+      ['i-material-symbols-upload', 'i-hugeicons-file-upload'],
+      ['i-lucide-square-terminal', 'i-hugeicons-square-terminal'],
+      ['i-material-symbols-sync', 'i-hugeicons-refresh-04'],
+      ['i-ic-round-mode-comment', 'i-hugeicons-message-square'],
+      ['i-mdi-arrow-right-thick', 'i-hugeicons-arrow-right-01'],
+      ['i-mdi-lightbulb-outline', 'i-hugeicons:lightbulb'],
+      ['i-lucide-external-link', 'i-hugeicons-link-square-02'],
+      ['i-mingcute-shovel-fill', 'i-hugeicons-shovel'],
+      ['i-mingcute-classify-add-2-fill', 'i-hugeicons-puzzle'],
+      ['i-mdi-package-variant', 'i-hugeicons-package-open'],
+      ['i-akar-icons-coin', 'i-hugeicons-coins-dollar'],
+      ['i-mdi-arrow-top-right', 'i-hugeicons-arrow-up-right-01'],
+      ['i-ic-round-looks-two', 'i-hugeicons-two-circle'],
+      ['i-mdi-language-css3', 'i-hugeicons-css-3'],
+      ['i-lucide-book-open', 'i-hugeicons-book-open-02'],
+      ['i-simple-icons-rss', 'i-hugeicons-rss'],
+      ['i-mdi-chevron-down', 'i-hugeicons:chevron-down'],
+      ['i-ic-round-forum', 'i-hugeicons-messages-square'],
+      ['i-lucide-magnet', 'i-hugeicons-magnet'],
+      ['i-lucide-scroll', 'i-hugeicons-scroll'],
+      ['i-lucide-check', 'i-hugeicons-check'],
+      ['i-mdi-airplane', 'i-hugeicons-airplane-01'],
+      ['i-lucide-file', 'i-hugeicons-file-empty-02'],
+      ['i-mdi-puzzle', 'i-hugeicons-puzzle'],
+      ['i-mdi-magnet', 'i-hugeicons-magnet'],
+      ['i-mdi-snail', 'i-hugeicons-snail'],
+      ['i-lucide-x', 'i-hugeicons-x'],
+      ['i-mdi-web', 'i-hugeicons-globe-02']
+    ].sort(([a], [b]) => b.length - a.length)) {
+      record.result[key] = record.result[key].replaceAll(from, to)
+    }
   }
 }
 
@@ -285,6 +365,58 @@ describe('asymmetric plugins and Vue SFC contract', () => {
     const source =
       '---\ntitle: "**Title** :yes:"\nlastUpdated: 2025-01-02\nhead:\n  - [meta, {name: description, content: Head description}]\n---\n# Other title\n'
     expect(await compiler.compile(source, file)).toEqual(captured(source, file))
+  })
+})
+
+describe('duck custom block', () => {
+  const file = path.join(pagesRoot, '__markdown-fixture.md')
+  const prefix = '---\nlastUpdated: false\n---\n'
+
+  test('renders default and custom titles, content and nested blocks', async () => {
+    const source = `${prefix}::: duck
+Default duck content.
+:::
+
+::: duck Optional title
+Custom duck content with [a link](https://example.org) and \`inline code\`.
+:::
+
+::: tabs
+== First
+::: duck Inside tabs
+Nested duck content.
+:::
+== Second
+Second tab content.
+:::
+
+::: duck Outer duck
+Outer content.
+
+::: duck Inner duck
+Inner content.
+:::
+
+After inner.
+:::
+
+Outside after tabs.
+`
+    const result = await compiler.compile(source, file)
+
+    expect(result.html).toMatch(
+      /<div\s+class="duck custom-block"><p class="custom-block-title custom-block-title-default">DUCK<\/p>\n<p>Default duck content\.<\/p>\n<\/div>/
+    )
+    expect(result.html).toMatch(
+      /<div\s+class="duck custom-block"><p class="custom-block-title">Optional title<\/p>\n<p>Custom duck content with .*?<\/p>\n<\/div>/
+    )
+    expect(result.html).toContain(
+      '<div  class="duck custom-block"><p class="custom-block-title">Inside tabs</p>\n<p>Nested duck content.</p>\n</div>'
+    )
+    expect(result.html).toContain('Second tab content.')
+    expect(result.html).toMatch(
+      /<p class="custom-block-title">Outer duck<\/p>[\s\S]*<p class="custom-block-title">Inner duck<\/p>[\s\S]*<p>After inner\.<\/p>\n<\/div>\n<p>Outside after tabs\.<\/p>/
+    )
   })
 })
 
@@ -469,7 +601,7 @@ describe('dependency-aware compilation cache', () => {
       expect(result.html).toContain(
         'href="https://direct.example/path" target="_blank" rel="noopener noreferrer"'
       )
-      expect(result.html).toContain('i-lucide:circle-plus')
+      expect(result.html).toContain('i-hugeicons:plus-sign-circle')
     } finally {
       rmSync(sharedFile, { force: true })
       transientSharedFiles.delete(sharedFile)

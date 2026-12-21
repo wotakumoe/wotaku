@@ -16,13 +16,19 @@ import {
 } from '../../shared/types/feedback'
 import { resolvePrompts } from '../shared/feedback-prompts'
 
-const props = defineProps<{
-  heading?: string
-  open?: boolean
-  hideTrigger?: boolean
-  hideRules?: boolean
-  fixedType?: FeedbackType['type']
-}>()
+const props = withDefaults(
+  defineProps<{
+    heading?: string
+    open?: boolean
+    hideTrigger?: boolean
+    hideRules?: boolean
+    fixedType?: FeedbackType['type']
+  }>(),
+  {
+    // Preserve undefined for uncontrolled usage.
+    open: undefined
+  }
+)
 const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
@@ -106,16 +112,13 @@ async function handleSubmit() {
   }
 
   try {
-    const response = await fetch(
-      'https://wotaku-feedback.duckling.workers.dev/api/feedback',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-      }
-    )
+    const response = await fetch(withBase('/api/feedback'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    })
 
     const data = await response.json()
 
@@ -284,20 +287,31 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
   <template v-if="!props.hideTrigger">
     <template v-if="props.heading">
       <button
+        type="button"
         @click="toggleCard()"
         class="bg-$wotaku-c-default-soft text-primary border-$wotaku-c-default-soft hover:border-primary ml-3 inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border-2 border-solid px-1.5 py-3.5 text-sm font-medium transition-all duration-300 sm:h-6"
         style="vertical-align: middle"
+        :aria-label="isCardShown ? 'Close feedback' : 'Send feedback'"
+        :aria-expanded="isCardShown"
       >
-        <span :class="isCardShown === false ? `i-lucide:mail` : `i-lucide:mail-x`" />
+        <span
+          aria-hidden="true"
+          :class="isCardShown === false ? `i-hugeicons:mail-01` : `i-hugeicons:mail-x`"
+        />
       </button>
     </template>
     <template v-else>
       <button
+        type="button"
         class="bg-$wotaku-c-default-soft text-primary px2 py1 border-$wotaku-c-default-soft hover:border-primary mt-2 select-none rounded border-2 border-solid font-bold transition-all duration-300"
+        :aria-expanded="isCardShown"
         @click="toggleCard()"
       >
         <span
-          :class="isCardShown === false ? `i-lucide:mail mr-2` : `i-lucide:mail-x mr-2`"
+          aria-hidden="true"
+          :class="
+            isCardShown === false ? `i-hugeicons:mail-01 mr-2` : `i-hugeicons:mail-x mr-2`
+          "
         />
         <span>Send Feedback</span>
       </button>
@@ -348,7 +362,7 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
                 />
                 <span class="fb-type-label">{{ selectedType.label }}</span>
                 <span
-                  class="fb-type-chevron i-lucide:chevron-down"
+                  class="fb-type-chevron i-hugeicons:chevron-down"
                   :class="{ 'fb-type-chevron--open': typeOpen }"
                   aria-hidden="true"
                 />
@@ -378,7 +392,7 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
               @click="handleSubmit()"
             >
               {{ loading ? 'Sending...' : 'Send' }}
-              <span class="i-lucide:mail-check" />
+              <span class="i-hugeicons:mail-check" />
             </button>
           </div>
           <p v-if="error" class="text-red-400 text-sm mt-1">

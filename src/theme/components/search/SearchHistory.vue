@@ -7,7 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { ArrowRight, Globe, LocateOff, Regex, X } from 'lucide-vue-next'
 import { searchHistory, type SearchHistoryEntry } from '../../shared/search-state'
 
 defineProps<{
@@ -36,7 +35,16 @@ const emit = defineEmits<{
         title="Clear all history"
         @click.stop="searchHistory = []"
       >
-        <X :size="16" stroke-width="2" />
+        <span
+          class="i-hugeicons:x"
+          aria-hidden="true"
+          :style="{
+            width: '16px',
+            height: '16px',
+            minWidth: '16px',
+            minHeight: '16px'
+          }"
+        />
       </button>
     </div>
     <ul class="history-items">
@@ -49,7 +57,16 @@ const emit = defineEmits<{
         <div class="history-main">
           <span class="history-query">{{ entry.query }}</span>
           <template v-if="entry.path?.length">
-            <ArrowRight :size="13" stroke-width="1.5" class="history-arrow" />
+            <span
+              class="i-hugeicons:arrow-right-02 history-arrow"
+              aria-hidden="true"
+              :style="{
+                width: '13px',
+                height: '13px',
+                minWidth: '13px',
+                minHeight: '13px'
+              }"
+            />
             <template v-for="(seg, si) in entry.path" :key="si">
               <span
                 class="history-path-seg"
@@ -63,20 +80,38 @@ const emit = defineEmits<{
             </template>
           </template>
         </div>
-        <component
-          :is="
-            entry.mode === 'exact' ? Regex : entry.mode === 'fuzzy' ? LocateOff : Globe
+        <span
+          :class="
+            entry.mode === 'exact'
+              ? 'i-hugeicons:regex'
+              : entry.mode === 'fuzzy'
+                ? 'i-hugeicons:locate-off'
+                : 'i-hugeicons:globe-02'
           "
-          :size="14"
-          stroke-width="2"
           class="history-mode-icon"
+          aria-hidden="true"
+          :style="{
+            width: '14px',
+            height: '14px',
+            minWidth: '14px',
+            minHeight: '14px'
+          }"
         />
         <button
           class="history-remove"
           :title="`Remove '${entry.query}' from history`"
           @click.stop="emit('removeFromHistory', index)"
         >
-          <X :size="16" stroke-width="2" />
+          <span
+            class="i-hugeicons:x"
+            aria-hidden="true"
+            :style="{
+              width: '16px',
+              height: '16px',
+              minWidth: '16px',
+              minHeight: '16px'
+            }"
+          />
         </button>
       </li>
     </ul>

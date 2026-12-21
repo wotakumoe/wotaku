@@ -6,7 +6,7 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-import type { IconifyJSON } from '@iconify-json/octicon'
+import type { IconifyJSON } from '@iconify-json/hugeicons'
 import type { MarkdownRenderer } from '@/theme/shared/client'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -14,22 +14,13 @@ import { iconTooltips } from './tooltip.ts'
 
 const emojis = [
   'twemoji',
-  'octicon',
-  'logos',
   'ic',
-  'mingcute',
   'mdi',
   'material-symbols',
   'simple-icons',
-  'lucide',
-  'uil',
-  'akar-icons',
+  'hugeicons',
   'map',
-  'bi',
-  'streamline-logos',
-  'streamline-ultimate',
-  'streamline-sharp',
-  'iconoir'
+  'streamline-logos'
 ]
 
 // Each alias is [icon, optional tooltip label].
@@ -41,61 +32,57 @@ const aliasDefs: Record<string, [string, string?]> = {
   app: ['streamline-logos-mac-finder-logo-solid', 'MacOS'],
   lin: ['simple-icons-linux', 'Linux'],
   bsd: ['simple-icons-freebsd', 'BSD'],
-  cmd: ['lucide-square-terminal', 'CLI / TUI'],
+  cmd: ['hugeicons-square-terminal', 'CLI / TUI'],
 
   // Browser
   ff: ['simple-icons-firefoxbrowser', 'Firefox / Gecko-based'],
   cr: ['simple-icons-googlechrome', 'Chrome / Chromium-based'],
   sfr: ['simple-icons-safari', 'Safari'],
-  web: ['mdi-web', 'Website / Web-based'],
+  web: ['hugeicons-globe-02', 'Website / Web-based'],
 
   // Program
   py: ['simple-icons-python', 'Python'],
   npm: ['mdi-npm-variant', 'npm'],
   js: ['simple-icons-javascript', 'JavaScript'],
-  css: ['mdi-language-css3', 'CSS'],
+  css: ['hugeicons-css-3', 'CSS'],
   dock: ['simple-icons-docker', 'Docker'],
 
   // Source code
-  src: ['mdi-package-variant', 'Source Code'],
-  cs: ['mdi-package-variant-closed-remove', 'Closed Source'],
+  src: ['hugeicons-package-open', 'Source Code'],
+  cs: ['hugeicons-package-remove', 'Closed Source'],
 
   // Network Type
-  ddl: ['material-symbols-cloud-download-outline-rounded', 'Direct / HTTP(S) Download'],
-  mag: ['lucide-magnet', 'Torrent / Magnet Download'],
-  usnt: ['material-symbols-newspaper-rounded', 'Usenet / NZB download'],
+  ddl: ['hugeicons-cloud-download', 'Direct / HTTP(S) Download'],
+  mag: ['hugeicons-magnet', 'Torrent / Magnet Download'],
+  usnt: ['hugeicons-newspaper', 'Usenet / NZB download'],
 
   // Device
-  erdr: ['material-symbols-chrome-reader-mode-outline-rounded', 'E-reader'],
+  erdr: ['hugeicons-tablet-01', 'E-reader'],
 
   // Manga & Anime
-  sync: ['material-symbols-sync', 'Built-in sync system w/ Tracker(s)'],
-  msync: ['material-symbols-rule-settings-rounded', 'Sync using MAL-Sync'],
-  ie: ['lucide-arrow-up-down', 'Import / Export'],
-  cmnt: ['ic-round-mode-comment', 'Comment section'],
-  frm: ['ic-round-forum', 'Forum'],
+  sync: ['hugeicons-refresh-04', 'Built-in sync system w/ Tracker(s)'],
+  msync: ['hugeicons-setup-01', 'Sync using MAL-Sync'],
+  ie: ['hugeicons-arrow-left-right', 'Import / Export'],
+  cmnt: ['hugeicons-message-square', 'Comment section'],
+  frm: ['hugeicons-messages-square', 'Forum'],
 
   cc: ['map-closed-captioning', 'Soft Subtitle / CC'],
   oc: ['map-open-captioning', 'Hard Subtitle / OC'],
-  mdub: ['material-symbols-volume-up-rounded', 'Multi Dub'],
-  hd: ['bi-badge-hd-fill', 'Video quality up to 720p'],
-  sup: ['mingcute-server-fill', 'Self-uploaded (Own storage or video host)'],
-  scrpr: ['lucide-shovel', 'Scraper (Pulling from other host sites)'],
-  tv: ['material-symbols-tv-gen-outline-rounded', 'Native TV support'],
-  cast: ['material-symbols-cast-outline', 'TV casting support'],
+  mdub: ['hugeicons-volume-high', 'Multi Dub'],
+  hd: ['hugeicons-hd', 'Video quality up to 720p'],
+  scrpr: ['hugeicons-shovel', 'Scraper (Pulling from other host sites)'],
+  tv: ['hugeicons-tv-01', 'Native TV support'],
+  cast: ['hugeicons-cast', 'TV casting support'],
   dlna: ['mdi-dlna', 'DLNA support'],
 
-  up: ['material-symbols-upload', 'User / scanlator upload'],
-  ms: ['material-symbols-file-copy-rounded', 'Multiple chapter sources'],
-  ps: [
-    'material-symbols-file-copy-outline-rounded',
-    'Unlabeled / Poorly labeled / Partial multi-source'
-  ],
-  ss: ['material-symbols-file-copy-off-rounded', 'Single source'],
-  sp: ['lucide-file', 'Single Page Mode'],
-  dp: ['lucide-book-open', 'Dual Page Mode'],
-  ls: ['lucide-scroll', 'Long-Strip Mode'],
-  lsg: ['material-symbols-page-footer-sharp', 'Long-Strip with gaps'],
+  up: ['hugeicons-file-upload', 'User / scanlator upload'],
+  ms: ['hugeicons-files-02', 'Multiple chapter sources'],
+  ps: ['hugeicons-file-unknown', 'Unlabeled / Poorly labeled / Partial multi-source'],
+  ss: ['hugeicons-file-empty-01', 'Single source'],
+  sp: ['hugeicons-file-empty-02', 'Single Page Mode'],
+  dp: ['hugeicons-book-open-02', 'Dual Page Mode'],
+  ls: ['hugeicons-scroll', 'Long-Strip Mode'],
+  lsg: ['hugeicons-square-centerline-dashed-vertical', 'Long-Strip with gaps'],
 
   // Tracking
   mal: ['simple-icons-myanimelist', 'MyAnimeList'],
@@ -123,11 +110,11 @@ const aliasDefs: Record<string, [string, string?]> = {
   wikip: ['simple-icons-wikipedia', 'WikiPedia'],
 
   // Price
-  paid: ['lucide-wallet', "Good ol' money"],
-  fm: ['ic-round-add-shopping-cart', 'Freemium'],
-  free: ['streamline-sharp-tag-free-circle-remix', 'Has free / demo content'],
-  sub: ['ic-round-currency-exchange', 'Subscription'],
-  coin: ['akar-icons-coin', 'Coins / Points'],
+  paid: ['hugeicons-wallet-01', "Good ol' money"],
+  fm: ['hugeicons-shopping-cart-add-02', 'Freemium'],
+  free: ['hugeicons-money-not-found-03', 'Has free / demo content'],
+  sub: ['hugeicons-exchange-dollar', 'Subscription'],
+  coin: ['hugeicons-coins-dollar', 'Coins / Points'],
 
   // Region
   global: ['twemoji-globe-showing-asia-australia', 'Global'],
@@ -170,28 +157,27 @@ const aliasDefs: Record<string, [string, string?]> = {
   sgd: ['simple-icons-googledrive', 'Google Drive'],
   sm: ['simple-icons-mega', 'MEGA'],
   smf: ['simple-icons-mediafire', 'MediaFire'],
-  host: ['lucide-snail', 'Rate-limited / Paywalled Host'],
+  host: ['hugeicons-snail', 'Rate-limited / Paywalled Host'],
 
   // General
   s: ['twemoji-glowing-star', 'Favorite'],
-  e: ['mdi-puzzle', 'Extension'],
-  pin: ['mingcute-classify-add-2-fill', 'Extra plugin/script'],
-  n: ['material-symbols-science', 'Nightly build'],
-  alt: ['ic-round-looks-two', 'Alternative'],
+  e: ['hugeicons-puzzle', 'Extension'],
+  n: ['hugeicons-flask-conical', 'Nightly build'],
+  alt: ['hugeicons-two-circle', 'Alternative'],
   ero: ['twemoji-no-one-under-eighteen', 'R18'],
-  acc: ['material-symbols-person-add', 'Needs account'],
-  rss: ['simple-icons-rss', 'RSS Feed'],
-  prx: ['material-symbols-directions-alt', 'Proxies / Mirrors'],
-  tf: ['mdi-airplane', 'Testflight'],
-  rd: ['lucide-external-link', 'Redirect'],
-  prev: ['mdi-arrow-right-thick', 'Related to Prior URL'],
+  acc: ['hugeicons-user-add-01', 'Needs account'],
+  rss: ['hugeicons-rss', 'RSS Feed'],
+  prx: ['hugeicons-circle-arrow-right-02', 'Proxies / Mirrors'],
+  tf: ['hugeicons-airplane-01', 'Testflight'],
+  rd: ['hugeicons-link-square-02', 'Redirect'],
+  prev: ['hugeicons-arrow-right-01', 'Related to Prior URL'],
   help: ['material-symbols-help', 'Help / Docs'],
-  ded: ['twemoji-headstone', 'Inactive / Retired'],
-  strm: ['material-symbols-play-circle-outline', 'Stream'],
-  batch: ['material-symbols-package-2-outline', 'Batch Download'],
+  ded: ['hugeicons-skull', 'Inactive / Retired'],
+  strm: ['hugeicons-play-circle', 'Stream'],
+  batch: ['hugeicons-package', 'Batch Download'],
   poke: ['ic-sharp-catching-pokemon', 'Pokedex'],
-  yes: ['lucide-check', 'Yes / Available'],
-  no: ['lucide-x', 'No / Unavailable']
+  yes: ['hugeicons-check', 'Yes / Available'],
+  no: ['hugeicons-x', 'No / Unavailable']
 }
 
 const aliases: Record<string, string> = {}

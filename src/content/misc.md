@@ -519,7 +519,7 @@ Only use this if you know what you're getting yourselves into. Recommended board
 | Category  | Website |
 |-----------|---------|
 | **General**   | [AniGuessr](https://aniguessr.com/) |
-| **Song**      | [Anime Music Quiz](https://animemusicquiz.com/) [:pin:](https://github.com/Shaykaden/AMQ-tabify-anime-selection) |
+| **Song**      | [Anime Music Quiz](https://animemusicquiz.com/) [:e:](https://github.com/Shaykaden/AMQ-tabify-anime-selection) |
 | ^^        | [AnimeSongs Quiz](https://quiz.animesongs.org/) |
 | ^^        | [Eroge Music Quiz](https://erogemusicquiz.com/) :ero: |
 | ^^        | [Guess The Anime Opening](https://guesstheopening.com/anime) |

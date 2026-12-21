@@ -284,7 +284,7 @@ onUnmounted(() => {
     @keydown="onTriggerKeydown"
   >
     <span
-      class="i-lucide:text-align-start compact-bar-outline-trigger-icon"
+      class="i-hugeicons:text-align-left compact-bar-outline-trigger-icon"
       aria-hidden="true"
     />
   </button>

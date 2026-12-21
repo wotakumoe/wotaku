@@ -29,7 +29,7 @@ const showBroken = computed({
   <SettingsSegmentedField
     v-model="showBroken"
     title="Show broken urls"
-    icon="i-lucide:unlink"
+    icon="i-hugeicons:unlink-02"
     help="Toggles whether entries with a broken source url are shown in the list."
     :items="DISPLAY_ON_OFF_OPTIONS"
   />

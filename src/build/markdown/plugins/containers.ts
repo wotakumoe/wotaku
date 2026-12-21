@@ -19,6 +19,7 @@ export const containerPlugin = (md: MarkdownExit, options?: ContainerOptions) =>
     .use(...createContainer('warning', options?.warningLabel || 'WARNING', md))
     .use(...createContainer('danger', options?.dangerLabel || 'DANGER', md))
     .use(...createContainer('details', options?.detailsLabel || 'Details', md))
+    .use(...createContainer('duck', options?.duckLabel || 'DUCK', md))
     // explicitly escape Vue syntax
     .use(container, 'v-pre', {
       render: (tokens: Token[], idx: number) =>
@@ -123,6 +124,7 @@ export interface ContainerOptions {
   warningLabel?: string
   dangerLabel?: string
   detailsLabel?: string
+  duckLabel?: string
   importantLabel?: string
   cautionLabel?: string
 }

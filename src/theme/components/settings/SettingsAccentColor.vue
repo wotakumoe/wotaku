@@ -159,7 +159,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
     <SettingsField
       v-slot="{ labelledby }"
       title="Accent Color"
-      icon="i-lucide:swatch-book"
+      icon="i-hugeicons:swatch-book"
       help="Sets the accent color used for links, buttons, and highlights across the site."
     >
       <div class="accent-select" :class="{ 'accent-select--open': open }">
@@ -181,7 +181,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick, true))
             />
           </span>
           <span
-            class="accent-chevron i-lucide:chevron-down"
+            class="accent-chevron i-hugeicons:chevron-down"
             :class="{ 'accent-chevron--open': open }"
             aria-hidden="true"
           />

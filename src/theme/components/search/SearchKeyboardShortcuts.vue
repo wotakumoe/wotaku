@@ -7,8 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { ArrowLeft, ArrowLeftToLine, ArrowRight, ArrowRightToLine } from 'lucide-vue-next'
-
 defineProps<{
   searchMotionDiv: string | object
   footerMotion: Record<string, unknown>
@@ -35,19 +33,55 @@ defineOptions({ inheritAttrs: false })
     </span>
     <span>
       <kbd :aria-label="translate('modal.footer.switchTabsKeyAriaLabel')">
-        <ArrowLeftToLine class="navigate-icon" :size="14" stroke-width="2" />
+        <span
+          class="i-hugeicons:arrow-left-to-line navigate-icon"
+          aria-hidden="true"
+          :style="{
+            width: '14px',
+            height: '14px',
+            minWidth: '14px',
+            minHeight: '14px'
+          }"
+        />
       </kbd>
       <kbd :aria-label="translate('modal.footer.switchTabsKeyAriaLabel')">
-        <ArrowRightToLine class="navigate-icon" :size="14" stroke-width="2" />
+        <span
+          class="i-hugeicons:arrow-right-to-line navigate-icon"
+          aria-hidden="true"
+          :style="{
+            width: '14px',
+            height: '14px',
+            minWidth: '14px',
+            minHeight: '14px'
+          }"
+        />
       </kbd>
       {{ translate('modal.footer.switchTabsText') }}
     </span>
     <span>
       <kbd :aria-label="translate('modal.footer.switchPagesKeyAriaLabel')">
-        <ArrowLeft class="navigate-icon" :size="14" stroke-width="2" />
+        <span
+          class="i-hugeicons:arrow-left-02 navigate-icon"
+          aria-hidden="true"
+          :style="{
+            width: '14px',
+            height: '14px',
+            minWidth: '14px',
+            minHeight: '14px'
+          }"
+        />
       </kbd>
       <kbd :aria-label="translate('modal.footer.switchPagesKeyAriaLabel')">
-        <ArrowRight class="navigate-icon" :size="14" stroke-width="2" />
+        <span
+          class="i-hugeicons:arrow-right-02 navigate-icon"
+          aria-hidden="true"
+          :style="{
+            width: '14px',
+            height: '14px',
+            minWidth: '14px',
+            minHeight: '14px'
+          }"
+        />
       </kbd>
       {{ translate('modal.footer.switchPagesText') }}
     </span>

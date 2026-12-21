@@ -143,11 +143,11 @@ async function copyHeaderVariantUrl() {
               aria-haspopup="dialog"
               @click="noteOpen = !noteOpen"
             >
-              <span class="i-lucide:lightbulb" />
+              <span class="i-hugeicons:lightbulb" />
             </button>
             <VTooltip v-else theme="wotaku-tooltip">
               <button type="button" class="ext-note-btn" aria-label="Note">
-                <span class="i-lucide:lightbulb" />
+                <span class="i-hugeicons:lightbulb" />
               </button>
               <template #popper>
                 <div class="ext-note-popper" v-html="repo.note" />
@@ -179,8 +179,8 @@ async function copyHeaderVariantUrl() {
             :aria-label="`Copy ${repoName} (${headerVariant.label}) URL`"
             @click="copyHeaderVariantUrl"
           >
-            <span v-if="copiedKey === headerVariant.label" class="i-lucide:check" />
-            <span v-else class="i-lucide:copy" />
+            <span v-if="copiedKey === headerVariant.label" class="i-hugeicons:check" />
+            <span v-else class="i-hugeicons:copy" />
           </button>
           <button
             v-else
@@ -188,14 +188,14 @@ async function copyHeaderVariantUrl() {
             tabindex="-1"
             aria-hidden="true"
           >
-            <span class="i-lucide:copy" />
+            <span class="i-hugeicons:copy" />
           </button>
           <button
             class="ext-btn ext-btn-toggle ext-btn-spacer"
             tabindex="-1"
             aria-hidden="true"
           >
-            <span class="i-lucide:chevron-down" />
+            <span class="i-hugeicons:chevron-down" />
           </button>
         </template>
         <template v-else-if="showActions">
@@ -205,7 +205,7 @@ async function copyHeaderVariantUrl() {
             :href="installUrl"
             :aria-label="`Install ${repoName}`"
           >
-            <span class="i-lucide:download" />
+            <span class="i-hugeicons:download-01" />
             <span class="ext-btn-install-label">Install</span>
           </a>
           <button
@@ -215,8 +215,8 @@ async function copyHeaderVariantUrl() {
             :aria-label="`Copy ${repoName} URL`"
             @click="copyUrl"
           >
-            <span v-if="copiedKey === repo.indexUrl" class="i-lucide:check" />
-            <span v-else class="i-lucide:copy" />
+            <span v-if="copiedKey === repo.indexUrl" class="i-hugeicons:check" />
+            <span v-else class="i-hugeicons:copy" />
           </button>
         </template>
         <button
@@ -230,7 +230,7 @@ async function copyHeaderVariantUrl() {
           :tabindex="isExpandable ? undefined : -1"
           @click="isExpandable && (open = !open)"
         >
-          <span class="i-lucide:chevron-down" />
+          <span class="i-hugeicons:chevron-down" />
         </button>
       </div>
     </div>

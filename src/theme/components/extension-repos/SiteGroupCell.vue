@@ -79,7 +79,7 @@ const groupName = computed(() => {
         @mouseleave="hideTooltip"
       />
       <span
-        class="ext-site-layers i-lucide:layers"
+        class="ext-site-layers i-hugeicons:layers-01"
         :aria-label="`${sites.length} versions available`"
         @mouseenter="showTooltip($event, `${sites.length} versions available`)"
         @mouseleave="hideTooltip"

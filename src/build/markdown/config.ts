@@ -94,7 +94,7 @@ function renderMirrorTooltip(md: MarkdownRenderer) {
 
     if (/^https?:\/\/\S+$/i.test(id)) {
       const safeUrl = id.replace(/"/g, '&quot;')
-      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Mirrors" role="img" aria-label="Mirrors" tabindex="-1"><span class="i-material-symbols-directions-alt"></span></span></a>`
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Mirrors" role="img" aria-label="Mirrors" tabindex="-1"><span class="i-hugeicons:circle-arrow-right-02"></span></span></a>`
     }
 
     const item = getMirror(id)
@@ -117,7 +117,7 @@ function renderRelatedTooltip(md: MarkdownRenderer) {
 
     if (/^https?:\/\/\S+$/i.test(id)) {
       const safeUrl = id.replace(/"/g, '&quot;')
-      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Related" role="img" aria-label="Related" tabindex="-1"><span class="i-lucide:circle-plus"></span></span></a>`
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer"><span class="icon-tip" data-tip="Related" role="img" aria-label="Related" tabindex="-1"><span class="i-hugeicons:plus-sign-circle"></span></span></a>`
     }
 
     const item = getRelated(id)

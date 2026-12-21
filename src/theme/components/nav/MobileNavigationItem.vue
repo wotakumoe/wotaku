@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { useData } from '@/theme/shared/client'
 import type * as DefaultTheme from '@/shared/types/default-theme'
-import { ChevronDown } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { isActive } from '../../../shared/client'
 import { hasActiveLink } from '../../shared/base/sidebar'
@@ -57,11 +56,15 @@ const expanded = computed(() => props.item.collapsed !== true || hasActive.value
           ><span v-html="item.text"
         /></WotakuLink>
         <span v-else v-html="item.text" />
-        <ChevronDown
-          :size="18"
-          :stroke-width="1.5"
-          class="mobile-navigation-caret"
+        <span
+          class="i-hugeicons:chevron-down mobile-navigation-caret"
           aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
         />
       </summary>
       <nav

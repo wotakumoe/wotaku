@@ -18,7 +18,7 @@ const { effects } = useEffects()
   <SettingsSegmentedField
     v-model="effects"
     title="Effects"
-    icon="i-lucide:sparkles text-[20px]"
+    icon="i-hugeicons:sparkles text-[20px]"
     help="Adds backdrop blur, smooth page transitions, and scaling animations. Keep off for the best performance on slower devices. Your device’s reduced motion setting takes priority."
     :items="ON_OFF_OPTIONS"
   />

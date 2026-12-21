@@ -256,7 +256,7 @@ onMounted(() => {
       </table>
     </div>
     <div v-if="canScrollRight" class="scroll-indicator">
-      <span class="i-lucide-chevron-right" />
+      <span class="i-hugeicons:chevron-right" />
     </div>
   </div>
 </template>

@@ -42,7 +42,7 @@ const emit = defineEmits<{
     class="i-simple-icons-torbrowser link-icon"
     aria-hidden="true"
   />
-  <span v-else class="i-lucide-globe link-icon" aria-hidden="true" />
+  <span v-else class="i-hugeicons:globe-02 link-icon" aria-hidden="true" />
 </template>
 
 <style scoped>

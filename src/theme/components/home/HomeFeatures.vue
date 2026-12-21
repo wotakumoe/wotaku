@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
 import { SegmentedControl } from '@/theme/components/ui'
-import { CircleHelp } from 'lucide-vue-next'
 import { renderCardIcon } from '../../shared/link-card/icon-markup'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { HomeCard } from '../../../shared/constants'
@@ -367,7 +366,7 @@ function onHandlePointerUp() {
           aria-label="Customize cards"
           @click="panelOpen = true"
         >
-          <span class="i-lucide-ellipsis" aria-hidden="true" />
+          <span class="i-hugeicons:ellipsis" aria-hidden="true" />
         </button>
       </div>
       <div class="items" :class="{ 'view-mini': viewMode === 'mini' }">
@@ -388,13 +387,13 @@ function onHandlePointerUp() {
     <div v-if="!isMobile" class="panel-head">
       <span class="panel-title">Customize Cards</span>
       <button class="close-btn" aria-label="Close" @click="panelOpen = false">
-        <span class="i-lucide-x" />
+        <span class="i-hugeicons:x" />
       </button>
     </div>
 
     <div class="card-search">
       <label class="visually-hidden" for="home-card-search">Find cards</label>
-      <span class="i-lucide-search" aria-hidden="true" />
+      <span class="i-hugeicons-search-01" aria-hidden="true" />
       <input
         id="home-card-search"
         v-model="cardQuery"
@@ -410,7 +409,7 @@ function onHandlePointerUp() {
         :disabled="!cardQuery"
         @click="cardQuery = ''"
       >
-        <span class="i-lucide-x" aria-hidden="true" />
+        <span class="i-hugeicons:x card-search-clear-icon" aria-hidden="true" />
       </button>
     </div>
     <p class="visually-hidden" role="status">
@@ -448,7 +447,7 @@ function onHandlePointerUp() {
             @pointermove="onHandlePointerMove"
             @pointerup="onHandlePointerUp"
           >
-            <span class="i-lucide-grip-vertical" />
+            <span class="i-hugeicons:grip-vertical" />
           </span>
           <span class="row-icon" v-html="renderCardIcon(card.icon)" />
           <span class="row-name">{{ card.title }}</span>
@@ -457,7 +456,7 @@ function onHandlePointerUp() {
             :aria-label="`Remove ${card.title} from homepage`"
             @click="toggleCard(card.id)"
           >
-            <span class="i-lucide-eye" />
+            <span class="i-hugeicons:eye" />
           </button>
         </li>
       </ul>
@@ -482,7 +481,7 @@ function onHandlePointerUp() {
               :aria-label="`Add ${card.title} to homepage`"
               @click="toggleCard(card.id)"
             >
-              <span class="i-lucide-eye-off" />
+              <span class="i-hugeicons:eye-off" />
             </button>
           </li>
         </ul>
@@ -496,13 +495,13 @@ function onHandlePointerUp() {
     <div class="panel-foot">
       <div class="foot-group">
         <button class="tool-btn" aria-label="Show all" @click="showAll">
-          <span class="i-lucide-eye" />
+          <span class="i-hugeicons:eye" />
         </button>
         <button class="tool-btn" aria-label="Hide all" @click="hideAll">
-          <span class="i-lucide-eye-off" />
+          <span class="i-hugeicons:eye-off" />
         </button>
         <button class="tool-btn" aria-label="Reset to default" @click="resetDefaults">
-          <span class="i-lucide-refresh-ccw" />
+          <span class="i-hugeicons:refresh-ccw" />
         </button>
       </div>
       <div class="foot-group">
@@ -516,7 +515,7 @@ function onHandlePointerUp() {
             <div class="dropdown-section">
               <div class="dropdown-section-header">
                 <span class="dropdown-label">
-                  <span class="i-lucide-layout-list dropdown-label-icon" />
+                  <span class="i-hugeicons:layout-list dropdown-label-icon" />
                   View
                 </span>
                 <button
@@ -528,7 +527,10 @@ function onHandlePointerUp() {
                   @mouseenter="onHelpEnter('view', $event)"
                   @mouseleave="onHelpLeave"
                 >
-                  <CircleHelp class="settings-help-icon" aria-hidden="true" />
+                  <span
+                    class="i-hugeicons:help-circle settings-help-icon"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
               <div
@@ -545,7 +547,7 @@ function onHandlePointerUp() {
             <div class="dropdown-section">
               <div class="dropdown-section-header">
                 <span class="dropdown-label">
-                  <span class="i-lucide-columns-3-cog dropdown-label-icon" />
+                  <span class="i-hugeicons:columns-3-cog dropdown-label-icon" />
                   Columns
                 </span>
                 <button
@@ -557,7 +559,10 @@ function onHandlePointerUp() {
                   @mouseenter="onHelpEnter('columns', $event)"
                   @mouseleave="onHelpLeave"
                 >
-                  <CircleHelp class="settings-help-icon" aria-hidden="true" />
+                  <span
+                    class="i-hugeicons:help-circle settings-help-icon"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
               <div
@@ -578,7 +583,7 @@ function onHandlePointerUp() {
             aria-label="Display settings"
             @click.stop="dropdownOpen = !dropdownOpen"
           >
-            <span class="i-lucide-settings" />
+            <span class="i-hugeicons:cog" />
           </button>
         </div>
       </div>
@@ -594,21 +599,21 @@ function onHandlePointerUp() {
         >
           <template v-if="activeHelpSection === 'view'">
             <h4 class="sh-title">
-              <span class="i-lucide-layout-list sh-title-icon" />
+              <span class="i-hugeicons:layout-list sh-title-icon" />
               View
             </h4>
             <p class="sh-desc">Controls how cards are displayed on the homepage.</p>
             <div class="sh-options">
               <div class="sh-option">
                 <strong>
-                  <span class="i-lucide-layout-grid sh-option-icon" />
+                  <span class="i-hugeicons:grid-view sh-option-icon" />
                   Default
                 </strong>
                 <span>Full card with icon, title, and description.</span>
               </div>
               <div class="sh-option">
                 <strong>
-                  <span class="i-lucide-rows-3 sh-option-icon" />
+                  <span class="i-hugeicons:rows-3 sh-option-icon" />
                   Mini
                 </strong>
                 <span>Compact row with icon and title only.</span>
@@ -617,21 +622,21 @@ function onHandlePointerUp() {
           </template>
           <template v-else-if="activeHelpSection === 'columns'">
             <h4 class="sh-title">
-              <span class="i-lucide-columns-3-cog sh-title-icon" />
+              <span class="i-hugeicons:columns-3-cog sh-title-icon" />
               Columns
             </h4>
             <p class="sh-desc">Controls how many columns the card grid uses.</p>
             <div class="sh-options">
               <div class="sh-option">
                 <strong>
-                  <span class="i-lucide-columns-2 sh-option-icon" />
+                  <span class="i-hugeicons:layout-2-column sh-option-icon" />
                   Default
                 </strong>
                 <span>Adapts automatically based on the number of cards.</span>
               </div>
               <div class="sh-option">
                 <strong>
-                  <span class="i-lucide-columns-3 sh-option-icon" />
+                  <span class="i-hugeicons:layout-3-column sh-option-icon" />
                   Max
                 </strong>
                 <span
@@ -952,7 +957,7 @@ function onHandlePointerUp() {
   border-color: var(--wotaku-c-brand-1);
 }
 
-.card-search > .i-lucide-search {
+.card-search > .i-hugeicons-search-01 {
   flex: none;
   width: 18px;
   height: 18px;
@@ -992,9 +997,12 @@ function onHandlePointerUp() {
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card-search-clear > .i-lucide-x {
+.card-search-clear > .card-search-clear-icon {
+  flex: none;
   width: 18px;
   height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 .card-search-clear:not(:disabled):hover {
@@ -1339,6 +1347,8 @@ html.effects-disabled .card-search-clear:active {
   display: block;
   width: 16px;
   height: 16px;
+  min-width: 16px;
+  min-height: 16px;
 }
 
 .home-help-popup {
