@@ -275,7 +275,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'vtuber',
-    icon: ':comet:',
+    icon: ':hugeicons-falling-star:',
     title: 'VTuber',
     details: 'Sui-chan wa~',
     link: '/vtuber'
@@ -742,7 +742,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     link: '/merch'
   },
   {
-    text: '<span class="i-twemoji-comet"></span> VTuber',
+    text: '<span class="i-hugeicons:falling-star"></span> VTuber',
     link: '/vtuber'
   },
   {

@@ -82,7 +82,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   sp: ['hugeicons-file-empty-02', 'Single Page Mode'],
   dp: ['hugeicons-book-open-02', 'Dual Page Mode'],
   ls: ['hugeicons-scroll', 'Long-Strip Mode'],
-  lsg: ['material-symbols-page-footer-sharp', 'Long-Strip with gaps'],
+  lsg: ['hugeicons-square-centerline-dashed-vertical', 'Long-Strip with gaps'],
 
   // Tracking
   mal: ['simple-icons-myanimelist', 'MyAnimeList'],
