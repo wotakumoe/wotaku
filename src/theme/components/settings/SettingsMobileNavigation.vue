@@ -65,19 +65,19 @@ const floatingOptions: NavOption[] = [
 const groups = reactive([
   {
     title: 'Floating Navbar',
-    icon: 'i-lucide:square-padding-bottom',
+    icon: 'i-hugeicons:dock',
     value: floating,
     options: floatingOptions
   },
   {
     title: 'Navigation Layout',
-    icon: 'i-lucide:columns-2',
+    icon: 'i-hugeicons:layout-2-column',
     value: tabs,
     options: layouts
   },
   {
     title: 'Pin Navbar',
-    icon: 'i-lucide:pin',
+    icon: 'i-hugeicons:pin',
     value: pinned,
     options: pinOptions
   }

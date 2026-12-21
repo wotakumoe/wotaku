@@ -61,7 +61,6 @@ export default defineConfig(({ command }) => ({
       'vue',
       '@vueuse/core',
       '@vueuse/integrations/useFocusTrap',
-      'lucide-vue-next',
       'reka-ui',
       'motion-v',
       'floating-vue',

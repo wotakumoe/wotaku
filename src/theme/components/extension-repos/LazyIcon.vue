@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
       v-else
       class="ext-site-icon-fallback"
       :class="{
-        'i-lucide:globe': !src || failed,
+        'i-hugeicons:globe-02': !src || failed,
         'ext-site-icon-loading': src && !failed
       }"
     />

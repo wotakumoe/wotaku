@@ -109,6 +109,22 @@ for (const record of baseline) {
       (_, block, quote) =>
         `${block}<p class=${quote}code-copy-feedback visually-hidden${quote} role=${quote}status${quote}></p>`
     )
+    for (const [from, to] of [
+      ['i-ic-round-looks-two', 'i-hugeicons-two-circle'],
+      ['i-mingcute-transfer-2-fill', 'i-hugeicons-arrow-left-right'],
+      ['i-lucide-external-link', 'i-hugeicons-link-square-02'],
+      ['i-lucide-book-open', 'i-hugeicons-book-open-02'],
+      ['i-lucide-magnet', 'i-hugeicons-magnet'],
+      ['i-lucide-check', 'i-hugeicons-check'],
+      ['i-lucide-file', 'i-hugeicons-file-empty-02'],
+      ['i-lucide-scroll', 'i-hugeicons-scroll'],
+      ['i-lucide-square-terminal', 'i-hugeicons-square-terminal'],
+      ['i-lucide-x', 'i-hugeicons-x'],
+      ['i-mingcute-shovel-fill', 'i-hugeicons-shovel'],
+      ['i-material-symbols-directions-alt', 'i-hugeicons:circle-arrow-right-02']
+    ]) {
+      record.result[key] = record.result[key].replaceAll(from, to)
+    }
   }
 }
 
@@ -469,7 +485,7 @@ describe('dependency-aware compilation cache', () => {
       expect(result.html).toContain(
         'href="https://direct.example/path" target="_blank" rel="noopener noreferrer"'
       )
-      expect(result.html).toContain('i-lucide:circle-plus')
+      expect(result.html).toContain('i-hugeicons:plus-sign-circle')
     } finally {
       rmSync(sharedFile, { force: true })
       transientSharedFiles.delete(sharedFile)

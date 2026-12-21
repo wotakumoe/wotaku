@@ -8,19 +8,6 @@
 
 <script setup lang="ts">
 import { onClickOutside, useElementBounding } from '@vueuse/core'
-import {
-  Clock,
-  Globe,
-  Highlighter,
-  Layers,
-  LayoutList,
-  List,
-  LocateOff,
-  Menu,
-  Regex,
-  Search,
-  TextAlignStart
-} from 'lucide-vue-next'
 import { computed, nextTick, ref, watch } from 'vue'
 import MobileSheet from '../MobileSheet.vue'
 import SearchSettingsSections from './SearchSettingsSections.vue'
@@ -276,45 +263,63 @@ onClickOutside(
       >
         <template v-if="activeHelpSection === 'mode'">
           <h4 class="sh-title">
-            <Search :size="16" stroke-width="1.75" class="sh-title-icon" />
+            <span class="i-hugeicons:search-01 sh-title-icon" aria-hidden="true" />
             Search Mode
           </h4>
           <p class="sh-desc">Choose how queries are matched against content.</p>
           <div class="sh-options">
             <div class="sh-option">
-              <strong><Regex :size="14" stroke-width="1.5" /> Exact</strong>
+              <strong
+                ><span class="i-hugeicons:regex sh-option-icon" aria-hidden="true" />
+                Exact</strong
+              >
               <span>Matches the exact phrase you type</span>
             </div>
             <div class="sh-option">
-              <strong><LocateOff :size="14" stroke-width="1.5" /> Fuzzy</strong>
+              <strong
+                ><span class="i-hugeicons:locate-off sh-option-icon" aria-hidden="true" />
+                Fuzzy</strong
+              >
               <span>Approximate matching that tolerates typos</span>
             </div>
             <div class="sh-option">
-              <strong><Globe :size="14" stroke-width="1.5" /> URL</strong>
+              <strong
+                ><span class="i-hugeicons:globe-02 sh-option-icon" aria-hidden="true" />
+                URL</strong
+              >
               <span>Searches through hyperlinks</span>
             </div>
           </div>
         </template>
         <template v-else-if="activeHelpSection === 'view'">
           <h4 class="sh-title">
-            <LayoutList :size="16" stroke-width="1.75" class="sh-title-icon" />
+            <span class="i-hugeicons:layout-list sh-title-icon" aria-hidden="true" />
             Result View
           </h4>
           <p class="sh-desc">Controls how search results are displayed.</p>
           <div class="sh-options">
             <div class="sh-option">
-              <strong><TextAlignStart :size="14" stroke-width="1.5" /> Detail</strong>
+              <strong
+                ><span
+                  class="i-hugeicons:text-align-left sh-option-icon"
+                  aria-hidden="true"
+                />
+                Detail</strong
+              >
               <span>Shows a content excerpt below each result. Uses more memory.</span>
             </div>
             <div class="sh-option">
-              <strong><List :size="14" stroke-width="1.5" /> List</strong>
+              <strong
+                ><span class="i-hugeicons:list sh-option-icon" aria-hidden="true" />
+                List</strong
+              >
               <span>Compact list of titles only. Uses less memory.</span>
             </div>
           </div>
         </template>
         <template v-else-if="activeHelpSection === 'preload'">
           <h4 class="sh-title">
-            <Layers :size="16" stroke-width="1.75" class="sh-title-icon" />
+            <span class="i-hugeicons:layers-01 sh-title-icon" aria-hidden="true" />
             Excerpt Preload
           </h4>
           <p class="sh-desc">
@@ -337,7 +342,7 @@ onClickOutside(
         </template>
         <template v-else-if="activeHelpSection === 'highlight'">
           <h4 class="sh-title">
-            <Highlighter :size="16" stroke-width="1.75" class="sh-title-icon" />
+            <span class="i-hugeicons:highlighter sh-title-icon" aria-hidden="true" />
             Search Result Highlight
           </h4>
           <p class="sh-desc">Highlights the exact result you open.</p>
@@ -354,7 +359,7 @@ onClickOutside(
         </template>
         <template v-else-if="activeHelpSection === 'ribbon'">
           <h4 class="sh-title">
-            <Menu :size="16" stroke-width="1.75" class="sh-title-icon" />
+            <span class="i-hugeicons:menu-01 sh-title-icon" aria-hidden="true" />
             Page Ribbon
           </h4>
           <p class="sh-desc">How result pages are displayed in the search bar.</p>
@@ -371,7 +376,7 @@ onClickOutside(
         </template>
         <template v-else-if="activeHelpSection === 'history'">
           <h4 class="sh-title">
-            <Clock :size="16" stroke-width="1.75" class="sh-title-icon" />
+            <span class="i-hugeicons:clock-01 sh-title-icon" aria-hidden="true" />
             Search History
           </h4>
           <p class="sh-desc">
@@ -462,6 +467,16 @@ onClickOutside(
   display: block;
   width: 16px;
   height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+.settings-section-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
 }
 
 .settings-options {
@@ -547,6 +562,21 @@ onClickOutside(
   opacity: 0.8;
   width: 16px;
   height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+.sh-option-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+}
+
+.sh-option span.sh-option-icon {
+  font-size: inherit;
+  color: inherit;
 }
 
 .sh-desc {

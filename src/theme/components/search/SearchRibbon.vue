@@ -8,7 +8,6 @@
 
 <script setup lang="ts">
 import { onClickOutside, useElementBounding, useEventListener } from '@vueuse/core'
-import { ChevronLeft, ChevronRight, Menu } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { homeCards } from '../../../shared/constants'
 import type { HomeCard } from '../../../shared/constants'
@@ -58,12 +57,12 @@ function getPageCard(path: string): HomeCard | null {
 function cardIconToClass(icon: string): string {
   const m = icon.match(/^:(.+):$/)
 
-  if (!m) return 'i-lucide:file-text'
+  if (!m) return 'i-hugeicons:file-text'
 
   const name = m[1]
   const dash = name.indexOf('-')
 
-  if (dash === -1) return 'i-lucide:file-text'
+  if (dash === -1) return 'i-hugeicons:file-text'
 
   return `i-${name.slice(0, dash)}:${name.slice(dash + 1)}`
 }
@@ -397,7 +396,7 @@ const groupedMenuEntries = computed((): MenuEntry[] => {
       label: g.label,
       count: g.count,
       card,
-      iconClass: card ? cardIconToClass(card.icon) : 'i-lucide:file-text'
+      iconClass: card ? cardIconToClass(card.icon) : 'i-hugeicons:file-text'
     }
   })
 
@@ -422,7 +421,9 @@ const groupedMenuEntries = computed((): MenuEntry[] => {
       return {
         section,
         parentCard,
-        iconClass: parentCard ? cardIconToClass(parentCard.icon) : 'i-lucide:folder',
+        iconClass: parentCard
+          ? cardIconToClass(parentCard.icon)
+          : 'i-hugeicons:folder-01',
         pages
       }
     }
@@ -480,7 +481,7 @@ const activePageData = computed(() => {
     if (props.urlActivePageFilter === null) {
       return {
         label: 'All',
-        iconClass: 'i-lucide:text-search',
+        iconClass: 'i-hugeicons:text-search',
         count: props.urlMatchesLength
       }
     }
@@ -489,7 +490,7 @@ const activePageData = computed(() => {
     return (
       result ?? {
         label: 'All',
-        iconClass: 'i-lucide:text-search',
+        iconClass: 'i-hugeicons:text-search',
         count: props.urlMatchesLength
       }
     )
@@ -498,7 +499,7 @@ const activePageData = computed(() => {
   if (props.activePageFilter === null) {
     return {
       label: 'All',
-      iconClass: 'i-lucide:text-search',
+      iconClass: 'i-hugeicons:text-search',
       count: props.resultsLength
     }
   }
@@ -507,7 +508,7 @@ const activePageData = computed(() => {
   return (
     result ?? {
       label: 'All',
-      iconClass: 'i-lucide:text-search',
+      iconClass: 'i-hugeicons:text-search',
       count: props.resultsLength
     }
   )
@@ -578,7 +579,16 @@ function pageNav(delta: number) {
         title="Previous page"
         @click="pageNav(-1)"
       >
-        <ChevronLeft :size="18" stroke-width="2" />
+        <span
+          class="i-hugeicons:chevron-left"
+          aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
+        />
       </button>
       <button
         type="button"
@@ -586,7 +596,16 @@ function pageNav(delta: number) {
         title="Next page"
         @click="pageNav(1)"
       >
-        <ChevronRight :size="18" stroke-width="2" />
+        <span
+          class="i-hugeicons:chevron-right"
+          aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
+        />
       </button>
       <button
         ref="listMenuButtonRef"
@@ -598,7 +617,16 @@ function pageNav(delta: number) {
         aria-haspopup="true"
         @click.stop="toggleListMenu"
       >
-        <Menu :size="18" stroke-width="2" />
+        <span
+          class="i-hugeicons:menu-01"
+          aria-hidden="true"
+          :style="{
+            width: '18px',
+            height: '18px',
+            minWidth: '18px',
+            minHeight: '18px'
+          }"
+        />
       </button>
     </div>
 
@@ -621,7 +649,7 @@ function pageNav(delta: number) {
           }"
           @click="urlSearchMode ? setUrlPageFilter(null) : setPageFilter(null)"
         >
-          <span class="i-lucide:text-search ribbon-menu-item-icon" />
+          <span class="i-hugeicons:text-search ribbon-menu-item-icon" />
           <span class="ribbon-menu-item-label">All</span>
           <span class="ribbon-menu-item-count">{{
             urlSearchMode ? urlMatchesLength : resultsLength
@@ -717,7 +745,16 @@ function pageNav(delta: number) {
       aria-label="Scroll filters left"
       @click="scrollRibbon(-1)"
     >
-      <ChevronRight :size="18" stroke-width="1.75" />
+      <span
+        class="i-hugeicons:chevron-right"
+        aria-hidden="true"
+        :style="{
+          width: '18px',
+          height: '18px',
+          minWidth: '18px',
+          minHeight: '18px'
+        }"
+      />
     </button>
     <div
       ref="ribbonTrack"
@@ -788,7 +825,16 @@ function pageNav(delta: number) {
       aria-label="Scroll filters right"
       @click="scrollRibbon(1)"
     >
-      <ChevronRight :size="18" stroke-width="1.75" />
+      <span
+        class="i-hugeicons:chevron-right"
+        aria-hidden="true"
+        :style="{
+          width: '18px',
+          height: '18px',
+          minWidth: '18px',
+          minHeight: '18px'
+        }"
+      />
     </button>
   </component>
 </template>
@@ -873,7 +919,7 @@ function pageNav(delta: number) {
   color: var(--wotaku-c-text-1);
 }
 
-.page-ribbon-arrow.left svg {
+.page-ribbon-arrow.left > span {
   transform: rotate(180deg);
 }
 

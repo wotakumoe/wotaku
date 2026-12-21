@@ -18,7 +18,7 @@ const { compactBar } = useCompactBar()
   <SettingsSegmentedField
     v-model="compactBar"
     title="Compact Bar"
-    icon="i-lucide:panel-left"
+    icon="i-hugeicons:panel-left"
     help="Collapses the sidebar into an icon rail."
     :items="ON_OFF_OPTIONS"
   />

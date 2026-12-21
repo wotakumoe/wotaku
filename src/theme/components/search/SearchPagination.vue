@@ -7,8 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-vue-next'
-
 defineProps<{
   urlSearchMode: boolean
   urlTotalPages: number
@@ -42,13 +40,31 @@ const emit = defineEmits<{
             : emit('goToNormalPage', normalCurrentPage - 1)
         "
       >
-        <ChevronLeft :size="16" aria-hidden="true" />
+        <span
+          class="i-hugeicons:chevron-left"
+          aria-hidden="true"
+          :style="{
+            width: '16px',
+            height: '16px',
+            minWidth: '16px',
+            minHeight: '16px'
+          }"
+        />
         <span class="url-page-label">Previous</span>
       </button>
 
       <template v-for="(p, pi) in urlSearchMode ? urlPageList : normalPageList" :key="pi">
         <span v-if="p === '…'" class="url-page-ellipsis">
-          <MoreHorizontal :size="16" aria-hidden="true" />
+          <span
+            class="i-hugeicons:more-horizontal"
+            aria-hidden="true"
+            :style="{
+              width: '16px',
+              height: '16px',
+              minWidth: '16px',
+              minHeight: '16px'
+            }"
+          />
           <span class="visually-hidden">More pages</span>
         </span>
         <button
@@ -88,7 +104,16 @@ const emit = defineEmits<{
         "
       >
         <span class="url-page-label">Next</span>
-        <ChevronRight :size="16" aria-hidden="true" />
+        <span
+          class="i-hugeicons:chevron-right"
+          aria-hidden="true"
+          :style="{
+            width: '16px',
+            height: '16px',
+            minWidth: '16px',
+            minHeight: '16px'
+          }"
+        />
       </button>
     </div>
   </nav>

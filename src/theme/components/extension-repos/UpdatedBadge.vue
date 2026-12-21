@@ -22,7 +22,7 @@ const label = computed(() => `Last updated ${exact.value}`)
 
 <template>
   <span class="ext-updated" role="img" :aria-label="label">
-    <span class="i-lucide:clock-fading" />
+    <span class="i-hugeicons:clock-fading" />
     <span class="ext-updated-text">{{ age }}</span>
   </span>
 </template>

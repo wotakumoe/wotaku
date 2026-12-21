@@ -18,7 +18,7 @@ const { favicons } = useFavicons()
   <SettingsSegmentedField
     v-model="favicons"
     title="Favicons"
-    icon="i-lucide:globe"
+    icon="i-hugeicons:globe-02"
     help="Shows favicons beside external links."
     :items="ON_OFF_OPTIONS"
   />

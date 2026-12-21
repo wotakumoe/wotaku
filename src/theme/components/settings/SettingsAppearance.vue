@@ -27,7 +27,7 @@ const options = [
     "
     v-model="appearancePreference"
     title="Theme"
-    icon="i-lucide:sun-moon"
+    icon="i-hugeicons:sun-moon"
     :items="options"
   />
 </template>

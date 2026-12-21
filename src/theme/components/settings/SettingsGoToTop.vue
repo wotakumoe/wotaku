@@ -21,7 +21,7 @@ const { goToTop, goToTopProgress, goToTopEnabled } = useMobileNavigation()
     <SettingsSegmentedField
       v-model="goToTop"
       title="Go to Top"
-      icon="i-lucide:arrow-up text-[20px]"
+      icon="i-hugeicons:arrow-up-02 text-[20px]"
       help="Shows a back-to-top button on the right side of the screen once you scroll down on mobile."
       :items="ON_OFF_OPTIONS"
     />
@@ -30,7 +30,7 @@ const { goToTop, goToTopProgress, goToTopEnabled } = useMobileNavigation()
         <SettingsSegmentedField
           v-model="goToTopProgress"
           title="Show Arrow at"
-          icon="i-lucide:arrow-up-wide-narrow"
+          icon="i-hugeicons:arrow-up-wide-narrow"
           help="How far down the page you need to scroll, as a percentage of the page, before the button appears."
           :items="PERCENT_OPTIONS"
         />

@@ -21,7 +21,7 @@ const emojis = [
   'mdi',
   'material-symbols',
   'simple-icons',
-  'lucide',
+  'hugeicons',
   'uil',
   'akar-icons',
   'map',
@@ -41,7 +41,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   app: ['streamline-logos-mac-finder-logo-solid', 'MacOS'],
   lin: ['simple-icons-linux', 'Linux'],
   bsd: ['simple-icons-freebsd', 'BSD'],
-  cmd: ['lucide-square-terminal', 'CLI / TUI'],
+  cmd: ['hugeicons-square-terminal', 'CLI / TUI'],
 
   // Browser
   ff: ['simple-icons-firefoxbrowser', 'Firefox / Gecko-based'],
@@ -62,7 +62,7 @@ const aliasDefs: Record<string, [string, string?]> = {
 
   // Network Type
   ddl: ['material-symbols-cloud-download-outline-rounded', 'Direct / HTTP(S) Download'],
-  mag: ['lucide-magnet', 'Torrent / Magnet Download'],
+  mag: ['hugeicons-magnet', 'Torrent / Magnet Download'],
   usnt: ['material-symbols-newspaper-rounded', 'Usenet / NZB download'],
 
   // Device
@@ -71,7 +71,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   // Manga & Anime
   sync: ['material-symbols-sync', 'Built-in sync system w/ Tracker(s)'],
   msync: ['material-symbols-rule-settings-rounded', 'Sync using MAL-Sync'],
-  ie: ['lucide-arrow-up-down', 'Import / Export'],
+  ie: ['hugeicons-arrow-left-right', 'Import / Export'],
   cmnt: ['ic-round-mode-comment', 'Comment section'],
   frm: ['ic-round-forum', 'Forum'],
 
@@ -80,7 +80,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   mdub: ['material-symbols-volume-up-rounded', 'Multi Dub'],
   hd: ['bi-badge-hd-fill', 'Video quality up to 720p'],
   sup: ['mingcute-server-fill', 'Self-uploaded (Own storage or video host)'],
-  scrpr: ['lucide-shovel', 'Scraper (Pulling from other host sites)'],
+  scrpr: ['hugeicons-shovel', 'Scraper (Pulling from other host sites)'],
   tv: ['material-symbols-tv-gen-outline-rounded', 'Native TV support'],
   cast: ['material-symbols-cast-outline', 'TV casting support'],
   dlna: ['mdi-dlna', 'DLNA support'],
@@ -92,9 +92,9 @@ const aliasDefs: Record<string, [string, string?]> = {
     'Unlabeled / Poorly labeled / Partial multi-source'
   ],
   ss: ['material-symbols-file-copy-off-rounded', 'Single source'],
-  sp: ['lucide-file', 'Single Page Mode'],
-  dp: ['lucide-book-open', 'Dual Page Mode'],
-  ls: ['lucide-scroll', 'Long-Strip Mode'],
+  sp: ['hugeicons-file-empty-02', 'Single Page Mode'],
+  dp: ['hugeicons-book-open-02', 'Dual Page Mode'],
+  ls: ['hugeicons-scroll', 'Long-Strip Mode'],
   lsg: ['material-symbols-page-footer-sharp', 'Long-Strip with gaps'],
 
   // Tracking
@@ -123,7 +123,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   wikip: ['simple-icons-wikipedia', 'WikiPedia'],
 
   // Price
-  paid: ['lucide-wallet', "Good ol' money"],
+  paid: ['hugeicons-wallet-01', "Good ol' money"],
   fm: ['ic-round-add-shopping-cart', 'Freemium'],
   free: ['streamline-sharp-tag-free-circle-remix', 'Has free / demo content'],
   sub: ['ic-round-currency-exchange', 'Subscription'],
@@ -170,28 +170,28 @@ const aliasDefs: Record<string, [string, string?]> = {
   sgd: ['simple-icons-googledrive', 'Google Drive'],
   sm: ['simple-icons-mega', 'MEGA'],
   smf: ['simple-icons-mediafire', 'MediaFire'],
-  host: ['lucide-snail', 'Rate-limited / Paywalled Host'],
+  host: ['hugeicons-snail', 'Rate-limited / Paywalled Host'],
 
   // General
   s: ['twemoji-glowing-star', 'Favorite'],
   e: ['mdi-puzzle', 'Extension'],
   pin: ['mingcute-classify-add-2-fill', 'Extra plugin/script'],
   n: ['material-symbols-science', 'Nightly build'],
-  alt: ['ic-round-looks-two', 'Alternative'],
+  alt: ['hugeicons-two-circle', 'Alternative'],
   ero: ['twemoji-no-one-under-eighteen', 'R18'],
   acc: ['material-symbols-person-add', 'Needs account'],
   rss: ['simple-icons-rss', 'RSS Feed'],
-  prx: ['material-symbols-directions-alt', 'Proxies / Mirrors'],
+  prx: ['hugeicons-circle-arrow-right-02', 'Proxies / Mirrors'],
   tf: ['mdi-airplane', 'Testflight'],
-  rd: ['lucide-external-link', 'Redirect'],
+  rd: ['hugeicons-link-square-02', 'Redirect'],
   prev: ['mdi-arrow-right-thick', 'Related to Prior URL'],
   help: ['material-symbols-help', 'Help / Docs'],
   ded: ['twemoji-headstone', 'Inactive / Retired'],
   strm: ['material-symbols-play-circle-outline', 'Stream'],
   batch: ['material-symbols-package-2-outline', 'Batch Download'],
   poke: ['ic-sharp-catching-pokemon', 'Pokedex'],
-  yes: ['lucide-check', 'Yes / Available'],
-  no: ['lucide-x', 'No / Unavailable']
+  yes: ['hugeicons-check', 'Yes / Available'],
+  no: ['hugeicons-x', 'No / Unavailable']
 }
 
 const aliases: Record<string, string> = {}

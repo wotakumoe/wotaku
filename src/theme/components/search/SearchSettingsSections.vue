@@ -7,15 +7,6 @@
 -->
 
 <script setup lang="ts">
-import {
-  CircleHelp,
-  Clock,
-  Highlighter,
-  Layers,
-  LayoutList,
-  Menu,
-  Search
-} from 'lucide-vue-next'
 import { SegmentedControl } from '@/theme/components/ui'
 import {
   excerptPreload,
@@ -72,7 +63,7 @@ const historyOptions = [
   <div class="settings-section">
     <div class="settings-section-header">
       <div class="settings-section-label">
-        <Search :size="14" stroke-width="1.75" />
+        <span class="i-hugeicons:search-01 settings-section-icon" aria-hidden="true" />
         Mode
       </div>
       <button
@@ -84,7 +75,7 @@ const historyOptions = [
         @mouseenter="emit('help-enter', 'mode', $event)"
         @mouseleave="emit('help-leave')"
       >
-        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
       </button>
     </div>
     <div
@@ -103,7 +94,7 @@ const historyOptions = [
   <div class="settings-section">
     <div class="settings-section-header">
       <div class="settings-section-label">
-        <Highlighter :size="14" stroke-width="1.75" />
+        <span class="i-hugeicons:highlighter settings-section-icon" aria-hidden="true" />
         Highlight
       </div>
       <button
@@ -115,7 +106,7 @@ const historyOptions = [
         @mouseenter="emit('help-enter', 'highlight', $event)"
         @mouseleave="emit('help-leave')"
       >
-        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
       </button>
     </div>
     <div
@@ -134,7 +125,7 @@ const historyOptions = [
   <div class="settings-section">
     <div class="settings-section-header">
       <div class="settings-section-label">
-        <Clock :size="14" stroke-width="1.75" />
+        <span class="i-hugeicons:clock-01 settings-section-icon" aria-hidden="true" />
         History
       </div>
       <button
@@ -146,7 +137,7 @@ const historyOptions = [
         @mouseenter="emit('help-enter', 'history', $event)"
         @mouseleave="emit('help-leave')"
       >
-        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
       </button>
     </div>
     <div
@@ -165,7 +156,7 @@ const historyOptions = [
   <div v-if="searchMode !== 'url' && showDetailedList" class="settings-section">
     <div class="settings-section-header">
       <div class="settings-section-label">
-        <Layers :size="14" stroke-width="1.75" />
+        <span class="i-hugeicons:layers-01 settings-section-icon" aria-hidden="true" />
         Preload
       </div>
       <button
@@ -177,7 +168,7 @@ const historyOptions = [
         @mouseenter="emit('help-enter', 'preload', $event)"
         @mouseleave="emit('help-leave')"
       >
-        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
       </button>
     </div>
     <div
@@ -196,7 +187,7 @@ const historyOptions = [
   <div class="settings-section">
     <div class="settings-section-header">
       <div class="settings-section-label">
-        <Menu :size="14" stroke-width="1.75" />
+        <span class="i-hugeicons:menu-01 settings-section-icon" aria-hidden="true" />
         Ribbon
       </div>
       <button
@@ -208,7 +199,7 @@ const historyOptions = [
         @mouseenter="emit('help-enter', 'ribbon', $event)"
         @mouseleave="emit('help-leave')"
       >
-        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
       </button>
     </div>
     <div
@@ -227,7 +218,7 @@ const historyOptions = [
   <div v-if="searchMode !== 'url'" class="settings-section">
     <div class="settings-section-header">
       <div class="settings-section-label">
-        <LayoutList :size="14" stroke-width="1.75" />
+        <span class="i-hugeicons:layout-list settings-section-icon" aria-hidden="true" />
         View
       </div>
       <button
@@ -239,7 +230,7 @@ const historyOptions = [
         @mouseenter="emit('help-enter', 'view', $event)"
         @mouseleave="emit('help-leave')"
       >
-        <CircleHelp class="settings-help-icon" aria-hidden="true" />
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
       </button>
     </div>
     <div

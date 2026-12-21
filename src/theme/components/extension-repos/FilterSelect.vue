@@ -68,7 +68,7 @@ function select(value: string) {
         >
           <span class="ext-fselect-label">{{ currentLabel }}</span>
           <span
-            class="ext-fselect-chevron i-lucide:chevron-down"
+            class="ext-fselect-chevron i-hugeicons:chevron-down"
             :class="{ 'ext-fselect-chevron--open': open }"
           />
         </button>

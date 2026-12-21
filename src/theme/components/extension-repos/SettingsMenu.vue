@@ -180,7 +180,7 @@ const typeTrigger = computed(() =>
       aria-label="Filters"
       @click="toggle"
     >
-      <span class="i-lucide:settings" />
+      <span class="i-hugeicons:cog" />
     </button>
 
     <ClientOnly>
@@ -200,7 +200,7 @@ const typeTrigger = computed(() =>
             :options="langOptions"
             :trigger-label="langTrigger"
             title="Language"
-            icon="i-lucide:languages"
+            icon="i-hugeicons:languages"
             help="Filters extensions by translated language (not original language)."
             @update:model-value="$emit('update:langFilter', $event)"
           />
@@ -209,7 +209,7 @@ const typeTrigger = computed(() =>
             :model-value="ratingFilter"
             :options="ratingOptions"
             title="Rating"
-            icon="i-lucide:shield"
+            icon="i-hugeicons:shield-01"
             help="Choose the highest content rating to include."
             @update:model-value="
               $emit('update:ratingFilter', $event as RatingFilterValue)
@@ -246,7 +246,7 @@ const typeTrigger = computed(() =>
             :options="typeOptions"
             :trigger-label="typeTrigger"
             title="Type"
-            icon="i-lucide:tags"
+            icon="i-hugeicons:tags"
             help="Filters extensions by type."
             @update:model-value="$emit('update:contentTypeFilter', $event)"
           />

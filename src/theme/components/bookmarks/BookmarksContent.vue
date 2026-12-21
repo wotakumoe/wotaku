@@ -7,7 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { Bookmark, Hash } from 'lucide-vue-next'
 import type * as DefaultTheme from '@/shared/types/default-theme'
 import { computed } from 'vue'
 import type { HomeCard } from '../../../shared/constants'
@@ -43,12 +42,12 @@ function sidebarIndex(path: string): number {
 function cardIconToClass(icon: string): string {
   const m = icon.match(/^:(.+):$/)
 
-  if (!m) return 'i-lucide:file-text'
+  if (!m) return 'i-hugeicons:file-text'
 
   const name = m[1]
   const dash = name.indexOf('-')
 
-  if (dash === -1) return 'i-lucide:file-text'
+  if (dash === -1) return 'i-hugeicons:file-text'
 
   return `i-${name.slice(0, dash)}:${name.slice(dash + 1)}`
 }
@@ -160,13 +159,19 @@ const grouped = computed((): GroupEntry[] => {
     <span class="bookmarks-empty-kaomoji">(˶ᵔ ᵕ ᵔ˶)</span>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--desktop">
       Tip: Hover over any primary heading under <strong>On this page</strong> and click
-      <Bookmark :size="13" :stroke-width="2" class="bookmarks-empty-inline-icon" />
+      <span
+        class="i-hugeicons:bookmark-01 bookmarks-empty-inline-icon"
+        aria-hidden="true"
+      />
       to bookmark it.
     </p>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--mobile">
       Tip: Find the page headings in <strong>All pages</strong> or
       <strong>On this page</strong>, then tap
-      <Bookmark :size="13" :stroke-width="2" class="bookmarks-empty-inline-icon" />
+      <span
+        class="i-hugeicons:bookmark-01 bookmarks-empty-inline-icon"
+        aria-hidden="true"
+      />
       next to any primary heading to bookmark it.
     </p>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--tablet">
@@ -187,7 +192,7 @@ const grouped = computed((): GroupEntry[] => {
             :class="cardIconToClass(group.card.icon)"
             class="bookmarks-group-icon"
           />
-          <span v-else class="i-lucide:file-text bookmarks-group-icon" />
+          <span v-else class="i-hugeicons:file-text bookmarks-group-icon" />
           <span class="bookmarks-group-text">{{ group.card?.title ?? group.path }}</span>
         </h3>
         <ul class="bookmarks-list">
@@ -197,7 +202,16 @@ const grouped = computed((): GroupEntry[] => {
               :href="bm.path + '#' + bm.anchor"
               @click="emit('navigate')"
             >
-              <Hash :size="12" :stroke-width="2" class="bookmarks-item-icon" />
+              <span
+                class="i-hugeicons:hash bookmarks-item-icon"
+                aria-hidden="true"
+                :style="{
+                  width: '12px',
+                  height: '12px',
+                  minWidth: '12px',
+                  minHeight: '12px'
+                }"
+              />
               {{ bm.title }}
             </a>
             <button
@@ -233,7 +247,7 @@ const grouped = computed((): GroupEntry[] => {
             :class="cardIconToClass(group.parentCard.icon)"
             class="bookmarks-group-icon"
           />
-          <span v-else class="i-lucide:folder bookmarks-group-icon" />
+          <span v-else class="i-hugeicons:folder-01 bookmarks-group-icon" />
           <span class="bookmarks-group-text">{{ group.section }}</span>
         </h3>
         <div v-for="page in group.pages" :key="page.path" class="bookmarks-sub-group">
@@ -245,7 +259,16 @@ const grouped = computed((): GroupEntry[] => {
                 :href="bm.path + '#' + bm.anchor"
                 @click="emit('navigate')"
               >
-                <Hash :size="12" :stroke-width="2" class="bookmarks-item-icon" />
+                <span
+                  class="i-hugeicons:hash bookmarks-item-icon"
+                  aria-hidden="true"
+                  :style="{
+                    width: '12px',
+                    height: '12px',
+                    minWidth: '12px',
+                    minHeight: '12px'
+                  }"
+                />
                 {{ bm.title }}
               </a>
               <button
@@ -316,6 +339,10 @@ const grouped = computed((): GroupEntry[] => {
   vertical-align: middle;
   position: relative;
   top: -1px;
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
 }
 
 .bookmarks-groups {

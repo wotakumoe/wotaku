@@ -37,7 +37,7 @@ const strengthValue = computed({
     <SettingsSegmentedField
       v-model="accentBg"
       title="Accent Background"
-      icon="i-lucide:paint-roller"
+      icon="i-hugeicons:paint-roller"
       help="Tints backgrounds, surfaces, and text with your accent color."
       :items="BOOLEAN_ON_OFF_OPTIONS"
     />
@@ -46,7 +46,7 @@ const strengthValue = computed({
         <SettingsSegmentedField
           v-model="strengthValue"
           title="Tint Intensity"
-          icon="i-lucide:chart-no-axes-column-increasing"
+          icon="i-hugeicons:chart-no-axes-column-increasing"
           help="How strongly the accent color tints the background."
           :items="PERCENT_OPTIONS"
         />

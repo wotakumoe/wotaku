@@ -25,7 +25,7 @@ defineEmits<{ prev: []; next: [] }>()
         aria-label="Previous screen"
         @click="$emit('prev')"
       >
-        <span class="i-lucide:chevron-left" />
+        <span class="i-hugeicons:chevron-left" />
       </button>
       <button
         type="button"
@@ -33,7 +33,7 @@ defineEmits<{ prev: []; next: [] }>()
         aria-label="Next screen"
         @click="$emit('next')"
       >
-        <span class="i-lucide:chevron-right" />
+        <span class="i-hugeicons:chevron-right" />
       </button>
     </div>
     <div class="theme-caption">{{ screen.title }}</div>

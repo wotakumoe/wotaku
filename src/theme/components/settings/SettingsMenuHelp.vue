@@ -15,7 +15,6 @@ import {
   useMediaQuery,
   useMounted
 } from '@vueuse/core'
-import { CircleHelp } from 'lucide-vue-next'
 import { computed, ref, toRef, useId, watch } from 'vue'
 
 const props = defineProps<{
@@ -155,7 +154,11 @@ watch(
       isClicked = false
     "
   >
-    <CircleHelp :size="16" :stroke-width="2" aria-hidden="true" />
+    <span
+      class="i-hugeicons:help-circle"
+      aria-hidden="true"
+      :style="{ width: '16px', height: '16px', minWidth: '16px', minHeight: '16px' }"
+    />
   </button>
   <Teleport to="body">
     <Transition name="fade">

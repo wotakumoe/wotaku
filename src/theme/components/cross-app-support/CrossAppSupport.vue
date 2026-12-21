@@ -98,7 +98,7 @@ function syncColumns() {
 }
 
 function platformInfo(token: string) {
-  return platformMap[token] ?? { icon: 'lucide-monitor', label: token }
+  return platformMap[token] ?? { icon: 'hugeicons-monitor', label: token }
 }
 
 function iconUrl(path: string) {
@@ -367,7 +367,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
               </div>
 
               <p v-if="hasCompRepo" class="ca-comp-foot">
-                <span class="i-lucide-square-dashed ca-comp-icon" aria-hidden="true" />
+                <span class="i-hugeicons:square-dashed ca-comp-icon" aria-hidden="true" />
                 <span>
                   App uses an extension as a compatibility layer. All the extensions /
                   features may not work properly.

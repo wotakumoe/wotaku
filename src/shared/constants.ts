@@ -24,7 +24,7 @@ export interface HomeCard {
 export const homeCards: HomeCard[] = [
   {
     id: 'websites',
-    icon: ':lucide-earth:',
+    icon: ':hugeicons-global:',
     title: 'Websites',
     details: 'Websites for anime, manga, novels & tokusatsu',
     link: '/websites',
@@ -32,7 +32,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'software',
-    icon: ':lucide-box:',
+    icon: ':hugeicons-blockchain-01:',
     title: 'Software',
     details: 'Software for every Operating System',
     link: '/software',
@@ -40,7 +40,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'misc',
-    icon: ':lucide-folder-open:',
+    icon: ':hugeicons-folder-open:',
     title: 'Misc-sites',
     details: 'Various sites for database, info, tracking news & tools',
     link: '/misc',
@@ -48,35 +48,35 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'tools',
-    icon: ':lucide-wrench:',
+    icon: ':hugeicons-wrench-01:',
     title: 'Tools',
     details: 'Software to make life easier',
     link: '/tools'
   },
   {
     id: 'art',
-    icon: ':lucide-brush:',
+    icon: ':hugeicons-brush:',
     title: 'Art',
     details: 'Everything Art',
     link: '/art'
   },
   {
     id: 'music',
-    icon: ':lucide-music:',
+    icon: ':hugeicons-music-3:',
     title: 'Music',
     details: 'Wotaku Music Megathread!',
     link: '/music'
   },
   {
     id: 'games',
-    icon: ':lucide-gamepad-2:',
+    icon: ':hugeicons-gamepad2:',
     title: 'Games',
     details: 'Wotaku Games Megathread!',
     link: '/games'
   },
   {
     id: 'multilingual',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Multilingual',
     details: 'Anime & manga with multi-language support',
     link: '/nonen/multilingual',
@@ -84,7 +84,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'arabic',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Arabic',
     details: 'Anime, manga & novels',
     link: '/nonen/arabic',
@@ -92,7 +92,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'chinese',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Chinese',
     details: 'Anime, manhua & novels',
     link: '/nonen/chinese',
@@ -100,7 +100,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'indian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Indian',
     details: 'Anime & cartoons',
     link: '/nonen/indian',
@@ -108,7 +108,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'indonesian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Indonesian',
     details: 'Anime, manga & light novels',
     link: '/nonen/indonesian',
@@ -116,7 +116,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'japanese',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Japanese',
     details: 'Raw manga & direct downloads',
     link: '/nonen/japanese',
@@ -124,7 +124,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'korean',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Korean',
     details: 'Manhwa & anime',
     link: '/nonen/korean',
@@ -132,7 +132,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'turkish',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Turkish',
     details: 'Anime & manga',
     link: '/nonen/turkish',
@@ -140,7 +140,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'vietnamese',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Vietnamese',
     details: 'Anime, comics & novels',
     link: '/nonen/vietnamese',
@@ -148,7 +148,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'catalan',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Catalan',
     details: 'Anime & manga',
     link: '/nonen/catalan',
@@ -156,7 +156,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'french',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'French',
     details: 'Anime & manga',
     link: '/nonen/french',
@@ -164,7 +164,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'german',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'German',
     details: 'Anime, manga & communities',
     link: '/nonen/german',
@@ -172,7 +172,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'greek',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Greek',
     details: 'Anime',
     link: '/nonen/greek',
@@ -180,7 +180,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'hungarian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Hungarian',
     details: 'Anime',
     link: '/nonen/hungarian',
@@ -188,7 +188,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'italian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Italian',
     details: 'Anime, manga & info',
     link: '/nonen/italian',
@@ -196,7 +196,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'lithuanian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Lithuanian',
     details: 'Anime',
     link: '/nonen/lithuanian',
@@ -204,7 +204,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'polish',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Polish',
     details: 'Anime & apps',
     link: '/nonen/polish',
@@ -212,7 +212,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'portuguese',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Portuguese',
     details: 'Anime, manga & tokusatsu',
     link: '/nonen/portuguese',
@@ -220,7 +220,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'romanian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Romanian',
     details: 'Anime',
     link: '/nonen/romanian',
@@ -228,7 +228,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'russian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Russian',
     details: 'Anime, manga & trackers',
     link: '/nonen/russian',
@@ -236,7 +236,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'serbian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Serbian',
     details: 'Anime, cartoons & manga',
     link: '/nonen/serbian',
@@ -244,7 +244,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'spanish',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Spanish',
     details: 'Anime, manga & light novels',
     link: '/nonen/spanish',
@@ -252,7 +252,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ukrainian',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Ukrainian',
     details: 'Anime & manga',
     link: '/nonen/ukrainian',
@@ -260,7 +260,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'nsfw',
-    icon: ':lucide-ban:',
+    icon: ':hugeicons-ban:',
     title: 'NSFW',
     details: 'hen...',
     link: '/nsfw',
@@ -268,7 +268,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'merch',
-    icon: ':lucide-shopping-basket:',
+    icon: ':hugeicons-shopping-basket-03:',
     title: 'Merch',
     details: 'Everything merch related!',
     link: '/merch'
@@ -282,7 +282,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Extensions',
     details: 'Extensions for everything',
     link: '/ext',
@@ -290,7 +290,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'nonen',
-    icon: ':lucide-map:',
+    icon: ':hugeicons-map:',
     title: 'Non-English',
     details: 'Otaku resources for other regions',
     link: '/nonen',
@@ -298,7 +298,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Guides',
     details: 'Various technical guides and tutorials',
     link: '/guides',
@@ -306,7 +306,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'glossary',
-    icon: ':lucide-book-open:',
+    icon: ':hugeicons-book-open-02:',
     title: 'Glossary',
     details: 'Learn the most frequently used otaku terms',
     link: '/glossary',
@@ -314,42 +314,42 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'Torrenting',
     details: 'All the basic how-tos about torrenting',
     link: '/torrenting'
   },
   {
     id: 'japan',
-    icon: ':uil-letter-japanese-a:',
+    icon: ':hugeicons-alphabet-japanese:',
     title: 'Japan',
     details: 'Everything Japan on one page!',
     link: '/japan'
   },
   {
     id: 'faq',
-    icon: ':lucide-message-circle-question:',
+    icon: ':hugeicons-bubble-chat-question:',
     title: 'FAQs',
     details: 'Frequently asked questions about manga and anime',
     link: '/faq'
   },
   {
     id: 'comms',
-    icon: ':lucide-messages-square:',
+    icon: ':hugeicons-message-multiple-02:',
     title: 'Communities',
     details: 'More great otaku communities!',
     link: '/comms'
   },
   {
     id: 'credits',
-    icon: ':lucide-heart-handshake:',
+    icon: ':hugeicons-service:',
     title: 'Credits',
     details: 'All the contributors of Wotaku',
     link: '/credits'
   },
   {
     id: 'ext-mihon',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Mihon',
     details: 'Manga',
     link: '/ext/mihon',
@@ -357,7 +357,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-aniyomi',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Aniyomi',
     details: 'Anime & Live Action',
     link: '/ext/aniyomi',
@@ -365,7 +365,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-cloudstream',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Cloudstream',
     details: 'Anime & Live Action',
     link: '/ext/cloudstream',
@@ -373,7 +373,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-echo',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Echo',
     details: 'Music, Anime & Live Action',
     link: '/ext/echo',
@@ -381,7 +381,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-ireader',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'IReader',
     details: 'Novels',
     link: '/ext/ireader',
@@ -389,7 +389,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-kotatsu',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Kotatsu',
     details: 'Manga',
     link: '/ext/kotatsu',
@@ -397,7 +397,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-lnreader',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'LNReader',
     details: 'Novels',
     link: '/ext/lnreader',
@@ -405,7 +405,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-shosetsu',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Shosetsu',
     details: 'Novels',
     link: '/ext/shosetsu',
@@ -413,7 +413,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-tsundoku',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Tsundoku',
     details: 'Novels',
     link: '/ext/tsundoku',
@@ -421,7 +421,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-aidoku',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Aidoku',
     details: 'Manga & Novels',
     link: '/ext/aidoku',
@@ -429,7 +429,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-paperback',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Paperback',
     details: 'Manga & Novels',
     link: '/ext/paperback',
@@ -437,7 +437,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-mana',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Mana',
     details: 'Manga & Novels',
     link: '/ext/mana',
@@ -445,7 +445,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-suwatte',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Suwatte',
     details: 'Manga & Novels',
     link: '/ext/suwatte',
@@ -453,7 +453,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-sora',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Sora',
     details: 'Anime, Manga, Movies & Novels',
     link: '/ext/sora',
@@ -461,7 +461,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-hayase',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Hayase',
     details: 'Anime',
     link: '/ext/hayase',
@@ -469,7 +469,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-nuvio',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Nuvio',
     details: 'Anime, Live Action & others',
     link: '/ext/nuvio',
@@ -477,7 +477,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-seanime',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Seanime',
     details: 'Anime, Manga, Novels & Live Action',
     link: '/ext/seanime',
@@ -485,7 +485,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'ext-stremio',
-    icon: ':lucide-puzzle:',
+    icon: ':hugeicons-puzzle:',
     title: 'Stremio',
     details: 'Movies & Series',
     link: '/ext/stremio',
@@ -493,7 +493,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'glossary-general',
-    icon: ':lucide-book-open:',
+    icon: ':hugeicons-book-open-02:',
     title: 'General Glossary',
     details: 'Basic otaku-related terms',
     link: '/glossary/general',
@@ -501,7 +501,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'glossary-anime',
-    icon: ':lucide-book-open:',
+    icon: ':hugeicons-book-open-02:',
     title: 'Anime Glossary',
     details: 'Season, release and production terms',
     link: '/glossary/anime',
@@ -509,7 +509,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'glossary-manga',
-    icon: ':lucide-book-open:',
+    icon: ':hugeicons-book-open-02:',
     title: 'Manga Glossary',
     details: 'Panel, release and scanlation terms',
     link: '/glossary/manga',
@@ -517,7 +517,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'glossary-audio',
-    icon: ':lucide-book-open:',
+    icon: ':hugeicons-book-open-02:',
     title: 'Audio Glossary',
     details: 'Audio files, software and hardware terms',
     link: '/glossary/audio',
@@ -525,7 +525,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'glossary-nsfw',
-    icon: ':lucide-book-open:',
+    icon: ':hugeicons-book-open-02:',
     title: 'NSFW Glossary',
     details: "Things Jesus wouldn't want you to know",
     link: '/glossary/nsfw',
@@ -533,7 +533,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-discrip',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Disc Ripping',
     details: 'Guide on how to rip Discs and conversions to MKV and ISO formats',
     link: '/guides/anime/discrip',
@@ -541,7 +541,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-cubari',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Cubari Guide',
     details: 'How to proxy comics through Cubari.moe',
     link: '/guides/manga/cubari',
@@ -549,7 +549,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-comicinfo',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Digital Comic Info',
     details: 'Information about digital comic publishers & resolutions',
     link: '/guides/manga/comicinfo',
@@ -557,7 +557,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-mdl',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Downloading Manga',
     details: 'How to download manga on PC',
     link: '/guides/manga/mdl',
@@ -565,7 +565,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-jxl',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'JXL Manga Readers',
     details: 'Manga readers with JPEG XL / JXL support for Android, iOS & PC',
     link: '/guides/manga/jxl',
@@ -573,7 +573,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-madokami',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Madokami Guide',
     details: 'The joining and downloading guide for Madokami',
     link: '/guides/manga/madokami',
@@ -581,7 +581,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-imagedit',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Manga Image Editing',
     details: 'ImageMagick guide for grayscaling, leveling, and optimizing',
     link: '/guides/manga/imagedit',
@@ -589,7 +589,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-opds',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'OPDS E-reader',
     details: 'How to self-host your library to your Kindle',
     link: '/guides/manga/opds',
@@ -597,7 +597,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-transcoding',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Transcoding Audio',
     details: 'Basic guide for transcoding audio files',
     link: '/guides/music/transcoding',
@@ -605,7 +605,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-adblock',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'Adblocking & Privacy',
     details: 'Adblocking solutions for every device & VPN listing',
     link: '/guides/tech/adblock',
@@ -613,7 +613,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'guides-jdl',
-    icon: ':lucide-book-key:',
+    icon: ':hugeicons-book-key:',
     title: 'JDL2 Ad-Removal',
     details: 'Remove banner & pop-up ads from JDownloader2',
     link: '/guides/tech/jdl',
@@ -621,7 +621,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting-start',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'Getting Started',
     details: 'Basic how-to torrent guide to get you started',
     link: '/torrenting/start',
@@ -629,7 +629,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting-faq',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'Torrenting FAQs',
     details: 'Common questions about torrenting',
     link: '/torrenting/faq',
@@ -637,7 +637,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting-glossary',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'Torrent Glossary',
     details: 'All the basic torrent related terms',
     link: '/torrenting/glossary',
@@ -645,7 +645,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting-nyaa',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'Nyaa',
     details: 'A tutorial for navigating nyaa',
     link: '/torrenting/nyaa',
@@ -653,7 +653,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting-qbit',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'qBittorrent',
     details: 'Various how-tos for qBittorrent',
     link: '/torrenting/qbit',
@@ -661,7 +661,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'torrenting-trackers',
-    icon: ':lucide-magnet:',
+    icon: ':hugeicons-magnet:',
     title: 'Trackers',
     details: 'List of public and private trackers',
     link: '/torrenting/trackers',
@@ -669,7 +669,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'japan-language',
-    icon: ':uil-letter-japanese-a:',
+    icon: ':hugeicons-alphabet-japanese:',
     title: 'Learning Japanese',
     details: 'Japanese language learning resources',
     link: '/japan/language',
@@ -677,7 +677,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'japan-immersion',
-    icon: ':uil-letter-japanese-a:',
+    icon: ':hugeicons-alphabet-japanese:',
     title: 'Immersion',
     details: 'Media to help you learn Japanese',
     link: '/japan/immersion',
@@ -685,7 +685,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'japan-software',
-    icon: ':uil-letter-japanese-a:',
+    icon: ':hugeicons-alphabet-japanese:',
     title: 'Japan Software',
     details: 'Software to help you learn Japanese',
     link: '/japan/software',
@@ -693,7 +693,7 @@ export const homeCards: HomeCard[] = [
   },
   {
     id: 'japan-culture',
-    icon: ':uil-letter-japanese-a:',
+    icon: ':hugeicons-alphabet-japanese:',
     title: 'Culture',
     details: 'Learn all about Japanese culture, history & customs',
     link: '/japan/culture',
@@ -706,39 +706,39 @@ export const excludedFiles = ['t.md', 'sandbox.md']
 
 export const sidebar: DefaultTheme.Sidebar = [
   {
-    text: '<span class="i-lucide:earth"></span> Websites',
+    text: '<span class="i-hugeicons:global"></span> Websites',
     link: '/websites'
   },
   {
-    text: '<span class="i-lucide:box"></span> Software',
+    text: '<span class="i-hugeicons:blockchain-01"></span> Software',
     link: '/software'
   },
   {
-    text: '<span class="i-lucide:folder-open"></span> Misc-sites',
+    text: '<span class="i-hugeicons:folder-open"></span> Misc-sites',
     link: '/misc'
   },
   {
-    text: '<span class="i-lucide:wrench"></span> Tools',
+    text: '<span class="i-hugeicons:wrench-01"></span> Tools',
     link: '/tools'
   },
   {
-    text: '<span class="i-lucide:brush"></span> Art',
+    text: '<span class="i-hugeicons:brush"></span> Art',
     link: '/art'
   },
   {
-    text: '<span class="i-lucide:music"></span> Music',
+    text: '<span class="i-hugeicons:music-3"></span> Music',
     link: '/music'
   },
   {
-    text: '<span class="i-lucide:gamepad-2"></span> Games',
+    text: '<span class="i-hugeicons:gamepad2"></span> Games',
     link: '/games'
   },
   {
-    text: '<span class="i-lucide:ban"></span> NSFW',
+    text: '<span class="i-hugeicons:ban"></span> NSFW',
     link: '/nsfw'
   },
   {
-    text: '<span class="i-lucide:shopping-basket"></span> Merch',
+    text: '<span class="i-hugeicons:shopping-basket-03"></span> Merch',
     link: '/merch'
   },
   {
@@ -746,7 +746,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     link: '/vtuber'
   },
   {
-    text: '<span class="mr-2 w-4 h-4 bg-cover i-lucide:map"></span> Non-English',
+    text: '<span class="mr-2 w-4 h-4 bg-cover i-hugeicons:map"></span> Non-English',
     collapsed: true,
     link: '/nonen',
     items: [
@@ -788,7 +788,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
-    text: '<span class="mr-2 w-4 h-4 bg-cover i-lucide:puzzle"></span> Extensions',
+    text: '<span class="mr-2 w-4 h-4 bg-cover i-hugeicons:puzzle"></span> Extensions',
     collapsed: true,
     link: '/ext',
     items: [
@@ -831,7 +831,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
-    text: '<span class="mr-2 w-4 h-4 bg-cover i-lucide:book-key"></span> Guides',
+    text: '<span class="mr-2 w-4 h-4 bg-cover i-hugeicons:book-key"></span> Guides',
     collapsed: true,
     link: '/guides',
     items: [
@@ -869,7 +869,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
-    text: '<span class="mr-2 w-4 h-4 bg-cover i-lucide:book-open"></span> Glossary',
+    text: '<span class="mr-2 w-4 h-4 bg-cover i-hugeicons:book-open-02"></span> Glossary',
     collapsed: true,
     link: '/glossary',
     items: [
@@ -881,7 +881,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
-    text: '<span class="mr-2 w-4 h-4 bg-cover i-lucide:magnet"></span> Torrenting',
+    text: '<span class="mr-2 w-4 h-4 bg-cover i-hugeicons:magnet"></span> Torrenting',
     collapsed: true,
     link: '/torrenting',
     items: [
@@ -894,7 +894,7 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
-    text: '<span class="mr-2 w-4 h-4 bg-cover i-uil:letter-japanese-a"></span> Japan',
+    text: '<span class="mr-2 w-4 h-4 bg-cover i-hugeicons:alphabet-japanese"></span> Japan',
     collapsed: true,
     link: '/japan',
     items: [
@@ -905,15 +905,15 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
-    text: '<span class="i-lucide:message-circle-question"></span> FAQs',
+    text: '<span class="i-hugeicons:bubble-chat-question"></span> FAQs',
     link: '/faq'
   },
   {
-    text: '<span class="i-lucide:messages-square"></span> Communities',
+    text: '<span class="i-hugeicons:message-multiple-02"></span> Communities',
     link: '/comms'
   },
   {
-    text: '<span class="i-lucide:heart-handshake"></span> Credits',
+    text: '<span class="i-hugeicons:service"></span> Credits',
     link: '/credits'
   }
 ]

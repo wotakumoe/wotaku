@@ -14,7 +14,7 @@ withDefaults(
     link: string
     icon?: string
   }>(),
-  { icon: 'i-lucide-external-link', type: 'tip' }
+  { icon: 'i-hugeicons:link-square-02', type: 'tip' }
 )
 </script>
 

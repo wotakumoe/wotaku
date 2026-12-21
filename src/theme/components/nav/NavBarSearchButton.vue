@@ -8,7 +8,6 @@
 
 <script lang="ts" setup>
 import type { ButtonTranslations } from '../../../shared/types/local-search'
-import { Search } from 'lucide-vue-next'
 import { createSearchTranslate } from '../../shared/search/translation'
 
 const defaultTranslations: { button: ButtonTranslations } = {
@@ -29,11 +28,15 @@ const translate = createSearchTranslate(defaultTranslations)
     class="nav-search-button"
   >
     <span class="nav-search-content">
-      <Search
-        :size="15"
-        stroke-width="1.375"
+      <span
+        class="i-hugeicons:search-01 inline -translate-y-0.25 scale-125 sm:scale-100"
         aria-hidden="true"
-        class="inline -translate-y-0.25 scale-125 sm:scale-100"
+        :style="{
+          width: '15px',
+          height: '15px',
+          minWidth: '15px',
+          minHeight: '15px'
+        }"
       />
       <span class="nav-search-label">{{ translate('button.buttonText') }}</span>
     </span>

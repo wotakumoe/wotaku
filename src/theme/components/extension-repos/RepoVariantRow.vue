@@ -89,8 +89,8 @@ async function copyVariantUrl() {
           :aria-label="`Copy ${variantName} URL`"
           @click="copyVariantUrl"
         >
-          <span v-if="copiedKey === variant.label" class="i-lucide:check" />
-          <span v-else class="i-lucide:copy" />
+          <span v-if="copiedKey === variant.label" class="i-hugeicons:check" />
+          <span v-else class="i-hugeicons:copy" />
         </button>
         <button
           class="ext-btn ext-btn-toggle"
@@ -100,7 +100,7 @@ async function copyVariantUrl() {
           :aria-expanded="open"
           @click="open = !open"
         >
-          <span class="i-lucide:chevron-down" />
+          <span class="i-hugeicons:chevron-down" />
         </button>
       </div>
     </div>

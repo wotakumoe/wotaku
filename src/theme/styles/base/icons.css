@@ -29,21 +29,21 @@
   color: inherit;
 }
 
-/* internal icons - used under ISC from https://lucide.dev/ */
+/* internal icons - used under MIT from https://hugeicons.com/ */
 .wotaku-icon-align-left {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M15 12H3m14 6H3M21 6H3'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M3%203h18M3%209h8m-8%206h18M3%2021h8'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-arrow-right,
 .wotaku-icon-arrow-down,
 .wotaku-icon-arrow-left,
 .wotaku-icon-arrow-up {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 12h14m-7-7l7 7l-7 7'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M18.5%2012H5m8%206s6-4.419%206-6s-6-6-6-6'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-chevron-right,
 .wotaku-icon-chevron-down,
 .wotaku-icon-chevron-left,
 .wotaku-icon-chevron-up {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m9 18l6-6l-6-6'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M9%2018s6-4.419%206-6s-6-6-6-6'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-chevron-down,
 .wotaku-icon-arrow-down {
@@ -61,41 +61,41 @@
   transform: rotate(-90deg);
 }
 .wotaku-icon-square-pen {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/%3E%3Cpath d='M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z'/%3E%3C/g%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20fill%3D'none'%20stroke%3D'black'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%3E%3Cpath%20d%3D'm7.992%2016l.724-2.896a3.96%203.96%200%200%201%201.042-1.84l6.66-6.659l.99-.99a2.1%202.1%200%200%201%202.97%202.97l-.99.99l-6.66%206.66a3.96%203.96%200%200%201-1.84%201.041z'%2F%3E%3Cpath%20stroke-linecap%3D'round'%20d%3D'M18.992%2013.5c0%203.288%200%204.931-.908%206.038a4%204%200%200%201-.554.554C16.423%2021%2014.78%2021%2011.492%2021h-.5c-3.771%200-5.657%200-6.828-1.172S2.992%2016.771%202.992%2013v-.5c0-3.287%200-4.931.908-6.038a4%204%200%200%201%20.555-.554C5.56%205%207.205%205%2010.492%205'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-plus {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 12h14m-7-7v14'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M12%204v16m8-8H4'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-sun {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/g%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.5'%3E%3Cpath%20d%3D'M17%2012a5%205%200%201%201-10%200a5%205%200%200%201%2010%200Z'%2F%3E%3Cpath%20stroke-linecap%3D'round'%20d%3D'M12%202v1.5m0%2017V22m7.07-2.929l-1.06-1.06M5.99%205.989L4.928%204.93M22%2012h-1.5m-17%200H2m17.071-7.071l-1.06%201.06M5.99%2018.011l-1.06%201.06'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-moon {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 3a6 6 0 0 0 9 9a9 9 0 1 1-9-9'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M21.5%2014.078A8.557%208.557%200%200%201%209.922%202.5C5.668%203.497%202.5%207.315%202.5%2011.873a9.627%209.627%200%200%200%209.627%209.627c4.558%200%208.376-3.168%209.373-7.422'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-more-horizontal {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M6.004%2012.5V12m12%20.5V12m-6%20.5V12m-5%20.5a1%201%200%201%200-2%200a1%201%200%200%200%202%200m12%200a1%201%200%201%200-2%200a1%201%200%200%200%202%200m-6%200a1%201%200%201%200-2%200a1%201%200%200%200%202%200'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-languages {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m5 8l6 6m-7 0l6-6l2-3M2 5h12M7 2h1m14 20l-5-10l-5 10m2-4h6'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%3E%3Cpath%20d%3D'M3.497%205h4.5m0%200h5.5m-5.5%200V3.5m-3%2010c2.5-2%205.5-6%206-8.5m-4.5%202.5c.5%201.5%202.5%204%203.5%204.5'%2F%3E%3Cpath%20d%3D'M4.997%2013.5c2.5-2%205.5-6%206-8.5m.5%2015.5l2.662-6.21c.786-1.834%201.179-2.75%201.838-2.75c.66%200%201.053.916%201.839%202.75l2.661%206.21m-7-4h5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-heart {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2c-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M2%208.694c0%204.34%205.59%209.164%208.41%2011.274c.95.71%202.23.71%203.18%200C16.41%2017.858%2022%2013.035%2022%208.694C22%205.826%2019.895%203.5%2017%203.5c-1.5%200-3%20.5-5%202.5c-2-2-3.5-2.5-5-2.5c-2.895%200-5%202.326-5%205.194'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-search {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6'%3E%3Cpath d='m21 21l-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'm17%2017l4%204m-2-10a8%208%200%201%200-16%200a8%208%200%200%200%2016%200'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-layout-list {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Crect width='7' height='7' x='3' y='3' rx='1'/%3E%3Crect width='7' height='7' x='3' y='14' rx='1'/%3E%3Cpath d='M14 4h7m-7 5h7m-7 6h7m-7 5h7'/%3E%3C/g%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.5'%3E%3Cpath%20stroke-linecap%3D'round'%20d%3D'M11.996%205h10m-10%204h6m-6%206h10m-10%204h6'%2F%3E%3Cpath%20d%3D'M1.996%207c0-.932%200-1.398.152-1.765a2%202%200%200%201%201.083-1.083C3.598%204%204.064%204%204.996%204s1.398%200%201.765.152a2%202%200%200%201%201.083%201.083c.152.367.152.833.152%201.765s0%201.398-.152%201.765A2%202%200%200%201%206.76%209.848C6.394%2010%205.928%2010%204.996%2010s-1.398%200-1.765-.152a2%202%200%200%201-1.083-1.083c-.152-.367-.152-.833-.152-1.765Zm0%2010c0-.932%200-1.398.152-1.765a2%202%200%200%201%201.083-1.083C3.598%2014%204.064%2014%204.996%2014s1.398%200%201.765.152a2%202%200%200%201%201.083%201.083c.152.367.152.833.152%201.765s0%201.398-.152%201.765a2%202%200%200%201-1.083%201.083C6.394%2020%205.928%2020%204.996%2020s-1.398%200-1.765-.152a2%202%200%200%201-1.083-1.083c-.152-.367-.152-.833-.152-1.765Z'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-delete {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm2 4l6 6m0-6l-6 6'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%20d%3D'M18.852%2016.374L19.5%206h-15l.648%2010.374c.167%202.666.25%203.999%201.116%204.813S8.466%2022%2011.137%2022h1.726c2.671%200%204.007%200%204.873-.814c.866-.813.949-2.146%201.116-4.812M16%206h5m-5%200l-.622-1.66c-.377-1.005-.566-1.508-.938-1.837a2%202%200%200%200-.39-.27C13.61%202%2013.074%202%2012%202s-1.61%200-2.05.233a2%202%200%200%200-.39.27c-.372.33-.56.832-.938%201.838L8%206m8%200H8M3%206h5m1.5%205v6m5-6v6'%2F%3E%3C%2Fsvg%3E");
 }
 .wotaku-icon-corner-down-left {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M20 4v7a4 4 0 0 1-4 4H4'/%3E%3Cpath d='m9 10l-5 5l5 5'/%3E%3C/g%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cg%20fill%3D'none'%20stroke%3D'black'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20stroke-width%3D'1.5'%3E%3Cpath%20d%3D'M5%2015h7c3.771%200%205.657%200%206.828-1.172S20%2010.771%2020%207V4'%2F%3E%3Cpath%20d%3D'M9%2020s-5-3.682-5-5s5-5%205-5'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
 }
 :root {
   /* clipboard */
-  --wotaku-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='rgba(128,128,128,1)' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Crect width='8' height='4' x='8' y='2' rx='1' ry='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3C/g%3E%3C/svg%3E");
+  --wotaku-icon-copy: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMTI4LDEyOCwxMjgsMSkiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48ZyBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMTI4LDEyOCwxMjgsMSkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjUiPjxwYXRoIGQ9Ik03IDExVjljMC0zLjMgMC00Ljk1IDEuMDI1LTUuOTc1UzEwLjcgMiAxNCAyczQuOTUgMCA1Ljk3NSAxLjAyNVMyMSA1LjcgMjEgOXYyYzAgMy4zIDAgNC45NS0xLjAyNSA1Ljk3NVMxNy4zIDE4IDE0IDE4cy00Ljk1IDAtNS45NzUtMS4wMjVTNyAxNC4zIDcgMTEiLz48cGF0aCBkPSJNMyA2djljMCAzLjMgMCA0Ljk1IDEuMDI1IDUuOTc1UzYuNyAyMiAxMCAyMmg3Ii8+PC9nPjwvc3ZnPg==');
   /* clipboard-check */
-  --wotaku-icon-copied: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='rgba(128,128,128,1)' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Crect width='8' height='4' x='8' y='2' rx='1' ry='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Cpath d='m9 14l2 2l4-4'/%3E%3C/g%3E%3C/svg%3E");
+  --wotaku-icon-copied: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMTI4LDEyOCwxMjgsMSkiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48ZyBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMTI4LDEyOCwxMjgsMSkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjUiPjxwYXRoIGQ9Ik0xMSAxMC42NjdzLjc1IDAgMS41IDEuMzMzYzAgMCAyLjM4Mi0zLjMzMyA0LjUtNCIvPjxwYXRoIGQ9Ik03IDExVjljMC0zLjMgMC00Ljk1IDEuMDI1LTUuOTc1UzEwLjcgMiAxNCAyczQuOTUgMCA1Ljk3NSAxLjAyNVMyMSA1LjcgMjEgOXYyYzAgMy4zIDAgNC45NS0xLjAyNSA1Ljk3NVMxNy4zIDE4IDE0IDE4cy00Ljk1IDAtNS45NzUtMS4wMjVTNyAxNC4zIDcgMTEiLz48cGF0aCBkPSJNMyA2djljMCAzLjMgMCA0Ljk1IDEuMDI1IDUuOTc1UzYuNyAyMiAxMCAyMmg3Ii8+PC9nPjwvc3ZnPg==');
 }

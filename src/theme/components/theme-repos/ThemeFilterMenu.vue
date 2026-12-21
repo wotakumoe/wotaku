@@ -133,7 +133,7 @@ const bigMode = computed({
       aria-label="Filters"
       @click="toggle"
     >
-      <span class="i-lucide:settings" />
+      <span class="i-hugeicons:cog" />
     </button>
 
     <Teleport to="body">
@@ -146,14 +146,14 @@ const bigMode = computed({
         <SettingsSegmentedField
           v-model="swatchMode"
           title="Swatches"
-          icon="i-lucide:palette"
+          icon="i-hugeicons:palette"
           help="Show main colors or all the colors"
           :items="options"
         />
         <SettingsSegmentedField
           v-model="bigMode"
           title="Big swatches"
-          icon="i-lucide:layout-grid"
+          icon="i-hugeicons:grid-view"
           help="Shows each color as a larger tile with its hex value underneath."
           :items="bigOptions"
         />

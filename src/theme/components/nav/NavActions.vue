@@ -7,7 +7,6 @@
 -->
 
 <script setup lang="ts">
-import { Moon, Search, Settings, Sun } from 'lucide-vue-next'
 import { useData } from '@/theme/shared/client'
 // @ts-ignore
 import WotakuSocialLink from '../social/WotakuSocialLink.vue'
@@ -21,9 +20,6 @@ import SettingsScreenMenu from '../settings/SettingsScreenMenu.vue'
 import MobileSheet from '../MobileSheet.vue'
 import BookmarksPanel from '../bookmarks/BookmarksPanel.vue'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
-
-const ICON_SIZE = 18
-const ICON_STROKE = 2
 
 const { mobile, island } = useMobileNavigation()
 const settingsButton = ref<HTMLButtonElement | null>(null)
@@ -63,7 +59,7 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
               aria-keyshortcuts="/ control+k meta+k"
               @click="openSearch()"
             >
-              <Search :size="ICON_SIZE" :stroke-width="ICON_STROKE" />
+              <span class="i-hugeicons:search-01 nav-action-icon" aria-hidden="true" />
             </button>
 
             <button
@@ -73,15 +69,13 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
               :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
               @click="toggleAppearance()"
             >
-              <Moon
-                :size="ICON_SIZE"
-                :stroke-width="ICON_STROKE"
-                class="nav-appearance-moon"
+              <span
+                class="i-hugeicons:moon-02 nav-action-icon nav-appearance-moon"
+                aria-hidden="true"
               />
-              <Sun
-                :size="ICON_SIZE"
-                :stroke-width="ICON_STROKE"
-                class="nav-appearance-sun"
+              <span
+                class="i-hugeicons:sun-03 nav-action-icon nav-appearance-sun"
+                aria-hidden="true"
               />
             </button>
 
@@ -105,7 +99,7 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
                 aria-controls="mobile-settings-panel"
                 @click="settingsDrawer = !settingsDrawer"
               >
-                <Settings :size="ICON_SIZE" :stroke-width="ICON_STROKE" />
+                <span class="i-hugeicons:cog nav-action-icon" aria-hidden="true" />
               </button>
               <MobileSheet
                 v-if="mobile"
@@ -189,6 +183,13 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
   transition:
     opacity 0.25s,
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-action-icon {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 .nav-action-btn:hover {

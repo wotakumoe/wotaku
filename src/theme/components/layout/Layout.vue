@@ -1561,7 +1561,7 @@ function initCopyButtonsInRoot(root: ParentNode) {
       btn.className = 'manual-copy-btn'
       btn.title = 'Copy URL'
       const icon = document.createElement('span')
-      icon.className = 'i-lucide:copy'
+      icon.className = 'i-hugeicons:copy'
       btn.appendChild(icon)
 
       btn.addEventListener('click', async (e) => {
@@ -1569,10 +1569,10 @@ function initCopyButtonsInRoot(root: ParentNode) {
 
         try {
           await navigator.clipboard.writeText(url)
-          icon.className = 'i-lucide:check'
+          icon.className = 'i-hugeicons:check'
           btn.classList.add('copied')
           setTimeout(() => {
-            icon.className = 'i-lucide:copy'
+            icon.className = 'i-hugeicons:copy'
             btn.classList.remove('copied')
           }, 2000)
         } catch {}
@@ -2014,7 +2014,7 @@ onUnmounted(() => {
         <ol class="flex flex-wrap items-center gap-2">
           <li>
             <a href="/" class="hover:text-primary transition-colors">
-              <span class="i-lucide:home"></span>
+              <span class="i-hugeicons:home-01"></span>
             </a>
           </li>
           <li
@@ -2022,7 +2022,7 @@ onUnmounted(() => {
             :key="crumb.link || index"
             class="flex items-center gap-2"
           >
-            <span class="i-lucide:chevron-right text-text-3 flex-shrink-0"></span>
+            <span class="i-hugeicons:chevron-right text-text-3 flex-shrink-0"></span>
             <span
               v-if="index === breadcrumbs.length - 1"
               v-html="crumb.text"
