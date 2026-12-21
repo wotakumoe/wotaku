@@ -306,6 +306,7 @@ Check out the [**Japanese Mega Learning Pack**](https://nyaa.si/user/Noelle) and
 | Category | Resources |
 | :--- | :--- |
 | **General** | [Hanabira](https://hanabira.org/)  |
+| ^^ | [Pokelingo](https://pokelingo.com/ja/riddle/) |
 | ^^ | [Kanshudo](https://www.kanshudo.com/)|
 | ^^ | [MaruMori](https://marumori.io/) |
 | ^^ | [NativShark](https://www.nativshark.com/)  |
