@@ -7,7 +7,7 @@
  */
 
 const KNOWN_PREFIXES =
-  /^(hugeicons|mdi|ic|material-symbols|simple-icons|map|bi|streamline-logos|twemoji)-/
+  /^(hugeicons|mdi|ic|material-symbols|simple-icons|map|streamline-logos|twemoji)-/
 
 export function renderCardIcon(icon: string) {
   if (!icon.includes(':')) return `<span class="${icon}"></span>`

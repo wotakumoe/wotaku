@@ -135,9 +135,6 @@ importers:
         specifier: 4.1.12
         version: 4.1.12
     devDependencies:
-      '@iconify-json/bi':
-        specifier: 1.2.7
-        version: 1.2.7
       '@iconify-json/hugeicons':
         specifier: 1.2.37
         version: 1.2.37
@@ -288,9 +285,6 @@ packages:
     resolution: {integrity: sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA==}
     peerDependencies:
       vue: '>=3.3.0'
-
-  '@iconify-json/bi@1.2.7':
-    resolution: {integrity: sha512-IPz8WNxmLkH1I9msl+0Q4OnmjjvP4uU0Z61a4i4sqonB6vKSbMGUWuGn8/YuuszlReVj8rf+3gNv5JU8Xoljyg==}
 
   '@iconify-json/hugeicons@1.2.37':
     resolution: {integrity: sha512-PtvG5JJqiqeHLwzM5A0B8bQ+ODsK15T6BNjNsAWC48vuVcBKD8GsfBydKZhHmeLYCWCaF7gOjy+wGbnPZUwnmA==}
@@ -2867,10 +2861,6 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
       vue: 3.5.24(typescript@5.6.3)
-
-  '@iconify-json/bi@1.2.7':
-    dependencies:
-      '@iconify/types': 2.0.0
 
   '@iconify-json/hugeicons@1.2.37':
     dependencies:

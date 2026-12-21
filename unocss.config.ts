@@ -28,7 +28,6 @@ const iconPrefixes = [
   'simple-icons-',
   'hugeicons-',
   'map-',
-  'bi-',
   'streamline-logos-'
 ]
 

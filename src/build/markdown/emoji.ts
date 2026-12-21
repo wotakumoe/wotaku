@@ -20,7 +20,6 @@ const emojis = [
   'simple-icons',
   'hugeicons',
   'map',
-  'bi',
   'streamline-logos'
 ]
 
@@ -76,13 +75,10 @@ const aliasDefs: Record<string, [string, string?]> = {
   cast: ['hugeicons-cast', 'TV casting support'],
   dlna: ['mdi-dlna', 'DLNA support'],
 
-  up: ['hugeicons-upload-01', 'User / scanlator upload'],
-  ms: ['material-symbols-file-copy-rounded', 'Multiple chapter sources'],
-  ps: [
-    'material-symbols-file-copy-outline-rounded',
-    'Unlabeled / Poorly labeled / Partial multi-source'
-  ],
-  ss: ['material-symbols-file-copy-off-rounded', 'Single source'],
+  up: ['hugeicons-file-upload', 'User / scanlator upload'],
+  ms: ['hugeicons-files-02', 'Multiple chapter sources'],
+  ps: ['hugeicons-file-unknown', 'Unlabeled / Poorly labeled / Partial multi-source'],
+  ss: ['hugeicons-file-empty-01', 'Single source'],
   sp: ['hugeicons-file-empty-02', 'Single Page Mode'],
   dp: ['hugeicons-book-open-02', 'Dual Page Mode'],
   ls: ['hugeicons-scroll', 'Long-Strip Mode'],
@@ -176,7 +172,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   rd: ['hugeicons-link-square-02', 'Redirect'],
   prev: ['hugeicons-arrow-right-01', 'Related to Prior URL'],
   help: ['material-symbols-help', 'Help / Docs'],
-  ded: ['twemoji-headstone', 'Inactive / Retired'],
+  ded: ['hugeicons-skull', 'Inactive / Retired'],
   strm: ['hugeicons-play-circle', 'Stream'],
   batch: ['hugeicons-package', 'Batch Download'],
   poke: ['ic-sharp-catching-pokemon', 'Pokedex'],
