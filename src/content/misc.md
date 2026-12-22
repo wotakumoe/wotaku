@@ -414,7 +414,6 @@ outline: 2
 
 ::: scrapetable {Topics}
 - 3x3 Generator : (Anime, AniList & MyAnimeList & Kitsu), (Manga, AniList & MyAnimeList & Kitsu), (Music, LastFM), (Game, RAWG & IGDB), (Visual Novel, VNDB);
-- GomiTier: (Anime, AniList & MyAnimeList), (Manga, AniList & MyAnimeList);
 - Lists.fun : (Anime, MyAnimeList), (Music, MusicBrainZ), (Live Action, TMDB), (Game, IGDB), (Tabletop, BoardGameGeek & Scryfall & Pokeapi);
 - Topsters 3 : (Anime, TMDB), (Manga, Open Library), (Live Action, TMDB), (Music, LastFM), (Book, Internet Archive), (Game, IGDB);
 - My 9 Games : (Game, IGDB);
