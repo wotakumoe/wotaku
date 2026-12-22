@@ -172,10 +172,10 @@ const aliasDefs: Record<string, [string, string?]> = {
   rd: ['hugeicons-link-square-02', 'Redirect'],
   prev: ['hugeicons-arrow-right-01', 'Related to Prior URL'],
   help: ['material-symbols-help', 'Help / Docs'],
-  ded: ['hugeicons-skull', 'Inactive / Retired'],
+  ded: ['hugeicons-danger', 'Inactive / Retired'],
   strm: ['hugeicons-play-circle', 'Stream'],
   batch: ['hugeicons-package', 'Batch Download'],
-  poke: ['ic-sharp-catching-pokemon', 'Pokedex'],
+  poke: ['hugeicons-pokeball', 'Pokedex'],
   yes: ['hugeicons-check', 'Yes / Available'],
   no: ['hugeicons-x', 'No / Unavailable']
 }
