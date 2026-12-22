@@ -171,7 +171,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   tf: ['hugeicons-airplane-01', 'Testflight'],
   rd: ['hugeicons-link-square-02', 'Redirect'],
   prev: ['hugeicons-arrow-right-01', 'Related to Prior URL'],
-  help: ['material-symbols-help', 'Help / Docs'],
+  help: ['hugeicons-help-circle', 'Help / Docs'],
   ded: ['hugeicons-skull', 'Inactive / Retired'],
   strm: ['hugeicons-play-circle', 'Stream'],
   batch: ['hugeicons-package', 'Batch Download'],
