@@ -16,14 +16,17 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 
 :::tabs
 
+== General
+- [am-hook](https://music.ak1ra.de5.net/) :ddl:
+- [Monochrome](https://monochrome.st/) :ddl: [:src:](https://github.com/monochrome-music/monochrome)
+- [popDNSLC](https://pop.dnslc.net/)
+- [Squidify](https://www.squidify.org/) [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
+
 == Anime
 - [AnimeThemes](https://animethemes.moe/) :s: [:src:](https://github.com/AnimeThemes) [:alt:](https://themes.moe/)
 - [Animusic](https://animusic.moe/)
 - [Anisong Database](https://anisongdb.com/) [:src:](https://github.com/xSardine/AMQ-Artists-DB) [:alt:](https://player.43d.dev.br/)
 - [Karaoke Mugen](https://kara.moe)
-- [popDNSLC](https://pop.dnslc.net/)
-- [Squidify](https://www.squidify.org/) [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
-- [UtaTime](https://www.utatime.com/global/)
 - [One Piece Tracklist](http://onepiecetracklist.com/)
 
 == AMVs
@@ -38,9 +41,7 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 - [Touhou Lossess Music Collection](https://tlmc.pf-n.co/tlmc)
 - [Touhou Player](https://touhou.kuukunen.net/)
 
-
 == Games
-- [Squidify](https://www.squidify.org/) :s: [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
 - [Zophar's Domain](https://www.zophar.net/music) :ddl:
 - [Vidya Intarweb Playlist](https://www.vipvgm.net/)
 - [Keygen Music](https://keygenmusic.tk/)
@@ -108,7 +109,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [Lucida](https://lucida.to/) | ^^ |
 | [am-dl](https://am-dl.pages.dev/) ==am-dl== | **Apple** |
 | [am-hook](https://music.ak1ra.de5.net/) | ^^ |
-| [Rhythmax](https://saavn.odskyler.com/) [:src:](https://github.com/ODSkyler/saavn-dl) | **JioSaavn** |
+| [Monochrome](https://monochrome.st/) [:src:](https://github.com/monochrome-music/monochrome) | **Mix** |
 | [Arcod](https://www.arcod.xyz/) :acc: [:src:](https://github.com/fufu-noir/arcod) | **Qobuz** |
 | [Rhythmax](https://tidal.odskyler.com/) [:src:](https://github.com/ODSkyler/tidal-proxy) | **Tidal** |
 
@@ -221,6 +222,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 |    ^^      | [Songle](https://songle.jp/) |
 |    ^^      | [Songlink](https://odesli.co/) |
 |    ^^      | [Songstats](https://songstats.com/) |
+|    ^^      | [UtaTime](https://www.utatime.com/global/) |
 
 == Spotify
 
