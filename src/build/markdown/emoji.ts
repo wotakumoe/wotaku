@@ -98,7 +98,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   d: ['simple-icons-discord', 'Discord'],
   f: ['simple-icons-4chan', '4chan'],
   x: ['simple-icons-twitter', 'Twitter'],
-  tg: ['simple-icons-telegram', 'Telegram'],
+  tg: ['hugeicons-telegram', 'Telegram'],
   vk: ['simple-icons-vk', 'VK'],
 
   // Other Websites
@@ -165,7 +165,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   n: ['hugeicons-flask-conical', 'Nightly build'],
   alt: ['hugeicons-two-circle', 'Alternative'],
   ero: ['twemoji-no-one-under-eighteen', 'R18'],
-  acc: ['hugeicons-user-add-01', 'Needs account'],
+  acc: ['hugeicons-user-circle', 'Needs account'],
   rss: ['hugeicons-rss', 'RSS Feed'],
   prx: ['hugeicons-circle-arrow-right-02', 'Proxies / Mirrors'],
   tf: ['hugeicons-airplane-01', 'Testflight'],
