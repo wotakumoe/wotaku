@@ -43,7 +43,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   // Program
   py: ['simple-icons-python', 'Python'],
   npm: ['mdi-npm-variant', 'npm'],
-  js: ['simple-icons-javascript', 'JavaScript'],
+  js: ['hugeicons-java-script', 'JavaScript'],
   css: ['hugeicons-css-3', 'CSS'],
   dock: ['simple-icons-docker', 'Docker'],
 
@@ -97,7 +97,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   // Social
   d: ['simple-icons-discord', 'Discord'],
   f: ['simple-icons-4chan', '4chan'],
-  x: ['simple-icons-twitter', 'Twitter'],
+  x: ['hugeicons-twitter', 'Twitter'],
   tg: ['hugeicons-telegram', 'Telegram'],
   vk: ['simple-icons-vk', 'VK'],
 
