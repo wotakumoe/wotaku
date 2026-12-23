@@ -13,7 +13,7 @@ og:
 - [MoneyToon](https://mtoon188.asia/)
 - [NameeToon](https://namee147.asia/) [:tg:](https://t.me/s/nameetoonlink)
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
-- [TOONKOR](https://019.toonkor.net/) [:tg:](https://t.me/s/toonkor_net)
+- [TOONKOR](https://019.toonkor.net/) ==m:https://korsite.net==
 - [Wolf](https://wfwf566.com/) ==m:https://xn--ph1bph0az41x.com==
 - [YaToon](https://yatoon289.asia/)
 
