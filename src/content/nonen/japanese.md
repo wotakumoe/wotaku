@@ -22,12 +22,12 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 
 <more>
 
-| [Manga Raw (.ad)](https://mangarawad.space/) | ==l:mangarawad== |
+| [Manga Raw (.ad)](https://mangarawad.mobi/) | ==l:mangarawad== |
 | [Manga Raw (.ai)](https://mangaraw.ai/) ==m:mangarawspoil== | ==l:mangarawlc== |
 | [Manga Raw (.best)](https://mangaraw.best/) | ==l:mangarawbest== |
 | [RAW 1001](https://raw1001.net/home) ==m:raw1001== | ==l:raw1001== |
 | [Rawkuma](https://rawkuma.net/) | ==l:rawkuma== |
-| [Raw FREE](https://rawfree.bio/) | ==l:rawfree== |
+| [Raw FREE](https://rawfree.mobi/) | ==l:rawfree== |
 | [RAW LAZY](https://rawlazy.io/) | ==l:rawlazy== |
 | [RawUwU](https://rawuwu.net/) ==m:rawuwu== | ==l:rawuwu== |
 | [Soraraw](https://soraraw.com/) | ==l:soraraw== |
