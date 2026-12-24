@@ -181,8 +181,16 @@ export function useActiveAnchor(
     if (link) {
       link.classList.add('active')
       if (marker.value) {
-        marker.value.style.top = link.offsetTop + 39 + 'px'
-        marker.value.style.opacity = '1'
+        const markerEl = marker.value
+        const offsetParent = markerEl.offsetParent as HTMLElement | null
+        if (offsetParent) {
+          const linkRect = link.getBoundingClientRect()
+          const parentRect = offsetParent.getBoundingClientRect()
+          const markerHeight = markerEl.offsetHeight || 18
+          const top = linkRect.top - parentRect.top + (linkRect.height - markerHeight) / 2
+          markerEl.style.top = `${top}px`
+        }
+        markerEl.style.opacity = '1'
       }
     } else if (marker.value) {
       marker.value.style.top = '33px'
