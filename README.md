@@ -2,7 +2,7 @@
 
 An otaku index for everything! Kindly consider giving the repository a ⭐ star as they motivate us to further refine the wiki. Also, don't hesitate to [suggest ideas](#submitting-a-link).
 
-![](/src/content/public/banner.png)
+![](/banner.png)
 
 # Submitting a link
 

@@ -16,6 +16,7 @@ import CompactBar from './SettingsCompactBar.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import SettingsFlyout from './SettingsFlyout.vue'
+import GoToTop from './SettingsGoToTop.vue'
 
 const mounted = useMounted()
 </script>
@@ -29,6 +30,7 @@ const mounted = useMounted()
       <CompactBar />
       <Effects />
       <Favicons />
+      <GoToTop />
     </div>
   </SettingsFlyout>
 </template>

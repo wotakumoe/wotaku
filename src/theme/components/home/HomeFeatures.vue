@@ -7,352 +7,67 @@
 -->
 
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core'
-import { SegmentedControl } from '@/theme/components/ui'
-import { renderCardIcon } from '../../shared/link-card/icon-markup'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, type Component } from 'vue'
 import type { HomeCard } from '../../../shared/constants'
-import HomeCardsPanel from './HomeCardsPanel.vue'
+import { getHomeCardsGrid } from '../../../shared/home-cards'
+import { renderHomeCardsHtml } from '../../shared/link-card/card-markup'
+import { createHomeCardsContext, provideHomeCardsContext } from './home-cards-context'
 
 const props = defineProps<{ cards: HomeCard[] }>()
 
-const STORAGE_KEY = 'wotaku-home-cards-v3'
-const PREFS_KEY = 'wotaku-home-prefs-v1'
+provideHomeCardsContext(createHomeCardsContext(props.cards))
 
-interface CardState {
-  homepage: string[]
-}
-
-function defaultState(): CardState {
-  return {
-    homepage: props.cards.filter((c) => c.featured).map((c) => c.id)
-  }
-}
-
-function loadState(): CardState {
-  if (typeof window === 'undefined') return defaultState()
-
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-
-    if (!raw) return defaultState()
-
-    const parsed: CardState = JSON.parse(raw)
-    const allIds = new Set(props.cards.map((c) => c.id))
-    return { homepage: (parsed.homepage ?? []).filter((id) => allIds.has(id)) }
-  } catch {
-    return defaultState()
-  }
-}
+const cardsHtml = computed(() => renderHomeCardsHtml(props.cards))
+const defaultGrid = computed(() =>
+  getHomeCardsGrid(props.cards.filter((card) => card.featured).length, 'default')
+)
 
 const mounted = ref(false)
-const state = ref<CardState>(defaultState())
+const panelOpen = ref(false)
+const panelButton = ref<HTMLButtonElement | null>(null)
+const customizer = shallowRef<Component | null>(null)
+const loadingCustomizer = ref(false)
+let customizerPromise: Promise<void> | null = null
 
 onMounted(() => {
-  state.value = loadState()
-  const prefs = loadPrefs()
-  columnMode.value = prefs.columnMode
-  viewMode.value = prefs.viewMode
   mounted.value = true
 })
 
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value))
-}
+function loadCustomizer() {
+  if (customizer.value) return Promise.resolve()
 
-const cardMap = computed(() => new Map(props.cards.map((c) => [c.id, c])))
-
-const homepageSet = computed(() => new Set(state.value.homepage))
-
-const visibleCards = computed(() =>
-  state.value.homepage.map((id) => cardMap.value.get(id)!).filter(Boolean)
-)
-
-const grid = computed(() => {
-  const n = visibleCards.value.length
-
-  if (n === 0) return undefined
-
-  if (columnMode.value === 'max') return 'grid-max'
-
-  if (n === 2) return 'grid-2'
-
-  if (n === 3) return 'grid-3'
-
-  if (n % 3 === 0) return 'grid-6'
-
-  if (n > 3) return 'grid-4'
-
-  return undefined
-})
-
-const panelGrid = computed(() => {
-  if (columnMode.value === 'max') return 'grid-max'
-
-  const n = props.cards.length
-
-  if (n === 2) return 'grid-2'
-
-  if (n === 3) return 'grid-3'
-
-  if (n % 3 === 0) return 'grid-6'
-
-  if (n > 3) return 'grid-4'
-
-  return undefined
-})
-
-const panelOpen = ref(false)
-const panelButton = ref<HTMLButtonElement | null>(null)
-const mediaMobile = useMediaQuery('(max-width: 767px)')
-const isMobile = computed(() => mounted.value && mediaMobile.value)
-const dropdownOpen = ref(false)
-const cardQuery = ref('')
-
-// The phone sheet and desktop modal use different wrappers.
-watch(isMobile, () => {
-  panelOpen.value = false
-})
-
-function matchesCard(card: HomeCard) {
-  return `${card.title} ${card.details} ${card.section ?? ''}`
-    .toLowerCase()
-    .includes(cardQuery.value.trim().toLowerCase())
-}
-
-const matchingCount = computed(() => props.cards.filter(matchesCard).length)
-
-type HelpSection = 'view' | 'columns'
-const activeHelpSection = ref<HelpSection | null>(null)
-const helpPopupEl = ref<HTMLDivElement | null>(null)
-const settingsDropdownEl = ref<HTMLDivElement | null>(null)
-const helpPopupPos = ref({ top: -9999, left: -9999 })
-
-watch(dropdownOpen, (val) => {
-  if (!val) {
-    activeHelpSection.value = null
-    helpPopupPos.value = { top: -9999, left: -9999 }
-  }
-})
-
-const canHoverHelp = () =>
-  typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
-
-function positionHelpPopup(btn: HTMLElement) {
-  helpPopupPos.value = { top: -9999, left: -9999 }
-  const rect = btn.getBoundingClientRect()
-  // Anchor to the dropdown's left edge so the popup sits beside it, not over it.
-  const menuRect = settingsDropdownEl.value?.getBoundingClientRect()
-  nextTick(() => {
-    const popupW = helpPopupEl.value?.offsetWidth || 260
-    const popupH = helpPopupEl.value?.offsetHeight || 200
-    const vw = window.innerWidth
-    const margin = 8
-    const isMobile = vw < 768
-
-    if (isMobile) {
-      const aboveTop = rect.top - popupH - margin
-      const belowTop = rect.bottom + margin
-      const top = aboveTop >= margin ? aboveTop : belowTop
-      const left = Math.max(margin, Math.min((vw - popupW) / 2, vw - popupW - margin))
-      helpPopupPos.value = { top, left }
-    } else {
-      const anchorLeft = menuRect ? menuRect.left : rect.left
-      helpPopupPos.value = {
-        left: Math.max(margin, anchorLeft - popupW - 16),
-        top: Math.max(margin, Math.min(rect.top, window.innerHeight - popupH - margin))
-      }
-    }
-  })
-}
-
-function closeHelpSection() {
-  activeHelpSection.value = null
-  helpPopupPos.value = { top: -9999, left: -9999 }
-}
-
-function toggleHelpSection(section: HelpSection, e: MouseEvent) {
-  // Hover devices open/close via mouseenter/leave; touch devices toggle on tap.
-  if (canHoverHelp()) {
-    activeHelpSection.value = section
-    positionHelpPopup(e.currentTarget as HTMLElement)
-    return
+  if (!customizerPromise) {
+    customizerPromise = import('./HomeCardsCustomizer.vue')
+      .then((module) => {
+        customizer.value = module.default
+      })
+      .catch((error) => {
+        customizerPromise = null
+        throw error
+      })
   }
 
-  if (activeHelpSection.value === section) {
-    closeHelpSection()
-    return
-  }
-
-  activeHelpSection.value = section
-  positionHelpPopup(e.currentTarget as HTMLElement)
+  return customizerPromise
 }
 
-function onHelpEnter(section: HelpSection, e: MouseEvent) {
-  if (!canHoverHelp()) return
-
-  activeHelpSection.value = section
-  positionHelpPopup(e.currentTarget as HTMLElement)
+function preloadCustomizer() {
+  void loadCustomizer().catch(() => {})
 }
 
-function onHelpLeave() {
-  if (!canHoverHelp()) return
+async function openPanel() {
+  panelOpen.value = true
 
-  closeHelpSection()
-}
+  if (customizer.value) return
 
-watch(panelOpen, (open) => {
-  if (!open) {
-    dropdownOpen.value = false
-    cardQuery.value = ''
-  }
-})
-
-function loadPrefs() {
-  if (typeof window === 'undefined')
-    return { columnMode: 'default' as const, viewMode: 'default' as const }
+  loadingCustomizer.value = true
 
   try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}')
-    return {
-      columnMode: p.columnMode === 'max' ? ('max' as const) : ('default' as const),
-      viewMode: p.viewMode === 'mini' ? ('mini' as const) : ('default' as const)
-    }
+    await loadCustomizer()
   } catch {
-    return { columnMode: 'default' as const, viewMode: 'default' as const }
+    panelOpen.value = false
+  } finally {
+    loadingCustomizer.value = false
   }
-}
-
-const columnMode = ref<'default' | 'max'>('default')
-const viewMode = ref<'default' | 'mini'>('default')
-
-const viewModeOptions = [
-  { value: 'default', label: 'Default' },
-  { value: 'mini', label: 'Mini' }
-]
-const columnModeOptions = [
-  { value: 'default', label: 'Default' },
-  { value: 'max', label: 'Max' }
-]
-
-watch([columnMode, viewMode], () => {
-  localStorage.setItem(
-    PREFS_KEY,
-    JSON.stringify({
-      columnMode: columnMode.value,
-      viewMode: viewMode.value
-    })
-  )
-})
-
-const homepageSectionCards = computed(() =>
-  state.value.homepage
-    .map((id) => cardMap.value.get(id)!)
-    .filter((card) => card && matchesCard(card))
-)
-
-const otherSections = computed(() => {
-  const sectionMap = new Map<string, HomeCard[]>()
-
-  for (const card of props.cards) {
-    const s = card.section ?? 'Pages'
-
-    if (!sectionMap.has(s)) sectionMap.set(s, [])
-
-    if (!homepageSet.value.has(card.id) && matchesCard(card))
-      sectionMap.get(s)!.push(card)
-  }
-
-  return Array.from(sectionMap.entries())
-    .map(([label, cards]) => ({ label, cards }))
-    .filter((section) => !cardQuery.value.trim() || section.cards.length)
-})
-
-function toggleCard(id: string) {
-  if (homepageSet.value.has(id)) {
-    state.value.homepage = state.value.homepage.filter((hid) => hid !== id)
-  } else {
-    state.value.homepage.push(id)
-  }
-
-  save()
-}
-
-function showAll() {
-  const current = new Set(state.value.homepage)
-  const toAdd = props.cards.filter((c) => !current.has(c.id)).map((c) => c.id)
-  state.value.homepage = [...state.value.homepage, ...toAdd]
-  save()
-}
-
-function hideAll() {
-  state.value.homepage = []
-  save()
-}
-
-function resetDefaults() {
-  state.value = defaultState()
-  columnMode.value = 'default'
-  viewMode.value = 'default'
-  save()
-}
-
-const dragging = ref<string | null>(null)
-const dragTarget = ref<string | null>(null)
-const cardListEl = ref<HTMLElement | null>(null)
-const ghostPos = ref<{ x: number; y: number } | null>(null)
-
-function onHandlePointerDown(e: PointerEvent, id: string) {
-  e.preventDefault()
-  dragging.value = id
-  dragTarget.value = null
-  ghostPos.value = { x: e.clientX, y: e.clientY }
-  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-}
-
-function onHandlePointerMove(e: PointerEvent) {
-  if (!dragging.value) return
-
-  ghostPos.value = { x: e.clientX, y: e.clientY }
-  const items = cardListEl.value?.querySelectorAll<HTMLElement>('[data-card-id]')
-
-  if (!items) return
-
-  for (const item of items) {
-    const rect = item.getBoundingClientRect()
-
-    if (
-      e.clientX >= rect.left &&
-      e.clientX <= rect.right &&
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom
-    ) {
-      const id = item.dataset.cardId!
-
-      if (id !== dragging.value) dragTarget.value = id
-
-      break
-    }
-  }
-}
-
-function onHandlePointerUp() {
-  if (dragging.value && dragTarget.value) {
-    const order = [...state.value.homepage]
-    const from = order.indexOf(dragging.value)
-    const to = order.indexOf(dragTarget.value)
-
-    if (from !== -1 && to !== -1) {
-      order.splice(from, 1)
-      order.splice(to, 0, dragging.value)
-      state.value.homepage = order
-      save()
-    }
-  }
-
-  dragging.value = null
-  dragTarget.value = null
-  ghostPos.value = null
 }
 </script>
 
@@ -363,319 +78,33 @@ function onHandlePointerUp() {
         <button
           ref="panelButton"
           class="gear-btn"
+          :class="{ 'is-loading': loadingCustomizer }"
           aria-label="Customize cards"
-          @click="panelOpen = true"
+          :aria-busy="loadingCustomizer ? 'true' : undefined"
+          @click="openPanel"
+          @pointerenter="preloadCustomizer"
+          @pointerdown="preloadCustomizer"
+          @focus="preloadCustomizer"
         >
           <span class="i-hugeicons:ellipsis" aria-hidden="true" />
         </button>
       </div>
-      <div class="items" :class="{ 'view-mini': viewMode === 'mini' }">
-        <div v-for="card in visibleCards" :key="card.id" class="item" :class="grid">
-          <a class="card" :href="card.link">
-            <article class="box">
-              <div class="icon" v-html="renderCardIcon(card.icon)" />
-              <h2 class="title">{{ card.title }}</h2>
-              <p class="details">{{ card.details }}</p>
-            </article>
-          </a>
-        </div>
-      </div>
+      <div class="items" :class="defaultGrid" v-html="cardsHtml" />
     </div>
+
+    <component
+      :is="customizer"
+      v-if="customizer"
+      v-model:open="panelOpen"
+      :return-focus="panelButton"
+    />
   </div>
-
-  <HomeCardsPanel v-model:open="panelOpen" :mobile="isMobile" :return-focus="panelButton">
-    <div v-if="!isMobile" class="panel-head">
-      <span class="panel-title">Customize Cards</span>
-      <button class="close-btn" aria-label="Close" @click="panelOpen = false">
-        <span class="i-hugeicons:x" />
-      </button>
-    </div>
-
-    <div class="card-search">
-      <label class="visually-hidden" for="home-card-search">Find cards</label>
-      <span class="i-hugeicons-search-01" aria-hidden="true" />
-      <input
-        id="home-card-search"
-        v-model="cardQuery"
-        type="search"
-        :placeholder="`Find cards (${matchingCount})`"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <button
-        class="card-search-clear"
-        type="button"
-        aria-label="Clear card search"
-        :disabled="!cardQuery"
-        @click="cardQuery = ''"
-      >
-        <span class="i-hugeicons:x card-search-clear-icon" aria-hidden="true" />
-      </button>
-    </div>
-    <p class="visually-hidden" role="status">
-      {{ matchingCount === 1 ? '1 card matches' : `${matchingCount} cards match` }}
-    </p>
-
-    <div class="card-sections">
-      <!-- Homepage section (draggable) -->
-      <div v-if="homepageSectionCards.length || !cardQuery.trim()" class="section-label">
-        Homepage
-      </div>
-      <ul
-        v-if="homepageSectionCards.length || !cardQuery.trim()"
-        ref="cardListEl"
-        class="card-list"
-        :class="panelGrid"
-      >
-        <li v-if="homepageSectionCards.length === 0" class="empty-box">
-          <span class="empty-hint">No cards have been selected</span>
-        </li>
-        <li
-          v-for="card in homepageSectionCards"
-          :key="card.id"
-          :data-card-id="card.id"
-          class="card-row"
-          :class="{
-            'is-dragging': dragging === card.id,
-            'is-over': dragTarget === card.id && dragging !== card.id
-          }"
-        >
-          <span
-            class="row-handle"
-            aria-hidden="true"
-            @pointerdown="!cardQuery.trim() && onHandlePointerDown($event, card.id)"
-            @pointermove="onHandlePointerMove"
-            @pointerup="onHandlePointerUp"
-          >
-            <span class="i-hugeicons:grip-vertical" />
-          </span>
-          <span class="row-icon" v-html="renderCardIcon(card.icon)" />
-          <span class="row-name">{{ card.title }}</span>
-          <button
-            class="row-toggle active"
-            :aria-label="`Remove ${card.title} from homepage`"
-            @click="toggleCard(card.id)"
-          >
-            <span class="i-hugeicons:eye" />
-          </button>
-        </li>
-      </ul>
-
-      <!-- Other sections (Pages, Extensions, Other…) -->
-      <template v-for="section in otherSections" :key="section.label">
-        <div class="section-label">{{ section.label }}</div>
-        <ul class="card-list" :class="panelGrid">
-          <li v-if="section.cards.length === 0" class="empty-box">
-            <span class="empty-hint">All cards from this section have been selected</span>
-          </li>
-          <li
-            v-for="card in section.cards"
-            :key="card.id"
-            class="card-row card-row-unselected"
-          >
-            <span class="row-handle-spacer" aria-hidden="true" />
-            <span class="row-icon" v-html="renderCardIcon(card.icon)" />
-            <span class="row-name">{{ card.title }}</span>
-            <button
-              class="row-toggle"
-              :aria-label="`Add ${card.title} to homepage`"
-              @click="toggleCard(card.id)"
-            >
-              <span class="i-hugeicons:eye-off" />
-            </button>
-          </li>
-        </ul>
-      </template>
-      <div v-if="matchingCount === 0" class="card-search-empty">
-        <p>No cards match “{{ cardQuery.trim() }}”.</p>
-        <button class="gear-btn" @click="cardQuery = ''">Clear search</button>
-      </div>
-    </div>
-
-    <div class="panel-foot">
-      <div class="foot-group">
-        <button class="tool-btn" aria-label="Show all" @click="showAll">
-          <span class="i-hugeicons:eye" />
-        </button>
-        <button class="tool-btn" aria-label="Hide all" @click="hideAll">
-          <span class="i-hugeicons:eye-off" />
-        </button>
-        <button class="tool-btn" aria-label="Reset to default" @click="resetDefaults">
-          <span class="i-hugeicons:refresh-ccw" />
-        </button>
-      </div>
-      <div class="foot-group">
-        <div class="settings-wrap">
-          <div
-            v-if="dropdownOpen"
-            class="dropdown-overlay"
-            @click="dropdownOpen = false"
-          />
-          <div v-if="dropdownOpen" ref="settingsDropdownEl" class="settings-dropdown">
-            <div class="dropdown-section">
-              <div class="dropdown-section-header">
-                <span class="dropdown-label">
-                  <span class="i-hugeicons:layout-list dropdown-label-icon" />
-                  View
-                </span>
-                <button
-                  type="button"
-                  class="settings-help-btn"
-                  :class="{ active: activeHelpSection === 'view' }"
-                  aria-label="View help"
-                  @click.stop="toggleHelpSection('view', $event)"
-                  @mouseenter="onHelpEnter('view', $event)"
-                  @mouseleave="onHelpLeave"
-                >
-                  <span
-                    class="i-hugeicons:help-circle settings-help-icon"
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
-              <div
-                class="dropdown-group"
-                :class="{ 'is-highlighted': activeHelpSection === 'view' }"
-              >
-                <SegmentedControl
-                  v-model="viewMode"
-                  :items="viewModeOptions"
-                  aria-label="View"
-                />
-              </div>
-            </div>
-            <div class="dropdown-section">
-              <div class="dropdown-section-header">
-                <span class="dropdown-label">
-                  <span class="i-hugeicons:columns-3-cog dropdown-label-icon" />
-                  Columns
-                </span>
-                <button
-                  type="button"
-                  class="settings-help-btn"
-                  :class="{ active: activeHelpSection === 'columns' }"
-                  aria-label="Columns help"
-                  @click.stop="toggleHelpSection('columns', $event)"
-                  @mouseenter="onHelpEnter('columns', $event)"
-                  @mouseleave="onHelpLeave"
-                >
-                  <span
-                    class="i-hugeicons:help-circle settings-help-icon"
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
-              <div
-                class="dropdown-group"
-                :class="{ 'is-highlighted': activeHelpSection === 'columns' }"
-              >
-                <SegmentedControl
-                  v-model="columnMode"
-                  :items="columnModeOptions"
-                  aria-label="Columns"
-                />
-              </div>
-            </div>
-          </div>
-          <button
-            class="tool-btn"
-            :class="{ 'is-active': dropdownOpen }"
-            aria-label="Display settings"
-            @click.stop="dropdownOpen = !dropdownOpen"
-          >
-            <span class="i-hugeicons:cog" />
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <template #overlay>
-      <Transition name="help-popup-fade">
-        <div
-          v-if="activeHelpSection && dropdownOpen"
-          ref="helpPopupEl"
-          class="home-help-popup"
-          :style="{ top: helpPopupPos.top + 'px', left: helpPopupPos.left + 'px' }"
-        >
-          <template v-if="activeHelpSection === 'view'">
-            <h4 class="sh-title">
-              <span class="i-hugeicons:layout-list sh-title-icon" />
-              View
-            </h4>
-            <p class="sh-desc">Controls how cards are displayed on the homepage.</p>
-            <div class="sh-options">
-              <div class="sh-option">
-                <strong>
-                  <span class="i-hugeicons:grid-view sh-option-icon" />
-                  Default
-                </strong>
-                <span>Full card with icon, title, and description.</span>
-              </div>
-              <div class="sh-option">
-                <strong>
-                  <span class="i-hugeicons:rows-3 sh-option-icon" />
-                  Mini
-                </strong>
-                <span>Compact row with icon and title only.</span>
-              </div>
-            </div>
-          </template>
-          <template v-else-if="activeHelpSection === 'columns'">
-            <h4 class="sh-title">
-              <span class="i-hugeicons:columns-3-cog sh-title-icon" />
-              Columns
-            </h4>
-            <p class="sh-desc">Controls how many columns the card grid uses.</p>
-            <div class="sh-options">
-              <div class="sh-option">
-                <strong>
-                  <span class="i-hugeicons:layout-2-column sh-option-icon" />
-                  Default
-                </strong>
-                <span>Adapts automatically based on the number of cards.</span>
-              </div>
-              <div class="sh-option">
-                <strong>
-                  <span class="i-hugeicons:layout-3-column sh-option-icon" />
-                  Max
-                </strong>
-                <span
-                  >Always uses the maximum number of columns based on screen
-                  resolution.</span
-                >
-              </div>
-            </div>
-          </template>
-        </div>
-      </Transition>
-
-      <Transition name="ghost-fade">
-        <div
-          v-if="dragging && ghostPos"
-          class="drag-ghost"
-          :style="{ left: ghostPos.x + 'px', top: ghostPos.y + 'px' }"
-        >
-          <span class="row-icon" v-html="renderCardIcon(cardMap.get(dragging)!.icon)" />
-          <span class="drag-ghost-name">{{ cardMap.get(dragging)?.title }}</span>
-        </div>
-      </Transition>
-    </template>
-  </HomeCardsPanel>
 </template>
 
-<style scoped>
+<style>
 .home-features {
   position: relative;
   padding: 0 24px;
-}
-
-.home-features .container {
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.home-features.is-mounted .container {
-  opacity: 1;
 }
 
 @media (min-width: 640px) {
@@ -690,67 +119,68 @@ function onHandlePointerUp() {
   }
 }
 
-.container {
+.home-features .container {
   position: relative;
   margin: 0 auto;
   max-width: 1152px;
 }
 
-.items {
+.home-features .items {
   display: flex;
   flex-wrap: wrap;
   margin: -8px;
 }
 
-.item {
+.home-features .item {
   padding: 8px;
   width: 100%;
 }
 
+.home-features .item.home-card-hidden {
+  display: none;
+}
+
 @media (min-width: 640px) {
-  .item.grid-2,
-  .item.grid-4,
-  .item.grid-6 {
+  html[data-home-grid='grid-2'] .home-features .item,
+  html[data-home-grid='grid-4'] .home-features .item,
+  html[data-home-grid='grid-6'] .home-features .item,
+  html[data-home-grid='grid-max'] .home-features .item,
+  html:not([data-home-grid]) .home-features .items.grid-2 .item,
+  html:not([data-home-grid]) .home-features .items.grid-4 .item,
+  html:not([data-home-grid]) .home-features .items.grid-6 .item,
+  html:not([data-home-grid]) .home-features .items.grid-max .item {
     width: calc(100% / 2);
   }
 }
 
 @media (min-width: 768px) {
-  .item.grid-2,
-  .item.grid-4 {
+  html[data-home-grid='grid-2'] .home-features .item,
+  html[data-home-grid='grid-4'] .home-features .item,
+  html:not([data-home-grid]) .home-features .items.grid-2 .item,
+  html:not([data-home-grid]) .home-features .items.grid-4 .item {
     width: calc(100% / 2);
   }
-  .item.grid-3,
-  .item.grid-6 {
+
+  html[data-home-grid='grid-3'] .home-features .item,
+  html[data-home-grid='grid-6'] .home-features .item,
+  html[data-home-grid='grid-max'] .home-features .item,
+  html:not([data-home-grid]) .home-features .items.grid-3 .item,
+  html:not([data-home-grid]) .home-features .items.grid-6 .item,
+  html:not([data-home-grid]) .home-features .items.grid-max .item {
     width: calc(100% / 3);
   }
 }
 
 @media (min-width: 960px) {
-  .item.grid-4 {
+  html[data-home-grid='grid-4'] .home-features .item,
+  html[data-home-grid='grid-max'] .home-features .item,
+  html:not([data-home-grid]) .home-features .items.grid-4 .item,
+  html:not([data-home-grid]) .home-features .items.grid-max .item {
     width: calc(100% / 4);
   }
 }
 
-@media (min-width: 640px) {
-  .item.grid-max {
-    width: calc(100% / 2);
-  }
-}
-
-@media (min-width: 768px) {
-  .item.grid-max {
-    width: calc(100% / 3);
-  }
-}
-
-@media (min-width: 960px) {
-  .item.grid-max {
-    width: calc(100% / 4);
-  }
-}
-
-.card {
+.home-features .card {
   display: block;
   border: 2px solid #3d3d3d;
   border-radius: 12px;
@@ -763,27 +193,27 @@ function onHandlePointerUp() {
   color: inherit;
 }
 
-.card:hover {
+.home-features .card:hover {
   border-color: var(--wotaku-c-brand-1);
 }
 
-.card:focus-visible {
+.home-features .card:focus-visible {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: 3px;
 }
 
-.card:active {
+.home-features .card:active {
   transform: none;
 }
 
-.box {
+.home-features .box {
   display: flex;
   flex-direction: column;
   padding: 24px;
   height: 100%;
 }
 
-.icon {
+.home-features .icon {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -796,13 +226,13 @@ function onHandlePointerUp() {
   transition: background-color 0.25s;
 }
 
-.title {
+.home-features .title {
   line-height: 24px;
   font-size: 16px;
   font-weight: 600;
 }
 
-.details {
+.home-features .details {
   flex-grow: 1;
   padding-top: 8px;
   line-height: 24px;
@@ -811,14 +241,14 @@ function onHandlePointerUp() {
   color: var(--wotaku-c-text-2);
 }
 
-.view-mini .box {
+html.home-view-mini .home-features .box {
   flex-direction: row;
   align-items: center;
   padding: 12px 16px;
   gap: 12px;
 }
 
-.view-mini .icon {
+html.home-view-mini .home-features .icon {
   width: 32px;
   height: 32px;
   font-size: 18px;
@@ -826,16 +256,16 @@ function onHandlePointerUp() {
   flex-shrink: 0;
 }
 
-.view-mini .title {
+html.home-view-mini .home-features .title {
   font-size: 14px;
   line-height: 1.3;
 }
 
-.view-mini .details {
+html.home-view-mini .home-features .details {
   display: none;
 }
 
-.card-toolbar {
+.home-features .card-toolbar {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 4px;
@@ -850,7 +280,8 @@ function onHandlePointerUp() {
   cursor: pointer;
   transition:
     color 0.2s,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s;
   display: flex;
   align-items: center;
 }
@@ -863,686 +294,32 @@ function onHandlePointerUp() {
   transform: scale(0.94);
 }
 
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--wotaku-c-divider);
-  flex-shrink: 0;
-}
-
-.panel-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--wotaku-c-text-1);
-}
-
-.close-btn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: var(--wotaku-c-text-2);
-  font-size: 16px;
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.close-btn:hover {
-  color: var(--wotaku-c-text-1);
-}
-
-.close-btn:active {
-  transform: scale(0.94);
-}
-
-.close-btn::after {
-  content: attr(aria-label);
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  background: var(--wotaku-c-bg-soft);
-  color: var(--wotaku-c-text-1);
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 5px;
-  padding: 3px 8px;
-  font-size: 11px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-  z-index: 10;
-}
-
-@media (hover: hover) {
-  .close-btn:hover::after {
-    opacity: 1;
-  }
-}
-
-.card-sections {
-  overflow-y: auto;
-  min-height: 0;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  touch-action: pan-y;
-  overscroll-behavior: contain;
-}
-
-.card-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  margin: 12px 16px 0;
-  padding: 0 12px;
-  min-height: 44px;
-  border: 2px solid #3d3d3d;
-  border-radius: 8px;
-  color: var(--wotaku-c-text-2);
-  transition: border-color 0.15s;
-}
-
-.card-search:focus-within {
-  border-color: var(--wotaku-c-brand-1);
-}
-
-.card-search > .i-hugeicons-search-01 {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--wotaku-c-text-2);
-}
-
-.card-search input {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 0;
-  font: inherit;
-  font-size: 1rem;
-  color: var(--wotaku-c-text-1);
-  background: transparent;
-  border: none;
-  outline: none;
-}
-
-.card-search input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.card-search-clear {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 4px;
-  color: var(--wotaku-c-text-1);
-  background: transparent;
-  border: none;
+.gear-btn.is-loading {
   opacity: 0.55;
-  cursor: pointer;
-  transition:
-    opacity 0.2s,
-    color 0.2s,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: progress;
 }
 
-.card-search-clear > .card-search-clear-icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
-  min-height: 18px;
-}
-
-.card-search-clear:not(:disabled):hover {
-  color: var(--wotaku-c-text-1);
-  opacity: 1;
-}
-
-.card-search-clear:disabled {
-  opacity: 0.37;
-  cursor: default;
-}
-
-.card-search-clear:not(:disabled):active {
-  transform: scale(0.94);
-}
-
-html.effects-disabled .card-search-clear {
+html.effects-disabled .gear-btn {
   transition: none;
 }
 
-html.effects-disabled .card-search-clear:active {
+html.effects-disabled .gear-btn:active {
   transform: none;
-}
-
-.card-search-empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 32px 16px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  color: var(--wotaku-c-text-2);
-}
-
-.section-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--wotaku-c-text-2);
-  padding: 8px 10px 2px;
-}
-
-.section-label:first-child {
-  padding-top: 2px;
-}
-
-.card-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2px;
-}
-
-@media (min-width: 640px) {
-  .card-list.grid-2,
-  .card-list.grid-4,
-  .card-list.grid-6,
-  .card-list.grid-max {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 768px) {
-  .card-list.grid-3,
-  .card-list.grid-6,
-  .card-list.grid-max {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 960px) {
-  .card-list.grid-4,
-  .card-list.grid-max {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.card-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  transition:
-    background 0.15s,
-    opacity 0.15s;
-  user-select: none;
-  min-width: 0;
-}
-
-@media (hover: hover) {
-  .card-row:hover {
-    background: var(--wotaku-c-bg-soft);
-  }
-}
-
-.card-row-unselected :is(.row-name, .row-icon) {
-  color: var(--wotaku-c-text-2);
-}
-
-.empty-box {
-  grid-column: 1 / -1;
-  list-style: none;
-  border-radius: 8px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-image:
-    linear-gradient(90deg, var(--wotaku-c-divider) 6px, transparent 6px),
-    linear-gradient(90deg, var(--wotaku-c-divider) 6px, transparent 6px),
-    linear-gradient(0deg, var(--wotaku-c-divider) 6px, transparent 6px),
-    linear-gradient(0deg, var(--wotaku-c-divider) 6px, transparent 6px);
-  background-size:
-    10px 1px,
-    10px 1px,
-    1px 10px,
-    1px 10px;
-  background-position:
-    top left,
-    bottom left,
-    top left,
-    top right;
-  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-}
-
-.empty-hint {
-  font-size: 13px;
-  color: var(--wotaku-c-text-3, var(--wotaku-c-text-2));
-  font-style: italic;
-}
-
-.card-row.is-dragging {
-  opacity: 0.25;
-  cursor: grabbing;
-}
-
-.card-row.is-over {
-  background: var(--wotaku-c-brand-soft);
-  outline: 2px solid var(--wotaku-c-brand-1);
-  outline-offset: -2px;
-}
-
-.row-handle {
-  color: var(--wotaku-c-text-3, var(--wotaku-c-text-2));
-  font-size: 16px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  cursor: grab;
-  touch-action: none;
-}
-
-.row-handle:active {
-  cursor: grabbing;
-}
-
-.row-handle-spacer {
-  width: 16px;
-  flex-shrink: 0;
-}
-
-.row-icon {
-  font-size: 18px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  width: 20px;
-}
-
-.row-name {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--wotaku-c-text-1);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-.row-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: var(--wotaku-c-text-2);
-  font-size: 16px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    color 0.15s,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.row-toggle:hover,
-.row-toggle.active {
-  color: var(--wotaku-c-text-1);
-}
-
-.row-toggle:active {
-  transform: scale(0.94);
-}
-
-.panel-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 8px;
-  border-top: 1px solid var(--wotaku-c-divider);
-  flex-shrink: 0;
-  gap: 8px;
-}
-
-.foot-group {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.tool-btn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--wotaku-c-text-2);
-  background: transparent;
-  border: none;
-  border-radius: 5px;
-  padding: 5px 6px;
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    background 0.15s,
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.tool-btn[aria-label]::after {
-  content: attr(aria-label);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--wotaku-c-bg-soft);
-  color: var(--wotaku-c-text-1);
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 5px;
-  padding: 3px 8px;
-  font-size: 11px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-  z-index: 10;
-}
-
-.foot-group:first-child .tool-btn:first-child::after {
-  left: 0;
-  transform: none;
-}
-
-.foot-group:last-child .tool-btn[aria-label]::after {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-
-@media (hover: hover) {
-  .tool-btn[aria-label]:hover::after {
-    opacity: 1;
-  }
-}
-
-.tool-btn:hover,
-.tool-btn.is-active {
-  color: var(--wotaku-c-text-1);
-  background: transparent;
-}
-
-.tool-btn:active {
-  transform: scale(0.94);
-}
-
-/* Respect the "effects off" preference */
-:global(html.effects-disabled) .gear-btn,
-:global(html.effects-disabled) .close-btn,
-:global(html.effects-disabled) .tool-btn,
-:global(html.effects-disabled) .row-toggle {
-  transition: none;
-}
-
-:global(html.effects-disabled) .gear-btn:active,
-:global(html.effects-disabled) .close-btn:active,
-:global(html.effects-disabled) .tool-btn:active,
-:global(html.effects-disabled) .row-toggle:active {
-  transform: none;
-}
-
-.dropdown-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.dropdown-section-header .dropdown-label {
-  margin-bottom: 0;
-}
-
-.settings-help-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--wotaku-c-text-3);
-  opacity: 0.5;
-  transition:
-    opacity 0.15s,
-    color 0.15s;
-  border-radius: 3px;
-  line-height: 1;
-}
-
-.settings-help-btn:hover,
-.settings-help-btn.active {
-  opacity: 1;
-  color: var(--wotaku-c-text-1);
-}
-
-.settings-help-icon {
-  display: block;
-  width: 16px;
-  height: 16px;
-  min-width: 16px;
-  min-height: 16px;
-}
-
-.home-help-popup {
-  position: fixed;
-  /* The phone overlay slot is teleported to body, so clear the sheet (9999). */
-  z-index: 10000;
-  width: 280px;
-  background: var(--wotaku-c-bg-elv);
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  pointer-events: none;
-}
-
-.help-popup-fade-enter-active,
-.help-popup-fade-leave-active {
-  transition: opacity 0.15s ease;
-}
-
-.help-popup-fade-enter-from,
-.help-popup-fade-leave-to {
-  opacity: 0;
-}
-
-.sh-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--wotaku-c-text-1);
-  margin: 0 0 4px;
-}
-
-.sh-title-icon {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  display: block;
-}
-
-.sh-desc {
-  font-size: 0.875rem;
-  color: var(--wotaku-c-text-2);
-  margin: 0 0 6px;
-  line-height: 1.5;
-}
-
-.sh-options {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.sh-option {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--wk-c-menu-bg);
-  border-radius: 12px;
-  padding: 10px 12px;
-}
-
-.dark .sh-option {
-  background: var(--wk-c-menu-bg);
-}
-
-.sh-option strong {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--wotaku-c-text-1);
-}
-
-.sh-option-icon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.sh-option span {
-  font-size: 0.875rem;
-  color: var(--wotaku-c-text-2);
-  line-height: 1.4;
-}
-
-.settings-wrap {
-  position: relative;
-}
-
-.dropdown-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-}
-
-.settings-dropdown {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  right: 0;
-  z-index: 2;
-  min-width: 196px;
-  background: var(--wotaku-c-bg-elv);
-  border: 1px solid var(--wotaku-c-divider);
-  border-radius: 12px;
-  padding: 12px;
-  box-shadow: var(--wotaku-shadow-3);
-}
-
-.dropdown-section + .dropdown-section {
-  border-top: 1px solid var(--wotaku-c-divider);
-  margin-top: 8px;
-  padding-top: 8px;
-}
-
-.dropdown-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--wotaku-c-text-1);
-  margin-bottom: 0;
-}
-
-.dropdown-label-icon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.dropdown-group {
-  border-radius: 12px;
-  outline: 2px dashed transparent;
-  outline-offset: 4px;
-  transition: outline-color 0.2s ease;
-}
-
-.dropdown-group.is-highlighted {
-  outline-color: var(--wotaku-c-brand-1);
-}
-
-.drag-ghost {
-  position: fixed;
-  pointer-events: none;
-  /* The phone overlay slot is teleported to body, so clear the sheet (9999). */
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 10px;
-  background: var(--wotaku-c-bg);
-  border: 1px solid var(--wotaku-c-brand-1);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  opacity: 0.88;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--wotaku-c-text-1);
-  white-space: nowrap;
-  user-select: none;
-  transform: translate(12px, -50%);
-}
-
-.drag-ghost-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--wotaku-c-text-1);
-}
-
-.ghost-fade-enter-active,
-.ghost-fade-leave-active {
-  transition: opacity 0.1s ease;
-}
-.ghost-fade-enter-from,
-.ghost-fade-leave-to {
-  opacity: 0;
 }
 
 @media (max-width: 767px) {
-  .card-row {
-    /* Keep 40px hit targets from the toggles without the desktop's extra padding. */
-    padding-block: 2px;
-  }
-  .row-toggle,
-  .tool-btn {
+  .gear-btn {
     min-width: 40px;
     min-height: 40px;
+    justify-content: center;
   }
-  .panel-foot {
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-features .card,
+  .home-features .icon,
+  .gear-btn {
+    transition: none;
   }
 }
 </style>

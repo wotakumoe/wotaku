@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { useEventListener, useStorage, useThrottleFn } from '@vueuse/core'
+import { useEventListener, useStorage } from '@vueuse/core'
 import { useData, useRoute, useRouter } from '@/theme/shared/client'
 import WotakuSidebarGroup from '../sidebar/WotakuSidebarGroup.vue'
 import { getSidebarGroups } from '../../shared/base/sidebar'
@@ -27,6 +27,7 @@ import {
   removeFavicons,
   useFavicons
 } from '../../composables/use-favicons'
+import { accentBgStrengthPreview } from '../../shared/accent-preview'
 import {
   AccentBgStorageKey,
   AccentBgStrengthStorageKey,
@@ -1355,46 +1356,18 @@ const accentColor = useStorage(AccentColorStorageKey, 'ayanami')
 const accentBg = useStorage(AccentBgStorageKey, false)
 const accentBgStrength = useStorage(AccentBgStrengthStorageKey, 60)
 
-// Accent-tinted replacements for the neutral tokens in style.css.
-// Lightness matches the original hex values, so contrast is unchanged.
-// Entries are [lightness, chroma] or [lightness, chroma, alpha].
-type TintEntry = [number, number] | [number, number, number]
-const accentBgTokens: Record<'dark' | 'light', Record<string, TintEntry>> = {
-  dark: {
-    '--wotaku-c-bg': [0.187, 0.024],
-    '--wotaku-c-bg-alt': [0.164, 0.022],
-    '--wotaku-c-bg-elv': [0.224, 0.028],
-    '--wotaku-c-bg-soft': [0.224, 0.028],
-    '--wotaku-c-divider': [0.26, 0.032],
-    '--wotaku-c-border': [0.57, 0.02],
-    '--wotaku-c-text-1': [0.915, 0.012],
-    '--wotaku-c-text-2': [0.742, 0.012],
-    '--wotaku-c-text-3': [0.655, 0.012],
-    '--wk-c-menu-bg': [0.295, 0.032],
-    '--wk-c-nav-solid-bg': [0.2, 0.024],
-    '--nav-pill-bg': [0.205, 0.024, 0.7],
-    '--wk-fs-header-divider': [0.44, 0.02, 0.65]
-  },
-  light: {
-    '--wotaku-c-bg': [0.986, 0.012],
-    '--wotaku-c-bg-alt': [0.958, 0.024],
-    '--wotaku-c-bg-elv': [0.958, 0.024],
-    '--wotaku-c-bg-soft': [0.958, 0.024],
-    '--wotaku-c-divider': [0.828, 0.036],
-    '--wotaku-c-border': [0.815, 0.024],
-    '--wotaku-c-gutter': [0.913, 0.02],
-    '--wotaku-c-text-1': [0.224, 0.016],
-    '--wotaku-c-text-2': [0.309, 0.014],
-    '--wotaku-c-text-3': [0.396, 0.014],
-    '--wk-c-menu-bg': [0.928, 0.026],
-    '--wk-c-nav-solid-bg': [0.986, 0.012],
-    '--nav-pill-bg': [0.99, 0.01, 0.8],
-    '--wk-fs-header-divider': [0.715, 0.02, 0.25]
-  }
+const normalizeAccentBgStrength = (value: unknown) => {
+  const parsed = Number.parseInt(String(value))
+  if (!Number.isFinite(parsed)) return 60
+  return Math.min(100, Math.max(1, Math.round(parsed)))
 }
-const accentBgTokenKeys = [
-  ...new Set([...Object.keys(accentBgTokens.dark), ...Object.keys(accentBgTokens.light)])
-]
+
+let tintHue = '0'
+let tintScale = '0'
+let tintActive = false
+let lastIntensity = ''
+let tintFrame = 0
+let isTintScrubbing = false
 
 const applyAccentTheme = () => {
   if (import.meta.env.SSR) return
@@ -1430,40 +1403,89 @@ const applyAccentTheme = () => {
     )
   }
 
-  for (const key of accentBgTokenKeys) el.style.removeProperty(key)
-
-  const userStrength = accentBg.value
-    ? Math.min(100, Math.max(0, Number(accentBgStrength.value) || 0)) / 100
-    : 0
-
-  if (userStrength > 0) {
-    const parsed = shades['500'].match(/oklch\(\s*[\d.]+\s+([\d.]+)\s+([\d.]+)/)
-
-    if (parsed) {
-      // Tint scales with the accent's own chroma (full tint at C >= 0.10,
-      // grayscale accents stay gray), then with the intensity preset.
-      const strength = Math.min(1, Number(parsed[1]) / 0.1) * userStrength * 1.5
-      const hue = parsed[2]
-      const tokens = accentBgTokens[isDark.value ? 'dark' : 'light']
-
-      for (const [key, [l, c, alpha]] of Object.entries(tokens)) {
-        const chroma = (c * strength).toFixed(4)
-        const suffix = alpha === undefined ? '' : ` / ${alpha}`
-        el.style.setProperty(key, `oklch(${l} ${chroma} ${hue}${suffix})`)
-      }
-    }
+  const parsed = shades['500'].match(/oklch\(\s*[\d.]+\s+([\d.]+)\s+([\d.]+)/)
+  if (parsed) {
+    // Scale tint by accent chroma so grayscale accents stay gray.
+    tintHue = parsed[2]
+    tintScale = String(Math.min(1, Number(parsed[1]) / 0.1) * 1.5)
+    el.style.setProperty('--wotaku-accent-bg-hue', tintHue)
+    el.style.setProperty('--wotaku-accent-bg-scale', tintScale)
   }
 }
 
-// Applying the tint restyles the whole page, so throttle rapid changes
-// (leading + trailing: single clicks apply instantly, the last value sticks).
-const applyAccentThemeThrottled = useThrottleFn(applyAccentTheme, 100, true)
+const currentTintStrength = () =>
+  normalizeAccentBgStrength(accentBgStrengthPreview.value ?? accentBgStrength.value)
 
-watch(
-  [accentColor, isDark, accentBg, accentBgStrength],
-  () => applyAccentThemeThrottled(),
-  { immediate: true }
-)
+const applyAccentTint = () => {
+  if (import.meta.env.SSR) return
+
+  const el = document.documentElement
+  const strength = currentTintStrength()
+  const active = accentBg.value && strength > 0
+
+  if (!active) {
+    tintActive = false
+    lastIntensity = ''
+    el.removeAttribute('data-accent-bg')
+    el.style.removeProperty('--wotaku-accent-bg-intensity')
+    return
+  }
+
+  if (!tintActive) {
+    tintActive = true
+    el.setAttribute('data-accent-bg', '')
+  }
+
+  const intensity = String(strength / 100)
+  if (intensity !== lastIntensity) {
+    lastIntensity = intensity
+    el.style.setProperty('--wotaku-accent-bg-intensity', intensity)
+  }
+}
+
+const cancelTintFrame = () => {
+  if (!tintFrame) return
+  cancelAnimationFrame(tintFrame)
+  tintFrame = 0
+}
+
+// Coalesce preview updates to one per frame; commits apply immediately.
+const scheduleAccentTint = () => {
+  if (import.meta.env.SSR) return
+
+  if (accentBgStrengthPreview.value === null) {
+    cancelTintFrame()
+    applyAccentTint()
+    return
+  }
+
+  if (tintFrame) return
+  tintFrame = requestAnimationFrame(() => {
+    tintFrame = 0
+    applyAccentTint()
+  })
+}
+
+watch([accentColor, isDark], () => applyAccentTheme(), { immediate: true })
+watch([accentBg, accentBgStrengthPreview, accentBgStrength], () => scheduleAccentTint(), {
+  immediate: true
+})
+watch(accentBgStrengthPreview, (preview) => {
+  if (import.meta.env.SSR) return
+  const scrubbing = preview !== null
+  if (isTintScrubbing === scrubbing) return
+  isTintScrubbing = scrubbing
+  document.documentElement.classList.toggle('accent-tint-scrubbing', scrubbing)
+})
+
+onUnmounted(() => {
+  if (import.meta.env.SSR) return
+  cancelTintFrame()
+  if (isTintScrubbing) {
+    isTintScrubbing = false
+    document.documentElement.classList.remove('accent-tint-scrubbing')
+  }
+})
 
 function initTitleOnly() {
   document.querySelectorAll('.custom-block').forEach((block) => {
