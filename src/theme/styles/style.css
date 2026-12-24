@@ -2031,10 +2031,6 @@ html.effects-disabled .settings-popup-leave-to {
   border-bottom: 2px solid var(--wotaku-plugin-tabs-tab-divider);
 }
 
-.plugin-tabs--content > :first-child:first-child {
-  margin-top: 0;
-}
-
 .plugin-tabs--content > :last-child:last-child {
   margin-bottom: 0;
 }
@@ -2042,6 +2038,11 @@ html.effects-disabled .settings-popup-leave-to {
 .plugin-tabs--content > div[class*='language-'] {
   margin: 16px 0;
   border-radius: 8px;
+}
+
+.plugin-tabs--content > :not(.tab-search-heading):first-child,
+.plugin-tabs--content > .tab-search-heading + *:not(.tab-search-heading) {
+  margin-top: 0;
 }
 
 :root:not(.dark) .plugin-tabs--content div[class*='language-'] {
