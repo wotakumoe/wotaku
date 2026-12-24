@@ -265,11 +265,9 @@ For game [**downloads**](https://privateers.wiki/download) and [**emulation**](h
 | **Official** | [Yu-Gi-Oh! Duel Links](https://www.konami.com/yugioh/duel_links/en/) |
 | ^^ | [Yu-Gi-Oh! Master Duel](https://www.konami.com/yugioh/masterduel/us/en/) |
 | ^^ | :prev: [Yu-Gi-Oh! Neuron](https://www.konami.com/yugioh/neuron/en/) |
-| **Unofficial** | [Dueling Book](https://www.duelingbook.com/) ||Manual|| |
-| ^^ | :prev: [Dungeon Duel Monsters](https://mikaygo.itch.io/ddm) |
-| ^^ | [Dueling Nexus](https://duelingnexus.com/) ||Automatic|| |
-| ^^ | [EDO Pro](https://projectignis.github.io/index.html) [:src:](https://github.com/ProjectIgnis) ||Automatic|| |
-| ^^ | [YGO Omega](https://omega.duelistsunite.org/) [:src:](https://github.com/duelists-unite/omega-releases) ||Automatic|| |
+| **Unofficial** | [Dueling Book](https://www.duelingbook.com/) |
+| ^^ | [Dueling Nexus](https://duelingnexus.com/) |
+| ^^ | [EDO Pro](https://projectignis.github.io/index.html) [:src:](https://github.com/ProjectIgnis) |
 | **Alt Formats** | [Format Library](https://www.formatlibrary.com/) |
 | ^^ | [Edison Format](https://www.edisonformat.net/) |
 | ^^ | [Goat Format](https://www.goatformat.com/) |
