@@ -268,7 +268,7 @@ For game [**downloads**](https://privateers.wiki/download) and [**emulation**](h
 | **Unofficial** | [Dueling Book](https://www.duelingbook.com/) |
 | ^^ | [Dueling Nexus](https://duelingnexus.com/) |
 | ^^ | [EDO Pro](https://projectignis.github.io/index.html) [:src:](https://github.com/ProjectIgnis) |
-| **Alt Formats** | [Format Library](https://www.formatlibrary.com/) |
+| **Alt Format** | [Format Library](https://www.formatlibrary.com/) |
 | ^^ | [Edison Format](https://www.edisonformat.net/) |
 | ^^ | [Goat Format](https://www.goatformat.com/) |
 
