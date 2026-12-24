@@ -242,6 +242,7 @@ outline: 2
 | ^^ | [ORICON NEWS](https://www.oricon.co.jp/) :s: :ljp: |
 | ^^ | :prev: [Japan Anime News](https://us.oricon-group.com/) [:x:](https://x.com/JapanAnimeNews_) |
 | ^^ | [Otaku News](https://www.otakunews.com/) :cuk: [:rss:](https://www.otakunews.com/Rss) |
+| ^^ | [TorrentFreak](https://torrentfreak.com/) |
 | **Blog / Interview** | [Anime Blog Tracker](https://aniblogtracker.app/index.php) :s: [:src:](https://github.com/AniBlogTracker) ||Aggregator|| |
 | ^^ | [Anime Nano](https://www.animenano.com/) ||Aggregator|| |
 | ^^ | [Halcyon Realms](https://halcyonrealms.com/) :s: [:rss:](https://halcyonrealms.com/subscribe/) |
