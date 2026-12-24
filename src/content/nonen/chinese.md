@@ -15,6 +15,7 @@ og:
 - [AGE](https://www.agedm.io/) ==m:https://github.com/agefanscom/website==
 - [BaiNiaoShe](https://bainiaoshe.com/) :acc: [:tg:](https://t.me/bainiaoshe_notice)
 - [Bimibimi](https://www.bimiacg14.net/)
+- [Fanjudao](https://fanjudao.com/)
 - [MoMoVod](https://momovod.app/show/30.html)
 - [vivyTV](https://vivyv.com/)
 - [XG Cartoon](https://www.xgcartoon.com/)
