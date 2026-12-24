@@ -32,6 +32,7 @@ const isMenuHelpPoppedUp = ref(false)
           <span v-if="icon" :class="icon" mr-1 aria-hidden="true" />
         </template>
       </MenuTitle>
+      <slot name="title-extra" />
       <MenuHelp
         v-if="help || $slots.help || $slots['help-extra']"
         v-model:is-popped-up="isMenuHelpPoppedUp"

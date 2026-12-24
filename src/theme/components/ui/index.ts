@@ -9,6 +9,13 @@
 import WotakuInputHighlight from '../WotakuInputHighlight.vue'
 import WotakuVerticalTransition from '../WotakuVerticalTransition.vue'
 import SegmentedControl from './SegmentedControl.vue'
+import Slider from './Slider.vue'
 import TabsIndicator from './TabsIndicator.vue'
 
-export { SegmentedControl, TabsIndicator, WotakuInputHighlight, WotakuVerticalTransition }
+export {
+  SegmentedControl,
+  Slider,
+  TabsIndicator,
+  WotakuInputHighlight,
+  WotakuVerticalTransition
+}

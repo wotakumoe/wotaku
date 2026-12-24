@@ -10,6 +10,10 @@ import { useMediaQuery, useMounted, useStorage } from '@vueuse/core'
 import { computed } from 'vue'
 
 import { GoToTopEnabledKey, GoToTopProgressKey } from '../shared/constants'
+import {
+  goToTopProgressPreview,
+  normalizeGoToTopProgress
+} from '../shared/go-to-top-preview'
 
 export function useMobileNavigation() {
   const mobile = useMediaQuery('(max-width: 767px)')
@@ -20,6 +24,9 @@ export function useMobileNavigation() {
   const goToTop = useStorage(GoToTopEnabledKey, 'on')
   const goToTopProgress = useStorage(GoToTopProgressKey, 40)
   const goToTopEnabled = computed(() => goToTop.value !== 'off')
+  const goToTopProgressValue = computed(() =>
+    normalizeGoToTopProgress(goToTopProgressPreview.value ?? goToTopProgress.value)
+  )
   const island = computed(() => mounted.value && mobile.value)
 
   return {
@@ -30,6 +37,7 @@ export function useMobileNavigation() {
     floating,
     goToTop,
     goToTopProgress,
+    goToTopProgressValue,
     goToTopEnabled,
     island
   }

@@ -8,12 +8,45 @@
 
 <script setup lang="ts">
 import { WotakuVerticalTransition } from '@/theme/components/ui'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
-import { ON_OFF_OPTIONS, PERCENT_OPTIONS } from './options'
+import {
+  goToTopProgressPreview,
+  normalizeGoToTopProgress
+} from '../../shared/go-to-top-preview'
+import { ON_OFF_OPTIONS } from './options'
 import SettingsSegmentedField from './SettingsSegmentedField.vue'
+import SettingsSliderField from './SettingsSliderField.vue'
 
 const { goToTop, goToTopProgress, goToTopEnabled } = useMobileNavigation()
+const progressDraft = ref<number | null>(null)
+
+const progressValue = computed({
+  get: () => progressDraft.value ?? normalizeGoToTopProgress(goToTopProgress.value),
+  set: (value) => {
+    const next = normalizeGoToTopProgress(value)
+    progressDraft.value = next
+    goToTopProgressPreview.value = next
+  }
+})
+
+const commitProgress = (value: number) => {
+  goToTopProgress.value = normalizeGoToTopProgress(value)
+  progressDraft.value = null
+  goToTopProgressPreview.value = null
+}
+
+const cancelProgress = () => {
+  progressDraft.value = null
+  goToTopProgressPreview.value = null
+}
+
+watch(goToTop, (enabled) => {
+  if (enabled === 'off') cancelProgress()
+})
+
+onBeforeUnmount(cancelProgress)
 </script>
 
 <template>
@@ -22,17 +55,22 @@ const { goToTop, goToTopProgress, goToTopEnabled } = useMobileNavigation()
       v-model="goToTop"
       title="Go to Top"
       icon="i-hugeicons:arrow-up-02 text-[20px]"
-      help="Shows a back-to-top button on the right side of the screen once you scroll down on mobile."
+      help="Shows a back-to-top button on the right side of the screen once you scroll down."
       :items="ON_OFF_OPTIONS"
     />
     <WotakuVerticalTransition :duration="200">
       <div v-show="goToTopEnabled" mt-5>
-        <SettingsSegmentedField
-          v-model="goToTopProgress"
+        <SettingsSliderField
+          v-model="progressValue"
           title="Show Arrow at"
           icon="i-hugeicons:arrow-up-wide-narrow"
           help="How far down the page you need to scroll, as a percentage of the page, before the button appears."
-          :items="PERCENT_OPTIONS"
+          :min="1"
+          :max="100"
+          :step="1"
+          unit="%"
+          @change="commitProgress"
+          @cancel="cancelProgress"
         />
       </div>
     </WotakuVerticalTransition>

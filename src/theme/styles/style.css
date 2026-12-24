@@ -45,6 +45,139 @@
   --wk-c-nav-solid-bg: #151617;
 }
 
+@property --wotaku-accent-bg-intensity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --wotaku-accent-bg-hue: 0;
+  --wotaku-accent-bg-scale: 0;
+}
+
+/* Accent background tint tokens; lightness matches the original values. */
+html[data-accent-bg]:not(.dark) {
+  --wotaku-c-bg: oklch(
+    0.986 calc(0.012 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-bg-alt: oklch(
+    0.958 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-bg-elv: oklch(
+    0.958 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-bg-soft: oklch(
+    0.958 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-divider: oklch(
+    0.828 calc(0.036 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-border: oklch(
+    0.815 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-gutter: oklch(
+    0.913 calc(0.02 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-text-1: oklch(
+    0.224 calc(0.016 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-text-2: oklch(
+    0.309 calc(0.014 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-text-3: oklch(
+    0.396 calc(0.014 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wk-c-menu-bg: oklch(
+    0.928 calc(0.026 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wk-c-nav-solid-bg: oklch(
+    0.986 calc(0.012 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --nav-pill-bg: oklch(
+    0.99 calc(0.01 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue) / 0.8
+  );
+  --wk-fs-header-divider: oklch(
+    0.715 calc(0.02 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue) / 0.25
+  );
+}
+
+html.dark[data-accent-bg] {
+  --wotaku-c-bg: oklch(
+    0.187 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-bg-alt: oklch(
+    0.164 calc(0.022 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-bg-elv: oklch(
+    0.224 calc(0.028 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-bg-soft: oklch(
+    0.224 calc(0.028 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-divider: oklch(
+    0.26 calc(0.032 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-border: oklch(
+    0.57 calc(0.02 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-text-1: oklch(
+    0.915 calc(0.012 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-text-2: oklch(
+    0.742 calc(0.012 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wotaku-c-text-3: oklch(
+    0.655 calc(0.012 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wk-c-menu-bg: oklch(
+    0.295 calc(0.032 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --wk-c-nav-solid-bg: oklch(
+    0.2 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue)
+  );
+  --nav-pill-bg: oklch(
+    0.205 calc(0.024 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue) / 0.7
+  );
+  --wk-fs-header-divider: oklch(
+    0.44 calc(0.02 * var(--wotaku-accent-bg-scale) * var(--wotaku-accent-bg-intensity))
+      var(--wotaku-accent-bg-hue) / 0.65
+  );
+}
+
+/* Prevent transition restarts during tint scrubbing. */
+html.accent-tint-scrubbing *,
+html.accent-tint-scrubbing *::before,
+html.accent-tint-scrubbing *::after {
+  transition: none !important;
+}
+
 :root {
   --wotaku-layout-max-width: 1490px;
   --wotaku-sidebar-width: 280px;

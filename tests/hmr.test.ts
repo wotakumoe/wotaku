@@ -680,6 +680,61 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     expect(
       await background.getByRole('radio', { name: 'On', exact: true }).isChecked()
     ).toBe(true)
+    const tint = settings.getByRole('slider', {
+      name: 'Tint Intensity',
+      exact: true
+    })
+    await tint.waitFor()
+    expect(await tint.getAttribute('aria-valuenow')).toBe('60')
+    await tint.focus()
+    await mobile.keyboard.press('ArrowRight')
+    expect(await tint.getAttribute('aria-valuenow')).toBe('61')
+    expect(await tint.getAttribute('aria-valuetext')).toBe('61%')
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-accent-bg-strength'),
+          tinted: document.documentElement.hasAttribute('data-accent-bg'),
+          intensity: document.documentElement.style.getPropertyValue(
+            '--wotaku-accent-bg-intensity'
+          )
+        }))
+      )
+      .toEqual({ stored: '61', tinted: true, intensity: '0.61' })
+
+    const box = await tint.boundingBox()
+    expect(box).not.toBeNull()
+    const centerY = box!.y + box!.height / 2
+    await mobile.mouse.move(box!.x + box!.width / 2, centerY)
+    await mobile.mouse.down()
+    await mobile.mouse.move(box!.x + box!.width - 2, centerY, { steps: 6 })
+    await expect.poll(() => tint.getAttribute('aria-valuenow')).toBe('100')
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-accent-bg-strength'),
+          intensity: document.documentElement.style.getPropertyValue(
+            '--wotaku-accent-bg-intensity'
+          ),
+          scrubbing: document.documentElement.classList.contains('accent-tint-scrubbing')
+        }))
+      )
+      .toEqual({ stored: '61', intensity: '1', scrubbing: true })
+    await mobile.mouse.up()
+    expect(await tint.getAttribute('aria-valuetext')).toBe('100%')
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-accent-bg-strength'),
+          intensity: document.documentElement.style.getPropertyValue(
+            '--wotaku-accent-bg-intensity'
+          ),
+          scrubbing: document.documentElement.classList.contains('accent-tint-scrubbing')
+        }))
+      )
+      .toEqual({ stored: '100', intensity: '1', scrubbing: false })
+
+    await backgroundOff.focus()
     await mobile.keyboard.press('ArrowRight')
     expect(await backgroundOff.isChecked()).toBe(true)
     await closeSettings()
@@ -775,6 +830,110 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       await mobile.getByRole('button', { name: 'On this page', exact: true }).isVisible()
     ).toBe(true)
     expect(errors).toEqual([])
+  } finally {
+    await context.close()
+  }
+}, 90000)
+
+test('tint intensity slider drops rubber motion when effects are off', async () => {
+  const origin = new URL(page.url()).origin
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    await context.addInitScript(() => {
+      localStorage.setItem('preference-accent-bg', 'true')
+      localStorage.setItem('preference-accent-bg-strength', '50')
+      localStorage.setItem('preference-effects-v2', 'off')
+    })
+    const mobile = await context.newPage()
+    await mobile.goto(origin + '/websites')
+    await mobile.getByRole('button', { name: 'Settings', exact: true }).click()
+    const settings = mobile.getByRole('dialog', { name: 'Settings', exact: true })
+    await settings.waitFor()
+    const tint = settings.getByRole('slider', { name: 'Tint Intensity', exact: true })
+    await tint.waitFor()
+    expect(await tint.getAttribute('data-no-effects')).toBe('')
+
+    const box = (await tint.boundingBox())!
+    const thumb = tint.locator('.wotaku-slider__thumb')
+    await mobile.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await mobile.mouse.down()
+    expect(await thumb.evaluate((el) => (el as HTMLElement).style.transform)).toContain(
+      'scale(1, 1)'
+    )
+    await mobile.mouse.move(box.x + box.width - 2, box.y + box.height / 2, {
+      steps: 4
+    })
+    await mobile.mouse.up()
+    await expect.poll(() => tint.getAttribute('aria-valuenow')).toBe('100')
+  } finally {
+    await context.close()
+  }
+}, 60000)
+
+test('back-to-top threshold uses the slider and is available on desktop', async () => {
+  const origin = new URL(page.url()).origin
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 }
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const desktop = await context.newPage()
+    await desktop.goto(origin + '/guides/manga/madokami')
+    await desktop.getByRole('button', { name: 'Settings', exact: true }).click()
+    const menu = desktop.locator('.settings-menu-flyout')
+    const threshold = menu.getByRole('slider', { name: 'Show Arrow at', exact: true })
+    await threshold.waitFor()
+    expect(await threshold.getAttribute('aria-valuenow')).toBe('40')
+    await threshold.focus()
+    await desktop.keyboard.press('ArrowRight')
+    expect(await threshold.getAttribute('aria-valuenow')).toBe('41')
+    expect(await threshold.getAttribute('aria-valuetext')).toBe('41%')
+    await expect
+      .poll(() =>
+        desktop.evaluate(() =>
+          localStorage.getItem('preference-mobile-go-to-top-progress-v2')
+        )
+      )
+      .toBe('41')
+
+    const box = (await threshold.boundingBox())!
+    await desktop.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await desktop.mouse.down()
+    await desktop.mouse.move(box.x + box.width - 2, box.y + box.height / 2, {
+      steps: 6
+    })
+    await expect.poll(() => threshold.getAttribute('aria-valuenow')).toBe('100')
+    await expect
+      .poll(() =>
+        desktop.evaluate(() =>
+          localStorage.getItem('preference-mobile-go-to-top-progress-v2')
+        )
+      )
+      .toBe('41')
+    await desktop.mouse.up()
+    await expect
+      .poll(() =>
+        desktop.evaluate(() =>
+          localStorage.getItem('preference-mobile-go-to-top-progress-v2')
+        )
+      )
+      .toBe('100')
+    await desktop.keyboard.press('Escape')
+
+    await desktop.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight)
+    )
+    const backToTop = desktop.getByRole('button', { name: 'Back to top', exact: true })
+    await expect.poll(() => backToTop.getAttribute('aria-hidden')).toBe('false')
+    await backToTop.click()
+    await expect.poll(() => desktop.evaluate(() => window.scrollY)).toBe(0)
   } finally {
     await context.close()
   }

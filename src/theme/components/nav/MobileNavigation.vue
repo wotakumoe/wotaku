@@ -33,12 +33,15 @@ const {
   pinned,
   floating,
   goToTopEnabled,
-  goToTopProgress
+  goToTopProgressValue
 } = useMobileNavigation()
 const { effectsEnabled } = useEffects()
 const { frontmatter, theme, dir } = useData()
 const enabled = computed(
   () => mounted.value && mobile.value && frontmatter.value.navbar !== false
+)
+const goToTopAvailable = computed(
+  () => mounted.value && frontmatter.value.navbar !== false
 )
 const tabbed = computed(() => tabs.value)
 const { sidebar, headers, isHome } = useLayout()
@@ -62,7 +65,7 @@ function updateGoToTop(y = window.scrollY) {
   const progress =
     maxScroll > 0 ? (Math.min(Math.max(y, 0), maxScroll) / maxScroll) * 100 : 0
 
-  showGoToTop.value = progress >= goToTopProgress.value
+  showGoToTop.value = progress >= goToTopProgressValue.value
 }
 
 useEventListener(
@@ -169,7 +172,7 @@ watch(enabled, (value) => {
 watch(pinned, (value) => {
   if (value) hidden.value = false
 })
-watch(goToTopProgress, () => updateGoToTop())
+watch(goToTopProgressValue, () => updateGoToTop())
 onMounted(() => {
   updateGoToTop()
 })
@@ -239,7 +242,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
       </button>
     </div>
     <button
-      v-if="enabled && goToTopEnabled"
+      v-if="goToTopAvailable && goToTopEnabled"
       type="button"
       class="mobile-go-to-top"
       :class="{ visible: showGoToTop }"
@@ -418,6 +421,13 @@ useEventListener(globalThis.window, 'keydown', (event) => {
 }
 html.mobile-nav-bar .mobile-go-to-top {
   bottom: calc(64px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .mobile-go-to-top,
+  html.mobile-nav-bar .mobile-go-to-top {
+    right: 24px;
+    bottom: 24px;
+  }
 }
 .mobile-island-logo,
 .mobile-island-navigation {

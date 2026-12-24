@@ -20,9 +20,3 @@ export const DISPLAY_ON_OFF_OPTIONS = [
   { value: 'on', label: 'ON', title: 'On' },
   { value: 'off', label: 'OFF', title: 'Off' }
 ]
-
-export const PERCENT_OPTIONS = [20, 40, 60, 80, 100].map((value) => ({
-  value,
-  label: String(value),
-  title: `${value}%`
-}))
