@@ -32,6 +32,8 @@ const emit = defineEmits<{
 const dialog = ref<HTMLDialogElement | null>(null)
 const panelEl = ref<HTMLElement | null>(null)
 let previousOverflow = ''
+let overflowLocked = false
+let shown = false
 
 const sheetOpen = computed({
   get: () => props.open,
@@ -43,7 +45,7 @@ function close() {
 }
 
 function onOpenAutoFocus(event: Event) {
-  // Keep focus on the panel so the search field isn't selected on open.
+  // Keep focus on the panel, not the search input.
   event.preventDefault()
   panelEl.value?.focus({ preventScroll: true })
 }
@@ -51,34 +53,46 @@ function onOpenAutoFocus(event: Event) {
 watch(
   () => props.open,
   async (open) => {
-    if (props.mobile) return
+    if (props.mobile || typeof document === 'undefined') return
 
     if (open) {
       previousOverflow = document.body.style.overflow
       document.body.style.overflow = 'hidden'
-    } else {
+      overflowLocked = true
+    } else if (overflowLocked) {
       document.body.style.overflow = previousOverflow
+      overflowLocked = false
     }
 
     await nextTick()
 
+    if (props.mobile || typeof document === 'undefined') return
+
     if (open) {
-      dialog.value?.showModal()
+      if (!shown) {
+        dialog.value?.showModal()
+        shown = true
+      }
       panelEl.value?.focus({ preventScroll: true })
-    } else {
+    } else if (shown) {
       dialog.value?.close()
+      shown = false
     }
-  }
+  },
+  { immediate: true }
 )
 
-// A breakpoint change swaps wrappers; closing avoids two live modals.
+// Close before switching wrappers.
 watch(
   () => props.mobile,
   () => close()
 )
 
 onUnmounted(() => {
-  if (!props.mobile && props.open) document.body.style.overflow = previousOverflow
+  if (!props.mobile && overflowLocked) {
+    document.body.style.overflow = previousOverflow
+    overflowLocked = false
+  }
 })
 </script>
 
@@ -86,14 +100,21 @@ onUnmounted(() => {
   <Teleport v-if="!mobile" to="body">
     <dialog
       ref="dialog"
-      class="backdrop"
+      class="backdrop home-cards-panel-dialog"
+      data-home-customizer
       :aria-label="label"
       @click.self="close"
       @cancel.prevent="close"
       @close="close"
     >
       <Transition name="cards-slide-up" appear>
-        <div v-if="open" ref="panelEl" class="panel" tabindex="-1">
+        <div
+          v-if="open"
+          ref="panelEl"
+          class="panel home-cards-panel-panel"
+          data-home-customizer
+          tabindex="-1"
+        >
           <slot />
         </div>
       </Transition>
@@ -110,7 +131,12 @@ onUnmounted(() => {
     :return-focus="returnFocus"
     @open-auto-focus="onOpenAutoFocus"
   >
-    <div ref="panelEl" class="panel panel--sheet" tabindex="-1">
+    <div
+      ref="panelEl"
+      class="panel panel--sheet home-cards-panel-panel"
+      data-home-customizer
+      tabindex="-1"
+    >
       <slot />
     </div>
   </MobileSheet>
@@ -119,102 +145,3 @@ onUnmounted(() => {
     <slot name="overlay" />
   </Teleport>
 </template>
-
-<style scoped>
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  overscroll-behavior: none;
-}
-
-.backdrop[open] {
-  display: flex;
-}
-
-.backdrop::backdrop {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.panel {
-  width: min(520px, calc(100vw - 32px));
-  max-height: 85dvh;
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  border: 1px solid var(--wotaku-c-divider);
-  box-shadow: var(--wotaku-shadow-3);
-  background: var(--wotaku-c-bg);
-  outline: none;
-}
-
-@media (min-width: 768px) {
-  .panel {
-    width: min(720px, calc(100vw - 32px));
-  }
-}
-
-@media (min-width: 960px) {
-  .panel {
-    width: min(940px, calc(100vw - 32px));
-  }
-}
-
-.panel--sheet {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  max-height: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-}
-
-:global(.home-cards-sheet-body) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.cards-slide-up-enter-active {
-  transition:
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.2s ease;
-}
-.cards-slide-up-leave-active {
-  transition:
-    transform 0.2s ease,
-    opacity 0.15s ease;
-}
-.cards-slide-up-enter-from {
-  transform: translateY(20px);
-  opacity: 0;
-}
-.cards-slide-up-leave-to {
-  transform: translateY(10px);
-  opacity: 0;
-}
-
-:global(html.effects-disabled) .cards-slide-up-enter-active,
-:global(html.effects-disabled) .cards-slide-up-leave-active {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cards-slide-up-enter-from,
-  .cards-slide-up-leave-to {
-    transform: none;
-  }
-}
-</style>

@@ -559,7 +559,7 @@ test('homepage customization contains focus and persists drag-based card orderin
       })
       await page.keyboard.press('Escape')
       expect(await customize.evaluate((el) => el === document.activeElement)).toBe(true)
-      const titles = page.locator('.home-features .card h2')
+      const titles = page.locator('.home-features .item:visible .card h2')
       expect((await titles.allTextContents()).slice(0, 3)).toEqual([
         'Software',
         'Websites',
@@ -588,6 +588,167 @@ test('homepage customization contains focus and persists drag-based card orderin
       await page.locator('.home-features.is-mounted').waitFor()
       expect((await titles.allTextContents()).at(-1)).toBe('Korean')
     } finally {
+      await context.close()
+    }
+  }
+})
+
+test('prerendered homepage cards honor default and customized state before hydration', async () => {
+  const scenarios = [
+    {
+      name: 'default',
+      storage: {} as Record<string, string>,
+      titles: [
+        'Websites',
+        'Software',
+        'Misc-sites',
+        'NSFW',
+        'Extensions',
+        'Non-English',
+        'Guides',
+        'Glossary'
+      ],
+      grid: 'grid-4',
+      custom: false,
+      mini: false
+    },
+    {
+      name: 'customized',
+      storage: {
+        'wotaku-home-cards-v3': JSON.stringify({
+          homepage: ['software', 'websites', 'korean']
+        }),
+        'wotaku-home-prefs-v1': JSON.stringify({
+          columnMode: 'max',
+          viewMode: 'mini'
+        })
+      },
+      titles: ['Software', 'Websites', 'Korean'],
+      grid: 'grid-max',
+      custom: true,
+      mini: true
+    }
+  ]
+
+  for (const scenario of scenarios) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 852 },
+      reducedMotion: 'reduce'
+    })
+    let release!: () => void
+    const hydration = new Promise<void>((resolve) => {
+      release = resolve
+    })
+
+    try {
+      await context.addInitScript((storage) => {
+        for (const [key, value] of storage) localStorage.setItem(key, value)
+      }, Object.entries(scenario.storage))
+      await context.route('https://**', (route) => route.abort())
+      await context.route('**/*', async (route) => {
+        if (route.request().resourceType() === 'script') await hydration
+
+        await route.continue()
+      })
+      const page = await context.newPage()
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (/hydration.*mismatch/i.test(message.text())) errors.push(message.text())
+      })
+
+      await page.goto(origin, { waitUntil: 'commit' })
+      await expect.poll(() => page.locator('.home-features .item').count()).toBe(86)
+      expect(await page.locator('.home-features .item a.card').count()).toBe(86)
+
+      const visible = page.locator('.home-features .item:visible')
+
+      await expect.poll(() => visible.count()).toBe(scenario.titles.length)
+      const visualTitles = () =>
+        visible.evaluateAll((items) =>
+          items
+            .map((item) => {
+              const rect = item.getBoundingClientRect()
+              return {
+                title: item.querySelector('.title')?.textContent?.trim(),
+                top: Math.round(rect.top),
+                left: Math.round(rect.left)
+              }
+            })
+            .sort((a, b) => a.top - b.top || a.left - b.left)
+            .map((item) => item.title)
+        )
+
+      // Stored state applies before module scripts hydrate.
+      expect(await visualTitles()).toEqual(scenario.titles)
+      expect(
+        await page
+          .locator('.home-features .container')
+          .evaluate((el) => getComputedStyle(el).opacity)
+      ).toBe('1')
+      expect(await page.evaluate(() => document.documentElement.dataset.homeGrid)).toBe(
+        scenario.grid
+      )
+      expect(
+        await page.evaluate(() =>
+          document.documentElement.classList.contains('home-cards-custom')
+        )
+      ).toBe(scenario.custom)
+      expect(
+        await page.evaluate(() =>
+          document.documentElement.classList.contains('home-view-mini')
+        )
+      ).toBe(scenario.mini)
+      expect(await page.locator('#wotaku-home-cards-style').count()).toBe(
+        scenario.custom ? 1 : 0
+      )
+      expect(
+        await page
+          .locator('.item[data-card-id="software"] .box')
+          .evaluate((el) => getComputedStyle(el).flexDirection)
+      ).toBe(scenario.mini ? 'row' : 'column')
+      expect(
+        await page
+          .locator('.item[data-card-id="software"] .details')
+          .evaluate((el) => getComputedStyle(el).display)
+      ).toBe(scenario.mini ? 'none' : 'block')
+
+      if (scenario.custom) {
+        expect(await page.locator('.item[data-card-id="misc"]').isVisible()).toBe(false)
+        expect(await page.locator('.item[data-card-id="korean"]').isVisible()).toBe(true)
+      } else {
+        expect(await page.locator('.item[data-card-id="korean"]').isVisible()).toBe(false)
+      }
+
+      const columnRatio = await page.evaluate(() => {
+        const items = document.querySelector('.home-features .items')!
+        const item = items.querySelector('.item')!
+        return item.getBoundingClientRect().width / items.getBoundingClientRect().width
+      })
+      expect(columnRatio).toBeCloseTo(0.25, 1)
+
+      const loadedCustomizer = async () =>
+        page.evaluate(() =>
+          performance
+            .getEntriesByType('resource')
+            .some((entry) => entry.name.includes('HomeCardsCustomizer'))
+        )
+      expect(await loadedCustomizer()).toBe(false)
+
+      release()
+      await page.locator('.home-features.is-mounted').waitFor()
+      expect(await visualTitles()).toEqual(scenario.titles)
+      expect(await page.evaluate(() => document.documentElement.dataset.homeGrid)).toBe(
+        scenario.grid
+      )
+      expect(errors).toEqual([])
+
+      await page.getByRole('button', { name: 'Customize cards' }).click()
+      await page.getByRole('dialog', { name: 'Customize cards' }).waitFor()
+      expect(await loadedCustomizer()).toBe(true)
+      await page.keyboard.press('Escape')
+    } finally {
+      release()
       await context.close()
     }
   }

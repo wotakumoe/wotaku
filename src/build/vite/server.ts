@@ -9,7 +9,8 @@
 import { renderToString } from 'vue/server-renderer'
 import type { SSRContext } from 'vue/server-renderer'
 import { mergeHead } from '../../shared/client.ts'
-import { hostname, siteConfig } from '../../shared/constants.ts'
+import { homeCards, hostname, siteConfig } from '../../shared/constants.ts'
+import { createHomeCardsHeadScript } from '../../shared/home-cards.ts'
 import { createApp } from '../../theme/shared/runtime/index.ts'
 import { generateMeta } from '../opengraph/meta.ts'
 
@@ -27,6 +28,11 @@ export async function render(path: string) {
     pageData.frontmatter.head || [],
     generateMeta({ pageData } as any, hostname)
   )
+
+  if (pageData.relativePath === 'index.md') {
+    head.push(['script', {}, createHomeCardsHeadScript(homeCards)])
+  }
+
   return {
     html,
     pageData,
