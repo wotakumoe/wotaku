@@ -12,6 +12,8 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { loadConfigFromFile, type Plugin, type ViteDevServer } from 'vite'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import site from '../../shared/site.ts'
+import { appearanceBootScript } from '../../shared/appearance.ts'
+import { APPEARANCE_KEY } from '../../shared/client.ts'
 import {
   contentRoot,
   dataRoot,
@@ -503,14 +505,12 @@ if (import.meta.hot) {
         tags.push({
           tag: 'script',
           attrs: {},
-          children: `(() => {
+          children: `${appearanceBootScript(APPEARANCE_KEY)}
+(() => {
   const root = document.documentElement;
   root.classList.add('mobile-navigation-pending');
 
   try {
-    const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto';
-    if (appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
-
     if (localStorage.getItem('preference-bookmarks') === 'off') root.classList.add('mobile-bookmarks-disabled');
 
     const floating = localStorage.getItem('preference-mobile-nav-floating');

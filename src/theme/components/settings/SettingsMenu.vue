@@ -11,6 +11,7 @@ import { useMounted } from '@vueuse/core'
 
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
+import Appearance from './SettingsAppearance.vue'
 import Bookmarks from './SettingsBookmarks.vue'
 import CompactBar from './SettingsCompactBar.vue'
 import Effects from './SettingsEffects.vue'
@@ -26,6 +27,7 @@ const mounted = useMounted()
     <div v-if="mounted" aria-label="Settings" class="min-w-64 p-2 space-y-2">
       <AccentBackground />
       <AccentColor />
+      <Appearance />
       <Bookmarks />
       <CompactBar />
       <Effects />

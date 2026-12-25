@@ -7,7 +7,7 @@
  */
 
 import rawSiteData from '@/shared/site'
-import { useDark, usePreferredDark, useStorage } from '@vueuse/core'
+import { useStorage } from '@vueuse/core'
 import {
   computed,
   inject,
@@ -19,6 +19,11 @@ import {
   toRef,
   watch
 } from 'vue'
+import {
+  type AppearancePreference,
+  normalizeAppearance,
+  resolveIsDark
+} from '../../../shared/appearance'
 import {
   APPEARANCE_KEY,
   createTitle,
@@ -58,8 +63,8 @@ export interface WotakuData<T = any> {
   lang: Ref<string>
   dir: Ref<string>
   localeIndex: Ref<string>
-  isDark: Ref<boolean>
-  appearancePreference: Ref<'auto' | 'light' | 'dark'>
+  isDark: Readonly<Ref<boolean>>
+  appearancePreference: Ref<AppearancePreference>
   /**
    * Current location hash
    */
@@ -77,6 +82,56 @@ if (import.meta.hot) {
   })
 }
 
+function systemPrefersDark(win: Window | undefined): Ref<boolean> {
+  const dark = ref(false)
+  if (!win || typeof win.matchMedia !== 'function') return dark
+
+  const query = win.matchMedia('(prefers-color-scheme: dark)')
+  const update = () => {
+    dark.value = query.matches
+  }
+  update()
+
+  if (typeof query.addEventListener === 'function') {
+    query.addEventListener('change', update)
+  } else if (typeof query.addListener === 'function') {
+    query.addListener(update)
+  }
+
+  // Re-check after sleep, focus, or bfcache restores.
+  win.document.addEventListener('visibilitychange', update)
+  win.addEventListener('focus', update)
+  win.addEventListener('pageshow', update)
+  return dark
+}
+
+let appearanceFrame = 0
+
+function syncRootAppearance(dark: boolean, preference: AppearancePreference) {
+  if (!inBrowser) return
+
+  const root = document.documentElement
+  const changed = root.classList.contains('dark') !== dark
+
+  if (changed) {
+    root.classList.add('appearance-switching')
+    root.classList.toggle('dark', dark)
+  }
+  root.dataset.appearance = preference
+
+  if (!changed) return
+
+  // Flush styles, then restore transitions after paint.
+  root.getBoundingClientRect()
+  cancelAnimationFrame(appearanceFrame)
+  appearanceFrame = requestAnimationFrame(() => {
+    appearanceFrame = requestAnimationFrame(() => {
+      root.classList.remove('appearance-switching')
+      appearanceFrame = 0
+    })
+  })
+}
+
 // per-app data
 export function initData(route: Route): WotakuData {
   const site = computed(() =>
@@ -89,11 +144,10 @@ export function initData(route: Route): WotakuData {
     initialValue: () => (appearance === 'dark' ? ('dark' as const) : ('auto' as const)),
     ...(typeof appearance === 'object' ? appearance : {})
   }
-  const appearancePreference =
-    appearanceOptions.storageRef ??
+  const preferenceStore = (appearanceOptions.storageRef ??
     (appearanceOptions.storageKey === null
       ? toRef(appearanceOptions.initialValue)
-      : useStorage<'auto' | 'light' | 'dark'>(
+      : useStorage<AppearancePreference>(
           appearanceOptions.storageKey,
           appearanceOptions.initialValue,
           appearanceOptions.storage,
@@ -101,18 +155,30 @@ export function initData(route: Route): WotakuData {
             window: appearanceOptions.window,
             listenToStorageChanges: appearanceOptions.listenToStorageChanges
           }
-        ))
-  const isDark =
-    appearance === 'force-dark'
-      ? ref(true)
-      : appearance === 'force-auto'
-        ? usePreferredDark()
-        : appearance
-          ? useDark({
-              ...appearanceOptions,
-              storageRef: appearancePreference
-            })
-          : ref(false)
+        ))) as Ref<AppearancePreference>
+  const appearancePreference = computed<AppearancePreference>({
+    get: () => normalizeAppearance(preferenceStore.value),
+    set: (value) => {
+      preferenceStore.value = normalizeAppearance(value)
+    }
+  })
+  const systemDark = systemPrefersDark(
+    appearanceOptions.window ?? (typeof window === 'undefined' ? undefined : window)
+  )
+  const isDark = computed(() => {
+    if (appearance === 'force-dark') return true
+    if (appearance === 'force-auto') return systemDark.value
+    if (!appearance) return false
+    return resolveIsDark(appearancePreference.value, systemDark.value)
+  })
+
+  if (inBrowser) {
+    watch(
+      [isDark, appearancePreference],
+      ([dark, preference]) => syncRootAppearance(dark, preference),
+      { immediate: true, flush: 'post' }
+    )
+  }
 
   const hashRef = ref(inBrowser ? location.hash : '')
 

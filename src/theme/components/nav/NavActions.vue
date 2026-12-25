@@ -7,10 +7,9 @@
 -->
 
 <script setup lang="ts">
-import { useData } from '@/theme/shared/client'
 // @ts-ignore
 import WotakuSocialLink from '../social/WotakuSocialLink.vue'
-import { computed, inject, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { navActions } from '../../shared/nav-actions'
 import { openSearch } from '../../shared/search-state'
@@ -32,12 +31,8 @@ const settingsDrawer = computed({
     settingsOpen.value = value
   }
 })
-const { isDark } = useData()
 watch(mobile, (value) => {
   if (!value) settingsOpen.value = false
-})
-const toggleAppearance = inject<() => void>('toggle-appearance', () => {
-  isDark.value = !isDark.value
 })
 </script>
 
@@ -46,11 +41,7 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
     <div class="nav-actions-container">
       <div class="nav-actions" role="group" aria-label="Site actions">
         <template v-for="(action, i) in navActions" :key="i">
-          <div
-            v-if="action.type !== 'appearance' || !mobile"
-            class="nav-action"
-            :class="`nav-action--${action.type}`"
-          >
+          <div class="nav-action" :class="`nav-action--${action.type}`">
             <button
               v-if="action.type === 'search'"
               type="button"
@@ -60,23 +51,6 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
               @click="openSearch()"
             >
               <span class="i-hugeicons:search-01 nav-action-icon" aria-hidden="true" />
-            </button>
-
-            <button
-              v-else-if="action.type === 'appearance'"
-              type="button"
-              class="nav-action-btn"
-              :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
-              @click="toggleAppearance()"
-            >
-              <span
-                class="i-hugeicons:moon-02 nav-action-icon nav-appearance-moon"
-                aria-hidden="true"
-              />
-              <span
-                class="i-hugeicons:sun-03 nav-action-icon nav-appearance-sun"
-                aria-hidden="true"
-              />
             </button>
 
             <WotakuSocialLink
@@ -137,7 +111,6 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
   border: 1px solid var(--nav-pill-border);
   backdrop-filter: blur(var(--nav-pill-blur));
   -webkit-backdrop-filter: blur(var(--nav-pill-blur));
-  transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav-action {
@@ -269,15 +242,6 @@ const toggleAppearance = inject<() => void>('toggle-appearance', () => {
 }
 
 .nav-action--settings :deep(.wotaku-icon-chevron-down) {
-  display: none;
-}
-</style>
-
-<style>
-html.dark .nav-appearance-sun {
-  display: none;
-}
-html:not(.dark) .nav-appearance-moon {
   display: none;
 }
 </style>

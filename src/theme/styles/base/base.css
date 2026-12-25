@@ -29,11 +29,25 @@
 html {
   line-height: 1.4;
   font-size: 16px;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
 html.dark {
   color-scheme: dark;
+}
+
+/* Suppress transitions and blurred layers during theme switches. */
+html.appearance-switching *,
+html.appearance-switching *::before,
+html.appearance-switching *::after {
+  transition: none !important;
+}
+
+html.appearance-switching .nav-actions {
+  background-color: var(--wk-c-nav-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 body {

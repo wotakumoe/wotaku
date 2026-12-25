@@ -822,13 +822,134 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     expect(await mobile.getByRole('group', { name: 'Site actions' }).isVisible()).toBe(
       true
     )
-    expect(
-      await mobile.getByRole('button', { name: 'Switch to dark theme' }).count()
-    ).toBe(1)
+    expect(await mobile.getByRole('button', { name: /Switch to .* theme/ }).count()).toBe(
+      0
+    )
     await mobile.setViewportSize({ width: 820, height: 1180 })
     expect(
       await mobile.getByRole('button', { name: 'On this page', exact: true }).isVisible()
     ).toBe(true)
+    expect(errors).toEqual([])
+  } finally {
+    await context.close()
+  }
+}, 90000)
+
+test('desktop settings theme control keeps device mode live and synchronized', async () => {
+  const origin = new URL(page.url()).origin
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    colorScheme: 'light'
+  })
+  await context.route('https://**', (route) => route.abort())
+  const desktop = await context.newPage()
+  const errors: string[] = []
+  desktop.on('pageerror', (error) => errors.push(error.message))
+
+  const state = () =>
+    desktop.evaluate(() => ({
+      stored: localStorage.getItem('wotaku-theme-appearance'),
+      appearance: document.documentElement.dataset.appearance,
+      dark: document.documentElement.classList.contains('dark'),
+      scheme: getComputedStyle(document.documentElement).colorScheme
+    }))
+
+  try {
+    await desktop.goto(origin + '/websites')
+    const actions = desktop.getByRole('group', { name: 'Site actions', exact: true })
+    await actions.waitFor()
+    expect(
+      await actions.getByRole('button', { name: /Switch to .* theme/ }).count()
+    ).toBe(0)
+
+    const settingsButton = actions.locator('.settings-menu-flyout > .button')
+    await settingsButton.click()
+    const menu = desktop.locator('.settings-menu-flyout .WotakuMenu')
+    await menu.waitFor({ state: 'visible' })
+    const theme = menu.getByRole('radiogroup', { name: 'Theme', exact: true })
+    const darkTheme = theme.getByRole('radio', { name: 'Dark', exact: true })
+    const lightTheme = theme.getByRole('radio', { name: 'Light', exact: true })
+    const deviceTheme = theme.getByRole('radio', { name: 'Device', exact: true })
+
+    expect(await deviceTheme.isChecked()).toBe(true)
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: false,
+      scheme: 'light'
+    })
+
+    // Device mode follows live system changes.
+    await desktop.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: true,
+      scheme: 'dark'
+    })
+
+    await lightTheme.click()
+    await expect.poll(state).toEqual({
+      stored: 'light',
+      appearance: 'light',
+      dark: false,
+      scheme: 'light'
+    })
+    await desktop.emulateMedia({ colorScheme: 'light' })
+    await expect.poll(state).toEqual({
+      stored: 'light',
+      appearance: 'light',
+      dark: false,
+      scheme: 'light'
+    })
+
+    await darkTheme.click()
+    await expect.poll(state).toEqual({
+      stored: 'dark',
+      appearance: 'dark',
+      dark: true,
+      scheme: 'dark'
+    })
+
+    await deviceTheme.click()
+    await desktop.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: true,
+      scheme: 'dark'
+    })
+
+    // Device mode persists across reloads.
+    await desktop.reload()
+    await desktop.getByRole('group', { name: 'Site actions', exact: true }).waitFor()
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: true,
+      scheme: 'dark'
+    })
+    await expect
+      .poll(() =>
+        desktop.evaluate(() =>
+          document.documentElement.classList.contains('appearance-switching')
+        )
+      )
+      .toBe(false)
+
+    await desktop
+      .getByRole('group', { name: 'Site actions', exact: true })
+      .locator('.settings-menu-flyout > .button')
+      .click()
+    const reopenMenu = desktop.locator('.settings-menu-flyout .WotakuMenu')
+    await reopenMenu.waitFor({ state: 'visible' })
+    await reopenMenu.getByRole('button', { name: 'About Theme', exact: true }).click()
+    const help = desktop
+      .getByRole('tooltip')
+      .filter({ hasText: 'Device follows your system or browser appearance' })
+    await help.waitFor()
+    await desktop.keyboard.press('Escape')
+    await help.waitFor({ state: 'hidden' })
     expect(errors).toEqual([])
   } finally {
     await context.close()

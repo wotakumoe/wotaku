@@ -16,10 +16,6 @@ export interface NavSearchAction extends NavActionBase {
   type: 'search'
 }
 
-export interface NavAppearanceAction extends NavActionBase {
-  type: 'appearance'
-}
-
 export interface NavSettingsAction extends NavActionBase {
   type: 'settings'
 }
@@ -37,13 +33,11 @@ export interface NavLinkAction extends NavActionBase {
 
 export type NavAction =
   | NavSearchAction
-  | NavAppearanceAction
   | NavSettingsAction
   | NavBookmarksAction
   | NavLinkAction
 
 export const navActions: NavAction[] = [
-  { type: 'appearance' },
   { type: 'search' },
   { type: 'bookmarks' },
   { type: 'settings' },

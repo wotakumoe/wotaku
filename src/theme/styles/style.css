@@ -850,53 +850,6 @@ table tbody th[rowspan] {
   text-decoration: none !important;
 }
 
-/** New Styles */
-::view-transition-group(root) {
-  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-  z-index: 100;
-}
-
-::view-transition-new(root) {
-  animation: var(--switch-name) var(--switch-duration);
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-}
-
-::view-transition-old(root),
-.dark::view-transition-old(root) {
-  animation: var(--switch-name) var(--switch-duration);
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-}
-
-@keyframes scale {
-  0% {
-    mask-size: 0;
-  }
-  10% {
-    mask-size: 25vmax;
-  }
-  90% {
-    mask-size: 25vmax;
-  }
-  100% {
-    mask-size: 750vmax;
-  }
-}
-@keyframes scale-fast {
-  0% {
-    mask-size: 0;
-  }
-  10% {
-    mask-size: 25vmax;
-  }
-  87.5% {
-    mask-size: 25vmax;
-  }
-  100% {
-    mask-size: 750vmax;
-  }
-}
 /* auto-height */
 .WotakuSidebarItem {
   @apply relative;
@@ -1804,11 +1757,6 @@ table tbody th[rowspan] {
   --wotaku-menu-text-color: var(--wotaku-c-text-1);
 }
 
-html.effects-disabled::view-transition-group(root),
-html.effects-disabled::view-transition-new(root),
-html.effects-disabled::view-transition-old(root) {
-  animation: none !important;
-}
 html.effects-disabled .WotakuLocalSearchBox,
 html.effects-disabled .WotakuLocalSearchBox * {
   animation: none !important;
@@ -2268,9 +2216,6 @@ html.effects-disabled .settings-popup-leave-to {
   }
   html.mobile-navigation-pending .nav-action {
     width: 40px;
-  }
-  html.mobile-navigation-pending .nav-action--appearance {
-    display: none;
   }
   html.mobile-navigation-pending .nav-action-btn,
   html.mobile-navigation-pending .bookmarks-btn {
