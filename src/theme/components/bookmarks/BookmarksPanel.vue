@@ -192,7 +192,9 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.bookmarks-btn:hover {
+.bookmarks-btn:hover,
+.bookmarks-btn[aria-expanded='true'],
+.bookmarks-btn:focus-visible {
   opacity: 1;
 }
 .bookmarks-btn:active {
@@ -212,7 +214,7 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
   max-width: calc(100vw - 24px);
   --bm-panel-bg: var(--wotaku-c-bg-elv);
   background-color: var(--bm-panel-bg);
-  border: 1px solid var(--wotaku-c-divider);
+  border: 2px solid #3d3d3d;
   border-radius: 12px;
   box-shadow: var(--wotaku-shadow-3);
   transition: background-color 0.5s;

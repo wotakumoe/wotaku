@@ -285,11 +285,11 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await settings.waitFor()
     expect(await settings.getByRole('tab').allTextContents()).toEqual([
       'Look',
-      'Navbar',
+      'Layout',
       'Others'
     ])
     expect(await preferences.count()).toBe(0)
-    await settings.getByRole('tab', { name: 'Navbar', exact: true }).click()
+    await settings.getByRole('tab', { name: 'Layout', exact: true }).click()
     await preferences.waitFor()
     expect(
       await preferences.getByRole('radio', { name: 'Classic', exact: true }).count()
@@ -563,14 +563,14 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings.waitFor()
     expect(await settings.getByRole('tab').allTextContents()).toEqual([
       'Look',
-      'Navbar',
+      'Layout',
       'Others'
     ])
     const lookTab = settings.getByRole('tab', { name: 'Look', exact: true })
-    const navbarTab = settings.getByRole('tab', { name: 'Navbar', exact: true })
+    const layoutTab = settings.getByRole('tab', { name: 'Layout', exact: true })
     await lookTab.focus()
     await mobile.keyboard.press('ArrowRight')
-    expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
+    expect(await layoutTab.getAttribute('aria-selected')).toBe('true')
     const underline = () =>
       settings.evaluate((dialog) => {
         const indicator = dialog.querySelector<HTMLElement>('.tabs-indicator')!
@@ -621,10 +621,13 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     )
     await settings.getByRole('tab', { name: 'Others', exact: true }).click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
-    await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
     await settings.getByRole('heading', { name: 'Effects', exact: true }).waitFor()
+    expect(
+      await settings.getByRole('heading', { name: 'Favicons', exact: true }).count()
+    ).toBe(0)
     await lookTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
+    await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
     const darkTheme = settings.getByRole('radio', {
       name: 'Dark',
       exact: true
@@ -685,6 +688,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       exact: true
     })
     await tint.waitFor()
+    await mobile.waitForTimeout(300)
     expect(await tint.getAttribute('aria-valuenow')).toBe('60')
     await tint.focus()
     await mobile.keyboard.press('ArrowRight')
@@ -866,6 +870,35 @@ test('desktop settings theme control keeps device mode live and synchronized', a
     await settingsButton.click()
     const menu = desktop.locator('.settings-menu-flyout .WotakuMenu')
     await menu.waitFor({ state: 'visible' })
+    expect(await menu.getByRole('tab').allTextContents()).toEqual([
+      'Look',
+      'Layout',
+      'Others'
+    ])
+    const lookTab = menu.getByRole('tab', { name: 'Look', exact: true })
+    const layoutTab = menu.getByRole('tab', { name: 'Layout', exact: true })
+    const underline = () =>
+      menu.evaluate((menu) => {
+        const indicator = menu.querySelector<HTMLElement>('.tabs-indicator')!
+        const active = menu.querySelector<HTMLElement>(
+          '.settings-menu-tabs [role="tab"][data-state="active"]'
+        )!
+        const i = indicator.getBoundingClientRect()
+        const t = active.getBoundingClientRect()
+        return {
+          inset: Math.round(i.left - t.left),
+          width: Math.round(t.width - i.width),
+          height: Math.round(i.height)
+        }
+      })
+    await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
+    await layoutTab.click()
+    await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
+    await menu.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor()
+    await menu.getByRole('heading', { name: 'Compact Bar', exact: true }).waitFor()
+    await lookTab.click()
+    await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
+
     const theme = menu.getByRole('radiogroup', { name: 'Theme', exact: true })
     const darkTheme = theme.getByRole('radio', { name: 'Dark', exact: true })
     const lightTheme = theme.getByRole('radio', { name: 'Light', exact: true })
@@ -1009,6 +1042,7 @@ test('back-to-top threshold uses the slider and is available on desktop', async 
     await desktop.goto(origin + '/guides/manga/madokami')
     await desktop.getByRole('button', { name: 'Settings', exact: true }).click()
     const menu = desktop.locator('.settings-menu-flyout')
+    await menu.getByRole('tab', { name: 'Others', exact: true }).click()
     const threshold = menu.getByRole('slider', { name: 'Show Arrow at', exact: true })
     await threshold.waitFor()
     expect(await threshold.getAttribute('aria-valuenow')).toBe('40')

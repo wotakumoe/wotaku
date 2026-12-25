@@ -131,7 +131,7 @@ onUnmounted(() => {
   padding: 12px;
   width: 300px;
   max-width: 100%;
-  border: 1px solid var(--wotaku-c-divider);
+  border: 2px solid #3d3d3d;
   background-color: var(--wotaku-c-bg-elv);
   box-shadow: var(--wotaku-shadow-3);
   transition: background-color 0.5s;

@@ -225,7 +225,9 @@ watch(mobile, (value) => {
     opacity 0.25s,
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-.nav-action--settings :deep(.settings-menu-flyout:hover .button) {
+.nav-action--settings :deep(.settings-menu-flyout:hover .button),
+.nav-action--settings :deep(.settings-menu-flyout .button[aria-expanded='true']),
+.nav-action--settings :deep(.settings-menu-flyout .button:focus-visible) {
   opacity: 1;
 }
 .nav-action--settings :deep(.settings-menu-flyout .button:active) {
