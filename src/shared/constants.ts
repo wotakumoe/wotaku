@@ -8,7 +8,13 @@
 
 import type { HeadConfig } from '@/theme/shared/client'
 import type * as DefaultTheme from '@/shared/types/default-theme'
-import { CompactBarStorageKey } from '../theme/shared/constants.ts'
+import {
+  AccentBgStorageKey,
+  AccentBgStrengthStorageKey,
+  AccentColorStorageKey,
+  CompactBarStorageKey
+} from '../theme/shared/constants.ts'
+import { accentPalettes } from '../theme/shared/accent-palettes.ts'
 
 export interface HomeCard {
   id: string
@@ -918,6 +924,67 @@ export const sidebar: DefaultTheme.Sidebar = [
   }
 ]
 
+const accentThemeScript = `(() => {
+  try {
+    const palettes = ${JSON.stringify(accentPalettes)}
+    const accent = localStorage.getItem('${AccentColorStorageKey}') || 'ayanami'
+    const palette = palettes[accent] || palettes.ayanami
+    const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto'
+    const dark =
+      appearance === 'dark' ||
+      (appearance !== 'light' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches)
+    const shades = 'dark' in palette ? (dark ? palette.dark : palette.light) : palette
+    const root = document.documentElement
+    const style = root.style
+
+    if (dark) {
+      style.setProperty('--wotaku-c-brand-1', shades['400'])
+      style.setProperty('--wotaku-c-brand-2', shades['500'])
+      style.setProperty('--wotaku-c-brand-3', shades['700'])
+      style.setProperty(
+        '--wotaku-c-brand-soft',
+        'color-mix(in srgb, ' + shades['500'] + ' 20%, transparent)'
+      )
+      style.setProperty(
+        '--wotaku-c-sidebar-active',
+        'color-mix(in srgb, ' + shades['500'] + ' 15%, transparent)'
+      )
+    } else {
+      style.setProperty('--wotaku-c-brand-1', shades['500'])
+      style.setProperty('--wotaku-c-brand-2', shades['600'])
+      style.setProperty('--wotaku-c-brand-3', shades['800'])
+      style.setProperty(
+        '--wotaku-c-brand-soft',
+        'color-mix(in srgb, ' + shades['400'] + ' 40%, transparent)'
+      )
+      style.setProperty(
+        '--wotaku-c-sidebar-active',
+        'color-mix(in srgb, ' + shades['800'] + ' 15%, transparent)'
+      )
+    }
+
+    const match = shades['500'].match(/oklch\\(\\s*[\\d.]+\\s+([\\d.]+)\\s+([\\d.]+)/)
+    if (match) {
+      style.setProperty('--wotaku-accent-bg-hue', match[2])
+      style.setProperty(
+        '--wotaku-accent-bg-scale',
+        String(Math.min(1, Number(match[1]) / 0.1) * 1.5)
+      )
+    }
+
+    if (localStorage.getItem('${AccentBgStorageKey}') === 'true') {
+      const raw = parseInt(
+        localStorage.getItem('${AccentBgStrengthStorageKey}') || '60',
+        10
+      )
+      const strength = Math.min(100, Math.max(1, Number.isFinite(raw) ? raw : 60))
+      root.setAttribute('data-accent-bg', '')
+      style.setProperty('--wotaku-accent-bg-intensity', String(strength / 100))
+    }
+  } catch {}
+})()`
+
 export const siteConfig = {
   title: 'Wotaku',
   description:
@@ -940,6 +1007,7 @@ export const siteConfig = {
       {},
       `(function(){try{if(localStorage.getItem('${CompactBarStorageKey}')==='on')document.documentElement.classList.add('compact-bar')}catch(e){}})()`
     ],
+    ['script', {}, accentThemeScript],
     [
       'script',
       {},
