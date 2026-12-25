@@ -118,7 +118,6 @@ og:
 | ^^ | [Learn Japanese! - Kanji](https://apps.apple.com/app/id1078107994) |
 | ^^ | [Kana - Hiragana and Katakana](https://apps.apple.com/app/id1454200955) |
 | ^^ | [Kanji Garden](https://apps.apple.com/app/id1338967114) [:web:](https://kanji.garden/) |
-| ^^ | [kawaiiNihongo](https://apps.apple.com/app/id1015333181) |
 | ^^ | [renshuu](https://apps.apple.com/app/id1542730063) [:web:](https://www.renshuu.org/) |
 | ^^ | [Write It! Japanese](https://apps.apple.com/app/id1268225663) |
 
