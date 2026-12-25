@@ -17,7 +17,7 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 :::tabs
 
 == General
-- [Fantastic](https://music.1412520.xyz/) :ddl: [:src:](https://github.com/Fantastic-Music/Fantastic)
+- am-hook :ddl: ==m:amhook==
 - [Monochrome](https://monochrome.st/) :ddl: [:src:](https://github.com/monochrome-music/monochrome)
 - [popDNSLC](https://pop.dnslc.net/)
 - [Squidify](https://www.squidify.org/) [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
@@ -108,7 +108,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [cyan-dl](https://cyan-dl.pages.dev/) | **Amazon** |
 | [Lucida](https://lucida.to/) | ^^ |
 | [am-dl](https://am-dl.pages.dev/) ==am-dl== | **Apple** |
-| [Fantastic](https://music.1412520.xyz/) [:src:](https://github.com/Fantastic-Music/Fantastic) | ^^ |
+| am-hook ==m:amhook== | ^^ |
 | [Monochrome](https://monochrome.st/) [:src:](https://github.com/monochrome-music/monochrome) | **Mix** |
 | [Arcod](https://www.arcod.xyz/) :acc: [:src:](https://github.com/fufu-noir/arcod) | **Qobuz** |
 | [Rhythmax](https://tidal.odskyler.com/) [:src:](https://github.com/ODSkyler/tidal-proxy) | **Tidal** |
