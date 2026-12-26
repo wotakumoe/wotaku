@@ -255,6 +255,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | ^^ | [Ranobes](https://ranobes.top/) |
 
 == DDL
+
 - [bunkobon](https://bunkobon.moe/)
 - [cyrisia](https://cyrisia.com/?type=ln) :acc:
 - [Elscione's Library](https://server.elscione.com/) [:alt:](https://server.elsci.one/)
@@ -267,6 +268,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 - [Z-Library](https://z-lib.sk/) ==m:https://www.reddit.com/r/zlibrary/wiki/index/access/#wiki_how_to_access_zlibrary_through_your_browser==
 
 == Nyaa
+
 - [AlpinDale](https://nyaa.si/user/AlpinDale)
 - [Antithetical](https://nyaa.si/?q=Antithetical)
 - [CleanBookGuy](https://nyaa.si/?q=CleanBookGuy)
@@ -380,7 +382,8 @@ Some content may not be available depending on your region.
 
 | Category | Websites |
 | :--- | :--- |
-| **Direct** :ddl: | [Toku DDL](https://drive.google.com/drive/folders/19kSMvTKq4UvZqMP-Cye9r2H8TVsO4Xtc) :sm: |
+| **Direct** :ddl: | [TokuArchive](https://github.com/TokuTV/TokuArchive) :sm: |
+| ^^ | [Toku DDL](https://drive.google.com/drive/folders/19kSMvTKq4UvZqMP-Cye9r2H8TVsO4Xtc) :sm: |
 | ^^ | [KRDL.moe](https://krdl.moe/) :ded::acc: |
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
