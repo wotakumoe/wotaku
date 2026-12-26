@@ -10,7 +10,7 @@ og:
 
 - [FreeToon](https://foc159.asia/) [:tg:](https://t.me/s/foclink)
 - [GoodToon](https://www.goodtoon018.com/?pg=1&mcat=all) [:tg:](https://t.me/s/goodtoon_url)
-- [MoneyToon](https://mtoon189.asia/) [:tg:](https://t.me/s/mtoonopen)
+- [MoneyToon](https://mtoon190.asia/) [:tg:](https://t.me/s/mtoonopen)
 - [NameeToon](https://namee148.asia/) [:tg:](https://t.me/s/nameetoonlink)
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
 - [TOONKOR](https://020.toonkor.net/) ==m:https://korsite.net==
