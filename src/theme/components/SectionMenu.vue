@@ -849,7 +849,7 @@ function copyShareItem(item: ShareItem) {
 }
 
 .section-menu-trigger:hover,
-.section-menu-trigger[data-state='open'],
+.section-menu-trigger[aria-expanded='true'],
 .section-menu-trigger:focus-visible {
   color: var(--wotaku-c-brand-1);
 }
