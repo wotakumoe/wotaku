@@ -26,10 +26,6 @@ og:
 - [Kawaii Manga](https://kawaiimanga.org/)
 - [Swat Manga](https://meshmanga.com/)
 
-## Novels
-
-- [Hizo Manga](https://hizomanga.net/)
-
 ## NSFW
 
 - [Arabs Hentai](https://arabshentai.com/)
