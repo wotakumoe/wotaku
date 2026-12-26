@@ -503,14 +503,21 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       'Tokusatsu',
       'Comics'
     ])
-    await toc.getByRole('button', { name: 'Bookmark "Manga"', exact: true }).click()
-    expect(await dialog.isVisible()).toBe(true)
+    expect(await toc.getByRole('button', { name: /Bookmark/ }).count()).toBe(0)
+    expect(await mobile.locator('.toc-bookmark-btn').count()).toBe(0)
     await toc.getByRole('link', { name: /^Manga/ }).click()
     await dialog.waitFor({ state: 'hidden' })
     await mobile.waitForFunction(() => location.hash === '#manga')
     const heading = await mobile.locator('#manga').boundingBox()
     expect(heading!.y).toBeGreaterThanOrEqual(0)
     expect(heading!.y + heading!.height).toBeLessThan(422)
+    await mobile
+      .getByRole('button', { name: 'Section actions for Manga', exact: true })
+      .tap()
+    await mobile
+      .getByRole('menuitemcheckbox', { name: 'Bookmark Manga', exact: true })
+      .tap()
+    await mobile.getByRole('menu').waitFor({ state: 'hidden' })
 
     await mobile.evaluate(() => window.scrollTo(0, 650))
     await mobile.evaluate(

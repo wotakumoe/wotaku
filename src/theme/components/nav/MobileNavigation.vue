@@ -533,16 +533,6 @@ html.mobile-nav-bar .mobile-go-to-top {
   line-height: 1.4;
   padding-block: 4px;
 }
-.mobile-navigation-page-toc :deep(.toc-bookmark-btn) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  margin-inline-start: auto;
-  border-radius: 50%;
-}
 .mobile-navigation-empty {
   padding: 16px 24px;
   margin: 0;

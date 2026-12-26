@@ -28,6 +28,11 @@ import {
   urlSearchDevPlugin,
   writeUrlSearchIndex
 } from './url-search-plugin.ts'
+import {
+  collectPageCollapsibles,
+  collapsibleIndexDevPlugin,
+  writeCollapsibleIndex
+} from './collapsible-index-plugin.ts'
 
 const virtualPages = '\0wotaku:pages'
 const virtualSearch = '\0wotaku:search'
@@ -95,6 +100,7 @@ export function wotakuPlugins(): Plugin[] {
         if (html === undefined) {
           const src = readFileSync(file, 'utf8')
           collectPageLinks(src, relative(pagesRoot, file))
+          collectPageCollapsibles(src, relative(pagesRoot, file))
           html = (await compile(src, file)).html
           searchHtml.set(file, html)
         }
@@ -187,6 +193,7 @@ export function wotakuPlugins(): Plugin[] {
       }
     },
     urlSearchDevPlugin(),
+    collapsibleIndexDevPlugin(),
     {
       name: 'wotaku:markdown',
       enforce: 'pre',
@@ -546,6 +553,7 @@ if (import.meta.hot) {
         await searchIndex()
         mkdirSync(options.dir, { recursive: true })
         writeUrlSearchIndex(options.dir)
+        writeCollapsibleIndex(options.dir)
       },
       async closeBundle() {
         if (this.environment.name === 'ssr') (await compiler)?.dispose()

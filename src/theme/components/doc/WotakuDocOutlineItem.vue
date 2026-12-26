@@ -45,27 +45,6 @@ function onClick({ currentTarget: el }: Event) {
   position: relative;
 }
 
-.root > li > .outline-link {
-  padding-inline-end: 44px;
-}
-
-:deep(.toc-bookmark-btn) {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  color: var(--wotaku-c-text-2);
-}
-
-:deep(.toc-bookmark-btn[aria-pressed='true']) {
-  color: var(--wotaku-c-link);
-}
-
-/* Match the desktop aside: filled bookmark glyph once saved. */
-:deep(.toc-bookmark-btn[aria-pressed='true'] svg path) {
-  fill: currentColor;
-}
-
-:deep(.toc-bookmark-btn:focus-visible),
 .outline-link:focus-visible {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: -2px;

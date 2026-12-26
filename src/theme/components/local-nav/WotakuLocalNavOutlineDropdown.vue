@@ -166,16 +166,6 @@ button {
   background: var(--wotaku-c-brand-nav-active);
   font-weight: 600;
 }
-.items :deep(.toc-bookmark-btn) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  margin-inline-start: auto;
-  border-radius: 50%;
-}
 button:focus-visible,
 a:focus-visible,
 .items :deep(:focus-visible) {

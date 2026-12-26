@@ -158,25 +158,26 @@ const grouped = computed((): GroupEntry[] => {
   <div v-if="bookmarks.length === 0" class="bookmarks-empty">
     <span class="bookmarks-empty-kaomoji">(˶ᵔ ᵕ ᵔ˶)</span>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--desktop">
-      Tip: Hover over any primary heading under <strong>On this page</strong> and click
+      Tip: Open the
       <span
-        class="i-hugeicons:bookmark-01 bookmarks-empty-inline-icon"
+        class="i-hugeicons:ellipsis-vertical bookmarks-empty-inline-icon"
         aria-hidden="true"
       />
-      to bookmark it.
+      menu next to any primary heading and choose <strong>Bookmark</strong> with the
+      section name.
     </p>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--mobile">
-      Tip: Find the page headings in <strong>All pages</strong> or
-      <strong>On this page</strong>, then tap
+      Tip: Tap the
       <span
-        class="i-hugeicons:bookmark-01 bookmarks-empty-inline-icon"
+        class="i-hugeicons:ellipsis-vertical bookmarks-empty-inline-icon"
         aria-hidden="true"
       />
-      next to any primary heading to bookmark it.
+      menu next to any primary heading and choose <strong>Bookmark</strong> with the
+      section name.
     </p>
     <p class="bookmarks-empty-hint bookmarks-empty-hint--tablet">
-      Save sections from the page headings on a phone or the page outline on a wider
-      screen.
+      Save sections from the section menu next to any primary heading on a phone or a
+      wider screen.
     </p>
   </div>
   <div v-else class="bookmarks-groups">

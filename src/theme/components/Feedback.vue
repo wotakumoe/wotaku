@@ -15,6 +15,7 @@ import {
   getFeedbackOption
 } from '../../shared/types/feedback'
 import { resolvePrompts } from '../shared/feedback-prompts'
+import SectionMenu from './SectionMenu.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -285,41 +286,35 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
 
 <template>
   <template v-if="!props.hideTrigger">
-    <template v-if="props.heading">
-      <button
-        type="button"
-        @click="toggleCard()"
-        class="bg-$wotaku-c-default-soft text-primary border-$wotaku-c-default-soft hover:border-primary ml-3 inline-flex h-7 items-center justify-center whitespace-nowrap rounded-md border-2 border-solid px-1.5 py-3.5 text-sm font-medium transition-all duration-300 sm:h-6"
-        style="vertical-align: middle"
-        :aria-label="isCardShown ? 'Close feedback' : 'Send feedback'"
-        :aria-expanded="isCardShown"
-      >
-        <span
-          aria-hidden="true"
-          :class="isCardShown === false ? `i-hugeicons:mail-01` : `i-hugeicons:mail-x`"
-        />
-      </button>
-    </template>
-    <template v-else>
-      <button
-        type="button"
-        class="bg-$wotaku-c-default-soft text-primary px2 py1 border-$wotaku-c-default-soft hover:border-primary mt-2 select-none rounded border-2 border-solid font-bold transition-all duration-300"
-        :aria-expanded="isCardShown"
-        @click="toggleCard()"
-      >
-        <span
-          aria-hidden="true"
-          :class="
-            isCardShown === false ? `i-hugeicons:mail-01 mr-2` : `i-hugeicons:mail-x mr-2`
-          "
-        />
-        <span>Send Feedback</span>
-      </button>
-    </template>
+    <SectionMenu v-if="props.heading" :heading="props.heading" @feedback="toggleCard" />
+    <button
+      v-else
+      type="button"
+      class="bg-$wotaku-c-default-soft text-primary px2 py1 border-$wotaku-c-default-soft hover:border-primary mt-2 select-none rounded border-2 border-solid font-bold transition-all duration-300"
+      :aria-expanded="isCardShown"
+      @click="toggleCard()"
+    >
+      <span
+        aria-hidden="true"
+        :class="
+          isCardShown === false ? `i-hugeicons:mail-01 mr-2` : `i-hugeicons:mail-x mr-2`
+        "
+      />
+      <span>Send Feedback</span>
+    </button>
   </template>
 
   <Transition name="fade" mode="out-in">
     <div v-if="isCardShown" class="feedback-wrap">
+      <button
+        v-if="props.heading"
+        type="button"
+        class="feedback-close"
+        aria-label="Close feedback"
+        @click="toggleCard()"
+      >
+        <span class="i-hugeicons:cancel-01" aria-hidden="true" />
+      </button>
       <Transition name="fade" mode="out-in">
         <div v-if="!success">
           <textarea
@@ -501,8 +496,44 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
 }
 
 .feedback-wrap {
+  position: relative;
   width: 100%;
   margin-top: 1rem;
+}
+
+.feedback-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--wotaku-c-divider);
+  border-radius: 8px;
+  background-color: var(--wotaku-c-bg-alt);
+  color: var(--wotaku-c-text-2);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.feedback-close:hover,
+.feedback-close:focus-visible {
+  border-color: var(--wotaku-c-brand-1);
+  background-color: var(--wotaku-c-brand-soft);
+  color: var(--wotaku-c-brand-1);
+  outline: none;
+}
+
+.feedback-close > span {
+  width: 16px;
+  height: 16px;
 }
 
 .feedback-textarea,
@@ -535,7 +566,7 @@ onUnmounted(() => document.removeEventListener('click', onTypeDocClick, true))
 .feedback-textarea {
   width: 100%;
   min-height: 160px;
-  padding: 0.75rem 0.9rem;
+  padding: 0.75rem 2.75rem 0.75rem 0.9rem;
   resize: vertical;
 }
 

@@ -24,6 +24,10 @@ import {
   collectPageLinks,
   writeUrlSearchIndex
 } from '../src/build/vite/url-search-plugin'
+import {
+  collectPageCollapsibles,
+  writeCollapsibleIndex
+} from '../src/build/vite/collapsible-index-plugin'
 
 function publishedFiles(directory = pagesRoot): string[] {
   return readdirSync(directory, { withFileTypes: true })
@@ -655,6 +659,94 @@ describe('dependency-aware compilation cache', () => {
       rmSync(sharedFile, { force: true })
       transientSharedFiles.delete(sharedFile)
       compiler.invalidate(sharedFile)
+    }
+  })
+
+  test('collapsible index records titled collapsibles inside tabs and nested paths', () => {
+    collectPageCollapsibles(
+      `${prefix}
+## Database
+
+:::tabs
+
+== General
+
+<Collapsible title="More & Info">
+- [Site](https://example.org)
+</Collapsible>
+
+== Other
+
+<collapsible title="Nested Parent">
+
+### Heading First
+
+<collapsible title="Nested Child">
+Text
+</collapsible>
+
+</collapsible>
+
+== Custom
+
+<collapsible title="Custom Title {#my-anchor}">
+Text
+</collapsible>
+
+:::
+
+<Collapsible title="Top Level">
+Text
+</Collapsible>
+`,
+      '__collapsible-index-fixture.md'
+    )
+    const outDir = mkdtempSync(path.join(scratch, 'collapsible-index-'))
+
+    try {
+      writeCollapsibleIndex(outDir)
+      const targets = JSON.parse(
+        readFileSync(path.join(outDir, 'collapsible-index.json'), 'utf8')
+      ) as Array<Record<string, unknown>>
+
+      expect(
+        targets.filter((target) => target.pageId === '/__collapsible-index-fixture')
+      ).toEqual([
+        {
+          pageId: '/__collapsible-index-fixture',
+          anchor: 'more-info',
+          label: 'More & Info',
+          tabs: ['general'],
+          tabLabel: 'General',
+          path: ['more-info']
+        },
+        {
+          pageId: '/__collapsible-index-fixture',
+          anchor: 'nested-parent',
+          label: 'Nested Parent',
+          tabs: ['other'],
+          tabLabel: 'Other',
+          path: ['nested-parent']
+        },
+        {
+          pageId: '/__collapsible-index-fixture',
+          anchor: 'nested-child',
+          label: 'Nested Child',
+          tabs: ['other'],
+          tabLabel: 'Other',
+          path: ['nested-parent', 'nested-child']
+        },
+        {
+          pageId: '/__collapsible-index-fixture',
+          anchor: 'my-anchor',
+          label: 'Custom Title',
+          tabs: ['custom'],
+          tabLabel: 'Custom',
+          path: ['my-anchor']
+        }
+      ])
+    } finally {
+      rmSync(outDir, { recursive: true, force: true })
     }
   })
 

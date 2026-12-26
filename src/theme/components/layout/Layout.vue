@@ -18,8 +18,8 @@ import NavActions from '../nav/NavActions.vue'
 import NotFoundComponent from '../not-found/NotFound.vue'
 import SidebarCard from '../sidebar/SidebarCard.vue'
 import SiteFooter from './SiteFooter.vue'
+import CopyToast from '../CopyToast.vue'
 import UpdateToast from '../UpdateToast.vue'
-import { BOOKMARK_CHANGE_EVENT, useBookmarks } from '../../composables/use-bookmarks'
 import { useEffects } from '../../composables/use-effects'
 import { useCompactBar } from '../../composables/use-compact-bar'
 import {
@@ -39,7 +39,6 @@ import { searchResultHighlightMode } from '../../shared/search-state'
 const route = useRoute()
 const router = useRouter()
 const { frontmatter, isDark, site, theme } = useData()
-const { isBookmarked, enabled: bookmarksEnabled, toggle: bookmarkToggle } = useBookmarks()
 const { Layout } = DefaultTheme
 
 // Home sidebar menu
@@ -1076,91 +1075,9 @@ const setupOutlineFollow = () => {
   followActiveOutlineLink()
 }
 
-const BOOKMARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`
-
-function syncTocBookmarkStates() {
-  const path = route.path
-  document.querySelectorAll<HTMLElement>('.toc-bookmark-btn').forEach((btn) => {
-    const anchor = btn.dataset.anchor ?? ''
-    const bookmarked = isBookmarked(anchor, path)
-    btn.classList.toggle('is-bookmarked', bookmarked)
-    btn.setAttribute('aria-pressed', String(bookmarked))
-  })
-}
-
-function addBookmarkBtnToLi(li: HTMLElement, path: string) {
-  if (li.querySelector('.toc-bookmark-btn')) return
-
-  const link = li.querySelector<HTMLAnchorElement>(':scope > .outline-link')
-
-  if (!link) return
-
-  const hrefAttr = link.getAttribute('href') ?? ''
-  const anchor = hrefAttr.startsWith('#') ? hrefAttr.slice(1) : hrefAttr
-  const title = link.textContent?.trim() ?? ''
-
-  if (!anchor || !title) return
-
-  const btn = document.createElement('button')
-  btn.className = 'toc-bookmark-btn'
-  btn.setAttribute('aria-label', `Bookmark "${title}"`)
-  btn.dataset.anchor = anchor
-  btn.innerHTML = BOOKMARK_SVG
-
-  const bookmarked = isBookmarked(anchor, path)
-  btn.classList.toggle('is-bookmarked', bookmarked)
-  btn.setAttribute('aria-pressed', String(bookmarked))
-
-  btn.addEventListener('click', (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    bookmarkToggle({ anchor, title, path })
-    syncTocBookmarkStates()
-  })
-
-  link.after(btn)
-}
-
-let tocMutationObserver: MutationObserver | null = null
-let tocRaf = 0
-
-function scanTocItems(path: string) {
-  if (!bookmarksEnabled.value) return
-
-  document
-    .querySelectorAll<HTMLElement>('.WotakuDocOutlineItem.root > li')
-    .forEach((li) => addBookmarkBtnToLi(li, path))
-}
-
-function setupTocBookmarks() {
-  const path = route.path
-  document
-    .querySelectorAll<HTMLElement>('.toc-bookmark-btn')
-    .forEach((btn) => btn.remove())
-
-  tocMutationObserver?.disconnect()
-  tocMutationObserver = null
-
-  // Bookmarks are disabled: keep the outline clean and stop watching for new items.
-  if (!bookmarksEnabled.value) return
-
-  scanTocItems(path)
-
-  // The mobile sheet mounts its outline when opened.
-  tocMutationObserver = new MutationObserver(() => {
-    cancelAnimationFrame(tocRaf)
-    tocRaf = requestAnimationFrame(() => {
-      scanTocItems(route.path)
-    })
-  })
-  tocMutationObserver.observe(document.body, { childList: true, subtree: true })
-}
-
 onMounted(tryOpenAnchoredContent)
 onMounted(rewriteAnchorLinksDeferred)
 onMounted(() => nextTick(setupOutlineFollow))
-onMounted(() => nextTick(setupTocBookmarks))
-watch(bookmarksEnabled, () => nextTick(setupTocBookmarks))
 watch(
   () => route.data,
   () => {
@@ -1168,7 +1085,6 @@ watch(
     rewriteAnchorLinksDeferred()
     nextTick(setupOutlineFollow)
     nextTick(setupManualCopyButtons)
-    nextTick(setupTocBookmarks)
   },
   { flush: 'post' }
 )
@@ -1616,8 +1532,6 @@ watch(
 onMounted(() => {
   if (import.meta.env.SSR) return
 
-  window.addEventListener(BOOKMARK_CHANGE_EVENT, syncTocBookmarkStates)
-
   initTitleOnly()
   nextTick(setupManualCopyButtons)
 
@@ -1956,10 +1870,7 @@ onUnmounted(() => {
   outlineFollowObserver?.disconnect()
   copyButtonObserver?.disconnect()
   tableResizeObserver?.disconnect()
-  tocMutationObserver?.disconnect()
   cancelAnimationFrame(outlineFollowRaf)
-  cancelAnimationFrame(tocRaf)
-  window.removeEventListener(BOOKMARK_CHANGE_EVENT, syncTocBookmarkStates)
 })
 </script>
 
@@ -2064,4 +1975,5 @@ onUnmounted(() => {
     </template>
   </Layout>
   <UpdateToast />
+  <CopyToast />
 </template>
