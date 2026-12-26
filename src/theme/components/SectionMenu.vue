@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import { useMediaQuery, useMounted } from '@vueuse/core'
 import { hostname } from '../../shared/constants'
 import { useRoute, withBase } from '@/theme/shared/client'
 import {
@@ -23,10 +24,11 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from 'reka-ui'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBookmarks } from '../composables/use-bookmarks'
 import { getCollapsibleTargets } from '../shared/collapsible-index'
 import { showCopyToast } from '../shared/copy-toast'
+import MobileSheet from './MobileSheet.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -38,7 +40,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  feedback: []
+  feedback: [trigger: HTMLElement | null]
 }>()
 
 interface ShareItem {
@@ -64,6 +66,10 @@ const open = ref(false)
 const prewarmed = ref(false)
 const activeSubmenu = ref<'subsection' | 'tabs' | 'collapsibles' | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
+const submenuTrigger = ref<HTMLElement | null>(null)
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 const currentAnchor = ref('')
 const currentTitle = ref('')
 const currentPath = ref('')
@@ -136,6 +142,9 @@ const triggerLabel = computed(() =>
 const shareSectionLabel = computed(() => `Share ${currentTitle.value || 'section'}`)
 const bookmarkSectionLabel = computed(
   () => `Bookmark ${currentTitle.value || 'this section'}`
+)
+const mobileMenuTitle = computed(
+  () => currentTitle.value || props.heading || 'Section actions'
 )
 
 const contentPosition = {
@@ -604,8 +613,49 @@ function onBookmarkUpdate(value: boolean | 'indeterminate') {
   })
 }
 
-function onFeedbackSelect() {
-  emit('feedback')
+function onFeedbackSelect(event?: Event) {
+  if (isMobile.value) {
+    // Stack feedback over the open section drawer.
+    const target =
+      event?.currentTarget instanceof HTMLElement ? event.currentTarget : triggerRef.value
+    emit('feedback', target)
+    return
+  }
+
+  // Close the menu before mounting the sheet outside its aria-hidden tree.
+  open.value = false
+  void nextTick(() => emit('feedback', triggerRef.value))
+}
+
+function openMobileSubmenu(
+  key: 'subsection' | 'tabs' | 'collapsibles',
+  event: MouseEvent
+) {
+  submenuTrigger.value =
+    event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  activeSubmenu.value = key
+}
+
+function closeMobileMenu() {
+  activeSubmenu.value = null
+  open.value = false
+}
+
+function onMobileSectionShare() {
+  copySectionLink()
+  closeMobileMenu()
+}
+
+function onMobileBookmarkSelect() {
+  onBookmarkUpdate(!sectionBookmarked.value)
+  closeMobileMenu()
+}
+
+function onMobileShareItemSelect(item: ShareItem) {
+  copyShareItem(item)
+  // Send focus back to the section trigger after both drawers close.
+  submenuTrigger.value = triggerRef.value
+  closeMobileMenu()
 }
 
 async function writeClipboard(text: string) {
@@ -672,7 +722,7 @@ function copyShareItem(item: ShareItem) {
 </script>
 
 <template>
-  <ContextMenuRoot v-model:open="open" :unmount-on-hide="!prewarmed">
+  <ContextMenuRoot v-if="!isMobile" v-model:open="open" :unmount-on-hide="!prewarmed">
     <ContextMenuTrigger
       :disabled="true"
       class="section-menu-trigger-wrap"
@@ -863,6 +913,219 @@ function copyShareItem(item: ShareItem) {
       </ContextMenuContent>
     </ContextMenuPortal>
   </ContextMenuRoot>
+
+  <template v-else>
+    <div class="section-menu-trigger-wrap" data-section-menu>
+      <button
+        ref="triggerRef"
+        type="button"
+        class="section-menu-trigger"
+        :aria-label="triggerLabel"
+        aria-haspopup="dialog"
+        :aria-expanded="open"
+        @pointerdown="onTriggerPointerDown"
+        @pointerenter="onTriggerPointerEnter"
+        @focus="onTriggerFocus"
+        @click.stop="onTriggerClick"
+        @contextmenu.prevent
+      >
+        <span
+          class="i-hugeicons:ellipsis-vertical section-menu-trigger-icon"
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+
+    <MobileSheet
+      :open="open"
+      :title="mobileMenuTitle"
+      :return-focus="triggerRef"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="section-menu-sheet-body"
+      @update:open="open = $event"
+    >
+      <div class="section-menu-sheet-list">
+        <button type="button" class="section-menu-item" @click="onFeedbackSelect($event)">
+          <span class="i-hugeicons:mail-01 section-menu-item-icon" aria-hidden="true" />
+          <span class="section-menu-label">Share Feedback</span>
+        </button>
+
+        <button
+          v-if="bookmarksEnabled"
+          type="button"
+          class="section-menu-item"
+          :aria-pressed="sectionBookmarked"
+          @click="onMobileBookmarkSelect"
+        >
+          <span
+            class="i-hugeicons:bookmark-01 section-menu-item-icon"
+            aria-hidden="true"
+          />
+          <span class="section-menu-label">{{ bookmarkSectionLabel }}</span>
+          <span
+            class="section-menu-check"
+            :data-state="sectionBookmarked ? 'checked' : 'unchecked'"
+          >
+            <span class="i-hugeicons:tick-02" aria-hidden="true" />
+          </span>
+        </button>
+
+        <div class="section-menu-separator" role="separator" />
+
+        <button type="button" class="section-menu-item" @click="onMobileSectionShare">
+          <span
+            class="i-hugeicons:heading-02 section-menu-item-icon"
+            aria-hidden="true"
+          />
+          <span class="section-menu-label">{{ shareSectionLabel }}</span>
+        </button>
+
+        <button
+          v-if="subsectionItems.length"
+          type="button"
+          class="section-menu-item"
+          aria-haspopup="dialog"
+          :aria-expanded="activeSubmenu === 'subsection'"
+          @click="openMobileSubmenu('subsection', $event)"
+        >
+          <span
+            class="i-hugeicons:heading-03 section-menu-item-icon"
+            aria-hidden="true"
+          />
+          <span class="section-menu-label">Share Subsection</span>
+          <span
+            class="i-hugeicons:chevron-right section-menu-chevron"
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          v-if="tabItems.length"
+          type="button"
+          class="section-menu-item"
+          aria-haspopup="dialog"
+          :aria-expanded="activeSubmenu === 'tabs'"
+          @click="openMobileSubmenu('tabs', $event)"
+        >
+          <span class="i-hugeicons:panel-top section-menu-item-icon" aria-hidden="true" />
+          <span class="section-menu-label">Share Tabs</span>
+          <span
+            class="i-hugeicons:chevron-right section-menu-chevron"
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          v-if="collapsibleItems.length"
+          type="button"
+          class="section-menu-item"
+          aria-haspopup="dialog"
+          :aria-expanded="activeSubmenu === 'collapsibles'"
+          @click="openMobileSubmenu('collapsibles', $event)"
+        >
+          <span
+            class="i-hugeicons:square-chevron-right section-menu-item-icon"
+            aria-hidden="true"
+          />
+          <span class="section-menu-label">Share Collapsibles</span>
+          <span
+            class="i-hugeicons:chevron-right section-menu-chevron"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </MobileSheet>
+
+    <MobileSheet
+      v-if="subsectionItems.length"
+      :open="activeSubmenu === 'subsection'"
+      title="Share Subsection"
+      :return-focus="submenuTrigger"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="section-menu-sheet-body"
+      @update:open="setSubmenuOpen('subsection', $event)"
+    >
+      <div class="section-menu-sheet-list">
+        <button
+          v-for="item in subsectionItems"
+          :key="item.id"
+          type="button"
+          class="section-menu-item"
+          @click="onMobileShareItemSelect(item)"
+        >
+          <span class="section-menu-label">{{ item.label }}</span>
+        </button>
+      </div>
+    </MobileSheet>
+
+    <MobileSheet
+      v-if="tabItems.length"
+      :open="activeSubmenu === 'tabs'"
+      title="Share Tabs"
+      :return-focus="submenuTrigger"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="section-menu-sheet-body"
+      @update:open="setSubmenuOpen('tabs', $event)"
+    >
+      <div class="section-menu-sheet-list">
+        <template v-for="(group, groupIndex) in tabGroups" :key="group.key">
+          <div
+            v-if="!group.label && groupIndex > 0"
+            class="section-menu-separator section-menu-group-divider"
+            role="separator"
+          />
+          <div v-if="group.label" class="section-menu-group-label">
+            {{ group.label }}
+          </div>
+          <button
+            v-for="item in group.items"
+            :key="item.id"
+            type="button"
+            class="section-menu-item"
+            @click="onMobileShareItemSelect(item)"
+          >
+            <span class="section-menu-label">{{ item.label }}</span>
+          </button>
+        </template>
+      </div>
+    </MobileSheet>
+
+    <MobileSheet
+      v-if="collapsibleItems.length"
+      :open="activeSubmenu === 'collapsibles'"
+      title="Share Collapsibles"
+      :return-focus="submenuTrigger"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="section-menu-sheet-body"
+      @update:open="setSubmenuOpen('collapsibles', $event)"
+    >
+      <div class="section-menu-sheet-list">
+        <template v-for="(group, groupIndex) in collapsibleGroups" :key="group.key">
+          <div
+            v-if="!group.label && groupIndex > 0"
+            class="section-menu-separator section-menu-group-divider"
+            role="separator"
+          />
+          <div v-if="group.label" class="section-menu-group-label">
+            {{ group.label }}
+          </div>
+          <button
+            v-for="item in group.items"
+            :key="item.id"
+            type="button"
+            class="section-menu-item"
+            @click="onMobileShareItemSelect(item)"
+          >
+            <span class="section-menu-label">{{ item.label }}</span>
+          </button>
+        </template>
+      </div>
+    </MobileSheet>
+  </template>
 </template>
 
 <style>
@@ -1030,6 +1293,27 @@ function copyShareItem(item: ShareItem) {
   height: 1px;
   margin: 4px 6px;
   background-color: var(--wotaku-c-divider);
+}
+
+.section-menu-sheet-body {
+  padding-top: 2px;
+}
+
+.section-menu-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.section-menu-sheet-body .section-menu-item:hover,
+.section-menu-sheet-body .section-menu-item:focus-visible {
+  background-color: var(--wotaku-c-brand-soft);
+  color: var(--wotaku-c-brand-1);
+}
+
+.section-menu-sheet-body .section-menu-item:focus-visible {
+  outline: 2px solid var(--wotaku-c-brand-1);
+  outline-offset: -2px;
 }
 
 @media (pointer: coarse) {

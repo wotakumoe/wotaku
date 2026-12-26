@@ -514,10 +514,10 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await mobile
       .getByRole('button', { name: 'Section actions for Manga', exact: true })
       .tap()
-    await mobile
-      .getByRole('menuitemcheckbox', { name: 'Bookmark Manga', exact: true })
-      .tap()
-    await mobile.getByRole('menu').waitFor({ state: 'hidden' })
+    const sectionSheet = mobile.getByRole('dialog', { name: 'Manga', exact: true })
+    await sectionSheet.waitFor()
+    await sectionSheet.getByRole('button', { name: 'Bookmark Manga', exact: true }).tap()
+    await sectionSheet.waitFor({ state: 'hidden' })
 
     await mobile.evaluate(() => window.scrollTo(0, 650))
     await mobile.evaluate(
@@ -1492,6 +1492,86 @@ test('repository filters return keyboard focus after selection and nested dismis
     await reader.keyboard.press('Escape')
     expect(await filters.getAttribute('aria-expanded')).toBe('false')
     expect(await filters.evaluate((el) => el === document.activeElement)).toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('phone filter menus use the shared drawer and return focus', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const reader = await context.newPage()
+
+    await reader.goto(new URL('/ext/mihon', page.url()).href)
+    const repoFilters = reader.locator('.ext-settings .ext-settings-btn')
+    await repoFilters.waitFor()
+    expect(await repoFilters.getAttribute('aria-haspopup')).toBe('dialog')
+    await repoFilters.tap()
+
+    const repoSheet = reader.getByRole('dialog', { name: 'Filters', exact: true })
+    await repoSheet.waitFor()
+    expect(await reader.locator('.ext-settings-menu').count()).toBe(0)
+    expect(await repoSheet.evaluate((el) => !el.closest('[aria-hidden="true"]'))).toBe(
+      true
+    )
+
+    const language = repoSheet.getByRole('button', {
+      name: 'Language: All languages',
+      exact: true
+    })
+    await expect
+      .poll(() => language.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    await language.tap()
+    const languages = repoSheet.getByRole('listbox', { name: 'Language', exact: true })
+    await languages.waitFor()
+    await languages.getByRole('option', { name: 'English', exact: true }).tap()
+    const selected = repoSheet.getByRole('button', {
+      name: 'Language: English',
+      exact: true
+    })
+    await selected.waitFor()
+    expect(await repoSheet.isVisible()).toBe(true)
+    expect(await repoFilters.getAttribute('aria-expanded')).toBe('true')
+
+    await repoSheet.getByRole('button', { name: 'Close filters', exact: true }).tap()
+    await repoSheet.waitFor({ state: 'hidden' })
+    expect(await repoFilters.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => repoFilters.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    await reader.goto(new URL('/ext/mana', page.url()).href)
+    const themeFilters = reader.locator('.theme-settings .theme-settings-btn')
+    await themeFilters.waitFor()
+    expect(await themeFilters.getAttribute('aria-haspopup')).toBe('dialog')
+    await themeFilters.tap()
+
+    const themeSheet = reader.getByRole('dialog', { name: 'Filters', exact: true })
+    await themeSheet.waitFor()
+    expect(await reader.locator('.theme-settings-menu').count()).toBe(0)
+    const mainColors = themeSheet.getByRole('radio', {
+      name: 'Main colors only',
+      exact: true
+    })
+    const allColors = themeSheet.getByRole('radio', { name: 'All colors', exact: true })
+    await expect
+      .poll(() => mainColors.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    await allColors.tap()
+    expect(await allColors.getAttribute('aria-checked')).toBe('true')
+    await themeSheet.getByRole('button', { name: 'Close filters', exact: true }).tap()
+    await themeSheet.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => themeFilters.evaluate((el) => el === document.activeElement))
+      .toBe(true)
   } finally {
     await context.close()
   }

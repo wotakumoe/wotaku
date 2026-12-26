@@ -32,6 +32,8 @@ const props = withDefaults(
     returnFocus?: HTMLElement | null
     snapPoints?: number[]
     initialSnapPoint?: number
+    /** Raise overlay and card above other open sheets. */
+    stackLevel?: number
     /**
      * Rest at the content's natural height (capped at `initialSnapPoint` of the
      * viewport) instead of a fixed fraction. Swiping up still expands to full.
@@ -47,6 +49,7 @@ const props = withDefaults(
     returnFocus: null,
     snapPoints: () => [0.55, 1],
     initialSnapPoint: 0.55,
+    stackLevel: 0,
     fitContent: false
   }
 )
@@ -60,6 +63,8 @@ const emit = defineEmits<{
 const activeSnapPoint = ref<number | string | null>(props.initialSnapPoint)
 const previousFocus = ref<HTMLElement | null>(null)
 const finalFocus = computed(() => props.returnFocus ?? previousFocus.value ?? false)
+const overlayZIndex = 9998 + (props.stackLevel || 0) * 2
+const contentZIndex = overlayZIndex + 1
 // Continue the exit animation from the dragged position instead of snapping back.
 const swipeExitOffset = ref(0)
 // Play the entrance only on open so toggling Effects doesn't replay it.
@@ -232,6 +237,7 @@ function onCloseAutoFocus(event: Event) {
     <DrawerPortal>
       <DrawerOverlay
         class="mobile-sheet-backdrop"
+        :style="{ zIndex: overlayZIndex }"
         :class="{
           'mobile-sheet-no-effects': !effectsEnabled,
           'mobile-sheet-opening': opening
@@ -246,7 +252,10 @@ function onCloseAutoFocus(event: Event) {
           'mobile-sheet-no-effects': !effectsEnabled,
           'mobile-sheet-opening': opening
         }"
-        :style="{ '--wk-sheet-exit-offset': `${swipeExitOffset}px` }"
+        :style="{
+          '--wk-sheet-exit-offset': `${swipeExitOffset}px`,
+          zIndex: contentZIndex
+        }"
         :aria-describedby="undefined"
         :aria-label="label || undefined"
         :final-focus="finalFocus"

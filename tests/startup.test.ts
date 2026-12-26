@@ -1202,36 +1202,93 @@ test('heading section menu toggles the feedback card and keeps anchor symbols', 
       exact: true,
       includeHidden: true
     })
-    const menu = page.getByRole('menu')
+    const menu = page.locator('.mobile-sheet-card').filter({
+      has: page.locator('.mobile-sheet-title', { hasText: /^Android$/ })
+    })
+    const sheet = page.getByRole('dialog', { name: 'Send Feedback', exact: true })
 
+    expect(await trigger.getAttribute('aria-haspopup')).toBe('dialog')
     expect(await trigger.getAttribute('aria-expanded')).toBe('false')
     await trigger.tap()
     await menu.waitFor()
     expect(await trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await page
+        .getByRole('dialog', { name: 'Android', exact: true })
+        .evaluate((el) => !el.closest('[aria-hidden="true"]'))
+    ).toBe(true)
 
-    await menu.getByRole('menuitem', { name: 'Share Feedback', exact: true }).tap()
-    await menu.waitFor({ state: 'hidden' })
-    await page.locator('.feedback-wrap').waitFor()
+    const feedbackItem = menu
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Feedback$/ })
+
+    await feedbackItem.tap()
+    await sheet.waitFor()
+    expect(await menu.isVisible()).toBe(true)
+    expect(
+      await page.evaluate(() => {
+        const cards = [...document.querySelectorAll<HTMLElement>('.mobile-sheet-card')]
+        const title = (card: HTMLElement) =>
+          card.querySelector('.mobile-sheet-title')?.textContent?.trim()
+        const feedback = cards.find((card) => title(card) === 'Send Feedback')
+        const sectionMenu = cards.find((card) => title(card) === 'Android')
+        if (!feedback || !sectionMenu) return false
+        const feedbackRect = feedback.getBoundingClientRect()
+        const menuRect = sectionMenu.getBoundingClientRect()
+        const x = Math.round(menuRect.left + menuRect.width / 2)
+        const y = Math.round(Math.max(feedbackRect.top, menuRect.top) + 12)
+        return (
+          Number(getComputedStyle(feedback).zIndex) >
+            Number(getComputedStyle(sectionMenu).zIndex) &&
+          document.elementFromPoint(x, y)?.closest('.mobile-sheet-card') === feedback
+        )
+      })
+    ).toBe(true)
+    expect(await sheet.evaluate((el) => !el.closest('[aria-hidden="true"]'))).toBe(true)
     expect(await page.locator('.feedback-textarea').isVisible()).toBe(true)
-    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(await trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await sheet.getByRole('button', { name: 'Close feedback', exact: true }).count()
+    ).toBe(0)
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.activeElement?.classList.contains('feedback-textarea')
+        )
+      )
+      .toBe(true)
 
-    const close = page.getByRole('button', { name: 'Close feedback', exact: true })
-    expect(await close.isVisible()).toBe(true)
-    await close.tap()
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
     await expect.poll(() => page.locator('.feedback-wrap').count()).toBe(0)
+    expect(await menu.isVisible()).toBe(true)
+    await expect
+      .poll(() => feedbackItem.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
 
     await trigger.tap()
     await menu.waitFor()
-    await menu.getByRole('menuitem', { name: 'Share Feedback', exact: true }).tap()
-    await page.locator('.feedback-wrap').waitFor()
-    await close.tap()
+    await feedbackItem.tap()
+    await sheet.waitFor()
+    expect(await menu.isVisible()).toBe(true)
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
     await expect.poll(() => page.locator('.feedback-wrap').count()).toBe(0)
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
   } finally {
     await context.close()
   }
 })
 
-test('mobile section menu switches the open submenu on tap', async () => {
+test('missing page report opens feedback in a phone drawer', async () => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -1242,52 +1299,140 @@ test('mobile section menu switches the open submenu on tap', async () => {
   try {
     await context.route('https://**', (route) => route.abort())
     const page = await context.newPage()
+    await page.goto(origin + '/missing-artwork-probe')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const report = page.getByRole('button', { name: 'Report', exact: true })
+    expect(await report.getAttribute('aria-haspopup')).toBe('dialog')
+    await report.tap()
+
+    const sheet = page.getByRole('dialog', { name: 'Send Feedback', exact: true })
+    await sheet.waitFor()
+    expect(await page.locator('.feedback-textarea').isVisible()).toBe(true)
+    expect(await page.locator('.fb-type-select').count()).toBe(0)
+    expect(await page.locator('.feedback-wrap .tip').count()).toBe(0)
+    expect(await sheet.evaluate((el) => !el.closest('[aria-hidden="true"]'))).toBe(true)
+    expect(
+      await sheet.getByRole('button', { name: 'Close feedback', exact: true }).count()
+    ).toBe(0)
+
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => report.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('mobile section menu opens drawer and nested submenu drawers', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
     await page.goto(origin + '/misc')
     await page.waitForFunction(
       () => !document.documentElement.classList.contains('mobile-navigation-pending')
     )
 
-    const trigger = page.getByRole('button', {
-      name: 'Section actions for Database',
-      exact: true
-    })
-    const menu = page.locator(
-      '.section-menu-content:not(.section-menu-subcontent):visible'
-    )
-    const submenu = page.locator('.section-menu-subcontent:visible')
-    const tabsTrigger = menu.getByRole('menuitem', { name: 'Share Tabs', exact: true })
-    const collapsiblesTrigger = menu.getByRole('menuitem', {
-      name: 'Share Collapsibles',
-      exact: true
-    })
+    const card = (title: string) =>
+      page.locator('.mobile-sheet-card').filter({
+        has: page.locator('.mobile-sheet-title', {
+          hasText: new RegExp(`^${title}$`)
+        })
+      })
+    const trigger = page.locator('h2#database .section-menu-trigger')
+    const root = card('Database')
+    const tabsDrawer = card('Share Tabs')
+    const collapsiblesDrawer = card('Share Collapsibles')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
 
+    expect(await trigger.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
     await trigger.tap()
-    await menu.waitFor()
+    await root.waitFor()
+    expect(await trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await page
+        .getByRole('dialog', { name: 'Database', exact: true })
+        .evaluate((el) => !el.closest('[aria-hidden="true"]'))
+    ).toBe(true)
+
+    const tabsTrigger = root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Tabs$/ })
+    const collapsiblesTrigger = root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Collapsibles$/ })
 
     await tabsTrigger.tap()
-    await submenu.waitFor()
+    await tabsDrawer.waitFor()
+    expect(await root.isVisible()).toBe(true)
     expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('true')
     expect(await collapsiblesTrigger.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => tabsDrawer.locator('.section-menu-item').allTextContents())
+      .toEqual(['General', 'Anime', 'Manga', 'Novels', 'Production', 'Events'])
+
+    await page.keyboard.press('Escape')
+    await tabsDrawer.waitFor({ state: 'hidden' })
+    expect(await root.isVisible()).toBe(true)
+    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => tabsTrigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
 
     await collapsiblesTrigger.tap()
+    await collapsiblesDrawer.waitFor()
     await expect
-      .poll(() => submenu.locator('.section-menu-group-label').allTextContents())
+      .poll(() =>
+        collapsiblesDrawer.locator('.section-menu-group-label').allTextContents()
+      )
       .toEqual(['Database', 'General'])
-    expect(await submenu.count()).toBe(1)
-    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('false')
     expect(await collapsiblesTrigger.getAttribute('aria-expanded')).toBe('true')
+    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('false')
+
+    await page.keyboard.press('Escape')
+    await collapsiblesDrawer.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => collapsiblesTrigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
 
     await tabsTrigger.tap()
+    await tabsDrawer.waitFor()
+    await tabsDrawer
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Anime$/ })
+      .tap()
+    await tabsDrawer.waitFor({ state: 'hidden' })
+    await root.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?t=anime')
     await expect
-      .poll(() => submenu.getByRole('menuitem').allTextContents())
-      .toEqual(['General', 'Anime', 'Manga', 'Novels', 'Production', 'Events'])
-    expect(await submenu.count()).toBe(1)
-    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('true')
-    expect(await collapsiblesTrigger.getAttribute('aria-expanded')).toBe('false')
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
 
-    await menu.getByRole('menuitem', { name: 'Share Database', exact: true }).tap()
-    await menu.waitFor({ state: 'hidden' })
-    expect(await submenu.count()).toBe(0)
+    await trigger.tap()
+    await root.waitFor()
+    await root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Database$/ })
+      .tap()
+    await root.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc#database')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
   } finally {
     await context.close()
   }
