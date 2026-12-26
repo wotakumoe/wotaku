@@ -22,7 +22,7 @@ og:
 
 ## Hentai
 
-- [DuaLeoTruyen](https://dualeotruyenet.com/)
+- [DuaLeoTruyen](https://dualeotruyenil.com/)
 - [HentaiCube](https://hentaicube.xyz/)
 
 ## Novels
