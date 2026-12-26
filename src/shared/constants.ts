@@ -8,6 +8,7 @@
 
 import type { HeadConfig } from '@/theme/shared/client'
 import type * as DefaultTheme from '@/shared/types/default-theme'
+import { APPEARANCE_KEY } from './client.ts'
 import {
   AccentBgStorageKey,
   AccentBgStrengthStorageKey,
@@ -929,10 +930,14 @@ const accentThemeScript = `(() => {
     const palettes = ${JSON.stringify(accentPalettes)}
     const accent = localStorage.getItem('${AccentColorStorageKey}') || 'ayanami'
     const palette = palettes[accent] || palettes.ayanami
-    const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto'
+    const storedAppearance = localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)})
+    const appearance =
+      storedAppearance === 'dark' || storedAppearance === 'light'
+        ? storedAppearance
+        : 'auto'
     const dark =
       appearance === 'dark' ||
-      (appearance !== 'light' &&
+      (appearance === 'auto' &&
         window.matchMedia('(prefers-color-scheme: dark)').matches)
     const shades = 'dark' in palette ? (dark ? palette.dark : palette.light) : palette
     const root = document.documentElement
@@ -985,6 +990,41 @@ const accentThemeScript = `(() => {
   } catch {}
 })()`
 
+const sidebarBannerScript = `(() => {
+  try {
+    const banners = {
+      ayanami: 'rei',
+      asuka: 'asuka',
+      miku: 'miku',
+      inanis: 'ina',
+      amelia: 'ame',
+      baelz: 'bae',
+      irys: 'irys',
+      suisei: 'suisei'
+    }
+    const accent = localStorage.getItem('preference-accent-color') || 'ayanami'
+    let banner
+
+    if (accent === 'fubuki') {
+      const stored = localStorage.getItem('${APPEARANCE_KEY}')
+      const appearance =
+        stored === 'dark' || stored === 'light' ? stored : 'auto'
+      const dark =
+        appearance === 'dark' ||
+        (appearance === 'auto' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches)
+      banner = dark ? 'fubuki' : 'kuro'
+    } else {
+      banner = banners[accent] || 'rei'
+    }
+
+    document.documentElement.style.setProperty(
+      '--wk-sidebar-banner',
+      'url(/sidebar/' + banner + '.avif)'
+    )
+  } catch {}
+})()`
+
 export const siteConfig = {
   title: 'Wotaku',
   description:
@@ -1008,11 +1048,7 @@ export const siteConfig = {
       `(function(){try{if(localStorage.getItem('${CompactBarStorageKey}')==='on')document.documentElement.classList.add('compact-bar')}catch(e){}})()`
     ],
     ['script', {}, accentThemeScript],
-    [
-      'script',
-      {},
-      `(function(){try{var m={ayanami:'rei',asuka:'asuka',miku:'miku',inanis:'ina',amelia:'ame',baelz:'bae',irys:'irys',suisei:'suisei'};var a=localStorage.getItem('preference-accent-color')||'ayanami';var n;if(a==='fubuki'){var p=localStorage.getItem('wotaku-theme-appearance')||'auto';var d=p==='dark'||(p!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);n=d?'fubuki':'kuro'}else{n=m[a]||'rei'}document.documentElement.style.setProperty('--wk-sidebar-banner','url(/sidebar/'+n+'.avif)')}catch(e){}})()`
-    ],
+    ['script', {}, sidebarBannerScript],
     ['meta', { name: 'theme-color', content: '#56b4fc' }],
     ['meta', { name: 'og:type', content: 'website' }],
     ['meta', { name: 'og:locale', content: 'en' }],

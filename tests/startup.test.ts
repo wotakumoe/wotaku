@@ -256,7 +256,7 @@ test('prerendered mobile island honors the floating navbar preference before hyd
   }
 })
 
-test('disabling bookmarks hides the navbar button and outline controls', async () => {
+test('disabling bookmarks hides the navbar button and section bookmark option', async () => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 852 },
     reducedMotion: 'reduce'
@@ -275,20 +275,65 @@ test('disabling bookmarks hides the navbar button and outline controls', async (
         () => !document.documentElement.classList.contains('mobile-navigation-pending')
       )
     const bookmarksButton = page.getByRole('button', { name: 'Bookmarks', exact: true })
+    const sectionTrigger = page.getByRole('button', {
+      name: 'Section actions for General',
+      exact: true
+    })
+    const menu = page.getByRole('menu')
+    const bookmarkOption = page.getByRole('menuitemcheckbox', {
+      name: 'Bookmark General',
+      exact: true
+    })
+    const outline = page.getByRole('navigation', { name: 'On this page', exact: true })
 
     await page.goto(origin + '/guides/tech/adblock')
     await ready()
     expect(await bookmarksButton.isVisible()).toBe(false)
     expect(await page.locator('.toc-bookmark-btn').count()).toBe(0)
+    expect(await outline.locator('button').count()).toBe(0)
+    await sectionTrigger.click()
+    await menu.waitFor()
+    expect(await bookmarkOption.count()).toBe(0)
+    expect(await menu.getByRole('menuitem', { name: 'Share General' }).isVisible()).toBe(
+      true
+    )
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
 
-    // Re-enabling restores the navbar button and the outline controls.
+    // Re-enabling restores the navbar button and bookmark option.
     await page.evaluate(() => localStorage.setItem('preference-bookmarks', 'on'))
     await page.reload()
     await ready()
-    await expect.poll(() => page.locator('.toc-bookmark-btn').count()).toBeGreaterThan(0)
     expect(await bookmarksButton.isVisible()).toBe(true)
+    expect(await page.locator('.toc-bookmark-btn').count()).toBe(0)
+    expect(await outline.locator('button').count()).toBe(0)
 
-    // Toggling off at runtime removes the outline controls without a reload.
+    await sectionTrigger.click()
+    await menu.waitFor()
+    await bookmarkOption.waitFor()
+    expect(await bookmarkOption.getAttribute('aria-checked')).toBe('false')
+    await bookmarkOption.click()
+    await menu.waitFor({ state: 'hidden' })
+    expect(
+      JSON.parse((await page.evaluate(() => localStorage.getItem('wotaku-bookmarks')))!)
+    ).toEqual([{ title: 'General', anchor: 'general', path: '/guides/tech/adblock' }])
+
+    // Bookmark persists after reload.
+    await page.reload()
+    await ready()
+    await bookmarksButton.click()
+    const bookmarksPanel = page.getByRole('dialog', { name: 'Bookmarks', exact: true })
+    await bookmarksPanel.getByRole('link', { name: 'General', exact: true }).waitFor()
+    await page.keyboard.press('Escape')
+    await bookmarksPanel.waitFor({ state: 'hidden' })
+
+    await sectionTrigger.click()
+    await menu.waitFor()
+    expect(await bookmarkOption.getAttribute('aria-checked')).toBe('true')
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+
+    // Runtime off removes the option without reload.
     await page.evaluate(() => {
       localStorage.setItem('preference-bookmarks', 'off')
       window.dispatchEvent(
@@ -299,8 +344,11 @@ test('disabling bookmarks hides the navbar button and outline controls', async (
         })
       )
     })
-    await expect.poll(() => page.locator('.toc-bookmark-btn').count()).toBe(0)
-    expect(await bookmarksButton.isVisible()).toBe(false)
+    await expect.poll(() => bookmarksButton.isVisible()).toBe(false)
+    await sectionTrigger.click()
+    await menu.waitFor()
+    expect(await bookmarkOption.count()).toBe(0)
+    expect(await page.locator('.toc-bookmark-btn').count()).toBe(0)
   } finally {
     await context.close()
   }
@@ -380,7 +428,9 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
       .toBe(true)
     const siteSettings = page.getByRole('button', { name: 'Settings', exact: true })
     await siteSettings.click()
-    await page.getByRole('button', { name: 'About Effects', exact: true }).click()
+    const settingsMenu = page.locator('.settings-menu-flyout')
+    await settingsMenu.getByRole('tab', { name: 'Others', exact: true }).click()
+    await settingsMenu.getByRole('button', { name: 'About Effects', exact: true }).click()
     await page.keyboard.press('Escape')
     expect(await siteSettings.getAttribute('aria-expanded')).toBe('true')
     await page.keyboard.press('Escape')
@@ -391,7 +441,7 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
   }
 })
 
-test('documentation tabs, disclosures, wide tables and outline bookmarks work with a keyboard', async () => {
+test('documentation tabs, disclosures, wide tables and outlines work with a keyboard', async () => {
   for (const width of [320, 390, 768, 1024, 1440]) {
     const context = await browser.newContext({
       viewport: { width, height: 852 },
@@ -459,18 +509,8 @@ test('documentation tabs, disclosures, wide tables and outline bookmarks work wi
         width < 768
           ? page.getByRole('dialog', { name: 'Navigation', exact: true })
           : page.getByRole('navigation', { name: 'On this page', exact: true })
-      const bookmark = outline.getByRole('button', {
-        name: 'Bookmark "Browser"',
-        exact: true
-      })
-      await bookmark.focus()
-      expect(await bookmark.evaluate((el) => el.closest('a'))).toBeNull()
-      const url = page.url()
-      await page.keyboard.press('Space')
-      expect(await bookmark.getAttribute('aria-pressed')).toBe('true')
-      expect(page.url()).toBe(url)
-      await page.keyboard.press('Space')
-      expect(await bookmark.getAttribute('aria-pressed')).toBe('false')
+      expect(await outline.getByRole('button', { name: /Bookmark/ }).count()).toBe(0)
+      expect(await page.locator('.toc-bookmark-btn').count()).toBe(0)
       if (width >= 768 && width < 1280) {
         const trigger = page.getByRole('button', { name: 'On this page', exact: true })
         await page.keyboard.press('Escape')
@@ -1131,7 +1171,7 @@ test('table icon links and information tooltips work in both themes', async () =
   }
 })
 
-test('heading feedback button toggles the feedback card', async () => {
+test('heading section menu toggles the feedback card and keeps anchor symbols', async () => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -1147,21 +1187,798 @@ test('heading feedback button toggles the feedback card', async () => {
       () => !document.documentElement.classList.contains('mobile-navigation-pending')
     )
 
-    const trigger = page
-      .getByRole('button', { name: /^(Send feedback|Close feedback)$/ })
-      .first()
-    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(await trigger.getAttribute('aria-label')).toBe('Send feedback')
+    expect(await page.locator('.header-anchor').first().isVisible()).toBe(true)
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--wotaku-header-anchor-symbol')
+          .trim()
+          .replace(/^['"]|['"]$/g, '')
+      )
+    ).toBe('#')
 
+    const trigger = page.getByRole('button', {
+      name: 'Section actions for Android',
+      exact: true,
+      includeHidden: true
+    })
+    const menu = page.locator('.mobile-sheet-card').filter({
+      has: page.locator('.mobile-sheet-title', { hasText: /^Android$/ })
+    })
+    const sheet = page.getByRole('dialog', { name: 'Send Feedback', exact: true })
+
+    expect(await trigger.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
     await trigger.tap()
-    await page.locator('.feedback-wrap').waitFor()
+    await menu.waitFor()
+    expect(await trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await page
+        .getByRole('dialog', { name: 'Android', exact: true })
+        .evaluate((el) => !el.closest('[aria-hidden="true"]'))
+    ).toBe(true)
+
+    const feedbackItem = menu
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Feedback$/ })
+
+    await feedbackItem.tap()
+    await sheet.waitFor()
+    expect(await menu.isVisible()).toBe(true)
+    expect(
+      await page.evaluate(() => {
+        const cards = [...document.querySelectorAll<HTMLElement>('.mobile-sheet-card')]
+        const title = (card: HTMLElement) =>
+          card.querySelector('.mobile-sheet-title')?.textContent?.trim()
+        const feedback = cards.find((card) => title(card) === 'Send Feedback')
+        const sectionMenu = cards.find((card) => title(card) === 'Android')
+        if (!feedback || !sectionMenu) return false
+        const feedbackRect = feedback.getBoundingClientRect()
+        const menuRect = sectionMenu.getBoundingClientRect()
+        const x = Math.round(menuRect.left + menuRect.width / 2)
+        const y = Math.round(Math.max(feedbackRect.top, menuRect.top) + 12)
+        return (
+          Number(getComputedStyle(feedback).zIndex) >
+            Number(getComputedStyle(sectionMenu).zIndex) &&
+          document.elementFromPoint(x, y)?.closest('.mobile-sheet-card') === feedback
+        )
+      })
+    ).toBe(true)
+    expect(await sheet.evaluate((el) => !el.closest('[aria-hidden="true"]'))).toBe(true)
     expect(await page.locator('.feedback-textarea').isVisible()).toBe(true)
     expect(await trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(await trigger.getAttribute('aria-label')).toBe('Close feedback')
+    expect(
+      await sheet.getByRole('button', { name: 'Close feedback', exact: true }).count()
+    ).toBe(0)
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.activeElement?.classList.contains('feedback-textarea')
+        )
+      )
+      .toBe(true)
+
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+    await expect.poll(() => page.locator('.feedback-wrap').count()).toBe(0)
+    expect(await menu.isVisible()).toBe(true)
+    await expect
+      .poll(() => feedbackItem.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
 
     await trigger.tap()
+    await menu.waitFor()
+    await feedbackItem.tap()
+    await sheet.waitFor()
+    expect(await menu.isVisible()).toBe(true)
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
     await expect.poll(() => page.locator('.feedback-wrap').count()).toBe(0)
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+  } finally {
+    await context.close()
+  }
+})
+
+test('missing page report opens feedback in a phone drawer', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/missing-artwork-probe')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const report = page.getByRole('button', { name: 'Report', exact: true })
+    expect(await report.getAttribute('aria-haspopup')).toBe('dialog')
+    await report.tap()
+
+    const sheet = page.getByRole('dialog', { name: 'Send Feedback', exact: true })
+    await sheet.waitFor()
+    expect(await page.locator('.feedback-textarea').isVisible()).toBe(true)
+    expect(await page.locator('.fb-type-select').count()).toBe(0)
+    expect(await page.locator('.feedback-wrap .tip').count()).toBe(0)
+    expect(await sheet.evaluate((el) => !el.closest('[aria-hidden="true"]'))).toBe(true)
+    expect(
+      await sheet.getByRole('button', { name: 'Close feedback', exact: true }).count()
+    ).toBe(0)
+
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => report.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('mobile section menu opens drawer and nested submenu drawers', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/misc')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const card = (title: string) =>
+      page.locator('.mobile-sheet-card').filter({
+        has: page.locator('.mobile-sheet-title', {
+          hasText: new RegExp(`^${title}$`)
+        })
+      })
+    const trigger = page.locator('h2#database .section-menu-trigger')
+    const root = card('Database')
+    const tabsDrawer = card('Share Tabs')
+    const collapsiblesDrawer = card('Share Collapsibles')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    expect(await trigger.getAttribute('aria-haspopup')).toBe('dialog')
     expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+    await trigger.tap()
+    await root.waitFor()
+    expect(await trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await page
+        .getByRole('dialog', { name: 'Database', exact: true })
+        .evaluate((el) => !el.closest('[aria-hidden="true"]'))
+    ).toBe(true)
+
+    const tabsTrigger = root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Tabs$/ })
+    const collapsiblesTrigger = root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Collapsibles$/ })
+
+    await tabsTrigger.tap()
+    await tabsDrawer.waitFor()
+    expect(await root.isVisible()).toBe(true)
+    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('true')
+    expect(await collapsiblesTrigger.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => tabsDrawer.locator('.section-menu-item').allTextContents())
+      .toEqual(['General', 'Anime', 'Manga', 'Novels', 'Production', 'Events'])
+
+    await page.keyboard.press('Escape')
+    await tabsDrawer.waitFor({ state: 'hidden' })
+    expect(await root.isVisible()).toBe(true)
+    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => tabsTrigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    await collapsiblesTrigger.tap()
+    await collapsiblesDrawer.waitFor()
+    await expect
+      .poll(() =>
+        collapsiblesDrawer.locator('.section-menu-group-label').allTextContents()
+      )
+      .toEqual(['Database', 'General'])
+    expect(await collapsiblesTrigger.getAttribute('aria-expanded')).toBe('true')
+    expect(await tabsTrigger.getAttribute('aria-expanded')).toBe('false')
+
+    await page.keyboard.press('Escape')
+    await collapsiblesDrawer.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => collapsiblesTrigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    await tabsTrigger.tap()
+    await tabsDrawer.waitFor()
+    await tabsDrawer
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Anime$/ })
+      .tap()
+    await tabsDrawer.waitFor({ state: 'hidden' })
+    await root.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?t=anime')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
+
+    await trigger.tap()
+    await root.waitFor()
+    await root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Database$/ })
+      .tap()
+    await root.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc#database')
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menu hides unavailable actions and copies links with a toast', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
+    const toast = page.locator('.copy-toast')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.goto(origin + '/guides/tech/adblock')
+    await ready()
+
+    // Hide unavailable share actions.
+    await page
+      .getByRole('button', { name: 'Section actions for Browser', exact: true })
+      .click()
+    await menu.waitFor()
+    expect(
+      await menu
+        .getByRole('menuitem', { name: 'Share Feedback', exact: true })
+        .isVisible()
+    ).toBe(true)
+    expect(
+      await menu
+        .getByRole('menuitemcheckbox', { name: 'Bookmark Browser', exact: true })
+        .isVisible()
+    ).toBe(true)
+    expect(
+      await menu.getByRole('menuitem', { name: 'Share Browser', exact: true }).isVisible()
+    ).toBe(true)
+    expect(
+      await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).count()
+    ).toBe(0)
+    expect(
+      await menu.getByRole('menuitem', { name: 'Share Subsection', exact: true }).count()
+    ).toBe(0)
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+
+    // Hidden generated h3s produce no subsections.
+    const generalTrigger = page.getByRole('button', {
+      name: 'Section actions for General',
+      exact: true
+    })
+    await generalTrigger.click()
+    await menu.waitFor()
+    expect(
+      await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).isVisible()
+    ).toBe(true)
+    const shareCollapsiblesTrigger = menu.getByRole('menuitem', {
+      name: 'Share Collapsibles',
+      exact: true
+    })
+    expect(await shareCollapsiblesTrigger.isVisible()).toBe(true)
+    expect(
+      await shareCollapsiblesTrigger
+        .locator('[class~="i-hugeicons:square-chevron-right"]')
+        .count()
+    ).toBe(1)
+    expect(
+      await menu.getByRole('menuitem', { name: 'Share Subsection', exact: true }).count()
+    ).toBe(0)
+
+    await menu.getByRole('menuitem', { name: 'Share General', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/guides/tech/adblock#general')
+    await toast.waitFor()
+    expect(await toast.textContent()).toContain('Link copied to clipboard')
+
+    const pageUrl = page.url()
+    await generalTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).click()
+    await submenu.waitFor()
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual(['Extension', 'Filters', 'Apps', 'Cloud DNS', 'Self-Hosted DNS'])
+    expect(await submenu.locator('.section-menu-group-label').count()).toBe(0)
+    expect(
+      await submenu
+        .getByRole('menuitem', { name: 'Cloud DNS', exact: true })
+        .locator('[class~="i-hugeicons:square-chevron-right"]')
+        .count()
+    ).toBe(0)
+    await submenu.getByRole('menuitem', { name: 'Cloud DNS', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe('https://wotaku.wiki/guides/tech/adblock?t=cloud-dns')
+    expect(page.url()).toBe(pageUrl)
+    await toast.waitFor()
+    expect(await toast.isVisible()).toBe(true)
+
+    // Collapsibles stay separate, including inactive tabs from the build index.
+    await generalTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Collapsibles', exact: true }).click()
+    await submenu.waitFor()
+    await expect
+      .poll(() => submenu.locator('.section-menu-group-label').allTextContents())
+      .toEqual(['Cloud DNS'])
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual(['Extra DNS info'])
+    expect(
+      await submenu
+        .getByRole('menuitem', { name: 'Extra DNS info', exact: true })
+        .locator('[class~="i-hugeicons:square-chevron-right"]')
+        .count()
+    ).toBe(0)
+    await submenu.getByRole('menuitem', { name: 'Extra DNS info', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe('https://wotaku.wiki/guides/tech/adblock?t=cloud-dns&c=extra-dns-info')
+    expect(page.url()).toBe(pageUrl)
+
+    // Closed collapsibles hide subsections.
+    await page.goto(origin + '/guides/anime/discrip')
+    await ready()
+    const tipsTrigger = page.getByRole('button', {
+      name: 'Section actions for Tips / Q&A',
+      exact: true
+    })
+    await tipsTrigger.click()
+    await menu.waitFor()
+    expect(
+      await menu.getByRole('menuitem', { name: 'Share Subsection', exact: true }).count()
+    ).toBe(0)
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+
+    const details = page.locator(
+      'details[data-collapsible-anchor="what-s-the-best-place-to-get-discs"]'
+    )
+    await details.locator('summary').click()
+    expect(await details.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(true)
+    await tipsTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Subsection', exact: true }).click()
+    await submenu.waitFor()
+    expect(await submenu.getByRole('menuitem').allTextContents()).toEqual([
+      'Online Retailer',
+      'Physical Retailer'
+    ])
+    await submenu.getByRole('menuitem', { name: 'Online Retailer', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe(
+        'https://wotaku.wiki/guides/anime/discrip?c=what-s-the-best-place-to-get-discs#online-retailer'
+      )
+    await toast.waitFor()
+    expect(await toast.isVisible()).toBe(true)
+    await expect.poll(() => toast.count(), { timeout: 6000 }).toBe(0)
+
+    // Tabs under an H3 use it as the group label.
+    await page.goto(origin + '/glossary/manga')
+    await ready()
+    // Wait for lazy images to settle before scrolling.
+    await page.evaluate(() => {
+      document.querySelectorAll('img').forEach((image) => {
+        image.loading = 'eager'
+      })
+    })
+    await page.waitForFunction(() =>
+      [...document.images].every((image) => image.complete)
+    )
+    await page
+      .getByRole('button', { name: 'Section actions for Technical Terms', exact: true })
+      .click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).click()
+    await submenu.waitFor()
+    expect(await submenu.locator('.section-menu-group-label').allTextContents()).toEqual([
+      'Moiré / Moire'
+    ])
+    expect(await submenu.getByRole('menuitem').allTextContents()).toEqual([
+      'Artist-side',
+      'Publisher-side',
+      'Reader-side'
+    ])
+    await submenu.getByRole('menuitem', { name: 'Artist-side', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/glossary/manga?t=artist-side')
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menu lists collapsibles from tabs and top-level sections', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const indexRequests: string[] = []
+    page.on('request', (request) => {
+      if (request.url().endsWith('/collapsible-index.json'))
+        indexRequests.push(request.url())
+    })
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.goto(origin + '/misc')
+    await ready()
+
+    const databaseTrigger = page.getByRole('button', {
+      name: 'Section actions for Database',
+      exact: true
+    })
+    await databaseTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).click()
+    await submenu.waitFor()
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual(['General', 'Anime', 'Manga', 'Novels', 'Production', 'Events'])
+    expect(await submenu.locator('.section-menu-group-label').count()).toBe(0)
+    expect(
+      await submenu.locator('[class~="i-hugeicons:square-chevron-right"]').count()
+    ).toBe(0)
+    await submenu.getByRole('menuitem', { name: 'General', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?t=general')
+
+    await databaseTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Collapsibles', exact: true }).click()
+    await submenu.waitFor()
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual(['Related resources', 'More', 'Others', 'The More You Know'])
+    expect(await submenu.locator('.section-menu-group-label').allTextContents()).toEqual([
+      'Database',
+      'General'
+    ])
+    expect(
+      await submenu.locator('.section-menu-separator.section-menu-group-divider').count()
+    ).toBe(0)
+    expect(
+      await submenu.locator('[class~="i-hugeicons:square-chevron-right"]').count()
+    ).toBe(0)
+    await submenu
+      .getByRole('menuitem', { name: 'The More You Know', exact: true })
+      .click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe('https://wotaku.wiki/misc?t=general&c=the-more-you-know')
+
+    // H2-direct collapsibles use the section H2.
+    await databaseTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Collapsibles', exact: true }).click()
+    await submenu.waitFor()
+    await submenu
+      .getByRole('menuitem', { name: 'Related resources', exact: true })
+      .click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?c=related-resources')
+
+    // Unrendered-tab collapsibles come from the build index.
+    await page.goto(origin + '/misc')
+    await ready()
+    expect(await page.locator('details[data-collapsible-anchor="twitter"]').count()).toBe(
+      0
+    )
+    const portalsTrigger = page.getByRole('button', {
+      name: 'Section actions for Portals',
+      exact: true
+    })
+    await portalsTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).click()
+    await submenu.waitFor()
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual([
+        'General',
+        'Anime',
+        'Manga & Novels',
+        'Stats & More',
+        'Retro Archives & Blogs'
+      ])
+    expect(await submenu.locator('.section-menu-group-label').count()).toBe(0)
+    expect(
+      await submenu.locator('[class~="i-hugeicons:square-chevron-right"]').count()
+    ).toBe(0)
+    await submenu.getByRole('menuitem', { name: 'General', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+
+    await portalsTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Collapsibles', exact: true }).click()
+    await submenu.waitFor()
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual(['Twitter'])
+    expect(await submenu.locator('.section-menu-group-label').allTextContents()).toEqual([
+      'Retro Archives & Blogs'
+    ])
+    expect(
+      await submenu
+        .getByRole('menuitem', { name: 'Twitter', exact: true })
+        .locator('[class~="i-hugeicons:square-chevron-right"]')
+        .count()
+    ).toBe(0)
+    await submenu.getByRole('menuitem', { name: 'Twitter', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe('https://wotaku.wiki/misc?t=retro-archives-blogs&c=twitter')
+    expect(indexRequests).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menus prewarm only while their triggers are visible', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 600 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/misc')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const menus = page.locator('.section-menu-content')
+    const visibleTriggers = () =>
+      page.locator('.section-menu-trigger').evaluateAll(
+        (triggers) =>
+          triggers.filter((trigger) => {
+            const rect = trigger.getBoundingClientRect()
+            return (
+              rect.width > 0 &&
+              rect.height > 0 &&
+              rect.bottom > 0 &&
+              rect.top < window.innerHeight
+            )
+          }).length
+      )
+
+    await expect
+      .poll(async () => (await menus.count()) === (await visibleTriggers()))
+      .toBe(true)
+    expect(await visibleTriggers()).toBeGreaterThan(0)
+    expect(await menus.count()).toBeLessThan(
+      await page.locator('.section-menu-trigger').count()
+    )
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect.poll(() => menus.count()).toBe(0)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect
+      .poll(async () => (await menus.count()) === (await visibleTriggers()))
+      .toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menu builds nested tab URLs and supports keyboard and pointer access', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.goto(origin + '/guides/tech/adblock')
+    await ready()
+
+    // Inject nested tabs and a subsection.
+    await page.evaluate(() => {
+      const heading = document.getElementById('browser')!
+      let last: Element = heading
+      while (
+        last.nextElementSibling &&
+        !/^H[12]$/.test(last.nextElementSibling.tagName)
+      ) {
+        last = last.nextElementSibling
+      }
+      const wrapper = document.createElement('div')
+      wrapper.id = 'synthetic-section'
+      wrapper.innerHTML = `
+        <div class="plugin-tabs">
+          <div class="plugin-tabs--tab-list" role="tablist">
+            <button type="button" role="tab" class="plugin-tabs--tab" data-tab-anchor="outer-a" aria-selected="true">Outer A</button>
+            <button type="button" role="tab" class="plugin-tabs--tab" data-tab-anchor="outer-b" aria-selected="false">Outer B</button>
+          </div>
+          <div class="plugin-tabs--content" role="tabpanel" data-tab-anchor="outer-a">
+            <div class="plugin-tabs">
+              <div class="plugin-tabs--tab-list" role="tablist">
+                <button type="button" role="tab" class="plugin-tabs--tab" data-tab-anchor="inner-a" aria-selected="true">Inner A</button>
+                <button type="button" role="tab" class="plugin-tabs--tab" data-tab-anchor="inner-b" aria-selected="false">Inner B</button>
+              </div>
+              <div class="plugin-tabs--content" role="tabpanel" data-tab-anchor="inner-a">
+                <h3 id="synthetic-subsection">Synthetic subsection</h3>
+              </div>
+            </div>
+          </div>
+          <div class="plugin-tabs--content" role="tabpanel" data-tab-anchor="outer-b">Outer B content</div>
+        </div>
+      `
+      last.insertAdjacentElement('afterend', wrapper)
+    })
+
+    const browserTrigger = page.getByRole('button', {
+      name: 'Section actions for Browser',
+      exact: true
+    })
+    await browserTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Tabs', exact: true }).click()
+    await submenu.waitFor()
+    expect(await submenu.getByRole('menuitem').allTextContents()).toEqual([
+      'Outer A',
+      'Outer B',
+      'Inner A',
+      'Inner B'
+    ])
+    await submenu.getByRole('menuitem', { name: 'Inner B', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe('https://wotaku.wiki/guides/tech/adblock?t=outer-a,inner-b')
+
+    await browserTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Subsection', exact: true }).click()
+    await submenu.waitFor()
+    await submenu
+      .getByRole('menuitem', { name: 'Synthetic subsection', exact: true })
+      .click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe(
+        'https://wotaku.wiki/guides/tech/adblock?t=outer-a,inner-a#synthetic-subsection'
+      )
+
+    // Only the button opens the menu.
+    await page.goto(origin + '/guides/tech/adblock')
+    await ready()
+    const generalHeading = page.locator('h2#general')
+    const generalTrigger = page.getByRole('button', {
+      name: 'Section actions for General',
+      exact: true,
+      includeHidden: true
+    })
+    await page.evaluate(() => {
+      const state = window as Window & { __contextMenuPrevented?: boolean }
+      document.addEventListener(
+        'contextmenu',
+        (event) => {
+          state.__contextMenuPrevented = event.defaultPrevented
+        },
+        { once: true }
+      )
+    })
+    await generalTrigger.click({ button: 'right' })
+    await expect.poll(() => menu.count()).toBe(0)
+    expect(
+      await page.evaluate(
+        () =>
+          (window as Window & { __contextMenuPrevented?: boolean }).__contextMenuPrevented
+      )
+    ).toBe(true)
+    await generalHeading.click({ button: 'right', position: { x: 4, y: 4 } })
+    await expect.poll(() => menu.count()).toBe(0)
+    await generalHeading.click({ position: { x: 4, y: 4 } })
+    await expect.poll(() => menu.count()).toBe(0)
+
+    // Keyboard open, select, and Escape restore focus.
+    await generalTrigger.focus()
+    await page.keyboard.press('Enter')
+    await menu.waitFor()
+    expect(await generalTrigger.getAttribute('aria-expanded')).toBe('true')
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+    expect(await generalTrigger.getAttribute('aria-expanded')).toBe('false')
+    expect(await generalTrigger.evaluate((el) => el === document.activeElement)).toBe(
+      true
+    )
+
+    await page.keyboard.press('Enter')
+    await menu.waitFor()
+    await expect.poll(() => menu.locator('[data-highlighted]').count()).toBeGreaterThan(0)
+    for (let step = 0; step < 8; step += 1) {
+      const highlighted = await menu.locator('[data-highlighted]').allTextContents()
+      if (highlighted.some((text) => text.includes('Share General'))) break
+      await page.keyboard.press('ArrowDown')
+    }
+    expect(
+      (await menu.locator('[data-highlighted]').allTextContents()).join(' ')
+    ).toContain('Share General')
+    await page.keyboard.press('Enter')
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe('https://wotaku.wiki/guides/tech/adblock#general')
   } finally {
     await context.close()
   }

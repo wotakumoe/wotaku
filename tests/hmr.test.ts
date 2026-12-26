@@ -285,11 +285,11 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     await settings.waitFor()
     expect(await settings.getByRole('tab').allTextContents()).toEqual([
       'Look',
-      'Navbar',
+      'Layout',
       'Others'
     ])
     expect(await preferences.count()).toBe(0)
-    await settings.getByRole('tab', { name: 'Navbar', exact: true }).click()
+    await settings.getByRole('tab', { name: 'Layout', exact: true }).click()
     await preferences.waitFor()
     expect(
       await preferences.getByRole('radio', { name: 'Classic', exact: true }).count()
@@ -503,14 +503,21 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       'Tokusatsu',
       'Comics'
     ])
-    await toc.getByRole('button', { name: 'Bookmark "Manga"', exact: true }).click()
-    expect(await dialog.isVisible()).toBe(true)
+    expect(await toc.getByRole('button', { name: /Bookmark/ }).count()).toBe(0)
+    expect(await mobile.locator('.toc-bookmark-btn').count()).toBe(0)
     await toc.getByRole('link', { name: /^Manga/ }).click()
     await dialog.waitFor({ state: 'hidden' })
     await mobile.waitForFunction(() => location.hash === '#manga')
     const heading = await mobile.locator('#manga').boundingBox()
     expect(heading!.y).toBeGreaterThanOrEqual(0)
     expect(heading!.y + heading!.height).toBeLessThan(422)
+    await mobile
+      .getByRole('button', { name: 'Section actions for Manga', exact: true })
+      .tap()
+    const sectionSheet = mobile.getByRole('dialog', { name: 'Manga', exact: true })
+    await sectionSheet.waitFor()
+    await sectionSheet.getByRole('button', { name: 'Bookmark Manga', exact: true }).tap()
+    await sectionSheet.waitFor({ state: 'hidden' })
 
     await mobile.evaluate(() => window.scrollTo(0, 650))
     await mobile.evaluate(
@@ -563,14 +570,14 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings.waitFor()
     expect(await settings.getByRole('tab').allTextContents()).toEqual([
       'Look',
-      'Navbar',
+      'Layout',
       'Others'
     ])
     const lookTab = settings.getByRole('tab', { name: 'Look', exact: true })
-    const navbarTab = settings.getByRole('tab', { name: 'Navbar', exact: true })
+    const layoutTab = settings.getByRole('tab', { name: 'Layout', exact: true })
     await lookTab.focus()
     await mobile.keyboard.press('ArrowRight')
-    expect(await navbarTab.getAttribute('aria-selected')).toBe('true')
+    expect(await layoutTab.getAttribute('aria-selected')).toBe('true')
     const underline = () =>
       settings.evaluate((dialog) => {
         const indicator = dialog.querySelector<HTMLElement>('.tabs-indicator')!
@@ -621,10 +628,13 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     )
     await settings.getByRole('tab', { name: 'Others', exact: true }).click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
-    await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
     await settings.getByRole('heading', { name: 'Effects', exact: true }).waitFor()
+    expect(
+      await settings.getByRole('heading', { name: 'Favicons', exact: true }).count()
+    ).toBe(0)
     await lookTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24 })
+    await settings.getByRole('heading', { name: 'Favicons', exact: true }).waitFor()
     const darkTheme = settings.getByRole('radio', {
       name: 'Dark',
       exact: true
@@ -685,6 +695,7 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       exact: true
     })
     await tint.waitFor()
+    await mobile.waitForTimeout(300)
     expect(await tint.getAttribute('aria-valuenow')).toBe('60')
     await tint.focus()
     await mobile.keyboard.press('ArrowRight')
@@ -822,13 +833,163 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     expect(await mobile.getByRole('group', { name: 'Site actions' }).isVisible()).toBe(
       true
     )
-    expect(
-      await mobile.getByRole('button', { name: 'Switch to dark theme' }).count()
-    ).toBe(1)
+    expect(await mobile.getByRole('button', { name: /Switch to .* theme/ }).count()).toBe(
+      0
+    )
     await mobile.setViewportSize({ width: 820, height: 1180 })
     expect(
       await mobile.getByRole('button', { name: 'On this page', exact: true }).isVisible()
     ).toBe(true)
+    expect(errors).toEqual([])
+  } finally {
+    await context.close()
+  }
+}, 90000)
+
+test('desktop settings theme control keeps device mode live and synchronized', async () => {
+  const origin = new URL(page.url()).origin
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    colorScheme: 'light'
+  })
+  await context.route('https://**', (route) => route.abort())
+  const desktop = await context.newPage()
+  const errors: string[] = []
+  desktop.on('pageerror', (error) => errors.push(error.message))
+
+  const state = () =>
+    desktop.evaluate(() => ({
+      stored: localStorage.getItem('wotaku-theme-appearance'),
+      appearance: document.documentElement.dataset.appearance,
+      dark: document.documentElement.classList.contains('dark'),
+      scheme: getComputedStyle(document.documentElement).colorScheme
+    }))
+
+  try {
+    await desktop.goto(origin + '/websites')
+    const actions = desktop.getByRole('group', { name: 'Site actions', exact: true })
+    await actions.waitFor()
+    expect(
+      await actions.getByRole('button', { name: /Switch to .* theme/ }).count()
+    ).toBe(0)
+
+    const settingsButton = actions.locator('.settings-menu-flyout > .button')
+    await settingsButton.click()
+    const menu = desktop.locator('.settings-menu-flyout .WotakuMenu')
+    await menu.waitFor({ state: 'visible' })
+    expect(await menu.getByRole('tab').allTextContents()).toEqual([
+      'Look',
+      'Layout',
+      'Others'
+    ])
+    const lookTab = menu.getByRole('tab', { name: 'Look', exact: true })
+    const layoutTab = menu.getByRole('tab', { name: 'Layout', exact: true })
+    const underline = () =>
+      menu.evaluate((menu) => {
+        const indicator = menu.querySelector<HTMLElement>('.tabs-indicator')!
+        const active = menu.querySelector<HTMLElement>(
+          '.settings-menu-tabs [role="tab"][data-state="active"]'
+        )!
+        const i = indicator.getBoundingClientRect()
+        const t = active.getBoundingClientRect()
+        return {
+          inset: Math.round(i.left - t.left),
+          width: Math.round(t.width - i.width),
+          height: Math.round(i.height)
+        }
+      })
+    await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
+    await layoutTab.click()
+    await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
+    await menu.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor()
+    await menu.getByRole('heading', { name: 'Compact Bar', exact: true }).waitFor()
+    await lookTab.click()
+    await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
+
+    const theme = menu.getByRole('radiogroup', { name: 'Theme', exact: true })
+    const darkTheme = theme.getByRole('radio', { name: 'Dark', exact: true })
+    const lightTheme = theme.getByRole('radio', { name: 'Light', exact: true })
+    const deviceTheme = theme.getByRole('radio', { name: 'Device', exact: true })
+
+    expect(await deviceTheme.isChecked()).toBe(true)
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: false,
+      scheme: 'light'
+    })
+
+    // Device mode follows live system changes.
+    await desktop.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: true,
+      scheme: 'dark'
+    })
+
+    await lightTheme.click()
+    await expect.poll(state).toEqual({
+      stored: 'light',
+      appearance: 'light',
+      dark: false,
+      scheme: 'light'
+    })
+    await desktop.emulateMedia({ colorScheme: 'light' })
+    await expect.poll(state).toEqual({
+      stored: 'light',
+      appearance: 'light',
+      dark: false,
+      scheme: 'light'
+    })
+
+    await darkTheme.click()
+    await expect.poll(state).toEqual({
+      stored: 'dark',
+      appearance: 'dark',
+      dark: true,
+      scheme: 'dark'
+    })
+
+    await deviceTheme.click()
+    await desktop.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: true,
+      scheme: 'dark'
+    })
+
+    // Device mode persists across reloads.
+    await desktop.reload()
+    await desktop.getByRole('group', { name: 'Site actions', exact: true }).waitFor()
+    await expect.poll(state).toEqual({
+      stored: 'auto',
+      appearance: 'auto',
+      dark: true,
+      scheme: 'dark'
+    })
+    await expect
+      .poll(() =>
+        desktop.evaluate(() =>
+          document.documentElement.classList.contains('appearance-switching')
+        )
+      )
+      .toBe(false)
+
+    await desktop
+      .getByRole('group', { name: 'Site actions', exact: true })
+      .locator('.settings-menu-flyout > .button')
+      .click()
+    const reopenMenu = desktop.locator('.settings-menu-flyout .WotakuMenu')
+    await reopenMenu.waitFor({ state: 'visible' })
+    await reopenMenu.getByRole('button', { name: 'About Theme', exact: true }).click()
+    const help = desktop
+      .getByRole('tooltip')
+      .filter({ hasText: 'Device follows your system or browser appearance' })
+    await help.waitFor()
+    await desktop.keyboard.press('Escape')
+    await help.waitFor({ state: 'hidden' })
     expect(errors).toEqual([])
   } finally {
     await context.close()
@@ -888,6 +1049,7 @@ test('back-to-top threshold uses the slider and is available on desktop', async 
     await desktop.goto(origin + '/guides/manga/madokami')
     await desktop.getByRole('button', { name: 'Settings', exact: true }).click()
     const menu = desktop.locator('.settings-menu-flyout')
+    await menu.getByRole('tab', { name: 'Others', exact: true }).click()
     const threshold = menu.getByRole('slider', { name: 'Show Arrow at', exact: true })
     await threshold.waitFor()
     expect(await threshold.getAttribute('aria-valuenow')).toBe('40')
@@ -1330,6 +1492,86 @@ test('repository filters return keyboard focus after selection and nested dismis
     await reader.keyboard.press('Escape')
     expect(await filters.getAttribute('aria-expanded')).toBe('false')
     expect(await filters.evaluate((el) => el === document.activeElement)).toBe(true)
+  } finally {
+    await context.close()
+  }
+})
+
+test('phone filter menus use the shared drawer and return focus', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const reader = await context.newPage()
+
+    await reader.goto(new URL('/ext/mihon', page.url()).href)
+    const repoFilters = reader.locator('.ext-settings .ext-settings-btn')
+    await repoFilters.waitFor()
+    expect(await repoFilters.getAttribute('aria-haspopup')).toBe('dialog')
+    await repoFilters.tap()
+
+    const repoSheet = reader.getByRole('dialog', { name: 'Filters', exact: true })
+    await repoSheet.waitFor()
+    expect(await reader.locator('.ext-settings-menu').count()).toBe(0)
+    expect(await repoSheet.evaluate((el) => !el.closest('[aria-hidden="true"]'))).toBe(
+      true
+    )
+
+    const language = repoSheet.getByRole('button', {
+      name: 'Language: All languages',
+      exact: true
+    })
+    await expect
+      .poll(() => language.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    await language.tap()
+    const languages = repoSheet.getByRole('listbox', { name: 'Language', exact: true })
+    await languages.waitFor()
+    await languages.getByRole('option', { name: 'English', exact: true }).tap()
+    const selected = repoSheet.getByRole('button', {
+      name: 'Language: English',
+      exact: true
+    })
+    await selected.waitFor()
+    expect(await repoSheet.isVisible()).toBe(true)
+    expect(await repoFilters.getAttribute('aria-expanded')).toBe('true')
+
+    await repoSheet.getByRole('button', { name: 'Close filters', exact: true }).tap()
+    await repoSheet.waitFor({ state: 'hidden' })
+    expect(await repoFilters.getAttribute('aria-expanded')).toBe('false')
+    await expect
+      .poll(() => repoFilters.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    await reader.goto(new URL('/ext/mana', page.url()).href)
+    const themeFilters = reader.locator('.theme-settings .theme-settings-btn')
+    await themeFilters.waitFor()
+    expect(await themeFilters.getAttribute('aria-haspopup')).toBe('dialog')
+    await themeFilters.tap()
+
+    const themeSheet = reader.getByRole('dialog', { name: 'Filters', exact: true })
+    await themeSheet.waitFor()
+    expect(await reader.locator('.theme-settings-menu').count()).toBe(0)
+    const mainColors = themeSheet.getByRole('radio', {
+      name: 'Main colors only',
+      exact: true
+    })
+    const allColors = themeSheet.getByRole('radio', { name: 'All colors', exact: true })
+    await expect
+      .poll(() => mainColors.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+    await allColors.tap()
+    expect(await allColors.getAttribute('aria-checked')).toBe('true')
+    await themeSheet.getByRole('button', { name: 'Close filters', exact: true }).tap()
+    await themeSheet.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => themeFilters.evaluate((el) => el === document.activeElement))
+      .toBe(true)
   } finally {
     await context.close()
   }

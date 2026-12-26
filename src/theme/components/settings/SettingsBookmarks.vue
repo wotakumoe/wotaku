@@ -19,7 +19,7 @@ const { enabledPref: bookmarks } = useBookmarks()
     v-model="bookmarks"
     title="Bookmarks"
     icon="i-hugeicons:bookmark-01"
-    help="Shows the bookmarks button in the navbar and the bookmark controls in the “On this page” outline."
+    help="Shows the bookmarks button in the navbar and adds Bookmark option to each section menu."
     :items="ON_OFF_OPTIONS"
   />
 </template>

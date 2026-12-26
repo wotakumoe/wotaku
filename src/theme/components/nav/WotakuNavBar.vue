@@ -261,25 +261,14 @@ watchPostEffect(() => {
 }
 
 .menu + .translations::before,
-.menu + .appearance::before,
 .menu + .social-links::before,
-.translations + .appearance::before,
-.appearance + .social-links::before {
+.translations + .social-links::before {
   margin-right: 8px;
   margin-left: 8px;
   width: 1px;
   height: 24px;
   background-color: var(--wotaku-c-divider);
   content: '';
-}
-
-.menu + .appearance::before,
-.translations + .appearance::before {
-  margin-right: 16px;
-}
-
-.appearance + .social-links::before {
-  margin-left: 16px;
 }
 
 .social-links {

@@ -40,9 +40,9 @@ function onTabChange() {
           <span i-hugeicons:paintbrush-vertical aria-hidden="true" />
           <span>Look</span>
         </TabsTrigger>
-        <TabsTrigger value="navbar">
+        <TabsTrigger value="layout">
           <span i-hugeicons:gallery-thumbnails aria-hidden="true" />
-          <span>Navbar</span>
+          <span>Layout</span>
         </TabsTrigger>
         <TabsTrigger value="others">
           <span i-hugeicons:shelving-unit aria-hidden="true" />
@@ -52,15 +52,15 @@ function onTabChange() {
       <TabsContent value="theme" class="settings-tab-panel">
         <AccentBackground />
         <AccentColor />
+        <Favicons />
         <Appearance />
       </TabsContent>
-      <TabsContent value="navbar" class="settings-tab-panel">
+      <TabsContent value="layout" class="settings-tab-panel">
         <Bookmarks />
         <MobileNavigationPreferences />
       </TabsContent>
       <TabsContent value="others" class="settings-tab-panel">
         <Effects />
-        <Favicons />
         <GoToTop />
       </TabsContent>
     </TabsRoot>

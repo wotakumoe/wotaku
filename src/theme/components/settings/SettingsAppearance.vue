@@ -28,6 +28,7 @@ const options = [
     v-model="appearancePreference"
     title="Theme"
     icon="i-hugeicons:sun-moon"
+    help="Device follows your system or browser appearance."
     :items="options"
   />
 </template>

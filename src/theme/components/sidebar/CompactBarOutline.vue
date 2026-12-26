@@ -484,7 +484,7 @@ onUnmounted(() => {
 .compact-bar-outline-scroll
   .compact-bar-outline-list
   :deep(.WotakuDocOutlineItem.root > li > .outline-link) {
-  padding: 6px 36px 6px 10px;
+  padding: 6px 10px;
 }
 
 .compact-bar-outline-scroll
@@ -506,52 +506,6 @@ onUnmounted(() => {
 .compact-bar-outline-scroll .compact-bar-outline-list :deep(.outline-link:focus-visible) {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: -2px;
-}
-
-.compact-bar-outline-scroll .compact-bar-outline-list :deep(.toc-bookmark-btn) {
-  position: absolute;
-  inset-block-start: 2px;
-  inset-inline-end: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background-color: transparent;
-  color: var(--wotaku-c-text-2);
-  cursor: pointer;
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    background-color 0.15s,
-    color 0.15s;
-}
-
-.compact-bar-outline-scroll .compact-bar-outline-list :deep(.toc-bookmark-btn:hover) {
-  background-color: var(--wotaku-c-bg-soft);
-  color: var(--wotaku-c-brand-1);
-}
-
-.compact-bar-outline-scroll
-  .compact-bar-outline-list
-  :deep(.WotakuDocOutlineItem.root > li:hover .toc-bookmark-btn),
-.compact-bar-outline-scroll
-  .compact-bar-outline-list
-  :deep(.WotakuDocOutlineItem.root > li:focus-within .toc-bookmark-btn),
-.compact-bar-outline-scroll
-  .compact-bar-outline-list
-  :deep(.WotakuDocOutlineItem.root > li .toc-bookmark-btn.is-bookmarked) {
-  opacity: 1;
-}
-
-.compact-bar-outline-scroll
-  .compact-bar-outline-list
-  :deep(.toc-bookmark-btn:focus-visible) {
-  outline: 2px solid var(--wotaku-c-brand-1);
-  outline-offset: 2px;
 }
 
 html.effects-disabled .compact-bar-outline-trigger,

@@ -850,53 +850,6 @@ table tbody th[rowspan] {
   text-decoration: none !important;
 }
 
-/** New Styles */
-::view-transition-group(root) {
-  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-  z-index: 100;
-}
-
-::view-transition-new(root) {
-  animation: var(--switch-name) var(--switch-duration);
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-}
-
-::view-transition-old(root),
-.dark::view-transition-old(root) {
-  animation: var(--switch-name) var(--switch-duration);
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
-}
-
-@keyframes scale {
-  0% {
-    mask-size: 0;
-  }
-  10% {
-    mask-size: 25vmax;
-  }
-  90% {
-    mask-size: 25vmax;
-  }
-  100% {
-    mask-size: 750vmax;
-  }
-}
-@keyframes scale-fast {
-  0% {
-    mask-size: 0;
-  }
-  10% {
-    mask-size: 25vmax;
-  }
-  87.5% {
-    mask-size: 25vmax;
-  }
-  100% {
-    mask-size: 750vmax;
-  }
-}
 /* auto-height */
 .WotakuSidebarItem {
   @apply relative;
@@ -1501,29 +1454,8 @@ table tbody th[rowspan] {
   > .WotakuDocAsideOutline
   > .content
   .WotakuDocOutlineItem.root
-  > li:hover
-  .toc-bookmark-btn,
-.WotakuDocAside
-  > .WotakuDocAsideOutline
-  > .content
-  .WotakuDocOutlineItem.root
-  > li:focus-within
-  .toc-bookmark-btn,
-.WotakuDocAside
-  > .WotakuDocAsideOutline
-  > .content
-  .WotakuDocOutlineItem.root
-  > li
-  .toc-bookmark-btn.is-bookmarked {
-  opacity: 1;
-}
-.WotakuDocAside
-  > .WotakuDocAsideOutline
-  > .content
-  .WotakuDocOutlineItem.root
   > li
   > .outline-link {
-  padding-inline-end: 36px;
   color: var(--wotaku-c-text-2);
   white-space: normal;
   overflow-wrap: anywhere;
@@ -1594,41 +1526,6 @@ table tbody th[rowspan] {
   @apply font-semibold;
   color: var(--wotaku-c-link) !important;
 }
-.WotakuDocAside > .WotakuDocAsideOutline > .content .toc-bookmark-btn {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-start: 0;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  border-radius: 8px;
-  padding: 0;
-  opacity: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--wotaku-c-text-2);
-  line-height: 0;
-  transition:
-    opacity 0.2s,
-    color 0.15s;
-}
-.WotakuDocAside > .WotakuDocAsideOutline > .content .toc-bookmark-btn.is-bookmarked {
-  color: var(--wotaku-c-brand-1);
-}
-.WotakuDocAside
-  > .WotakuDocAsideOutline
-  > .content
-  .toc-bookmark-btn.is-bookmarked
-  svg
-  path {
-  fill: currentColor;
-}
-.WotakuDocAside > .WotakuDocAsideOutline > .content .toc-bookmark-btn:hover {
-  color: var(--wotaku-c-brand-1);
-}
 .WotakuDocAside > .WotakuDocAsideOutline > .content > .WotakuDocOutlineItem {
   --uno: 'border-l-2! border-neutral-100 dark:border-neutral-600 pl-4';
 }
@@ -1647,11 +1544,6 @@ table tbody th[rowspan] {
   border-color: var(--wotaku-c-brand-1);
 }
 
-@media (hover: none) {
-  .WotakuDocAside .toc-bookmark-btn {
-    opacity: 1;
-  }
-}
 .aside-container {
   padding-top: calc(
     var(--wotaku-nav-height) + var(--wotaku-layout-top-height, 0px) +
@@ -1804,11 +1696,6 @@ table tbody th[rowspan] {
   --wotaku-menu-text-color: var(--wotaku-c-text-1);
 }
 
-html.effects-disabled::view-transition-group(root),
-html.effects-disabled::view-transition-new(root),
-html.effects-disabled::view-transition-old(root) {
-  animation: none !important;
-}
 html.effects-disabled .WotakuLocalSearchBox,
 html.effects-disabled .WotakuLocalSearchBox * {
   animation: none !important;
@@ -2268,9 +2155,6 @@ html.effects-disabled .settings-popup-leave-to {
   }
   html.mobile-navigation-pending .nav-action {
     width: 40px;
-  }
-  html.mobile-navigation-pending .nav-action--appearance {
-    display: none;
   }
   html.mobile-navigation-pending .nav-action-btn,
   html.mobile-navigation-pending .bookmarks-btn {

@@ -7,10 +7,15 @@
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { useMediaQuery, useMounted } from '@vueuse/core'
+import { computed, ref } from 'vue'
 import Feedback from '../Feedback.vue'
 
 const feedbackOpen = ref(false)
+const reportButton = ref<HTMLButtonElement | null>(null)
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 </script>
 
 <template>
@@ -27,8 +32,10 @@ const feedbackOpen = ref(false)
       </p>
       <div class="recovery-actions">
         <button
+          ref="reportButton"
           class="recovery-action primary"
           type="button"
+          :aria-haspopup="isMobile ? 'dialog' : undefined"
           :aria-expanded="feedbackOpen"
           aria-controls="not-found-feedback"
           @click="feedbackOpen = !feedbackOpen"
@@ -39,6 +46,7 @@ const feedbackOpen = ref(false)
       <div id="not-found-feedback" class="not-found-feedback">
         <Feedback
           :open="feedbackOpen"
+          :return-focus="reportButton"
           hide-trigger
           hide-rules
           fixed-type="report"

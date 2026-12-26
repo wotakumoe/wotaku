@@ -12,6 +12,8 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { loadConfigFromFile, type Plugin, type ViteDevServer } from 'vite'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import site from '../../shared/site.ts'
+import { appearanceBootScript } from '../../shared/appearance.ts'
+import { APPEARANCE_KEY } from '../../shared/client.ts'
 import {
   contentRoot,
   dataRoot,
@@ -26,9 +28,15 @@ import {
   urlSearchDevPlugin,
   writeUrlSearchIndex
 } from './url-search-plugin.ts'
+import {
+  buildCollapsibleIndex,
+  collectPageCollapsibles,
+  extractCollapsibleTargets
+} from './collapsible-index-plugin.ts'
 
 const virtualPages = '\0wotaku:pages'
 const virtualSearch = '\0wotaku:search'
+const virtualCollapsibles = '\0wotaku:collapsible-index'
 
 export function getPages(dir = pagesRoot): string[] {
   return readdirSync(dir, { withFileTypes: true })
@@ -78,6 +86,13 @@ export function wotakuPlugins(): Plugin[] {
     return (await getCompiler()).compile(source, file)
   }
 
+  function collapsibleIndexModule() {
+    const targets = getPages().flatMap((file) =>
+      extractCollapsibleTargets(readFileSync(file, 'utf8'), relative(pagesRoot, file))
+    )
+    return `export default ${JSON.stringify(buildCollapsibleIndex(targets))}`
+  }
+
   async function searchIndex() {
     if (searchPromise) return searchPromise
 
@@ -93,6 +108,7 @@ export function wotakuPlugins(): Plugin[] {
         if (html === undefined) {
           const src = readFileSync(file, 'utf8')
           collectPageLinks(src, relative(pagesRoot, file))
+          collectPageCollapsibles(src, relative(pagesRoot, file))
           html = (await compile(src, file)).html
           searchHtml.set(file, html)
         }
@@ -206,6 +222,7 @@ export function wotakuPlugins(): Plugin[] {
         filter: {
           id: [
             /^virtual:uno\.css$/,
+            /^virtual:wotaku-collapsible-index$/,
             /^@wotaku\/pages$/,
             /^@localSearchIndex/,
             /\.data$/,
@@ -215,6 +232,8 @@ export function wotakuPlugins(): Plugin[] {
         handler(id, importer) {
           if (id === 'virtual:uno.css' && this.environment.name === 'ssr')
             return '\0wotaku:ssr-css'
+
+          if (id === 'virtual:wotaku-collapsible-index') return virtualCollapsibles
 
           if (id === '@wotaku/pages') return virtualPages
 
@@ -242,6 +261,8 @@ export function wotakuPlugins(): Plugin[] {
         filter: { id: [/^\0wotaku:/, /\.data\.[cm]?[jt]s$/] },
         async handler(id) {
           if (id === '\0wotaku:ssr-css') return ''
+
+          if (id === virtualCollapsibles) return collapsibleIndexModule()
 
           if (id === virtualPages) {
             // Bundled dev needs route entries; unbundled dev loads a raw
@@ -484,6 +505,9 @@ if (import.meta.hot) {
 
           if (bundled) additional.add(virtualSearch)
           else invalidateVirtual(virtualSearch)
+
+          if (bundled) additional.add(virtualCollapsibles)
+          else invalidateVirtual(virtualCollapsibles)
           // Vue's own HMR handles the .md component; never request a page reload.
         }
 
@@ -503,14 +527,12 @@ if (import.meta.hot) {
         tags.push({
           tag: 'script',
           attrs: {},
-          children: `(() => {
+          children: `${appearanceBootScript(APPEARANCE_KEY)}
+(() => {
   const root = document.documentElement;
   root.classList.add('mobile-navigation-pending');
 
   try {
-    const appearance = localStorage.getItem('wotaku-theme-appearance') || 'auto';
-    if (appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) root.classList.add('dark');
-
     if (localStorage.getItem('preference-bookmarks') === 'off') root.classList.add('mobile-bookmarks-disabled');
 
     const floating = localStorage.getItem('preference-mobile-nav-floating');

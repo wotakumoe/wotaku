@@ -7,9 +7,11 @@
 -->
 
 <script setup lang="ts">
+import { useMediaQuery, useMounted } from '@vueuse/core'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import BrokenFilter from './BrokenFilter.vue'
 import FilterSelect, { type FilterOption } from './FilterSelect.vue'
+import MobileSheet from '../MobileSheet.vue'
 import {
   contentTypeLabel,
   langFlagClass,
@@ -48,6 +50,9 @@ const btnRef = ref<HTMLElement>()
 const menuRef = ref<HTMLElement>()
 const open = ref(false)
 const menuStyle = ref<Record<string, string>>({})
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 let raf = 0
 
 function updatePosition() {
@@ -66,7 +71,7 @@ function updatePosition() {
 function toggle() {
   open.value = !open.value
 
-  if (open.value) {
+  if (open.value && !isMobile.value) {
     void nextTick(() => {
       updatePosition()
       menuRef.value?.querySelector<HTMLElement>('[aria-haspopup="listbox"]')?.focus()
@@ -75,7 +80,7 @@ function toggle() {
 }
 
 function onKey(e: KeyboardEvent) {
-  if (e.key !== 'Escape' || !open.value || e.defaultPrevented) return
+  if (isMobile.value || e.key !== 'Escape' || !open.value || e.defaultPrevented) return
 
   e.preventDefault()
   open.value = false
@@ -83,6 +88,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 function onDocClick(e: MouseEvent) {
+  if (isMobile.value) return
   const target = e.target as Node
 
   if (
@@ -96,11 +102,23 @@ function onDocClick(e: MouseEvent) {
 }
 
 function onReposition() {
-  if (!open.value || raf) return
+  if (isMobile.value || !open.value || raf) return
 
   raf = requestAnimationFrame(() => {
     raf = 0
     updatePosition()
+  })
+}
+
+function onSheetOpenAutoFocus(event: Event) {
+  event.preventDefault()
+  void nextTick(() => {
+    const sheet = document.getElementById('ext-settings-sheet')
+    const target =
+      sheet?.querySelector<HTMLElement>('.ext-fselect-trigger') ??
+      sheet?.querySelector<HTMLElement>('.segmented-control__option') ??
+      sheet?.querySelector<HTMLElement>('.mobile-sheet-body button:not(:disabled)')
+    target?.focus({ preventScroll: true })
   })
 }
 
@@ -175,7 +193,7 @@ const typeTrigger = computed(() =>
       ref="btnRef"
       type="button"
       class="ext-settings-btn"
-      aria-haspopup="true"
+      :aria-haspopup="isMobile ? 'dialog' : 'true'"
       :aria-expanded="open"
       aria-label="Filters"
       @click="toggle"
@@ -183,7 +201,96 @@ const typeTrigger = computed(() =>
       <span class="i-hugeicons:cog" />
     </button>
 
-    <ClientOnly>
+    <MobileSheet
+      v-if="isMobile"
+      id="ext-settings-sheet"
+      v-model:open="open"
+      title="Filters"
+      :return-focus="btnRef"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="ext-settings-sheet-body"
+      @open-auto-focus="onSheetOpenAutoFocus"
+    >
+      <template #title-extra>
+        <button
+          type="button"
+          class="filter-sheet-close"
+          aria-label="Close filters"
+          @click="open = false"
+        >
+          <span class="i-hugeicons:cancel-01" aria-hidden="true" />
+        </button>
+      </template>
+      <div class="ext-settings-fields">
+        <FilterSelect
+          v-if="availableLangs.length > 0"
+          :model-value="langFilter"
+          :options="langOptions"
+          :trigger-label="langTrigger"
+          title="Language"
+          icon="i-hugeicons:languages"
+          help="Filters extensions by translated language (not original language)."
+          @update:model-value="$emit('update:langFilter', $event)"
+        />
+        <FilterSelect
+          v-if="hasRatings"
+          :model-value="ratingFilter"
+          :options="ratingOptions"
+          title="Rating"
+          icon="i-hugeicons:shield-01"
+          help="Choose the highest content rating to include."
+          @update:model-value="$emit('update:ratingFilter', $event as RatingFilterValue)"
+        >
+          <template #help-extra>
+            <div class="rating-help-options">
+              <div class="rating-help-option">
+                <strong>All</strong>
+                <span>Shows entries at every rating level</span>
+              </div>
+              <div class="rating-help-option">
+                <strong>Safe</strong>
+                <span>Only entries with no mature content</span>
+              </div>
+              <div v-if="hasMixed" class="rating-help-option">
+                <strong>Mixed</strong>
+                <span>Includes mixed content</span>
+              </div>
+              <div v-if="hasSuggestive" class="rating-help-option">
+                <strong>Mature</strong>
+                <span>Includes mature content</span>
+              </div>
+              <div class="rating-help-option">
+                <strong>{{ hasMixed || hasSuggestive ? 'Adult' : 'NSFW' }}</strong>
+                <span>Includes explicit adult content</span>
+              </div>
+            </div>
+          </template>
+        </FilterSelect>
+        <FilterSelect
+          v-if="hasContentTypes"
+          :model-value="contentTypeFilter"
+          :options="typeOptions"
+          :trigger-label="typeTrigger"
+          title="Type"
+          icon="i-hugeicons:tags"
+          help="Filters extensions by type."
+          @update:model-value="$emit('update:contentTypeFilter', $event)"
+        />
+        <BrokenFilter
+          v-if="hasBroken"
+          :model-value="showBroken"
+          @update:model-value="$emit('update:showBroken', $event)"
+        />
+        <UpdatedFilter
+          v-if="hasUpdated"
+          :model-value="showUpdated"
+          @update:model-value="$emit('update:showUpdated', $event)"
+        />
+      </div>
+    </MobileSheet>
+
+    <ClientOnly v-else>
       <Teleport to="body">
         <div
           v-show="open"
@@ -321,11 +428,41 @@ html.effects-disabled .ext-settings-btn:active {
   background-color: var(--wotaku-c-bg-elv);
   box-shadow: var(--wotaku-shadow-3, 0 4px 16px rgba(0, 0, 0, 0.3));
 }
-.ext-settings-menu > * + * {
+.ext-settings-menu > * + *,
+.ext-settings-fields > * + * {
   margin-top: 14px;
 }
 .ext-settings-menu--wide {
   width: 320px;
+}
+.filter-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--wotaku-c-divider);
+  border-radius: 8px;
+  background-color: var(--wotaku-c-bg-alt);
+  color: var(--wotaku-c-text-2);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.filter-sheet-close:hover,
+.filter-sheet-close:focus-visible {
+  border-color: var(--wotaku-c-brand-1);
+  background-color: var(--wotaku-c-brand-soft);
+  color: var(--wotaku-c-brand-1);
+  outline: none;
+}
+.filter-sheet-close > span {
+  width: 16px;
+  height: 16px;
 }
 .rating-help-options {
   display: flex;

@@ -7,7 +7,9 @@
 -->
 
 <script setup lang="ts">
+import { useMediaQuery, useMounted } from '@vueuse/core'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import MobileSheet from '../MobileSheet.vue'
 import SettingsSegmentedField from '../settings/SettingsSegmentedField.vue'
 
 const props = defineProps<{ modelValue: boolean; bigSwatches?: boolean }>()
@@ -21,6 +23,9 @@ const btnRef = ref<HTMLElement>()
 const menuRef = ref<HTMLElement>()
 const open = ref(false)
 const menuStyle = ref<Record<string, string>>({})
+const mounted = useMounted()
+const mediaMobile = useMediaQuery('(max-width: 767px)')
+const isMobile = computed(() => mounted.value && mediaMobile.value)
 let raf = 0
 
 function updatePosition() {
@@ -39,10 +44,11 @@ function updatePosition() {
 function toggle() {
   open.value = !open.value
 
-  if (open.value) void nextTick(updatePosition)
+  if (open.value && !isMobile.value) void nextTick(updatePosition)
 }
 
 function onDocClick(e: MouseEvent) {
+  if (isMobile.value) return
   const target = e.target as Node
 
   if (
@@ -56,11 +62,22 @@ function onDocClick(e: MouseEvent) {
 }
 
 function onReposition() {
-  if (!open.value || raf) return
+  if (isMobile.value || !open.value || raf) return
 
   raf = requestAnimationFrame(() => {
     raf = 0
     updatePosition()
+  })
+}
+
+function onSheetOpenAutoFocus(event: Event) {
+  event.preventDefault()
+  void nextTick(() => {
+    const sheet = document.getElementById('theme-settings-sheet')
+    const target =
+      sheet?.querySelector<HTMLElement>('.segmented-control__option') ??
+      sheet?.querySelector<HTMLElement>('.mobile-sheet-body button:not(:disabled)')
+    target?.focus({ preventScroll: true })
   })
 }
 
@@ -128,7 +145,7 @@ const bigMode = computed({
       ref="btnRef"
       type="button"
       class="theme-settings-btn"
-      aria-haspopup="true"
+      :aria-haspopup="isMobile ? 'dialog' : 'true'"
       :aria-expanded="open"
       aria-label="Filters"
       @click="toggle"
@@ -136,7 +153,46 @@ const bigMode = computed({
       <span class="i-hugeicons:cog" />
     </button>
 
-    <Teleport to="body">
+    <MobileSheet
+      v-if="isMobile"
+      id="theme-settings-sheet"
+      v-model:open="open"
+      title="Filters"
+      :return-focus="btnRef"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="theme-settings-sheet-body"
+      @open-auto-focus="onSheetOpenAutoFocus"
+    >
+      <template #title-extra>
+        <button
+          type="button"
+          class="filter-sheet-close"
+          aria-label="Close filters"
+          @click="open = false"
+        >
+          <span class="i-hugeicons:cancel-01" aria-hidden="true" />
+        </button>
+      </template>
+      <div class="theme-settings-fields">
+        <SettingsSegmentedField
+          v-model="swatchMode"
+          title="Swatches"
+          icon="i-hugeicons:palette"
+          help="Show main colors or all the colors"
+          :items="options"
+        />
+        <SettingsSegmentedField
+          v-model="bigMode"
+          title="Big swatches"
+          icon="i-hugeicons:grid-view"
+          help="Shows each color as a larger tile with its hex value underneath."
+          :items="bigOptions"
+        />
+      </div>
+    </MobileSheet>
+
+    <Teleport v-else to="body">
       <div
         v-show="open"
         ref="menuRef"
@@ -217,7 +273,37 @@ html.effects-disabled .theme-settings-btn:active {
   background-color: var(--wotaku-c-bg-elv);
   box-shadow: var(--wotaku-shadow-3, 0 4px 16px rgba(0, 0, 0, 0.3));
 }
-.theme-settings-menu > * + * {
+.theme-settings-menu > * + *,
+.theme-settings-fields > * + * {
   margin-top: 14px;
+}
+.filter-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--wotaku-c-divider);
+  border-radius: 8px;
+  background-color: var(--wotaku-c-bg-alt);
+  color: var(--wotaku-c-text-2);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.filter-sheet-close:hover,
+.filter-sheet-close:focus-visible {
+  border-color: var(--wotaku-c-brand-1);
+  background-color: var(--wotaku-c-brand-soft);
+  color: var(--wotaku-c-brand-1);
+  outline: none;
+}
+.filter-sheet-close > span {
+  width: 16px;
+  height: 16px;
 }
 </style>

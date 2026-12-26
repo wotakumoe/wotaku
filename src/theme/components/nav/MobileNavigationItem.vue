@@ -254,17 +254,6 @@ details[open]::details-content {
   padding-inline: 12px 0;
 }
 
-.mobile-navigation-toc :deep(.toc-bookmark-btn) {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-inline-start: auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
 .mobile-navigation-item :deep(a:focus-visible),
 summary:focus-visible {
   outline: 2px solid var(--wotaku-c-text-1);
