@@ -29,13 +29,14 @@ import {
   writeUrlSearchIndex
 } from './url-search-plugin.ts'
 import {
+  buildCollapsibleIndex,
   collectPageCollapsibles,
-  collapsibleIndexDevPlugin,
-  writeCollapsibleIndex
+  extractCollapsibleTargets
 } from './collapsible-index-plugin.ts'
 
 const virtualPages = '\0wotaku:pages'
 const virtualSearch = '\0wotaku:search'
+const virtualCollapsibles = '\0wotaku:collapsible-index'
 
 export function getPages(dir = pagesRoot): string[] {
   return readdirSync(dir, { withFileTypes: true })
@@ -83,6 +84,13 @@ export function wotakuPlugins(): Plugin[] {
 
   async function compile(source: string, file: string) {
     return (await getCompiler()).compile(source, file)
+  }
+
+  function collapsibleIndexModule() {
+    const targets = getPages().flatMap((file) =>
+      extractCollapsibleTargets(readFileSync(file, 'utf8'), relative(pagesRoot, file))
+    )
+    return `export default ${JSON.stringify(buildCollapsibleIndex(targets))}`
   }
 
   async function searchIndex() {
@@ -193,7 +201,6 @@ export function wotakuPlugins(): Plugin[] {
       }
     },
     urlSearchDevPlugin(),
-    collapsibleIndexDevPlugin(),
     {
       name: 'wotaku:markdown',
       enforce: 'pre',
@@ -215,6 +222,7 @@ export function wotakuPlugins(): Plugin[] {
         filter: {
           id: [
             /^virtual:uno\.css$/,
+            /^virtual:wotaku-collapsible-index$/,
             /^@wotaku\/pages$/,
             /^@localSearchIndex/,
             /\.data$/,
@@ -224,6 +232,8 @@ export function wotakuPlugins(): Plugin[] {
         handler(id, importer) {
           if (id === 'virtual:uno.css' && this.environment.name === 'ssr')
             return '\0wotaku:ssr-css'
+
+          if (id === 'virtual:wotaku-collapsible-index') return virtualCollapsibles
 
           if (id === '@wotaku/pages') return virtualPages
 
@@ -251,6 +261,8 @@ export function wotakuPlugins(): Plugin[] {
         filter: { id: [/^\0wotaku:/, /\.data\.[cm]?[jt]s$/] },
         async handler(id) {
           if (id === '\0wotaku:ssr-css') return ''
+
+          if (id === virtualCollapsibles) return collapsibleIndexModule()
 
           if (id === virtualPages) {
             // Bundled dev needs route entries; unbundled dev loads a raw
@@ -493,6 +505,9 @@ if (import.meta.hot) {
 
           if (bundled) additional.add(virtualSearch)
           else invalidateVirtual(virtualSearch)
+
+          if (bundled) additional.add(virtualCollapsibles)
+          else invalidateVirtual(virtualCollapsibles)
           // Vue's own HMR handles the .md component; never request a page reload.
         }
 
@@ -553,7 +568,6 @@ if (import.meta.hot) {
         await searchIndex()
         mkdirSync(options.dir, { recursive: true })
         writeUrlSearchIndex(options.dir)
-        writeCollapsibleIndex(options.dir)
       },
       async closeBundle() {
         if (this.environment.name === 'ssr') (await compiler)?.dispose()

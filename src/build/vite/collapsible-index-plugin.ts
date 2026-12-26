@@ -6,8 +6,6 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   getTabAnchor,
   getUniqueAnchor,
@@ -30,7 +28,11 @@ function getPageId(page: string) {
   return '/' + page.replace(/\.md$/, '').replace(/\/index$/, '/')
 }
 
-function extractCollapsibleTargets(src: string, pageId: string): CollapsibleTarget[] {
+export function extractCollapsibleTargets(
+  src: string,
+  page: string
+): CollapsibleTarget[] {
+  const pageId = getPageId(page)
   const targets: CollapsibleTarget[] = []
   const body = src.startsWith('---') ? src.replace(/^---[\s\S]*?---\n?/, '') : src
   const lines = body.split('\n')
@@ -115,47 +117,27 @@ function extractCollapsibleTargets(src: string, pageId: string): CollapsibleTarg
 }
 
 export function collectPageCollapsibles(src: string, page: string) {
-  const pageId = getPageId(page)
-  collectedByPage.set(pageId, extractCollapsibleTargets(src, pageId))
+  const targets = extractCollapsibleTargets(src, page)
+  collectedByPage.set(getPageId(page), targets)
+  return targets
 }
 
-function getDedupedCollapsibleTargets() {
+export function buildCollapsibleIndex(targets: Iterable<CollapsibleTarget>) {
   const seen = new Set<string>()
-  const deduped: CollapsibleTarget[] = []
+  const index: Record<string, CollapsibleTarget[]> = {}
 
-  for (const targets of collectedByPage.values()) {
-    for (const target of targets) {
-      const key = [target.pageId, target.path.join('/'), target.tabs.join('/')].join(
-        '\x00'
-      )
+  for (const target of targets) {
+    const key = [target.pageId, target.path.join('/'), target.tabs.join('/')].join('\x00')
 
-      if (seen.has(key)) continue
+    if (seen.has(key)) continue
 
-      seen.add(key)
-      deduped.push(target)
-    }
+    seen.add(key)
+    ;(index[target.pageId] ??= []).push(target)
   }
 
-  return deduped
+  return index
 }
 
-export function writeCollapsibleIndex(outDir: string) {
-  const targets = getDedupedCollapsibleTargets()
-  const targetsPath = join(outDir, 'collapsible-index.json')
-  writeFileSync(targetsPath, JSON.stringify(targets), 'utf-8')
-  console.log(
-    `[collapsible-index] wrote ${targets.length} collapsible targets -> ${targetsPath}`
-  )
-}
-
-export function collapsibleIndexDevPlugin() {
-  return {
-    name: 'collapsible-index-dev',
-    configureServer(server: any) {
-      server.middlewares.use('/collapsible-index.json', (_req: any, res: any) => {
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify(getDedupedCollapsibleTargets()))
-      })
-    }
-  }
+export function getCollectedCollapsibleIndex() {
+  return buildCollapsibleIndex([...collectedByPage.values()].flat())
 }

@@ -1251,8 +1251,10 @@ test('mobile section menu switches the open submenu on tap', async () => {
       name: 'Section actions for Database',
       exact: true
     })
-    const menu = page.locator('.section-menu-content:not(.section-menu-subcontent)')
-    const submenu = page.locator('.section-menu-subcontent')
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
     const tabsTrigger = menu.getByRole('menuitem', { name: 'Share Tabs', exact: true })
     const collapsiblesTrigger = menu.getByRole('menuitem', {
       name: 'Share Collapsibles',
@@ -1305,8 +1307,10 @@ test('section menu hides unavailable actions and copies links with a toast', asy
       page.waitForFunction(
         () => !document.documentElement.classList.contains('mobile-navigation-pending')
       )
-    const menu = page.locator('.section-menu-content:not(.section-menu-subcontent)')
-    const submenu = page.locator('.section-menu-subcontent')
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
     const toast = page.locator('.copy-toast')
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
 
@@ -1501,12 +1505,19 @@ test('section menu lists collapsibles from tabs and top-level sections', async (
   try {
     await context.route('https://**', (route) => route.abort())
     const page = await context.newPage()
+    const indexRequests: string[] = []
+    page.on('request', (request) => {
+      if (request.url().endsWith('/collapsible-index.json'))
+        indexRequests.push(request.url())
+    })
     const ready = () =>
       page.waitForFunction(
         () => !document.documentElement.classList.contains('mobile-navigation-pending')
       )
-    const menu = page.locator('.section-menu-content:not(.section-menu-subcontent)')
-    const submenu = page.locator('.section-menu-subcontent')
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
 
     await page.goto(origin + '/misc')
@@ -1618,6 +1629,56 @@ test('section menu lists collapsibles from tabs and top-level sections', async (
     await expect
       .poll(clipboard)
       .toBe('https://wotaku.wiki/misc?t=retro-archives-blogs&c=twitter')
+    expect(indexRequests).toEqual([])
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menus prewarm only while their triggers are visible', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 600 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/misc')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const menus = page.locator('.section-menu-content')
+    const visibleTriggers = () =>
+      page.locator('.section-menu-trigger').evaluateAll(
+        (triggers) =>
+          triggers.filter((trigger) => {
+            const rect = trigger.getBoundingClientRect()
+            return (
+              rect.width > 0 &&
+              rect.height > 0 &&
+              rect.bottom > 0 &&
+              rect.top < window.innerHeight
+            )
+          }).length
+      )
+
+    await expect
+      .poll(async () => (await menus.count()) === (await visibleTriggers()))
+      .toBe(true)
+    expect(await visibleTriggers()).toBeGreaterThan(0)
+    expect(await menus.count()).toBeLessThan(
+      await page.locator('.section-menu-trigger').count()
+    )
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect.poll(() => menus.count()).toBe(0)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect
+      .poll(async () => (await menus.count()) === (await visibleTriggers()))
+      .toBe(true)
   } finally {
     await context.close()
   }
@@ -1637,8 +1698,10 @@ test('section menu builds nested tab URLs and supports keyboard and pointer acce
       page.waitForFunction(
         () => !document.documentElement.classList.contains('mobile-navigation-pending')
       )
-    const menu = page.locator('.section-menu-content:not(.section-menu-subcontent)')
-    const submenu = page.locator('.section-menu-subcontent')
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
 
     await page.goto(origin + '/guides/tech/adblock')

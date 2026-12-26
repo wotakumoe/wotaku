@@ -12,6 +12,12 @@ declare module 'mark.js/dist/mark.es6.js' {
   export default mark
 }
 
+declare module 'virtual:wotaku-collapsible-index' {
+  import type { CollapsibleTarget } from '../../build/vite/collapsible-index-plugin'
+  const index: Record<string, CollapsibleTarget[]>
+  export default index
+}
+
 declare module '@wotaku/pages' {
   import type { Component } from 'vue'
   import type { PageData } from '@/theme/shared/client'

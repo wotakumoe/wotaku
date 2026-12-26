@@ -8,7 +8,6 @@
 
 <script setup lang="ts">
 import { hostname } from '../../shared/constants'
-import type { CollapsibleTarget } from '../../build/vite/collapsible-index-plugin'
 import { useRoute, withBase } from '@/theme/shared/client'
 import {
   ContextMenuCheckboxItem,
@@ -24,9 +23,9 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from 'reka-ui'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBookmarks } from '../composables/use-bookmarks'
-import { loadCollapsibleIndex } from '../shared/collapsible-index'
+import { getCollapsibleTargets } from '../shared/collapsible-index'
 import { showCopyToast } from '../shared/copy-toast'
 
 const props = withDefaults(
@@ -62,6 +61,7 @@ const route = useRoute()
 const { enabled: bookmarksEnabled, isBookmarked, toggle: toggleBookmark } = useBookmarks()
 
 const open = ref(false)
+const prewarmed = ref(false)
 const activeSubmenu = ref<'subsection' | 'tabs' | 'collapsibles' | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const currentAnchor = ref('')
@@ -69,17 +69,14 @@ const currentTitle = ref('')
 const currentPath = ref('')
 const tabItems = ref<ShareItem[]>([])
 const domCollapsibleItems = ref<ShareItem[]>([])
-const collapsibleIndex = ref<CollapsibleTarget[]>([])
 const sectionTabAnchors = ref<Set<string>>(new Set())
 const subsectionItems = ref<ShareItem[]>([])
 
 const collapsibleItems = computed<ShareItem[]>(() => {
   const items = [...domCollapsibleItems.value]
   const seenUrls = new Set(items.map((item) => item.url))
-  const pageId = normalizePageId(route.path)
 
-  for (const target of collapsibleIndex.value) {
-    if (normalizePageId(target.pageId) !== pageId) continue
+  for (const target of getCollapsibleTargets(route.path)) {
     if (!target.tabs?.length || !sectionTabAnchors.value.has(target.tabs[0])) continue
 
     const url = buildShareUrl({
@@ -159,10 +156,6 @@ function normalizeText(value: string) {
     .replace(/\u200b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-}
-
-function normalizePageId(value: string) {
-  return value.replace(/\/+$/, '') || '/'
 }
 
 function headingText(heading: HTMLElement) {
@@ -493,20 +486,70 @@ function refreshSectionData() {
   subsectionItems.value = collectSubsections(sectionElements)
 }
 
+// Prewarm only while the trigger is visible so hidden menus don't accumulate. Keep
+// root menus mounted after prewarm so opening skips portal/Popper setup; submenus
+// mount on demand so Reka's modal layer never aria-hides them.
+let openBeforePointerDown = false
+let cancelPrewarm: (() => void) | undefined
+let intersectionObserver: IntersectionObserver | undefined
+let triggerVisible = false
+
+function prewarmMenu(refresh = false) {
+  prewarmed.value = true
+  if (refresh && !open.value) refreshSectionData()
+}
+
+function onTriggerVisibility(isVisible: boolean) {
+  triggerVisible = isVisible
+  if (isVisible) {
+    if (!prewarmed.value) prewarmMenu(true)
+  } else if (!open.value) {
+    prewarmed.value = false
+  }
+}
+
 onMounted(() => {
-  void loadCollapsibleIndex().then((entries) => {
-    collapsibleIndex.value = entries
-  })
+  const trigger = triggerRef.value
+  if (trigger && typeof IntersectionObserver === 'function') {
+    intersectionObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (entry) onTriggerVisibility(entry.isIntersecting)
+    })
+    intersectionObserver.observe(trigger)
+    return
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(() => prewarmMenu(true), { timeout: 500 })
+    cancelPrewarm = () => window.cancelIdleCallback(id)
+  } else {
+    const id = window.setTimeout(() => prewarmMenu(true), 100)
+    cancelPrewarm = () => window.clearTimeout(id)
+  }
 })
 
-let openBeforePointerDown = false
+onBeforeUnmount(() => {
+  intersectionObserver?.disconnect()
+  cancelPrewarm?.()
+})
 
 function onTriggerPointerDown() {
   openBeforePointerDown = open.value
+  if (!open.value) prewarmMenu(true)
+}
+
+function onTriggerPointerEnter() {
+  if (!open.value) prewarmMenu(true)
+}
+
+function onTriggerFocus() {
+  if (!open.value) prewarmMenu(true)
 }
 
 watch(open, (isOpen) => {
-  if (!isOpen) activeSubmenu.value = null
+  if (isOpen) return
+  activeSubmenu.value = null
+  if (!triggerVisible) prewarmed.value = false
 })
 
 function setSubmenuOpen(key: 'subsection' | 'tabs' | 'collapsibles', value: boolean) {
@@ -534,6 +577,7 @@ function onTriggerClick() {
   }
 
   refreshSectionData()
+  prewarmed.value = true
   open.value = true
 }
 
@@ -628,7 +672,7 @@ function copyShareItem(item: ShareItem) {
 </script>
 
 <template>
-  <ContextMenuRoot v-model:open="open">
+  <ContextMenuRoot v-model:open="open" :unmount-on-hide="!prewarmed">
     <ContextMenuTrigger
       :disabled="true"
       class="section-menu-trigger-wrap"
@@ -642,6 +686,8 @@ function copyShareItem(item: ShareItem) {
         aria-haspopup="menu"
         :aria-expanded="open"
         @pointerdown="onTriggerPointerDown"
+        @pointerenter="onTriggerPointerEnter"
+        @focus="onTriggerFocus"
         @click.stop="onTriggerClick"
         @contextmenu.prevent
       >
@@ -708,7 +754,7 @@ function copyShareItem(item: ShareItem) {
               aria-hidden="true"
             />
           </ContextMenuSubTrigger>
-          <ContextMenuPortal>
+          <ContextMenuPortal v-if="activeSubmenu === 'subsection'">
             <ContextMenuSubContent
               v-bind="subContentPosition"
               class="section-menu-content section-menu-subcontent"
@@ -744,7 +790,7 @@ function copyShareItem(item: ShareItem) {
               aria-hidden="true"
             />
           </ContextMenuSubTrigger>
-          <ContextMenuPortal>
+          <ContextMenuPortal v-if="activeSubmenu === 'tabs'">
             <ContextMenuSubContent
               v-bind="subContentPosition"
               class="section-menu-content section-menu-subcontent"
@@ -789,7 +835,7 @@ function copyShareItem(item: ShareItem) {
               aria-hidden="true"
             />
           </ContextMenuSubTrigger>
-          <ContextMenuPortal>
+          <ContextMenuPortal v-if="activeSubmenu === 'collapsibles'">
             <ContextMenuSubContent
               v-bind="subContentPosition"
               class="section-menu-content section-menu-subcontent"

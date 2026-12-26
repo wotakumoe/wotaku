@@ -26,7 +26,7 @@ import {
 } from '../src/build/vite/url-search-plugin'
 import {
   collectPageCollapsibles,
-  writeCollapsibleIndex
+  getCollectedCollapsibleIndex
 } from '../src/build/vite/collapsible-index-plugin'
 
 function publishedFiles(directory = pagesRoot): string[] {
@@ -701,53 +701,40 @@ Text
 `,
       '__collapsible-index-fixture.md'
     )
-    const outDir = mkdtempSync(path.join(scratch, 'collapsible-index-'))
-
-    try {
-      writeCollapsibleIndex(outDir)
-      const targets = JSON.parse(
-        readFileSync(path.join(outDir, 'collapsible-index.json'), 'utf8')
-      ) as Array<Record<string, unknown>>
-
-      expect(
-        targets.filter((target) => target.pageId === '/__collapsible-index-fixture')
-      ).toEqual([
-        {
-          pageId: '/__collapsible-index-fixture',
-          anchor: 'more-info',
-          label: 'More & Info',
-          tabs: ['general'],
-          tabLabel: 'General',
-          path: ['more-info']
-        },
-        {
-          pageId: '/__collapsible-index-fixture',
-          anchor: 'nested-parent',
-          label: 'Nested Parent',
-          tabs: ['other'],
-          tabLabel: 'Other',
-          path: ['nested-parent']
-        },
-        {
-          pageId: '/__collapsible-index-fixture',
-          anchor: 'nested-child',
-          label: 'Nested Child',
-          tabs: ['other'],
-          tabLabel: 'Other',
-          path: ['nested-parent', 'nested-child']
-        },
-        {
-          pageId: '/__collapsible-index-fixture',
-          anchor: 'my-anchor',
-          label: 'Custom Title',
-          tabs: ['custom'],
-          tabLabel: 'Custom',
-          path: ['my-anchor']
-        }
-      ])
-    } finally {
-      rmSync(outDir, { recursive: true, force: true })
-    }
+    expect(getCollectedCollapsibleIndex()['/__collapsible-index-fixture']).toEqual([
+      {
+        pageId: '/__collapsible-index-fixture',
+        anchor: 'more-info',
+        label: 'More & Info',
+        tabs: ['general'],
+        tabLabel: 'General',
+        path: ['more-info']
+      },
+      {
+        pageId: '/__collapsible-index-fixture',
+        anchor: 'nested-parent',
+        label: 'Nested Parent',
+        tabs: ['other'],
+        tabLabel: 'Other',
+        path: ['nested-parent']
+      },
+      {
+        pageId: '/__collapsible-index-fixture',
+        anchor: 'nested-child',
+        label: 'Nested Child',
+        tabs: ['other'],
+        tabLabel: 'Other',
+        path: ['nested-parent', 'nested-child']
+      },
+      {
+        pageId: '/__collapsible-index-fixture',
+        anchor: 'my-anchor',
+        label: 'Custom Title',
+        tabs: ['custom'],
+        tabLabel: 'Custom',
+        path: ['my-anchor']
+      }
+    ])
   })
 
   test('concurrent callers do not mix highlighted output', async () => {

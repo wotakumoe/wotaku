@@ -7,22 +7,8 @@
  */
 
 import type { CollapsibleTarget } from '../../build/vite/collapsible-index-plugin'
+import collapsibleIndex from 'virtual:wotaku-collapsible-index'
 
-let collapsibleIndexPromise: Promise<CollapsibleTarget[]> | null = null
-
-export function loadCollapsibleIndex() {
-  if (typeof window === 'undefined') return Promise.resolve([])
-
-  if (!collapsibleIndexPromise) {
-    collapsibleIndexPromise = fetch('/collapsible-index.json')
-      .then((response) => {
-        if (!response.ok)
-          throw new Error(`Collapsible index request failed: ${response.status}`)
-        return response.json()
-      })
-      .then((data) => (Array.isArray(data) ? (data as CollapsibleTarget[]) : []))
-      .catch(() => [])
-  }
-
-  return collapsibleIndexPromise
+export function getCollapsibleTargets(pageId: string): CollapsibleTarget[] {
+  return collapsibleIndex[pageId.replace(/\/+$/, '') || '/'] ?? []
 }
