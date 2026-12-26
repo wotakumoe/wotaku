@@ -414,7 +414,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 == Local Player
 | Player | Platform |
 | :--- | :--- |
-| [AIMP](https://www.aimp.ru/) :s::cs: | :win: |
+| [AIMP](https://www.aimp.ru/) :s::cs: | :win::lin: |
 | [DeaDBeeF](https://deadbeef.sourceforge.io/) [:src:](https://github.com/DeaDBeeF-Player/deadbeef) | :win::app::lin: |
 | [Elisa](https://apps.kde.org/elisa/) [:src:](https://invent.kde.org/multimedia/elisa) | :win::app::lin: |
 | [Foobar2000](https://www.foobar2000.org/) :s::cs: | :win::app: |
