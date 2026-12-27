@@ -40,24 +40,18 @@ outline: 2
 
 == Donghua
 
-| Websites | Library ==Library== | Social |
-|----------|---------------------|--------|
-| [Anime4i](https://anime4i.com/) | ==l:anime4i== | [:tg:](https://t.me/s/anime4iz) |
-| [Anime Cube](https://animecube.live/) | ==l:animecube== | [:tg:](https://t.me/s/animecubehub) |
-| [AnimeKhor](https://animekhor.org/) | ==l:animekhor== | [:tg:](https://t.me/s/AnimeKhorOfficial) |
-| [AnimeXin](https://animexin.dev/) | ==l:animexin== | :no: |
-| [Chiki Animation 2D](https://chikianimation.com/) | ==l:chiki2d== | [:tg:](https://t.me/s/Donghuanewofficial) |
-| [Chiki Animation 3D](https://chikianimation.online/) | ==l:chiki3d== | [:tg:](https://t.me/s/Dimensional_Animation) |
-
-<more>
-
-| [Donghua Stream](https://donghuastream.org/) | ==l:donghuastream== | [:d:](https://discord.gg/4zrUguAakG) |
-| [Dongsub](https://www.dongsub.net/) | ==l:dongsub== | [:tg:](https://t.me/s/dongsub) |
-| [LM Anime](https://lmanime.com/) | ==l:lmanime== | :no: |
-| [Lucifer Donghua](https://luciferdonghua.in/) [:alt:](https://misterdonghua.com/) | ==l:luciferdonghua== | [:tg:](https://t.me/s/luciferdonghuaz) |
-| [Narul Donghua](https://naruldonghua.com/) | ==l:naruldonghua== | [:tg:](https://t.me/Narudonghuachat) |
-| [WowTopix](https://wowtopix.com/) | ==l:wowtopix== | :no: |
-
+- [Anime4i](https://anime4i.com/) [:tg:](https://t.me/s/anime4iz)
+- [Anime Cube](https://animecube.live/) [:tg:](https://t.me/s/animecubehub)
+- [AnimeKhor](https://animekhor.org/) [:tg:](https://t.me/s/AnimeKhorOfficial)
+- [AnimeXin](https://animexin.dev/)
+- [Chiki Animation 2D](https://chikianimation.com/) [:tg:](https://t.me/s/Donghuanewofficial)
+- [Chiki Animation 3D](https://chikianimation.online/) [:tg:](https://t.me/s/Dimensional_Animation)
+- [Donghua Stream](https://donghuastream.org/) [:d:](https://discord.gg/4zrUguAakG)
+- [Dongsub](https://www.dongsub.net/) [:tg:](https://t.me/s/dongsub)
+- [LM Anime](https://lmanime.com/)
+- [Lucifer Donghua](https://luciferdonghua.in/) [:alt:](https://misterdonghua.com/) [:tg:](https://t.me/s/luciferdonghuaz)
+- [Narul Donghua](https://naruldonghua.com/) [:tg:](https://t.me/Narudonghuachat)
+- [WowTopix](https://wowtopix.com/)
 
 == Download
 
@@ -162,12 +156,12 @@ Some content may not be available depending on your region.
 | [MangaBall](https://mangaball.net/) ==m:mangaball== | ==l:mangaball== | :msync: | :ps::up: | :ls: | :cmnt: |
 | [MKissa](https://mkissa.to/manga) | ==l:mkissa manga== | :msync: | :ss: | :sp::dp::ls: | :cmnt::frm: |
 | [MangaKatana](https://mangakatana.com/) | ==l:mangakatana== | :ie::msync: | :ss: | :ls: | :cmnt: |
-| [Mangahub](https://mangahub.io/) | ==l:mangahub== | :msync: | :ss: | :ls: | :cmnt: |
 
 <more>
 
 | [Dynasty Reader](https://dynasty-scans.com/) ==DynastyReader== | ==l:dynastyscans== | :msync: | :ss::up: | :sp: | :frm: |
 | [MangaGo](https://www.mangago.me/) | ==l:mangago== | :no: | :ss::up: | :sp::ls: | :frm: |
+| [MangaHub](https://mangahub.io/) | ==l:mangahub== | :msync: | :ss: | :ls: | :cmnt: |
 | [MangaVyVy](https://mangavyvy.com/) [:alt:](https://mangavyvy.net/) | ==l:vyvymanga== | :no: | :ss: | :sp::ls: | :cmnt::frm: |
 | [Yaoi.me](https://yaoi.me/) | ==l:yaoi== | :ie: | :ps: | :sp::dp::ls: | :cmnt::frm: |
 | [ZinManga](https://www.zinmanga.net/) [:alt:](https://www.zazamanga.com/) | ==l:zinmanga== | :no: | :ss: | :ls: | :cmnt: |
