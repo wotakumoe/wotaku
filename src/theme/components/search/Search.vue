@@ -296,6 +296,7 @@ const filteredUrlResults = computed((): UrlResult[] => {
       titles: link.titles,
       tabs: link.tabs,
       tables: link.tables,
+      row: link.row,
       mirror: link.mirror,
       related: link.related,
       highlighted: highlightUrl(link.href, query)
@@ -939,8 +940,11 @@ function buildDocExcerpt(docId: string): Promise<void> {
       }
 
       const headings = div.querySelectorAll('h1, h2, h3, h4, h5, h6')
-      div.querySelectorAll<HTMLInputElement>('.table-more-checkbox').forEach((box) => {
-        box.setAttribute('checked', '')
+      div.querySelectorAll('.dt-row-hidden').forEach((row) => {
+        row.classList.remove('dt-row-hidden')
+      })
+      div.querySelectorAll('.dt-more-row, .dt-fade').forEach((el) => {
+        el.remove()
       })
       headings.forEach((heading) => {
         const href = heading.querySelector('a')?.getAttribute('href')
@@ -1450,7 +1454,7 @@ function navigateToUrlResult(item: UrlResult) {
     [getPageLabel(item.pageId, pageMeta), ...item.titles, item.linkText]
       .map(toHistoryPathHtml)
       .filter(Boolean),
-    buildResultHref(item.pageId, item.tabs, item.anchor, item.tables),
+    buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row),
     item.linkText
   )
   window.dispatchEvent(
@@ -1462,7 +1466,7 @@ function navigateToUrlResult(item: UrlResult) {
       }
     })
   )
-  router.go(buildResultHref(item.pageId, item.tabs, item.anchor, item.tables))
+  router.go(buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row))
   showSearch.value = false
 }
 

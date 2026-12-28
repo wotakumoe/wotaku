@@ -737,111 +737,45 @@ main figure figcaption {
   display: none;
 }
 
-/** Two-tone rows, applied per-cell so rowspan cells keep the default color */
-.wotaku-doc table tbody tr:nth-child(even) td:not([rowspan]),
-table tbody tr:nth-child(even) td:not([rowspan]) {
-  background-color: var(--wotaku-c-bg-soft);
-}
-
-.wotaku-doc table tbody td[rowspan],
-.wotaku-doc table tbody th[rowspan],
-table tbody td[rowspan],
-table tbody th[rowspan] {
-  background-color: var(--wotaku-c-bg);
-}
-
-.wotaku-doc table tr,
-.wotaku-doc table,
-.wotaku-doc table td,
-.wotaku-doc table th {
-  border-color: #3d3d3d;
-}
-
-/* width: max-content forces exact column sizing so favicon toggling doesn't shrink the right-side gap. */
-@media (max-width: 767px) {
-  .wotaku-doc table:not(.scrape-table) {
-    width: max-content;
-  }
-  .wotaku-doc table:not(.scrape-table) th,
-  .wotaku-doc table:not(.scrape-table) td {
-    white-space: nowrap;
-  }
-  .wotaku-doc table:not(.scrape-table):not(.table-scroll > table) {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-}
-/* Scroll container injected by wrapTablesInRoot in Layout.vue. */
-.wotaku-doc .table-scroll {
-  position: relative;
-  margin: 20px 0;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  padding: 1px;
-  border-radius: 4px;
-}
-
-.wotaku-doc .table-scroll > table {
-  position: relative;
-  display: table;
-  margin: 0;
-  overflow: visible;
-}
-
-.wotaku-doc .table-scroll > table::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--wotaku-c-divider);
-  border-color: inherit;
-  border-radius: 4px;
-  pointer-events: none;
-}
-
-.wotaku-doc .table-scroll:focus-visible {
-  outline: 2px solid var(--wotaku-c-text-1);
-  outline-offset: 2px;
-}
-
-.tip.custom-block table,
-.tip.custom-block table tr,
-.tip.custom-block table td,
-.tip.custom-block table th {
+.tip.custom-block table:not(.dt-table),
+.tip.custom-block table:not(.dt-table) tr,
+.tip.custom-block table:not(.dt-table) td,
+.tip.custom-block table:not(.dt-table) th {
   border-color: theme('colors.meadow.800') !important;
 }
 
-.info.custom-block table,
-.info.custom-block table tr,
-.info.custom-block table td,
-.info.custom-block table th {
+.info.custom-block table:not(.dt-table),
+.info.custom-block table:not(.dt-table) tr,
+.info.custom-block table:not(.dt-table) td,
+.info.custom-block table:not(.dt-table) th {
   border-color: var(--wotaku-c-brand-3) !important;
 }
 
-.warning.custom-block table,
-.warning.custom-block table tr,
-.warning.custom-block table td,
-.warning.custom-block table th {
+.warning.custom-block table:not(.dt-table),
+.warning.custom-block table:not(.dt-table) tr,
+.warning.custom-block table:not(.dt-table) td,
+.warning.custom-block table:not(.dt-table) th {
   border-color: theme('colors.merlin.800') !important;
 }
 
-.danger.custom-block table,
-.danger.custom-block table tr,
-.danger.custom-block table td,
-.danger.custom-block table th {
+.danger.custom-block table:not(.dt-table),
+.danger.custom-block table:not(.dt-table) tr,
+.danger.custom-block table:not(.dt-table) td,
+.danger.custom-block table:not(.dt-table) th {
   border-color: theme('colors.carnation.800') !important;
 }
 
-.duck.custom-block table,
-.duck.custom-block table tr,
-.duck.custom-block table td,
-.duck.custom-block table th {
+.duck.custom-block table:not(.dt-table),
+.duck.custom-block table:not(.dt-table) tr,
+.duck.custom-block table:not(.dt-table) td,
+.duck.custom-block table:not(.dt-table) th {
   border-color: var(--wotaku-custom-block-duck-border) !important;
 }
 
-.details.custom-block table:not(.scrape-table),
-.details.custom-block table:not(.scrape-table) tr,
-.details.custom-block table:not(.scrape-table) td,
-.details.custom-block table:not(.scrape-table) th {
+.details.custom-block table:not(.scrape-table):not(.dt-table),
+.details.custom-block table:not(.scrape-table):not(.dt-table) tr,
+.details.custom-block table:not(.scrape-table):not(.dt-table) td,
+.details.custom-block table:not(.scrape-table):not(.dt-table) th {
   border-color: var(--wotaku-c-brand-3) !important;
 }
 

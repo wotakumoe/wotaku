@@ -497,6 +497,7 @@ test('documentation tabs, disclosures, wide tables and outlines work with a keyb
         await expect
           .poll(() => table.evaluate((el) => el.scrollLeft))
           .toBeGreaterThan(before)
+        await page.keyboard.press('Tab')
         await page.getByRole('button', { name: 'Navigation', exact: true }).click()
         if (width === 320) {
           await page.getByRole('tab', { name: 'On this page', exact: true }).click()
@@ -972,7 +973,7 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
     await context.setOffline(true)
     const offline = await pages[0].reload()
     expect(offline?.status()).toBe(503)
-    expect(await pages[0].locator('h1').innerText()).toBe("You're offline")
+    expect(await pages[0].locator('h1').innerText()).toBe('Connection lost')
     expect(pages[0].url()).toBe(`${origin}/software?source=pwa#software`)
     await expect
       .poll(() =>
@@ -982,7 +983,7 @@ test('PWA updates offer a reload to stale tabs, skip current ones, and offline r
       )
       .toBeGreaterThan(0)
     await context.setOffline(false)
-    await pages[0].getByRole('button', { name: 'Try again' }).click()
+    await pages[0].getByRole('button', { name: 'Refresh' }).click()
     await expect.poll(() => pages[0].title()).toBe('Software • Wotaku.wiki by Duck')
     await pages[0].getByRole('button', { name: 'Search', exact: true }).click()
     await pages[0].getByRole('searchbox').waitFor()
@@ -1149,9 +1150,7 @@ test('table icon links and information tooltips work in both themes', async () =
       const elscione = page.locator('td').filter({
         has: page.getByRole('link', { name: "Elscione's Library", exact: true })
       })
-      expect(
-        await elscione.getByRole('img', { name: 'Direct / HTTP(S) Download' }).count()
-      ).toBe(1)
+      expect(await elscione.getByRole('img', { name: 'Alternative' }).count()).toBe(1)
       expect(await elscione.locator('a[href="https://server.elsci.one/"]').count()).toBe(
         1
       )
@@ -1416,7 +1415,7 @@ test('mobile section menu opens drawer and nested submenu drawers', async () => 
       .tap()
     await tabsDrawer.waitFor({ state: 'hidden' })
     await root.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?t=anime')
+    await expect.poll(clipboard).toBe(`${origin}/misc?t=anime`)
     await expect
       .poll(() => trigger.evaluate((el) => el === document.activeElement))
       .toBe(true)
@@ -1429,7 +1428,58 @@ test('mobile section menu opens drawer and nested submenu drawers', async () => 
       .filter({ hasText: /^Share Database$/ })
       .tap()
     await root.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc#database')
+    await expect.poll(clipboard).toBe(`${origin}/misc#database`)
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
+
+    const shareRowTrigger = root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share Row$/ })
+    const rowDrawer = card('Share Row')
+    const moreRowDrawer = card('The More You Know')
+    await trigger.tap()
+    await root.waitFor()
+    await shareRowTrigger.tap()
+    await rowDrawer.waitFor()
+    expect(await root.isVisible()).toBe(true)
+    expect(await shareRowTrigger.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await rowDrawer.locator('.section-menu-group-label').allTextContents()
+    ).toEqual(['General'])
+    expect(await rowDrawer.locator('.section-menu-item').allTextContents()).toEqual([
+      'The More You Know',
+      'Anime',
+      'Manga',
+      'Production',
+      'Events'
+    ])
+    expect(
+      await rowDrawer
+        .locator('.section-menu-group-label [class~="i-hugeicons:panel-top"]')
+        .count()
+    ).toBe(0)
+    const moreRowTrigger = rowDrawer
+      .locator('.section-menu-item')
+      .filter({ hasText: /^The More You Know$/ })
+    expect(
+      await moreRowTrigger.locator('[class~="i-hugeicons:square-chevron-right"]').count()
+    ).toBe(1)
+    await moreRowTrigger.tap()
+    await moreRowDrawer.waitFor()
+    expect(await rowDrawer.isVisible()).toBe(true)
+    expect(await moreRowTrigger.getAttribute('aria-expanded')).toBe('true')
+    await moreRowDrawer
+      .locator('.section-menu-item')
+      .filter({ hasText: /^AniList$/ })
+      .first()
+      .tap()
+    await moreRowDrawer.waitFor({ state: 'hidden' })
+    await rowDrawer.waitFor({ state: 'hidden' })
+    await root.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe(`${origin}/misc?t=general&c=the-more-you-know&tb=anilist`)
     await expect
       .poll(() => trigger.evaluate((el) => el === document.activeElement))
       .toBe(true)
@@ -1515,7 +1565,7 @@ test('section menu hides unavailable actions and copies links with a toast', asy
 
     await menu.getByRole('menuitem', { name: 'Share General', exact: true }).click()
     await menu.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/guides/tech/adblock#general')
+    await expect.poll(clipboard).toBe(`${origin}/guides/tech/adblock#general`)
     await toast.waitFor()
     expect(await toast.textContent()).toContain('Link copied to clipboard')
 
@@ -1536,9 +1586,7 @@ test('section menu hides unavailable actions and copies links with a toast', asy
     ).toBe(0)
     await submenu.getByRole('menuitem', { name: 'Cloud DNS', exact: true }).click()
     await menu.waitFor({ state: 'hidden' })
-    await expect
-      .poll(clipboard)
-      .toBe('https://wotaku.wiki/guides/tech/adblock?t=cloud-dns')
+    await expect.poll(clipboard).toBe(`${origin}/guides/tech/adblock?t=cloud-dns`)
     expect(page.url()).toBe(pageUrl)
     await toast.waitFor()
     expect(await toast.isVisible()).toBe(true)
@@ -1564,7 +1612,7 @@ test('section menu hides unavailable actions and copies links with a toast', asy
     await menu.waitFor({ state: 'hidden' })
     await expect
       .poll(clipboard)
-      .toBe('https://wotaku.wiki/guides/tech/adblock?t=cloud-dns&c=extra-dns-info')
+      .toBe(`${origin}/guides/tech/adblock?t=cloud-dns&c=extra-dns-info`)
     expect(page.url()).toBe(pageUrl)
 
     // Closed collapsibles hide subsections.
@@ -1600,7 +1648,7 @@ test('section menu hides unavailable actions and copies links with a toast', asy
     await expect
       .poll(clipboard)
       .toBe(
-        'https://wotaku.wiki/guides/anime/discrip?c=what-s-the-best-place-to-get-discs#online-retailer'
+        `${origin}/guides/anime/discrip?c=what-s-the-best-place-to-get-discs#online-retailer`
       )
     await toast.waitFor()
     expect(await toast.isVisible()).toBe(true)
@@ -1634,7 +1682,7 @@ test('section menu hides unavailable actions and copies links with a toast', asy
     ])
     await submenu.getByRole('menuitem', { name: 'Artist-side', exact: true }).click()
     await menu.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/glossary/manga?t=artist-side')
+    await expect.poll(clipboard).toBe(`${origin}/glossary/manga?t=artist-side`)
   } finally {
     await context.close()
   }
@@ -1685,7 +1733,7 @@ test('section menu lists collapsibles from tabs and top-level sections', async (
     ).toBe(0)
     await submenu.getByRole('menuitem', { name: 'General', exact: true }).click()
     await menu.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?t=general')
+    await expect.poll(clipboard).toBe(`${origin}/misc?t=general`)
 
     await databaseTrigger.click()
     await menu.waitFor()
@@ -1708,9 +1756,7 @@ test('section menu lists collapsibles from tabs and top-level sections', async (
       .getByRole('menuitem', { name: 'The More You Know', exact: true })
       .click()
     await menu.waitFor({ state: 'hidden' })
-    await expect
-      .poll(clipboard)
-      .toBe('https://wotaku.wiki/misc?t=general&c=the-more-you-know')
+    await expect.poll(clipboard).toBe(`${origin}/misc?t=general&c=the-more-you-know`)
 
     // H2-direct collapsibles use the section H2.
     await databaseTrigger.click()
@@ -1721,7 +1767,7 @@ test('section menu lists collapsibles from tabs and top-level sections', async (
       .getByRole('menuitem', { name: 'Related resources', exact: true })
       .click()
     await menu.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/misc?c=related-resources')
+    await expect.poll(clipboard).toBe(`${origin}/misc?c=related-resources`)
 
     // Unrendered-tab collapsibles come from the build index.
     await page.goto(origin + '/misc')
@@ -1771,9 +1817,7 @@ test('section menu lists collapsibles from tabs and top-level sections', async (
     ).toBe(0)
     await submenu.getByRole('menuitem', { name: 'Twitter', exact: true }).click()
     await menu.waitFor({ state: 'hidden' })
-    await expect
-      .poll(clipboard)
-      .toBe('https://wotaku.wiki/misc?t=retro-archives-blogs&c=twitter')
+    await expect.poll(clipboard).toBe(`${origin}/misc?t=retro-archives-blogs&c=twitter`)
     expect(indexRequests).toEqual([])
   } finally {
     await context.close()
@@ -1903,9 +1947,7 @@ test('section menu builds nested tab URLs and supports keyboard and pointer acce
     ])
     await submenu.getByRole('menuitem', { name: 'Inner B', exact: true }).click()
     await menu.waitFor({ state: 'hidden' })
-    await expect
-      .poll(clipboard)
-      .toBe('https://wotaku.wiki/guides/tech/adblock?t=outer-a,inner-b')
+    await expect.poll(clipboard).toBe(`${origin}/guides/tech/adblock?t=outer-a,inner-b`)
 
     await browserTrigger.click()
     await menu.waitFor()
@@ -1917,9 +1959,7 @@ test('section menu builds nested tab URLs and supports keyboard and pointer acce
     await menu.waitFor({ state: 'hidden' })
     await expect
       .poll(clipboard)
-      .toBe(
-        'https://wotaku.wiki/guides/tech/adblock?t=outer-a,inner-a#synthetic-subsection'
-      )
+      .toBe(`${origin}/guides/tech/adblock?t=outer-a,inner-a#synthetic-subsection`)
 
     // Only the button opens the menu.
     await page.goto(origin + '/guides/tech/adblock')
@@ -1978,7 +2018,7 @@ test('section menu builds nested tab URLs and supports keyboard and pointer acce
     ).toContain('Share General')
     await page.keyboard.press('Enter')
     await menu.waitFor({ state: 'hidden' })
-    await expect.poll(clipboard).toBe('https://wotaku.wiki/guides/tech/adblock#general')
+    await expect.poll(clipboard).toBe(`${origin}/guides/tech/adblock#general`)
   } finally {
     await context.close()
   }
@@ -2077,24 +2117,28 @@ test('expanding a table on mobile keeps its horizontal and page scroll position'
     )
 
     await page.evaluate(() => {
-      const label = [...document.querySelectorAll<HTMLElement>('.table-more-label')].find(
+      const toggle = [...document.querySelectorAll<HTMLElement>('.dt-more-toggle')].find(
         (element) => {
-          const scroll = element.closest<HTMLElement>('.table-scroll')
+          const scroll = element
+            .closest<HTMLElement>('.dt-shell')
+            ?.querySelector<HTMLElement>('.dt-scroll')
           return scroll && scroll.scrollWidth > scroll.clientWidth + 100
         }
       )
-      if (!label) throw new Error('No wide table-more table found')
-      const scroll = label.closest<HTMLElement>('.table-scroll')!
-      const checkbox = scroll.querySelector<HTMLInputElement>('.table-more-checkbox')!
-      checkbox.checked = false
-      label.scrollIntoView({ block: 'center' })
+      if (!toggle) throw new Error('No wide expandable table found')
+      const scroll = toggle
+        .closest<HTMLElement>('.dt-shell')!
+        .querySelector<HTMLElement>('.dt-scroll')!
+      toggle.scrollIntoView({ block: 'center' })
       scroll.scrollLeft = 0
-      label.setAttribute('data-test-table-more', '')
+      toggle.setAttribute('data-test-table-more', '')
     })
 
-    const label = page.locator('[data-test-table-more]')
-    const before = await label.evaluate((element) => {
-      const scroll = element.closest<HTMLElement>('.table-scroll')!
+    const toggle = page.locator('[data-test-table-more]')
+    const before = await toggle.evaluate((element) => {
+      const scroll = element
+        .closest<HTMLElement>('.dt-shell')!
+        .querySelector<HTMLElement>('.dt-scroll')!
       const rect = element.getBoundingClientRect()
       return {
         pageY: scrollY,
@@ -2104,72 +2148,624 @@ test('expanding a table on mobile keeps its horizontal and page scroll position'
     })
     expect(before.scrollLeft).toBe(0)
 
+    const stickyCenters = await toggle.evaluate((element) => {
+      const scroll = element
+        .closest<HTMLElement>('.dt-shell')!
+        .querySelector<HTMLElement>('.dt-scroll')!
+      const scrollerRect = scroll.getBoundingClientRect()
+      const max = scroll.scrollWidth - scroll.clientWidth
+      const samples = [0, max / 2, max].map((scrollLeft) => {
+        scroll.scrollLeft = scrollLeft
+        const rect = element.getBoundingClientRect()
+        return {
+          scrollLeft,
+          left: rect.left,
+          right: rect.right,
+          center: rect.left + rect.width / 2,
+          scrollerCenter: scrollerRect.left + scrollerRect.width / 2
+        }
+      })
+      scroll.scrollLeft = 0
+      return samples
+    })
+    for (const sample of stickyCenters) {
+      expect(Math.abs(sample.center - sample.scrollerCenter)).toBeLessThanOrEqual(1)
+    }
+
     const width = page.viewportSize()!.width
     await page.touchscreen.tap(width / 2, before.centerY)
-    await expect
-      .poll(() =>
-        label.evaluate(
-          (element) =>
-            element
-              .closest('.table-scroll')!
-              .querySelector<HTMLInputElement>('.table-more-checkbox')!.checked
-        )
-      )
-      .toBe(true)
+    await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('true')
 
-    const expanded = await label.evaluate((element) => {
-      const scroll = element.closest<HTMLElement>('.table-scroll')!
-      const hidden = [...scroll.querySelectorAll<HTMLElement>('tbody.table-more-hidden')]
-      const icon = element.querySelector<HTMLElement>('.table-more-icon')!
+    const expanded = await toggle.evaluate((element) => {
+      const scroll = element
+        .closest<HTMLElement>('.dt-shell')!
+        .querySelector<HTMLElement>('.dt-scroll')!
+      const section = document.getElementById(element.getAttribute('aria-controls')!)!
+      const rows = [...section.querySelectorAll<HTMLElement>('.dt-row')]
+      const icon = element.querySelector<HTMLElement>('.dt-more-icon')!
       return {
         pageY: scrollY,
         scrollLeft: scroll.scrollLeft,
-        hiddenDisplay: hidden.map((tbody) => getComputedStyle(tbody).display),
+        hiddenCount: rows.filter((row) => row.classList.contains('dt-row-hidden')).length,
+        rowDisplay: getComputedStyle(rows[0]!).display,
         iconTransform: getComputedStyle(icon).transform,
-        moreDisplay: getComputedStyle(element.querySelector('.table-more-text--more')!)
-          .display,
-        lessDisplay: getComputedStyle(element.querySelector('.table-more-text--less')!)
-          .display
+        label: element.querySelector('.dt-more-label')!.textContent!.trim()
       }
     })
     expect(expanded.pageY).toBe(before.pageY)
     expect(expanded.scrollLeft).toBe(0)
-    expect(expanded.hiddenDisplay.length).toBeGreaterThan(0)
-    expect(expanded.hiddenDisplay[0]).toBe('table-row-group')
+    expect(expanded.hiddenCount).toBe(0)
+    expect(expanded.rowDisplay).toBe('table-row')
     expect(expanded.iconTransform).toContain('-1')
-    expect(expanded.moreDisplay).toBe('none')
-    expect(expanded.lessDisplay).not.toBe('none')
+    expect(expanded.label).toBe('Show less')
 
-    const collapsedCenterY = await label.evaluate((element) => {
+    const collapsedCenterY = await toggle.evaluate((element) => {
       const rect = element.getBoundingClientRect()
       return rect.top + rect.height / 2
     })
     await page.touchscreen.tap(width / 2, collapsedCenterY)
-    await expect
-      .poll(() =>
-        label.evaluate(
-          (element) =>
-            element
-              .closest('.table-scroll')!
-              .querySelector<HTMLInputElement>('.table-more-checkbox')!.checked
-        )
-      )
-      .toBe(false)
-    const collapsed = await label.evaluate((element) => {
-      const scroll = element.closest<HTMLElement>('.table-scroll')!
-      const hidden = [...scroll.querySelectorAll<HTMLElement>('tbody.table-more-hidden')]
+    await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('false')
+    const collapsed = await toggle.evaluate((element) => {
+      const scroll = element
+        .closest<HTMLElement>('.dt-shell')!
+        .querySelector<HTMLElement>('.dt-scroll')!
+      const section = document.getElementById(element.getAttribute('aria-controls')!)!
+      const rows = [...section.querySelectorAll<HTMLElement>('.dt-row')]
       return {
         pageY: scrollY,
         scrollLeft: scroll.scrollLeft,
-        hiddenDisplay: hidden.map((tbody) => getComputedStyle(tbody).display),
-        iconTransform: getComputedStyle(element.querySelector('.table-more-icon')!)
-          .transform
+        hiddenDisplays: rows.map((row) =>
+          row.classList.contains('dt-row-hidden')
+            ? getComputedStyle(row).visibility
+            : 'visible'
+        ),
+        iconTransform: getComputedStyle(element.querySelector('.dt-more-icon')!).transform
       }
     })
     expect(collapsed.pageY).toBe(before.pageY)
     expect(collapsed.scrollLeft).toBe(0)
-    expect(collapsed.hiddenDisplay.every((display) => display === 'none')).toBe(true)
+    expect(collapsed.hiddenDisplays.length).toBeGreaterThan(0)
+    expect(collapsed.hiddenDisplays.every((display) => display === 'collapse')).toBe(true)
     expect(collapsed.iconTransform).not.toContain('-1')
+
+    // Restore scroll position captured before a focus-induced shift.
+    const preservedScrollLeft = await toggle.evaluate(async (element) => {
+      const scroll = element
+        .closest<HTMLElement>('.dt-shell')!
+        .querySelector<HTMLElement>('.dt-scroll')!
+      scroll.scrollLeft = 0
+      element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+      scroll.scrollLeft = scroll.scrollWidth - scroll.clientWidth
+      element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))
+      )
+      return scroll.scrollLeft
+    })
+    expect(preservedScrollLeft).toBe(0)
+    await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('true')
+  } finally {
+    await context.close()
+  }
+})
+
+test('opening a table <more> section keeps column widths stable', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const shell = page
+      .locator('.dt-shell')
+      .filter({ has: page.locator('.dt-more-toggle') })
+      .first()
+    await shell.waitFor()
+    const widths = () =>
+      shell
+        .locator('.dt-table')
+        .evaluate((table) =>
+          [...table.querySelectorAll<HTMLTableCellElement>('thead th')].map((cell) =>
+            Math.round(cell.getBoundingClientRect().width)
+          )
+        )
+    const collapsedWidths = await widths()
+    const hiddenState = await shell
+      .locator('.dt-row-hidden')
+      .first()
+      .evaluate((row) => ({
+        visibility: getComputedStyle(row).visibility,
+        height: row.getBoundingClientRect().height
+      }))
+    expect(hiddenState).toEqual({ visibility: 'collapse', height: 0 })
+    expect(
+      await shell.locator('.dt-table').evaluate((table) => ({
+        locked: table.classList.contains('dt-width-locked'),
+        layout: getComputedStyle(table).tableLayout,
+        cols: table.querySelectorAll(':scope > colgroup > col').length
+      }))
+    ).toEqual({ locked: true, layout: 'fixed', cols: 6 })
+
+    // Emulate collapse removing rows from layout.
+    await page.addStyleTag({
+      content: '.dt-shell .dt-table .dt-row-hidden { display: none !important; }'
+    })
+    expect(await widths()).toEqual(collapsedWidths)
+
+    await shell.locator('.dt-more-toggle').first().click()
+    await expect
+      .poll(() => shell.locator('.dt-more-toggle').first().getAttribute('aria-expanded'))
+      .toBe('true')
+    expect(await widths()).toEqual(collapsedWidths)
+  } finally {
+    await context.close()
+  }
+})
+
+test('DataTable styling, row highlight and overflow fades work', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    await page.evaluate(() => document.fonts.ready)
+    const shellIndex = await page.locator('.dt-shell').evaluateAll((shells) =>
+      shells.findIndex((root) => {
+        const scroller = root.querySelector<HTMLElement>('.dt-scroll')
+        return scroller ? scroller.scrollWidth > scroller.clientWidth + 10 : false
+      })
+    )
+    expect(shellIndex).toBeGreaterThanOrEqual(0)
+    const shell = page.locator('.dt-shell').nth(shellIndex)
+    await shell.waitFor()
+
+    const style = await shell.evaluate((root) => {
+      const viewport = root.querySelector<HTMLElement>('.dt-viewport')!
+      const scroller = root.querySelector<HTMLElement>('.dt-scroll')!
+      const table = root.querySelector<HTMLTableElement>('.dt-table')!
+      const firstRow = table.querySelector<HTMLTableRowElement>('tbody .dt-row')!
+      const secondRow = firstRow.nextElementSibling as HTMLTableRowElement
+      const cells = [
+        ...table.querySelectorAll<HTMLTableCellElement>('tbody td, tbody th')
+      ]
+      const firstCells = [...firstRow.children] as HTMLTableCellElement[]
+      const secondCells = [...secondRow.children] as HTMLTableCellElement[]
+      const shellRect = root.getBoundingClientRect()
+      const viewportRect = viewport.getBoundingClientRect()
+      const scrollerStyle = getComputedStyle(scroller)
+
+      const headerWidths = [
+        ...table.querySelectorAll<HTMLTableCellElement>('thead th')
+      ].map((cell) => cell.getBoundingClientRect().width)
+
+      return {
+        radius: parseFloat(getComputedStyle(root).borderRadius),
+        borderWidth: getComputedStyle(root).borderTopWidth,
+        borderColor: getComputedStyle(root).borderTopColor,
+        viewportOverflow: getComputedStyle(viewport).overflow,
+        tableLayout: getComputedStyle(table).tableLayout,
+        hasMore: Boolean(root.querySelector('.dt-more-toggle')),
+        headerWidths,
+        cellBorder: getComputedStyle(firstCells[0]!).borderTopWidth,
+        cellBorderBottom: getComputedStyle(firstCells[0]!).borderBottomWidth,
+        cellBorderLeft: getComputedStyle(firstCells[0]!).borderLeftWidth,
+        cellBorderRight: getComputedStyle(firstCells[0]!).borderRightWidth,
+        rowBorder: getComputedStyle(firstRow).borderTopWidth,
+        firstRowBg: getComputedStyle(firstCells[0]!).backgroundColor,
+        secondRowBg: getComputedStyle(secondCells[0]!).backgroundColor,
+        scrollerLeft: scrollerStyle.overflowX,
+        overscrollX: scrollerStyle.overscrollBehaviorX,
+        overscrollY: scrollerStyle.overscrollBehaviorY,
+        bounds: {
+          within:
+            shellRect.left <= viewportRect.left + 0.5 &&
+            shellRect.right >= viewportRect.right - 0.5,
+          widthOk:
+            table.getBoundingClientRect().right <=
+            scroller.getBoundingClientRect().right + scroller.scrollWidth
+        },
+        cellCount: cells.length
+      }
+    })
+
+    expect(style.radius).toBeGreaterThanOrEqual(10)
+    expect(style.borderWidth).toBe('1px')
+    expect(style.borderColor).toBeTruthy()
+    expect(style.viewportOverflow).toBe('clip')
+    expect(style.tableLayout).toBe(style.hasMore ? 'fixed' : 'auto')
+    expect(style.headerWidths.length).toBeGreaterThan(1)
+    expect(
+      new Set(style.headerWidths.map((width) => Math.round(width))).size
+    ).toBeGreaterThan(1)
+    expect(style.cellBorder).toBe('0px')
+    expect(style.cellBorderLeft).toBe('0px')
+    expect(style.cellBorderRight).toBe('0px')
+    expect(style.cellBorderBottom).not.toBe('0px')
+    expect(style.rowBorder).toBe('0px')
+    expect(style.firstRowBg).toBe(style.secondRowBg)
+    expect(style.cellCount).toBeGreaterThan(0)
+    expect(style.scrollerLeft).toBe('auto')
+    expect(style.overscrollX).toBe('none')
+    expect(style.overscrollY).toBe('auto')
+
+    const overflow = await shell.evaluate((root) => {
+      const scroller = root.querySelector<HTMLElement>('.dt-scroll')!
+      scroller.scrollLeft = 0
+      scroller.dispatchEvent(new Event('scroll'))
+      return {
+        overflows: scroller.scrollWidth > scroller.clientWidth + 10,
+        rightVisible: root
+          .querySelector('.dt-fade-right')!
+          .classList.contains('is-visible'),
+        leftFadeCount: root.querySelectorAll('.dt-fade-left').length,
+        rightBackground: getComputedStyle(root.querySelector('.dt-fade-right')!)
+          .backgroundImage,
+        rightArrowCount: root.querySelectorAll('.dt-fade-right .dt-fade-icon').length
+      }
+    })
+    expect(overflow.overflows).toBe(true)
+    expect(overflow.rightVisible).toBe(true)
+    expect(overflow.leftFadeCount).toBe(0)
+    expect(overflow.rightBackground).toContain('gradient')
+    expect(overflow.rightArrowCount).toBe(1)
+
+    const scrollHints = await shell.evaluate(async (root) => {
+      const scroller = root.querySelector<HTMLElement>('.dt-scroll')!
+      const max = scroller.scrollWidth - scroller.clientWidth
+      const sample = async (ratio: number) => {
+        scroller.scrollLeft = max * ratio
+        scroller.dispatchEvent(new Event('scroll'))
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+        return root.querySelector('.dt-fade-right')!.classList.contains('is-visible')
+      }
+      return {
+        nearStart: await sample(0.05),
+        pastHint: await sample(0.15),
+        atEnd: await sample(1),
+        backToStart: await sample(0)
+      }
+    })
+    expect(scrollHints).toEqual({
+      nearStart: true,
+      pastHint: false,
+      atEnd: false,
+      backToStart: false
+    })
+
+    await shell.evaluate((root) => {
+      const scroller = root.querySelector<HTMLElement>('.dt-scroll')!
+      scroller.scrollLeft = 0
+    })
+
+    const firstRow = shell.locator('tbody .dt-row').first()
+    const secondColumnCell = firstRow.locator('td[data-col="1"]').first()
+    await secondColumnCell.scrollIntoViewIfNeeded()
+    const box = await secondColumnCell.boundingBox()
+    expect(box).toBeTruthy()
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+
+    const highlight = await shell.evaluate((root) => {
+      const active = [
+        ...root.querySelectorAll<HTMLElement>('td.dt-row-active, th.dt-row-active')
+      ]
+      const inactive = [
+        ...root.querySelectorAll<HTMLElement>(
+          'td:not(.dt-row-active), th:not(.dt-row-active)'
+        )
+      ]
+      const activeRow = active[0]?.closest('tr')
+      return {
+        activeCount: active.length,
+        activeBg: active[0] ? getComputedStyle(active[0]).backgroundColor : '',
+        inactiveBg: inactive[0] ? getComputedStyle(inactive[0]).backgroundColor : '',
+        activeRows: active.map((cell) =>
+          cell.closest('tr')?.getAttribute('data-row-index')
+        ),
+        activeRowHover: activeRow?.classList.contains('dt-row-hover') ?? false,
+        columnHighlights: root.querySelectorAll('.dt-col-active').length
+      }
+    })
+    expect(highlight.activeCount).toBeGreaterThan(1)
+    expect(highlight.activeRows.every((row) => row === '0')).toBe(true)
+    expect(highlight.activeRowHover).toBe(true)
+    expect(highlight.activeBg).not.toBe('rgba(0, 0, 0, 0)')
+    expect(highlight.activeBg).not.toBe(highlight.inactiveBg)
+    expect(highlight.columnHighlights).toBe(0)
+    expect(await shell.locator('.dt-row-link, .dt-cell-action').count()).toBe(0)
+  } finally {
+    await context.close()
+  }
+})
+
+test('DataTable keeps rowspan columns content-sized', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+
+    const regular = await page
+      .locator('.dt-table:not(.dt-table-rowspan)')
+      .first()
+      .evaluate((table) => ({
+        layout: getComputedStyle(table).tableLayout,
+        hasMore: Boolean(table.closest('.dt-shell')?.querySelector('.dt-more-toggle')),
+        widths: [...table.querySelectorAll<HTMLTableCellElement>('thead th')].map(
+          (cell) => cell.getBoundingClientRect().width
+        )
+      }))
+    expect(regular.layout).toBe(regular.hasMore ? 'fixed' : 'auto')
+    expect(
+      new Set(regular.widths.map((width) => Math.round(width))).size
+    ).toBeGreaterThan(1)
+
+    const rowspan = await page
+      .locator('.dt-table-rowspan')
+      .first()
+      .evaluate((table) => {
+        const scroller = table.closest<HTMLElement>('.dt-scroll')!
+        const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th')]
+        const rowspanCell = table.querySelector<HTMLTableCellElement>(
+          'tbody td[rowspan], tbody th[rowspan]'
+        )!
+        return {
+          layout: getComputedStyle(table).tableLayout,
+          whiteSpace: getComputedStyle(rowspanCell).whiteSpace,
+          widths: headers.map((cell) => cell.getBoundingClientRect().width),
+          rowspanPaddingLeft: parseFloat(getComputedStyle(rowspanCell).paddingLeft),
+          fitsContainer: table.getBoundingClientRect().width <= scroller.clientWidth + 1
+        }
+      })
+    expect(rowspan.layout).toBe('auto')
+    expect(rowspan.whiteSpace).toBe('nowrap')
+    expect(rowspan.fitsContainer).toBe(true)
+    expect(rowspan.widths.length).toBeGreaterThan(1)
+    expect(Math.max(...rowspan.widths) - Math.min(...rowspan.widths)).toBeGreaterThan(1)
+    expect(rowspan.widths[0]!).toBeLessThan(rowspan.widths[1]!)
+    expect(rowspan.rowspanPaddingLeft).toBe(14)
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menu shares table rows across tabs, collapsibles and <more> sections', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
+    const rowSubmenu = () => submenu.last()
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.goto(origin + '/websites')
+    await ready()
+    expect(await page.locator('.dt-row-link').count()).toBe(0)
+
+    await page
+      .getByRole('button', { name: 'Section actions for Anime', exact: true })
+      .click()
+    await menu.waitFor()
+    const shareRow = menu.getByRole('menuitem', { name: 'Share Row', exact: true })
+    expect(await shareRow.isVisible()).toBe(true)
+    expect(
+      await shareRow.locator('[class~="i-hugeicons:table-properties"]').count()
+    ).toBe(1)
+    await shareRow.click()
+    await submenu.first().waitFor()
+    await expect
+      .poll(() => submenu.first().getByRole('menuitem').allTextContents())
+      .toEqual(['Online', 'Donghua', 'Download', 'Legal', 'Others'])
+    expect(await submenu.first().locator('.section-menu-group-label').count()).toBe(0)
+    expect(
+      await submenu
+        .first()
+        .getByRole('menuitem', { name: 'Online', exact: true })
+        .locator('[class~="i-hugeicons:panel-top"]')
+        .count()
+    ).toBe(1)
+
+    await submenu.first().getByRole('menuitem', { name: 'Online', exact: true }).click()
+    await expect.poll(() => submenu.count()).toBe(2)
+    await expect
+      .poll(async () =>
+        (await rowSubmenu().getByRole('menuitem').allTextContents()).slice(0, 6)
+      )
+      .toEqual([
+        'ani.pm',
+        'Re:ANIME',
+        'AnimeStream',
+        'MKissa',
+        'Anime Nexus',
+        'AnimePahe'
+      ])
+    await rowSubmenu().getByRole('menuitem', { name: 'Anime Nexus', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe(`${origin}/websites?t=online&m=0&tb=anime-nexus`)
+    await expect
+      .poll(() => page.locator('.copy-toast').textContent())
+      .toContain('Link copied to clipboard')
+
+    await page.goto(origin + '/guides/tech/adblock')
+    await ready()
+    const browserTrigger = page.getByRole('button', {
+      name: 'Section actions for Browser',
+      exact: true
+    })
+    await browserTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Row', exact: true }).click()
+    await submenu.waitFor()
+    expect(await submenu.count()).toBe(1)
+    await expect
+      .poll(() => submenu.getByRole('menuitem').allTextContents())
+      .toEqual(['Brave', 'Helium', 'Firefox', 'Ironfox', 'LibreWolf'])
+    await submenu.getByRole('menuitem', { name: 'Brave', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe(`${origin}/guides/tech/adblock?tb=brave`)
+
+    const generalTrigger = page.getByRole('button', {
+      name: 'Section actions for General',
+      exact: true
+    })
+    await generalTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Row', exact: true }).click()
+    await submenu.waitFor()
+    expect(await submenu.count()).toBe(1)
+    expect(await submenu.locator('.section-menu-group-label').count()).toBe(0)
+    await expect
+      .poll(async () =>
+        (await submenu.getByRole('menuitem').allTextContents()).slice(0, 3)
+      )
+      .toEqual(['NextDNS', 'Adguard', 'Control D'])
+    await submenu.getByRole('menuitem', { name: 'NextDNS', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe(`${origin}/guides/tech/adblock?t=cloud-dns&c=extra-dns-info&tb=nextdns`)
+  } finally {
+    await context.close()
+  }
+})
+
+test('table row deep links open tabs, collapsibles and <more> sections', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+
+    await page.goto(origin + '/websites?tb=anime-nexus')
+    await ready()
+    const tabAndMore = page.locator('[data-row-key="anime-nexus"]')
+    await tabAndMore.waitFor({ state: 'visible' })
+    const tabAndMoreState = await tabAndMore.evaluate((row) => {
+      const shell = row.closest<HTMLElement>('.dt-shell')!
+      const toggle = shell.querySelector<HTMLElement>('.dt-more-toggle')
+      return {
+        selectedTab: row
+          .closest('.plugin-tabs')
+          ?.querySelector('.plugin-tabs--tab[aria-selected="true"]')
+          ?.textContent?.trim(),
+        panelAnchor: row
+          .closest('.plugin-tabs--content')
+          ?.getAttribute('data-tab-anchor'),
+        hidden: row.classList.contains('dt-row-hidden'),
+        linked: row.classList.contains('dt-row-linked'),
+        display: getComputedStyle(row).display,
+        openMore: shell.dataset.openMore,
+        expanded: toggle?.getAttribute('aria-expanded'),
+        focused: document.activeElement === row,
+        cellOutline: getComputedStyle(row.querySelector('td')!).outlineStyle
+      }
+    })
+    expect(tabAndMoreState).toMatchObject({
+      selectedTab: 'Online',
+      panelAnchor: 'online',
+      hidden: false,
+      linked: true,
+      display: 'table-row',
+      openMore: '0',
+      expanded: 'true',
+      focused: false,
+      cellOutline: 'none'
+    })
+    expect(new URL(page.url()).searchParams.get('tb')).toBe('anime-nexus')
+
+    const animeTrigger = page.locator('h2#anime .section-menu-trigger')
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    await animeTrigger.click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Anime', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(`${origin}/websites?m=0&tb=anime-nexus#anime`)
+
+    await page.goto(origin + '/guides/tech/adblock?tb=nextdns')
+    await ready()
+    const nested = page.locator('[data-row-key="nextdns"]')
+    await nested.waitFor({ state: 'visible' })
+    const nestedState = await nested.evaluate((row) => {
+      const details = row.closest<HTMLDetailsElement>('details')
+      return {
+        selectedTab: row
+          .closest('.plugin-tabs')
+          ?.querySelector('.plugin-tabs--tab[aria-selected="true"]')
+          ?.textContent?.trim(),
+        collapsible: details?.dataset.collapsibleAnchor,
+        collapsibleOpen: details?.open,
+        collapsibleFocused: document.activeElement === details,
+        collapsibleOutline: details ? getComputedStyle(details).outlineStyle : '',
+        hidden: row.classList.contains('dt-row-hidden'),
+        linked: row.classList.contains('dt-row-linked'),
+        display: getComputedStyle(row).display
+      }
+    })
+    expect(nestedState).toMatchObject({
+      selectedTab: 'Cloud DNS',
+      collapsible: 'extra-dns-info',
+      collapsibleOpen: true,
+      collapsibleFocused: false,
+      collapsibleOutline: 'none',
+      hidden: false,
+      linked: true,
+      display: 'table-row'
+    })
+
+    await page.goto(origin + '/websites?m=0')
+    await ready()
+    const moreToggle = page.locator('.dt-more-toggle[data-more-anchor="0"]')
+    await moreToggle.waitFor({ state: 'visible' })
+    expect(await moreToggle.getAttribute('aria-expanded')).toBe('true')
+    expect(
+      await page.locator('.plugin-tabs--tab[aria-selected="true"]').first().textContent()
+    ).toContain('Online')
   } finally {
     await context.close()
   }

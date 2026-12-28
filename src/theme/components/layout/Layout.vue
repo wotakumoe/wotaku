@@ -35,6 +35,23 @@ import {
   AccentColorStorageKey
 } from '../../shared/constants'
 import { searchResultHighlightMode } from '../../shared/search-state'
+import { writeClipboard } from '../../shared/clipboard'
+import {
+  COLLAPSIBLE_QUERY_PARAM,
+  TAB_QUERY_PARAM,
+  TABLE_MORE_QUERY_PARAM,
+  TABLE_ROW_QUERY_PARAM,
+  buildCurrentUrl,
+  parseAnchorList
+} from '../../shared/url-state'
+import {
+  TABLE_URL_UPDATE_EVENT,
+  expandTableSections,
+  selectedTableRowKey,
+  setRequestedTableMoreAnchors,
+  setSelectedTableRowKey,
+  type TableUrlUpdateDetail
+} from '../../shared/table-nav'
 
 const route = useRoute()
 const router = useRouter()
@@ -60,6 +77,7 @@ watch(
 let searchNavigated = false
 let searchQuery = ''
 let searchResultText = ''
+let lastTableStatePath = ''
 
 if (!import.meta.env.SSR) {
   useEventListener(window, 'search-nav', (event) => {
@@ -78,11 +96,22 @@ if (!import.meta.env.SSR) {
         ? event.detail.anchor
         : ''
 
+    const syncSearchTablePath = async () => {
+      await nextTick()
+      await nextFrame()
+
+      const tablePath = getOpenTableMorePath()
+
+      if (tablePath.length) {
+        updateLocationUrl(buildCurrentUrl({ more: tablePath }, window.location), true)
+      }
+    }
+
     if (anchor && anchor === window.location.hash.slice(1)) {
       const target = getTargetByHash(anchor)
 
       if (target) {
-        void nextTick(() => {
+        void nextTick(async () => {
           if (searchNavigated) {
             scanSectionForTerms(
               target,
@@ -91,6 +120,7 @@ if (!import.meta.env.SSR) {
               expandTableMoreEl
             )
             highlightSearchResult(target)
+            await syncSearchTablePath()
             resetSearchNavigation()
           }
         })
@@ -98,7 +128,7 @@ if (!import.meta.env.SSR) {
     }
 
     let attempts = 0
-    const retryHighlight = () => {
+    const retryHighlight = async () => {
       if (!searchNavigated) return
 
       attempts++
@@ -106,7 +136,7 @@ if (!import.meta.env.SSR) {
 
       if (!currentHash) {
         if (attempts < 5) {
-          requestAnimationFrame(retryHighlight)
+          requestAnimationFrame(() => void retryHighlight())
           return
         }
 
@@ -115,13 +145,7 @@ if (!import.meta.env.SSR) {
 
         if (docRoot) highlightSearchResult(docRoot)
 
-        const tablePath = getOpenTableMorePath()
-
-        if (tablePath.length) {
-          window.history.replaceState(null, '', buildUrl({ tables: tablePath }))
-          rewriteAnchorLinks()
-        }
-
+        await syncSearchTablePath()
         resetSearchNavigation()
         return
       }
@@ -136,12 +160,13 @@ if (!import.meta.env.SSR) {
           expandTableMoreEl
         )
         highlightSearchResult(target)
+        await syncSearchTablePath()
         resetSearchNavigation()
       } else if (attempts < 15) {
-        requestAnimationFrame(retryHighlight)
+        requestAnimationFrame(() => void retryHighlight())
       }
     }
-    requestAnimationFrame(retryHighlight)
+    requestAnimationFrame(() => void retryHighlight())
   })
 }
 
@@ -322,66 +347,29 @@ const getScrollTargetForAnchor = (target: HTMLElement) => {
   return target
 }
 
-const TAB_QUERY_PARAM = 't'
-const COLLAPSIBLE_QUERY_PARAM = 'c'
-const TABLE_MORE_QUERY_PARAM = 'm'
-
-const getRequestedAnchorPath = (param: string) => {
-  const value = new URLSearchParams(window.location.search).get(param)
-  return (
-    value
-      ?.split(',')
-      .map((anchor) => anchor.trim())
-      .filter(Boolean) ?? []
-  )
-}
+const getRequestedAnchorPath = (param: string) =>
+  parseAnchorList(new URLSearchParams(window.location.search).get(param))
 
 const getRequestedTabPath = () => getRequestedAnchorPath(TAB_QUERY_PARAM)
 const getRequestedCollapsiblePath = () => getRequestedAnchorPath(COLLAPSIBLE_QUERY_PARAM)
 const getRequestedTableMorePath = () => getRequestedAnchorPath(TABLE_MORE_QUERY_PARAM)
+const getRequestedRowKey = () =>
+  new URLSearchParams(window.location.search).get(TABLE_ROW_QUERY_PARAM)?.trim() || null
 
-const encodeAnchorList = (anchors: string[]) =>
-  anchors.map((anchor) => encodeURIComponent(anchor)).join(',')
+const buildUrlWithTabs = (tabs: string[], hash = '') =>
+  buildCurrentUrl({ tabs, hash, row: null }, window.location)
 
-const buildUrl = (
-  options: {
-    tabs?: string[]
-    collapsibles?: string[]
-    tables?: string[]
-    hash?: string
-  } = {}
-) => {
-  const params = new URLSearchParams(window.location.search)
-  const currentTabs = params.get(TAB_QUERY_PARAM)
-  const currentCollapsibles = params.get(COLLAPSIBLE_QUERY_PARAM)
-  const currentTables = params.get(TABLE_MORE_QUERY_PARAM)
-  params.delete(TAB_QUERY_PARAM)
-  params.delete(COLLAPSIBLE_QUERY_PARAM)
-  params.delete(TABLE_MORE_QUERY_PARAM)
+const currentLocationUrl = () =>
+  `${window.location.pathname}${window.location.search}${window.location.hash}`
 
-  const tabs = options.tabs ?? (currentTabs ? currentTabs.split(',').filter(Boolean) : [])
-  const collapsibles =
-    options.collapsibles ??
-    (currentCollapsibles ? currentCollapsibles.split(',').filter(Boolean) : [])
-  const tables =
-    options.tables ?? (currentTables ? currentTables.split(',').filter(Boolean) : [])
+const updateLocationUrl = (url: string, replace = false) => {
+  if (url === currentLocationUrl()) return
 
-  const queryParts = [
-    params.toString(),
-    tabs.length ? `${TAB_QUERY_PARAM}=${encodeAnchorList(tabs)}` : '',
-    collapsibles.length
-      ? `${COLLAPSIBLE_QUERY_PARAM}=${encodeAnchorList(collapsibles)}`
-      : '',
-    tables.length ? `${TABLE_MORE_QUERY_PARAM}=${encodeAnchorList(tables)}` : ''
-  ].filter(Boolean)
+  if (replace) window.history.replaceState(null, '', url)
+  else window.history.pushState(null, '', url)
 
-  const hash = options.hash ?? ''
-  return `${window.location.pathname}${
-    queryParts.length ? `?${queryParts.join('&')}` : ''
-  }${hash ? `#${encodeURIComponent(hash)}` : ''}`
+  rewriteAnchorLinks()
 }
-
-const buildUrlWithTabs = (tabs: string[], hash = '') => buildUrl({ tabs, hash })
 
 const getSelectedTabAnchor = (tabs: HTMLElement) =>
   tabs.querySelector<HTMLButtonElement>(
@@ -410,6 +398,21 @@ const getTabPathForGroup = (tabs: HTMLElement) => {
     .filter((tab): tab is string => Boolean(tab))
 }
 
+const getActiveRowKeyForCurrentContent = () => {
+  const key = selectedTableRowKey.value
+
+  if (!key) return null
+
+  const row = document.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(key)}"]`)
+
+  if (!row) return null
+  if (row.classList.contains('dt-row-hidden')) return null
+  if (row.closest('details:not([open])')) return null
+  if (row.closest('[hidden]')) return null
+
+  return key
+}
+
 const updateQueryForSelectedTab = async (tabs: HTMLElement) => {
   await nextTick()
   await nextFrame()
@@ -420,14 +423,22 @@ const updateQueryForSelectedTab = async (tabs: HTMLElement) => {
 
   const collapsibles = getOpenCollapsiblePath(tabs)
   const tables = getOpenTableMorePath(tabs)
+  const row = getActiveRowKeyForCurrentContent()
 
-  const nextUrl = buildUrl({ tabs: tabPath, collapsibles, tables })
-  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  if (!row) setSelectedTableRowKey(null)
 
-  if (nextUrl === currentUrl) return
-
-  window.history.pushState(null, '', nextUrl)
-  rewriteAnchorLinks()
+  setRequestedTableMoreAnchors(tables)
+  updateLocationUrl(
+    buildCurrentUrl(
+      {
+        tabs: tabPath,
+        collapsibles,
+        more: tables,
+        row
+      },
+      window.location
+    )
+  )
 }
 
 const queueTabQueryUpdateForSelection = (target: EventTarget | null) => {
@@ -452,7 +463,7 @@ const detailsContainsTerms = (d: HTMLElement, terms: string[]) => {
 const tableContainsTerms = (t: HTMLElement, terms: string[]) => {
   if (!terms.length) return false
 
-  const hiddens = t.querySelectorAll('tbody.table-more-hidden')
+  const hiddens = t.querySelectorAll('.dt-row-hidden')
   const text = (
     hiddens.length
       ? Array.from(hiddens)
@@ -464,9 +475,9 @@ const tableContainsTerms = (t: HTMLElement, terms: string[]) => {
 }
 
 const expandTableMoreEl = (t: HTMLElement) => {
-  for (const box of getTableMoreCheckboxes(t)) {
-    if (!box.checked) box.checked = true
-  }
+  const shell = t.closest<HTMLElement>('.dt-shell')
+
+  if (shell) expandTableSections(shell)
 }
 
 const expandTablesForTerms = (terms: string[]) => {
@@ -562,18 +573,22 @@ const updateQueryForCollapsible = async (details: HTMLElement) => {
   const collapsiblePath = getOpenCollapsiblePath(details)
   const tabPath = getEnclosingTabPath(details)
   const tables = getOpenTableMorePath()
+  const row = getActiveRowKeyForCurrentContent()
 
-  const nextUrl = buildUrl({
-    tabs: tabPath.length ? tabPath : [],
-    tables,
-    collapsibles: collapsiblePath
-  })
-  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  if (!row) setSelectedTableRowKey(null)
 
-  if (nextUrl === currentUrl) return
-
-  window.history.pushState(null, '', nextUrl)
-  rewriteAnchorLinks()
+  setRequestedTableMoreAnchors(tables)
+  updateLocationUrl(
+    buildCurrentUrl(
+      {
+        tabs: tabPath,
+        collapsibles: collapsiblePath,
+        more: tables,
+        row
+      },
+      window.location
+    )
+  )
 }
 
 const queueCollapsibleQueryUpdate = (target: EventTarget | null) => {
@@ -587,58 +602,45 @@ const queueCollapsibleQueryUpdate = (target: EventTarget | null) => {
   }
 }
 
-const updateQueryForTableMore = async (table: HTMLElement) => {
+const updateQueryForTable = async (detail: TableUrlUpdateDetail) => {
   await nextTick()
   await nextFrame()
 
+  const table = detail.table
+  const shell = table.matches('.dt-shell')
+    ? table
+    : (table.closest<HTMLElement>('.dt-shell') ?? table)
   const tables = getOpenTableMorePath()
-  const tabPath = getEnclosingTabPath(table)
+  const tabPath = getEnclosingTabPath(shell)
+  const collapsible = shell.closest<HTMLElement>(COLLAPSIBLE_SELECTOR)
+  const collapsiblePath = collapsible ? getOpenCollapsiblePath(collapsible) : undefined
+  const row = detail.row ?? null
 
-  const nextUrl = buildUrl({
-    tabs: tabPath.length ? tabPath : undefined,
-    tables
-  })
-  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  if (row) setSelectedTableRowKey(row)
+  else if (selectedTableRowKey.value) setSelectedTableRowKey(null)
 
-  if (nextUrl === currentUrl) return
+  setRequestedTableMoreAnchors(tables)
+  const nextUrl = buildCurrentUrl(
+    {
+      ...(tabPath.length ? { tabs: tabPath } : {}),
+      ...(collapsiblePath ? { collapsibles: collapsiblePath } : {}),
+      more: tables,
+      row
+    },
+    window.location
+  )
 
-  window.history.pushState(null, '', nextUrl)
-  rewriteAnchorLinks()
+  updateLocationUrl(nextUrl, detail.replace)
 }
 
-const queueTableMoreQueryUpdate = (target: EventTarget | null) => {
-  if (!(target instanceof HTMLElement)) return
+const onTableUrlUpdate = (event: Event) => {
+  if (!(event instanceof CustomEvent)) return
 
-  const box = target.closest<HTMLInputElement>('.table-more-checkbox')
+  const detail = event.detail as TableUrlUpdateDetail | undefined
 
-  if (!box) return
+  if (!detail?.table) return
 
-  const table = box.closest<HTMLElement>('table')
-
-  if (!table) return
-
-  const boxes = getTableMoreCheckboxes(table)
-  const idx = boxes.indexOf(box)
-  // Keep each table's open set a prefix so the URL stays serial.
-  if (box.checked) {
-    boxes.forEach((b, j) => {
-      if (j < idx && !b.checked) b.checked = true
-    })
-    // Accordion: opening one closes the others so only it stays in the URL.
-    document.querySelectorAll<HTMLTableElement>('table').forEach((other) => {
-      if (other !== table) {
-        for (const otherBox of getTableMoreCheckboxes(other)) {
-          if (otherBox.checked) otherBox.checked = false
-        }
-      }
-    })
-  } else {
-    boxes.forEach((b, j) => {
-      if (j > idx && b.checked) b.checked = false
-    })
-  }
-
-  void updateQueryForTableMore(table)
+  void updateQueryForTable(detail)
 }
 
 const selectCollapsiblesByPath = async (collapsiblePath: string[]) => {
@@ -666,59 +668,15 @@ const selectCollapsiblesByPath = async (collapsiblePath: string[]) => {
   return opened
 }
 
-const TABLE_MORE_SELECTOR = '.table-more-toggle[data-table-more]'
-
-const getTableMoreCheckboxes = (table: HTMLElement) =>
-  Array.from(table.querySelectorAll<HTMLInputElement>('.table-more-checkbox'))
-
-// Open requested sections plus earlier ones in the same table.
-const selectTablesByPath = async (anchors: string[]) => {
-  let opened: HTMLTableElement | undefined
-
-  for (const anchor of anchors) {
-    const toggle = document.querySelector<HTMLElement>(
-      `.table-more-toggle[data-table-more="${CSS.escape(anchor)}"]`
-    )
-
-    if (!toggle) continue
-
-    const table = toggle.closest<HTMLTableElement>('table')
-
-    if (!table) continue
-
-    const boxes = getTableMoreCheckboxes(table)
-    const target = toggle.querySelector<HTMLInputElement>('.table-more-checkbox')
-    const targetIdx = target ? boxes.indexOf(target) : -1
-    let changed = false
-    boxes.forEach((box, idx) => {
-      if (targetIdx === -1 || idx <= targetIdx) {
-        if (!box.checked) {
-          box.checked = true
-          changed = true
-        }
-      }
-    })
-
-    if (changed) {
-      await nextTick()
-      await nextFrame()
-    }
-
-    opened = table
-  }
-
-  return opened
-}
-
 const getOpenTableMorePath = (root: ParentNode = document) => {
   const anchors: string[] = []
-  root.querySelectorAll<HTMLElement>(TABLE_MORE_SELECTOR).forEach((toggle) => {
-    if (toggle.querySelector('.table-more-checkbox:checked')) {
-      const anchor = toggle.dataset.tableMore
 
-      if (anchor) anchors.push(anchor)
+  root.querySelectorAll<HTMLElement>('.dt-shell[data-open-more]').forEach((shell) => {
+    for (const anchor of parseAnchorList(shell.dataset.openMore)) {
+      if (!anchors.includes(anchor)) anchors.push(anchor)
     }
   })
+
   return anchors
 }
 
@@ -819,10 +777,16 @@ const selectLegacyTabHash = async (hash: string) => {
   const tabs = button.closest<HTMLElement>('.plugin-tabs')
 
   if (tabs) {
-    window.history.replaceState(
-      null,
-      '',
-      buildUrl({ tabs: [hash], tables: getOpenTableMorePath(tabs) })
+    updateLocationUrl(
+      buildCurrentUrl(
+        {
+          tabs: [hash],
+          more: getOpenTableMorePath(tabs),
+          row: null
+        },
+        window.location
+      ),
+      true
     )
   }
 
@@ -836,7 +800,7 @@ const getSelectedTabScrollTarget = (tabs: HTMLElement) => {
   return selectedTab ? (getPanelForTabButton(selectedTab) ?? tabs) : tabs
 }
 
-const scrollToElement = (target: HTMLElement, smooth = true) => {
+const scrollToElement = (target: HTMLElement, smooth = true, focus = true) => {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       const navBar = document.querySelector<HTMLElement>('.WotakuNavBar')
@@ -848,6 +812,7 @@ const scrollToElement = (target: HTMLElement, smooth = true) => {
             ? 'smooth'
             : 'auto'
       })
+      if (!focus) return
       target.setAttribute('tabindex', '-1')
       target.focus({ preventScroll: true })
     })
@@ -901,22 +866,108 @@ const tryOpenAnchoredContent = async () => {
   await nextTick()
   await nextFrame()
 
+  const currentPath = route.path
+  const pageChanged = currentPath !== lastTableStatePath
+  lastTableStatePath = currentPath
+  const requestedRow = getRequestedRowKey()
+  const rowTarget = requestedRow ? route.data?.tableTargets?.[requestedRow] : undefined
   const requestedTabs = getRequestedTabPath()
-  const selectedTabs = requestedTabs.length
-    ? await selectTabsByPath(requestedTabs)
-    : undefined
   const requestedCollapsibles = getRequestedCollapsiblePath()
-  const openedCollapsible = requestedCollapsibles.length
-    ? await selectCollapsiblesByPath(requestedCollapsibles)
-    : undefined
   const requestedTables = getRequestedTableMorePath()
-  const openedTable = requestedTables.length
-    ? await selectTablesByPath(requestedTables)
+  const moreTarget = !rowTarget
+    ? requestedTables
+        .map((anchor) => route.data?.tableMoreTargets?.[anchor])
+        .find(Boolean)
     : undefined
+  const targetTabPath = rowTarget?.tabPath ?? moreTarget?.tabPath
+  const activeTabPath = targetTabPath?.length ? targetTabPath : requestedTabs
+  const selectedTabs = activeTabPath.length
+    ? await selectTabsByPath(activeTabPath)
+    : undefined
+  const targetCollapsiblePath = rowTarget?.collapsiblePath ?? moreTarget?.collapsiblePath
+  const activeCollapsiblePath = targetCollapsiblePath?.length
+    ? targetCollapsiblePath
+    : requestedCollapsibles
+  const openedCollapsible = activeCollapsiblePath.length
+    ? await selectCollapsiblesByPath(activeCollapsiblePath)
+    : undefined
+  const requestedMoreAnchors = [
+    ...requestedTables,
+    ...(rowTarget?.moreAnchor ? [rowTarget.moreAnchor] : [])
+  ]
+  const explicitMoreAnchors = requestedMoreAnchors.length > 0
+  const uniqueMoreAnchors = [...new Set(requestedMoreAnchors)]
+
+  // Reset sections only for explicit anchor URLs or page changes.
+  if (explicitMoreAnchors || pageChanged) {
+    setRequestedTableMoreAnchors(uniqueMoreAnchors)
+  }
+
+  if (requestedRow) {
+    if (rowTarget) {
+      setSelectedTableRowKey(requestedRow)
+    } else {
+      setSelectedTableRowKey(null)
+      updateLocationUrl(buildCurrentUrl({ row: null }, window.location), true)
+    }
+  } else if (selectedTableRowKey.value) {
+    setSelectedTableRowKey(null)
+  }
+
+  await nextTick()
+  await nextFrame()
+
+  let openedRow: HTMLElement | undefined
+
+  if (requestedRow && rowTarget) {
+    const findRow = () =>
+      document.querySelector<HTMLElement>(
+        `[data-row-key="${CSS.escape(requestedRow)}"]`
+      ) ?? undefined
+
+    openedRow = findRow()
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const row = openedRow ?? findRow()
+
+      if (row && !row.classList.contains('dt-row-hidden')) {
+        openedRow = row
+        break
+      }
+
+      await nextTick()
+      await nextFrame()
+      openedRow = findRow() ?? row
+    }
+  }
+
+  let openedTable: HTMLElement | undefined
+
+  if (uniqueMoreAnchors.length) {
+    const toggle = document.querySelector<HTMLElement>(
+      `.dt-more-toggle[data-more-anchor="${CSS.escape(uniqueMoreAnchors[0])}"]`
+    )
+    const shell = toggle?.closest<HTMLElement>('.dt-shell')
+    openedTable = shell?.querySelector<HTMLElement>('.dt-table') ?? shell ?? undefined
+  }
+
+  if (requestedRow && rowTarget && openedRow) {
+    if (searchNavigated) {
+      highlightSearchResult(openedRow.closest<HTMLElement>('.dt-shell') ?? openedRow)
+      await nextTick()
+      await nextFrame()
+      resetSearchNavigation()
+    }
+
+    scrollToElement(openedRow, false, false)
+    return
+  }
+
   const hash = window.location.hash.slice(1)
 
   if (!hash) {
     const scrollTarget =
+      openedRow ??
       openedCollapsible ??
       (selectedTabs
         ? getSelectedTabScrollTarget(selectedTabs)
@@ -928,22 +979,34 @@ const tryOpenAnchoredContent = async () => {
         if (tableContainsTerms(t, terms)) expandTableMoreEl(t)
       })
       highlightSearchResult(scrollTarget)
+      await nextTick()
+      await nextFrame()
       const tablePath = getOpenTableMorePath()
 
       if (tablePath.length) {
-        window.history.replaceState(null, '', buildUrl({ tables: tablePath }))
-        rewriteAnchorLinks()
+        updateLocationUrl(
+          buildCurrentUrl(
+            {
+              more: tablePath,
+              row: getActiveRowKeyForCurrentContent()
+            },
+            window.location
+          ),
+          true
+        )
       }
     }
 
     resetSearchNavigation()
 
-    if (openedCollapsible) {
-      scrollToElement(openedCollapsible, false)
+    if (openedRow) {
+      scrollToElement(openedRow, false, false)
+    } else if (openedCollapsible) {
+      scrollToElement(openedCollapsible, false, false)
     } else if (selectedTabs) {
-      scrollToElement(getSelectedTabScrollTarget(selectedTabs), false)
+      scrollToElement(getSelectedTabScrollTarget(selectedTabs), false, false)
     } else if (openedTable) {
-      scrollToElement(openedTable, false)
+      scrollToElement(openedTable, false, false)
     }
 
     return
@@ -951,12 +1014,12 @@ const tryOpenAnchoredContent = async () => {
 
   let target = getTargetByHash(hash)
 
-  if (!target && !requestedTabs.length) {
+  if (!target && !activeTabPath.length) {
     const legacyTabs = await selectLegacyTabHash(hash)
 
     if (legacyTabs) {
       resetSearchNavigation()
-      scrollToElement(getSelectedTabScrollTarget(legacyTabs), false)
+      scrollToElement(getSelectedTabScrollTarget(legacyTabs), false, false)
       return
     }
   }
@@ -975,16 +1038,17 @@ const tryOpenAnchoredContent = async () => {
 
     if (collapsiblePath.length || tablePath.length) {
       const tabPath = getEnclosingTabPath(target)
-      window.history.replaceState(
-        null,
-        '',
-        buildUrl({
-          tabs: tabPath.length ? tabPath : undefined,
-          collapsibles: collapsiblePath,
-          tables: tablePath
-        })
+      updateLocationUrl(
+        buildCurrentUrl(
+          {
+            tabs: tabPath.length ? tabPath : undefined,
+            collapsibles: collapsiblePath,
+            more: tablePath
+          },
+          window.location
+        ),
+        true
       )
-      rewriteAnchorLinks()
     }
 
     resetSearchNavigation()
@@ -999,7 +1063,7 @@ const tryOpenAnchoredContent = async () => {
     !isTabRelatedTarget &&
     new URLSearchParams(window.location.search).has(TAB_QUERY_PARAM)
   ) {
-    window.history.replaceState(null, '', buildUrlWithTabs([], hash))
+    updateLocationUrl(buildUrlWithTabs([], hash), true)
     scrollToElement(getScrollTargetForAnchor(target), false)
     return
   }
@@ -1008,7 +1072,7 @@ const tryOpenAnchoredContent = async () => {
     const tabs = target.closest<HTMLElement>('.plugin-tabs')
 
     if (tabs) {
-      window.history.replaceState(null, '', buildUrlWithTabs(getTabPathForGroup(tabs)))
+      updateLocationUrl(buildUrlWithTabs(getTabPathForGroup(tabs)), true)
     }
   }
 
@@ -1337,32 +1401,6 @@ function initTitleOnly() {
   })
 }
 
-// Browsers restore checkbox state on reload; always start collapsed.
-function resetTableMoreInRoot(root: ParentNode) {
-  root
-    .querySelectorAll<HTMLInputElement>('.table-more-checkbox:checked')
-    .forEach((el) => {
-      el.checked = false
-    })
-}
-
-// Wrap bare tables in their own scroll container so they scroll independently of sibling content.
-let tableResizeObserver: ResizeObserver | null = null
-
-function wrapTablesInRoot(root: ParentNode) {
-  root.querySelectorAll<HTMLTableElement>('table:not(.scrape-table)').forEach((table) => {
-    if (table.parentElement?.classList.contains('table-scroll')) return
-
-    const wrapper = document.createElement('div')
-    wrapper.className = 'table-scroll'
-    table.replaceWith(wrapper)
-    wrapper.appendChild(table)
-
-    tableResizeObserver?.observe(wrapper)
-    tableResizeObserver?.observe(table)
-  })
-}
-
 function initCopyButtonsInRoot(root: ParentNode) {
   root.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
     const headers = table.querySelectorAll<HTMLTableCellElement>('thead th')
@@ -1429,7 +1467,7 @@ function initCopyButtonsInRoot(root: ParentNode) {
         e.preventDefault()
 
         try {
-          await navigator.clipboard.writeText(url)
+          await writeClipboard(url)
           icon.className = 'i-hugeicons:check'
           btn.classList.add('copied')
           setTimeout(() => {
@@ -1448,65 +1486,22 @@ function initCopyButtonsInRoot(root: ParentNode) {
 let copyButtonObserver: MutationObserver | null = null
 
 function setupManualCopyButtons() {
-  tableResizeObserver?.disconnect()
-  tableResizeObserver = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      const wrapper = target.classList.contains('table-scroll')
-        ? target
-        : target.parentElement!
-      const table = wrapper.querySelector('table')!
-      const scrollable = table.scrollWidth > wrapper.clientWidth + 1
-
-      if (scrollable) {
-        wrapper.setAttribute('tabindex', '0')
-        wrapper.setAttribute('role', 'region')
-        wrapper.setAttribute('aria-label', 'Scrollable table')
-      } else {
-        wrapper.removeAttribute('tabindex')
-        wrapper.removeAttribute('role')
-        wrapper.removeAttribute('aria-label')
-      }
-    }
-  })
-  document.querySelectorAll('.table-scroll, .table-scroll > table').forEach((el) => {
-    tableResizeObserver!.observe(el)
-  })
-  wrapTablesInRoot(document)
-  resetTableMoreInRoot(document)
   initCopyButtonsInRoot(document)
 
   copyButtonObserver?.disconnect()
   copyButtonObserver = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
-      for (const node of mutation.removedNodes) {
-        if (!(node instanceof HTMLElement) || node.isConnected) continue
-
-        tableResizeObserver?.unobserve(node)
-        node.querySelectorAll('.table-scroll, table').forEach((el) => {
-          tableResizeObserver?.unobserve(el)
-        })
-      }
       for (const node of mutation.addedNodes) {
         if (!(node instanceof HTMLElement)) continue
 
         if (node.classList.contains('plugin-tabs--content')) {
-          wrapTablesInRoot(node)
-          resetTableMoreInRoot(node)
           initCopyButtonsInRoot(node)
-          void selectTablesByPath(getRequestedTableMorePath())
-
           if (faviconsEnabled.value) applyFavicons(node)
-
           reapplyHighlightIfNeeded(node)
         } else {
           node.querySelectorAll<HTMLElement>('.plugin-tabs--content').forEach((panel) => {
-            wrapTablesInRoot(panel)
-            resetTableMoreInRoot(panel)
             initCopyButtonsInRoot(panel)
-            void selectTablesByPath(getRequestedTableMorePath())
-
             if (faviconsEnabled.value) applyFavicons(panel)
-
             reapplyHighlightIfNeeded(panel)
           })
         }
@@ -1534,11 +1529,7 @@ onMounted(() => {
 
   initTitleOnly()
   nextTick(setupManualCopyButtons)
-
-  // bfcache can restore the <more> table checkboxes as checked.
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) resetTableMoreInRoot(document)
-  })
+  window.addEventListener(TABLE_URL_UPDATE_EVENT, onTableUrlUpdate)
 
   // Icon tooltip: fixed-position popup appended to <body> to escape table overflow clipping
   const tooltipEl = document.createElement('div')
@@ -1730,12 +1721,22 @@ onMounted(() => {
     if (tabName) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      window.history.pushState(null, '', buildUrlWithTabs([tabName]))
-      rewriteAnchorLinks()
+      setSelectedTableRowKey(null)
+      setRequestedTableMoreAnchors([])
+      updateLocationUrl(
+        buildCurrentUrl(
+          {
+            tabs: [tabName],
+            more: [],
+            row: null
+          },
+          window.location
+        )
+      )
       void (async () => {
         const tabs = await selectTabsByPath([tabName])
 
-        if (tabs) scrollToElement(getSelectedTabScrollTarget(tabs), false)
+        if (tabs) scrollToElement(getSelectedTabScrollTarget(tabs), false, false)
       })()
       return
     }
@@ -1772,12 +1773,6 @@ onMounted(() => {
     queueCollapsibleQueryUpdate(e.target)
   })
 
-  useEventListener(document, 'change', (e: Event) => {
-    if (!e.isTrusted) return
-
-    queueTableMoreQueryUpdate(e.target)
-  })
-
   useEventListener(document, 'keydown', (e: KeyboardEvent) => {
     if (!e.isTrusted || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
       return
@@ -1797,6 +1792,7 @@ onMounted(() => {
     document.removeEventListener('click', onTooltipClick)
     document.removeEventListener('scroll', hideTooltip, true)
     window.removeEventListener('resize', hideTooltip)
+    window.removeEventListener(TABLE_URL_UPDATE_EVENT, onTableUrlUpdate)
     clearTimeout(hoverHideTimer)
     tooltipEl.remove()
   })
@@ -1869,7 +1865,6 @@ onMounted(() => {
 onUnmounted(() => {
   outlineFollowObserver?.disconnect()
   copyButtonObserver?.disconnect()
-  tableResizeObserver?.disconnect()
   cancelAnimationFrame(outlineFollowRaf)
 })
 </script>

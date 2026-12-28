@@ -43,10 +43,11 @@ const sluggify = (text: string) =>
     .replace(/(^-+|-+$)/g, '')
     .substring(0, 60)
 
-const getURL = (heading?: string) =>
-  `https://wotaku.wiki${withBase(router.route.path)}${
-    heading ? `#${sluggify(heading)}` : ''
-  }`
+const getURL = (heading?: string) => {
+  const root =
+    typeof window === 'undefined' ? 'https://wotaku.wiki' : window.location.origin
+  return `${root}${withBase(router.route.path)}${heading ? `#${sluggify(heading)}` : ''}`
+}
 
 const router = useRouter()
 

@@ -1347,7 +1347,7 @@ test('search fields keep their names after typing and remain readable on phones'
       const help = reader.getByRole('button', { name: 'Search mode help' })
       await help.waitFor()
       await reader.waitForTimeout(200)
-      await readableText(help.locator('svg'), 3)
+      await readableText(help, 3)
       const target = (await help.boundingBox())!
       expect(target.width).toBeGreaterThanOrEqual(24)
       expect(target.height).toBeGreaterThanOrEqual(24)

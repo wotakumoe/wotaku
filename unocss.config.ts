@@ -85,6 +85,7 @@ const safelist = [
   'i-hugeicons:search-01',
   'i-hugeicons:languages',
   'i-hugeicons:shield-01',
+  'i-hugeicons:table-properties',
   'i-twemoji-no-one-under-eighteen',
   'i-twemoji-red-heart',
   'i-twemoji-orange-heart',

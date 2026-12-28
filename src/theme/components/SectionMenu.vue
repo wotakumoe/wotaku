@@ -28,6 +28,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBookmarks } from '../composables/use-bookmarks'
 import { getCollapsibleTargets } from '../shared/collapsible-index'
 import { showCopyToast } from '../shared/copy-toast'
+import { writeClipboard } from '../shared/clipboard'
+import { type ShareUrlOptions, buildPathUrl, parseAnchorList } from '../shared/url-state'
+import { selectedTableRowKey } from '../shared/table-nav'
 import MobileSheet from './MobileSheet.vue'
 
 const props = withDefaults(
@@ -59,14 +62,36 @@ interface TabGroup {
   items: ShareItem[]
 }
 
+interface ShareRowItem {
+  id: string
+  label: string
+  url: string
+}
+
+interface ShareRowLocation {
+  id: string
+  label: string
+  kind: 'tabs' | 'collapsible' | 'table'
+  group?: string
+  items: ShareRowItem[]
+}
+
+interface ShareRowGroup {
+  key: string
+  label?: string
+  items: ShareRowLocation[]
+}
+
 const route = useRoute()
 const { enabled: bookmarksEnabled, isBookmarked, toggle: toggleBookmark } = useBookmarks()
 
 const open = ref(false)
 const prewarmed = ref(false)
-const activeSubmenu = ref<'subsection' | 'tabs' | 'collapsibles' | null>(null)
+const activeSubmenu = ref<'subsection' | 'tabs' | 'collapsibles' | 'rows' | null>(null)
+const activeRowLocation = ref<string | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
 const submenuTrigger = ref<HTMLElement | null>(null)
+const rowSubmenuTrigger = ref<HTMLElement | null>(null)
 const mounted = useMounted()
 const mediaMobile = useMediaQuery('(max-width: 767px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
@@ -77,6 +102,7 @@ const tabItems = ref<ShareItem[]>([])
 const domCollapsibleItems = ref<ShareItem[]>([])
 const sectionTabAnchors = ref<Set<string>>(new Set())
 const subsectionItems = ref<ShareItem[]>([])
+const rowLocations = ref<ShareRowLocation[]>([])
 
 const collapsibleItems = computed<ShareItem[]>(() => {
   const items = [...domCollapsibleItems.value]
@@ -133,6 +159,32 @@ const collapsibleGroups = computed(() =>
     ...collapsibleItems.value.filter((item) => item.sectionDirect),
     ...collapsibleItems.value.filter((item) => !item.sectionDirect)
   ])
+)
+
+function groupRowLocations(items: ShareRowLocation[]) {
+  const groups: ShareRowGroup[] = []
+
+  for (const item of items) {
+    const label = item.group?.trim() || undefined
+    const last = groups[groups.length - 1]
+
+    if (last && last.label === label) {
+      last.items.push(item)
+    } else {
+      groups.push({
+        key: `${groups.length}-${label ?? 'locations'}`,
+        label,
+        items: [item]
+      })
+    }
+  }
+
+  return groups
+}
+
+const rowLocationGroups = computed(() => groupRowLocations(rowLocations.value))
+const singleRowLocation = computed(() =>
+  rowLocations.value.length === 1 ? rowLocations.value[0]! : null
 )
 
 const triggerLabel = computed(() =>
@@ -336,6 +388,115 @@ function collectSectionTabAnchors(sectionElements: HTMLElement[]) {
   return anchors
 }
 
+function collectSectionCollapsibleAnchors(sectionElements: HTMLElement[]) {
+  const anchors = new Set<string>()
+
+  for (const root of sectionElements) {
+    const details = root.matches('details[data-collapsible-anchor]')
+      ? [root, ...root.querySelectorAll<HTMLElement>('details[data-collapsible-anchor]')]
+      : [...root.querySelectorAll<HTMLElement>('details[data-collapsible-anchor]')]
+
+    for (const item of details) {
+      const anchor = item.dataset.collapsibleAnchor
+      if (anchor) anchors.add(anchor)
+    }
+  }
+
+  return anchors
+}
+
+function collectSectionRowKeys(sectionElements: HTMLElement[]) {
+  const keys = new Set<string>()
+
+  for (const root of sectionElements) {
+    const rows = root.matches('[data-row-key]')
+      ? [root, ...root.querySelectorAll<HTMLElement>('[data-row-key]')]
+      : [...root.querySelectorAll<HTMLElement>('[data-row-key]')]
+
+    for (const row of rows) {
+      const key = row.dataset.rowKey
+      if (key) keys.add(key)
+    }
+  }
+
+  return keys
+}
+
+function collectRowLocations(sectionElements: HTMLElement[], sectionTitle: string) {
+  const targets = route.data?.tableTargets ?? {}
+  const allowedTabs = collectSectionTabAnchors(sectionElements)
+  const allowedCollapsibles = collectSectionCollapsibleAnchors(sectionElements)
+  const domRowKeys = collectSectionRowKeys(sectionElements)
+  const locations = new Map<string, ShareRowLocation>()
+
+  for (const [rowKey, target] of Object.entries(targets)) {
+    if (!target) continue
+
+    const tabs = target.tabPath ?? []
+    const collapsibles = target.collapsiblePath ?? []
+    let inSection = false
+
+    if (tabs.length) {
+      inSection = allowedTabs.has(tabs[0]!)
+    } else if (collapsibles.length) {
+      inSection = allowedCollapsibles.has(collapsibles[0]!)
+    } else {
+      inSection = domRowKeys.has(rowKey)
+    }
+
+    if (!inSection) continue
+
+    const locationKey = `${tabs.join('\u0000')}|${collapsibles.join('\u0000')}`
+    let location = locations.get(locationKey)
+
+    if (!location) {
+      const tabLabels = (target.tabLabels?.length ? target.tabLabels : tabs).filter(
+        Boolean
+      )
+      const collapsibleLabels = (
+        target.collapsibleLabels?.length ? target.collapsibleLabels : collapsibles
+      ).filter(Boolean)
+      let label: string
+      let group: string | undefined
+      let kind: ShareRowLocation['kind']
+
+      if (collapsibles.length) {
+        label = collapsibleLabels.join(' / ') || collapsibles.join(' / ')
+        kind = 'collapsible'
+        if (tabs.length) group = tabLabels.join(' / ') || tabs.join(' / ')
+      } else if (tabs.length) {
+        label = tabLabels.join(' / ') || tabs.join(' / ')
+        kind = 'tabs'
+      } else {
+        label = sectionTitle || 'Table'
+        kind = 'table'
+      }
+
+      location = {
+        id: `row-location-${locations.size}`,
+        label,
+        kind,
+        ...(group ? { group } : {}),
+        items: []
+      }
+      locations.set(locationKey, location)
+    }
+
+    location.items.push({
+      id: rowKey,
+      label: target.rowTitle || rowKey,
+      url: buildShareUrl({
+        ...(tabs.length ? { tabs } : {}),
+        ...(collapsibles.length ? { collapsibles } : {}),
+        ...(target.moreAnchor ? { more: [target.moreAnchor] } : {}),
+        row: rowKey
+      })
+    })
+  }
+
+  return [...locations.values()]
+}
+
 function getAncestorCollapsiblePath(element: HTMLElement) {
   const anchors: string[] = []
   let current: HTMLElement | null = element
@@ -351,25 +512,34 @@ function getAncestorCollapsiblePath(element: HTMLElement) {
   return anchors
 }
 
-function encodeAnchorList(anchors: string[]) {
-  return anchors.map((anchor) => encodeURIComponent(anchor)).join(',')
+function buildShareUrl(options: ShareUrlOptions = {}) {
+  const { anchor, ...rest } = options
+  const root = typeof window === 'undefined' ? hostname : window.location.origin
+  return `${root}${buildPathUrl(withBase(route.path), { ...rest, hash: anchor })}`
 }
 
-function buildShareUrl(
-  options: {
-    anchor?: string
-    tabs?: string[]
-    collapsibles?: string[]
-  } = {}
-) {
-  const queryParts = [
-    options.tabs?.length ? `t=${encodeAnchorList(options.tabs)}` : '',
-    options.collapsibles?.length ? `c=${encodeAnchorList(options.collapsibles)}` : ''
-  ].filter(Boolean)
-  const query = queryParts.length ? `?${queryParts.join('&')}` : ''
-  const hash = options.anchor ? `#${encodeURIComponent(options.anchor)}` : ''
+function getShareTableContext(elements: HTMLElement[]) {
+  const rowKey = selectedTableRowKey.value
 
-  return `${hostname}${withBase(route.path)}${query}${hash}`
+  if (!rowKey) return {}
+
+  const row = elements
+    .map((root) =>
+      root.matches<HTMLElement>('[data-row-key]')
+        ? root
+        : root.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(rowKey)}"]`)
+    )
+    .find(Boolean)
+
+  if (!row) return {}
+
+  const shell = row.closest<HTMLElement>('.dt-shell')
+  const more = parseAnchorList(shell?.dataset.openMore)
+
+  return {
+    row: rowKey,
+    ...(more.length ? { more } : {})
+  }
 }
 
 function collectTabSubsectionHeadings(sectionElements: HTMLElement[]) {
@@ -485,6 +655,7 @@ function refreshSectionData() {
     domCollapsibleItems.value = []
     sectionTabAnchors.value = new Set()
     subsectionItems.value = []
+    rowLocations.value = []
     return
   }
 
@@ -493,6 +664,7 @@ function refreshSectionData() {
   domCollapsibleItems.value = collectDomCollapsibles(sectionElements, currentTitle.value)
   sectionTabAnchors.value = collectSectionTabAnchors(sectionElements)
   subsectionItems.value = collectSubsections(sectionElements)
+  rowLocations.value = collectRowLocations(sectionElements, currentTitle.value)
 }
 
 // Prewarm only while the trigger is visible so hidden menus don't accumulate. Keep
@@ -558,22 +730,48 @@ function onTriggerFocus() {
 watch(open, (isOpen) => {
   if (isOpen) return
   activeSubmenu.value = null
+  activeRowLocation.value = null
+  rowSubmenuTrigger.value = null
   if (!triggerVisible) prewarmed.value = false
 })
 
-function setSubmenuOpen(key: 'subsection' | 'tabs' | 'collapsibles', value: boolean) {
-  if (value) activeSubmenu.value = key
-  else if (activeSubmenu.value === key) activeSubmenu.value = null
+function setSubmenuOpen(
+  key: 'subsection' | 'tabs' | 'collapsibles' | 'rows',
+  value: boolean
+) {
+  if (value) {
+    activeSubmenu.value = key
+    activeRowLocation.value = null
+  } else if (activeSubmenu.value === key) {
+    activeSubmenu.value = null
+    if (key === 'rows') activeRowLocation.value = null
+  }
 }
 
-function onSubmenuTriggerPointerDown(key: 'subsection' | 'tabs' | 'collapsibles') {
+function onSubmenuTriggerPointerDown(
+  key: 'subsection' | 'tabs' | 'collapsibles' | 'rows'
+) {
   activeSubmenu.value = key
+  activeRowLocation.value = null
+}
+
+function setRowLocationOpen(locationId: string, value: boolean) {
+  if (value) {
+    activeRowLocation.value = locationId
+  } else if (activeRowLocation.value === locationId) {
+    activeRowLocation.value = null
+  }
+}
+
+function onRowLocationTriggerPointerDown(locationId: string) {
+  activeRowLocation.value = locationId
 }
 
 function onMenuPointerDown(event: PointerEvent) {
   const target = event.target
   if (target instanceof Element && target.closest('[aria-haspopup="menu"]')) return
   activeSubmenu.value = null
+  activeRowLocation.value = null
 }
 
 function onTriggerClick() {
@@ -628,16 +826,26 @@ function onFeedbackSelect(event?: Event) {
 }
 
 function openMobileSubmenu(
-  key: 'subsection' | 'tabs' | 'collapsibles',
+  key: 'subsection' | 'tabs' | 'collapsibles' | 'rows',
   event: MouseEvent
 ) {
   submenuTrigger.value =
     event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   activeSubmenu.value = key
+  activeRowLocation.value = null
+  rowSubmenuTrigger.value = null
+}
+
+function openMobileRowLocation(locationId: string, event: MouseEvent) {
+  rowSubmenuTrigger.value =
+    event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  activeRowLocation.value = locationId
 }
 
 function closeMobileMenu() {
   activeSubmenu.value = null
+  activeRowLocation.value = null
+  rowSubmenuTrigger.value = null
   open.value = false
 }
 
@@ -658,54 +866,6 @@ function onMobileShareItemSelect(item: ShareItem) {
   closeMobileMenu()
 }
 
-async function writeClipboard(text: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return
-    } catch {
-      // Fallback when the Clipboard API is unavailable.
-    }
-  }
-
-  const element = document.createElement('textarea')
-  const previouslyFocusedElement = document.activeElement
-  element.value = text
-  element.setAttribute('readonly', '')
-  element.style.contain = 'strict'
-  element.style.position = 'absolute'
-  element.style.left = '-9999px'
-  element.style.fontSize = '12pt'
-
-  const selection = document.getSelection()
-  const originalRange =
-    selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
-
-  document.body.appendChild(element)
-  element.select()
-  element.selectionStart = 0
-  element.selectionEnd = text.length
-
-  let copied = false
-
-  try {
-    copied = document.execCommand('copy')
-  } finally {
-    document.body.removeChild(element)
-
-    if (originalRange) {
-      selection!.removeAllRanges()
-      selection!.addRange(originalRange)
-    }
-
-    if (previouslyFocusedElement instanceof HTMLElement) {
-      previouslyFocusedElement.focus({ preventScroll: true })
-    }
-  }
-
-  if (!copied) throw new Error('Clipboard copy failed')
-}
-
 function copyUrl(url: string) {
   void writeClipboard(url)
     .then(() => showCopyToast('Link copied to clipboard'))
@@ -713,7 +873,15 @@ function copyUrl(url: string) {
 }
 
 function copySectionLink() {
-  copyUrl(buildShareUrl({ anchor: currentAnchor.value || undefined }))
+  const heading = triggerRef.value?.closest<HTMLHeadingElement>('h2') ?? null
+  const tableContext = heading ? getShareTableContext(getSectionElements(heading)) : {}
+
+  copyUrl(
+    buildShareUrl({
+      anchor: currentAnchor.value || undefined,
+      ...tableContext
+    })
+  )
 }
 
 function copyShareItem(item: ShareItem) {
@@ -910,6 +1078,105 @@ function copyShareItem(item: ShareItem) {
             </ContextMenuSubContent>
           </ContextMenuPortal>
         </ContextMenuSub>
+
+        <ContextMenuSub
+          v-if="rowLocations.length"
+          :open="activeSubmenu === 'rows'"
+          @update:open="setSubmenuOpen('rows', $event)"
+        >
+          <ContextMenuSubTrigger
+            class="section-menu-item"
+            @pointerdown="onSubmenuTriggerPointerDown('rows')"
+          >
+            <span
+              class="i-hugeicons:table-properties section-menu-item-icon"
+              aria-hidden="true"
+            />
+            <span class="section-menu-label">Share Row</span>
+            <span
+              class="i-hugeicons:chevron-right section-menu-chevron"
+              aria-hidden="true"
+            />
+          </ContextMenuSubTrigger>
+          <ContextMenuPortal v-if="activeSubmenu === 'rows'">
+            <ContextMenuSubContent
+              v-bind="subContentPosition"
+              class="section-menu-content section-menu-subcontent"
+            >
+              <template v-if="singleRowLocation">
+                <ContextMenuItem
+                  v-for="item in singleRowLocation.items"
+                  :key="item.id"
+                  class="section-menu-item"
+                  @select="copyShareItem(item)"
+                >
+                  <span class="section-menu-label">{{ item.label }}</span>
+                </ContextMenuItem>
+              </template>
+              <template v-else>
+                <template
+                  v-for="(group, groupIndex) in rowLocationGroups"
+                  :key="group.key"
+                >
+                  <ContextMenuSeparator
+                    v-if="!group.label && groupIndex > 0"
+                    class="section-menu-separator section-menu-group-divider"
+                  />
+                  <ContextMenuLabel v-if="group.label" class="section-menu-group-label">
+                    {{ group.label }}
+                  </ContextMenuLabel>
+                  <ContextMenuSub
+                    v-for="location in group.items"
+                    :key="location.id"
+                    :open="activeRowLocation === location.id"
+                    @update:open="setRowLocationOpen(location.id, $event)"
+                  >
+                    <ContextMenuSubTrigger
+                      class="section-menu-item"
+                      @pointerdown="onRowLocationTriggerPointerDown(location.id)"
+                    >
+                      <span
+                        v-if="location.kind === 'tabs'"
+                        class="i-hugeicons:panel-top section-menu-item-icon"
+                        aria-hidden="true"
+                      />
+                      <span
+                        v-else-if="location.kind === 'collapsible'"
+                        class="i-hugeicons:square-chevron-right section-menu-item-icon"
+                        aria-hidden="true"
+                      />
+                      <span
+                        v-else
+                        class="i-hugeicons:table-properties section-menu-item-icon"
+                        aria-hidden="true"
+                      />
+                      <span class="section-menu-label">{{ location.label }}</span>
+                      <span
+                        class="i-hugeicons:chevron-right section-menu-chevron"
+                        aria-hidden="true"
+                      />
+                    </ContextMenuSubTrigger>
+                    <ContextMenuPortal v-if="activeRowLocation === location.id">
+                      <ContextMenuSubContent
+                        v-bind="subContentPosition"
+                        class="section-menu-content section-menu-subcontent"
+                      >
+                        <ContextMenuItem
+                          v-for="item in location.items"
+                          :key="item.id"
+                          class="section-menu-item"
+                          @select="copyShareItem(item)"
+                        >
+                          <span class="section-menu-label">{{ item.label }}</span>
+                        </ContextMenuItem>
+                      </ContextMenuSubContent>
+                    </ContextMenuPortal>
+                  </ContextMenuSub>
+                </template>
+              </template>
+            </ContextMenuSubContent>
+          </ContextMenuPortal>
+        </ContextMenuSub>
       </ContextMenuContent>
     </ContextMenuPortal>
   </ContextMenuRoot>
@@ -1034,6 +1301,25 @@ function copyShareItem(item: ShareItem) {
             aria-hidden="true"
           />
         </button>
+
+        <button
+          v-if="rowLocations.length"
+          type="button"
+          class="section-menu-item"
+          aria-haspopup="dialog"
+          :aria-expanded="activeSubmenu === 'rows'"
+          @click="openMobileSubmenu('rows', $event)"
+        >
+          <span
+            class="i-hugeicons:table-properties section-menu-item-icon"
+            aria-hidden="true"
+          />
+          <span class="section-menu-label">Share Row</span>
+          <span
+            class="i-hugeicons:chevron-right section-menu-chevron"
+            aria-hidden="true"
+          />
+        </button>
       </div>
     </MobileSheet>
 
@@ -1125,6 +1411,99 @@ function copyShareItem(item: ShareItem) {
         </template>
       </div>
     </MobileSheet>
+
+    <MobileSheet
+      v-if="rowLocations.length"
+      :open="activeSubmenu === 'rows'"
+      title="Share Row"
+      :return-focus="submenuTrigger"
+      fit-content
+      :initial-snap-point="0.85"
+      body-class="section-menu-sheet-body"
+      @update:open="setSubmenuOpen('rows', $event)"
+    >
+      <div class="section-menu-sheet-list">
+        <template v-if="singleRowLocation">
+          <button
+            v-for="item in singleRowLocation.items"
+            :key="item.id"
+            type="button"
+            class="section-menu-item"
+            @click="onMobileShareItemSelect(item)"
+          >
+            <span class="section-menu-label">{{ item.label }}</span>
+          </button>
+        </template>
+        <template v-else>
+          <template v-for="(group, groupIndex) in rowLocationGroups" :key="group.key">
+            <div
+              v-if="!group.label && groupIndex > 0"
+              class="section-menu-separator section-menu-group-divider"
+              role="separator"
+            />
+            <div v-if="group.label" class="section-menu-group-label">
+              {{ group.label }}
+            </div>
+            <button
+              v-for="location in group.items"
+              :key="location.id"
+              type="button"
+              class="section-menu-item"
+              aria-haspopup="dialog"
+              :aria-expanded="activeRowLocation === location.id"
+              @click="openMobileRowLocation(location.id, $event)"
+            >
+              <span
+                v-if="location.kind === 'tabs'"
+                class="i-hugeicons:panel-top section-menu-item-icon"
+                aria-hidden="true"
+              />
+              <span
+                v-else-if="location.kind === 'collapsible'"
+                class="i-hugeicons:square-chevron-right section-menu-item-icon"
+                aria-hidden="true"
+              />
+              <span
+                v-else
+                class="i-hugeicons:table-properties section-menu-item-icon"
+                aria-hidden="true"
+              />
+              <span class="section-menu-label">{{ location.label }}</span>
+              <span
+                class="i-hugeicons:chevron-right section-menu-chevron"
+                aria-hidden="true"
+              />
+            </button>
+          </template>
+        </template>
+      </div>
+    </MobileSheet>
+
+    <template v-if="!singleRowLocation">
+      <MobileSheet
+        v-for="location in rowLocations"
+        :key="location.id"
+        :open="activeSubmenu === 'rows' && activeRowLocation === location.id"
+        :title="location.label"
+        :return-focus="rowSubmenuTrigger"
+        fit-content
+        :initial-snap-point="0.85"
+        body-class="section-menu-sheet-body"
+        @update:open="setRowLocationOpen(location.id, $event)"
+      >
+        <div class="section-menu-sheet-list">
+          <button
+            v-for="item in location.items"
+            :key="item.id"
+            type="button"
+            class="section-menu-item"
+            @click="onMobileShareItemSelect(item)"
+          >
+            <span class="section-menu-label">{{ item.label }}</span>
+          </button>
+        </div>
+      </MobileSheet>
+    </template>
   </template>
 </template>
 
@@ -1196,6 +1575,9 @@ function copyShareItem(item: ShareItem) {
 }
 
 .section-menu-group-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 8px 2px;
   color: var(--wotaku-c-text-3);
   font-size: 11px;

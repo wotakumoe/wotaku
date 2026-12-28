@@ -9,6 +9,7 @@
 // types shared between server and client
 import type { UseDarkOptions } from '@vueuse/core'
 import type { SSRContext } from 'vue/server-renderer'
+import type { DataTableTargets } from '../table-model.ts'
 
 export type Awaitable<T> = T | PromiseLike<T>
 
@@ -41,6 +42,8 @@ export interface PageData {
   isNotFound?: boolean
   isOffline?: boolean
   lastUpdated?: number
+  tableTargets?: DataTableTargets
+  tableMoreTargets?: DataTableTargets
 }
 
 /**
@@ -238,4 +241,6 @@ export interface MarkdownEnv {
   includes?: string[]
   realPath?: string
   localeIndex?: string
+  tableTargets?: DataTableTargets
+  tableMoreTargets?: DataTableTargets
 }

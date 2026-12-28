@@ -21,6 +21,7 @@ import MirrorTooltip from '../components/MirrorTooltip.vue'
 import RelatedTooltip from '../components/RelatedTooltip.vue'
 import ScrapeTable from '../components/ScrapeTable.vue'
 import Tooltip from '../components/Tooltip.vue'
+import DataTable from '../components/DataTable.vue'
 
 const ExtensionRepos = defineAsyncComponent(() =>
   import('../components/extension-repos/index').then((m) => m.ExtensionRepos)
@@ -43,6 +44,7 @@ export function registerGlobalComponents(app: App) {
   app.component('fb', Fb)
   app.component('Collapsible', Collapsible)
   app.component('ScrapeTable', ScrapeTable)
+  app.component('DataTable', DataTable)
   app.component('CrossAppSupport', CrossAppSupport)
   app.component('ExtensionRepos', ExtensionRepos)
   app.component('ThemeRepos', ThemeRepos)

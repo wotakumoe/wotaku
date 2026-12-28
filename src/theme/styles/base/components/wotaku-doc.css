@@ -171,30 +171,30 @@
  * Table
  * -------------------------------------------------------------------------- */
 
-.wotaku-doc table {
+.wotaku-doc table:not(.dt-table):not(.scrape-table) {
   display: block;
   border-collapse: collapse;
   margin: 20px 0;
   overflow-x: auto;
 }
 
-.wotaku-doc tr {
+.wotaku-doc table:not(.dt-table):not(.scrape-table) tr {
   background-color: var(--wotaku-c-bg);
   border-top: 1px solid var(--wotaku-c-divider);
   transition: background-color 0.5s;
 }
 
-.wotaku-doc tr:nth-child(2n) {
+.wotaku-doc table:not(.dt-table):not(.scrape-table) tr:nth-child(2n) {
   background-color: var(--wotaku-c-bg-soft);
 }
 
-.wotaku-doc th,
-.wotaku-doc td {
+.wotaku-doc table:not(.dt-table):not(.scrape-table) th,
+.wotaku-doc table:not(.dt-table):not(.scrape-table) td {
   border: 1px solid var(--wotaku-c-divider);
   padding: 8px 16px;
 }
 
-.wotaku-doc th {
+.wotaku-doc table:not(.dt-table):not(.scrape-table) th {
   text-align: left;
   font-size: 14px;
   font-weight: 600;
@@ -202,7 +202,7 @@
   background-color: var(--wotaku-c-bg-soft);
 }
 
-.wotaku-doc td {
+.wotaku-doc table:not(.dt-table):not(.scrape-table) td {
   font-size: 14px;
 }
 
