@@ -15,6 +15,7 @@ import CrossAppSupport from '../components/cross-app-support/CrossAppSupport.vue
 import Fb from '../components/Fb.vue'
 import Feedback from '../components/Feedback.vue'
 import Highlight from '../components/Highlight.vue'
+import LibraryRefresh from '../components/LibraryRefresh.vue'
 import LibrarySize from '../components/LibrarySize.vue'
 import LinkInline from '../components/LinkInline.vue'
 import MirrorTooltip from '../components/MirrorTooltip.vue'
@@ -40,6 +41,7 @@ export function registerGlobalComponents(app: App) {
   app.component('MirrorTooltip', MirrorTooltip)
   app.component('RelatedTooltip', RelatedTooltip)
   app.component('LibrarySize', LibrarySize)
+  app.component('LibraryRefresh', LibraryRefresh)
   app.component('Feedback', Feedback)
   app.component('fb', Fb)
   app.component('Collapsible', Collapsible)

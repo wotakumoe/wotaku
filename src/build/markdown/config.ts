@@ -20,6 +20,8 @@ import {
   getUniqueAnchor,
   parseTabLabel
 } from '../../shared/tab-anchors.ts'
+import { lookupLibrarySize, type LibrarySizeMap } from '../../shared/library-sizes.ts'
+import { loadLibrarySizes } from '../data/library-sizes.ts'
 import { getMirror } from '../data/mirrors.ts'
 import { getRelated } from '../data/related.ts'
 import { getTooltip } from '../data/tooltips.ts'
@@ -34,7 +36,9 @@ import { dataTablePlugin } from './table.ts'
 import { tabsMarkdownPlugin } from './tabs.ts'
 import { themeRepoPlugin } from './theme-repo-plugin.ts'
 
-export function configureMarkdown(md: MarkdownRenderer) {
+export async function configureMarkdown(md: MarkdownRenderer) {
+  const librarySizes = await loadLibrarySizes()
+
   md.use(emojiRender)
   md.use(compatiblePlugin(imgLazyload))
   md.use(compatiblePlugin(align))
@@ -46,7 +50,7 @@ export function configureMarkdown(md: MarkdownRenderer) {
   md.use(compatiblePlugin(attrs))
   renderMirrorTooltip(md)
   renderRelatedTooltip(md)
-  renderLibrarySize(md)
+  renderLibrarySize(md, librarySizes)
   renderTooltip(md)
   renderInlineTooltip(md)
   md.use(markdownSteps)
@@ -57,11 +61,21 @@ export function configureMarkdown(md: MarkdownRenderer) {
   renderHighlight(md)
 }
 
-function renderLibrarySize(md: MarkdownRenderer) {
+function escapeAttr(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+function renderLibrarySize(md: MarkdownRenderer, librarySizes: LibrarySizeMap) {
   md.use(
     MdReg(/==l:(.+?)==/, ([, name]: string[]) => {
-      const site = name.trim().replace(/"/g, '&quot;')
-      return `<LibrarySize name="${site}" />`
+      const site = name.trim()
+      const size = lookupLibrarySize(librarySizes, site)
+      const initialSize = size ? ` initial-size="${escapeAttr(size)}"` : ''
+      return `<LibrarySize name="${escapeAttr(site)}"${initialSize} />`
     })
   )
 }

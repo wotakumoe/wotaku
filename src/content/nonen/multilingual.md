@@ -8,7 +8,7 @@ og:
 
 ## Anime
 
-| Websites | Library ==Library== | Tracking | Login | Sub/Dub | Social |
+| Websites | Library ==Library== <LibraryRefresh /> | Tracking | Login | Sub/Dub | Social |
 |----------|---------------------|----------|-------|---------|--------|
 | [ani.pm](https://anipm.pk/) ==m:anipm== ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |

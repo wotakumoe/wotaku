@@ -21,7 +21,7 @@ outline: 2
 
 == Online
 
-| Websites | Library ==Library== | Tracking | Login | Sub/Dub | Social |
+| Websites | Library ==Library== <LibraryRefresh /> | Tracking | Login | Sub/Dub | Social |
 |----------|---------------------|----------|-------|---------|--------|
 | [ani.pm](https://anipm.pk/) ==m:anipm== ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |
@@ -139,7 +139,7 @@ Some content may not be available depending on your region.
 
 == Online
 
-| Websites | Library ==Library== | Tracking | Sources | Layout | Social |
+| Websites | Library ==Library== <LibraryRefresh /> | Tracking | Sources | Layout | Social |
 |----------|---------------------|----------|---------|--------|--------|
 | [MangaDot](https://mangadot.net/) [:alt:](https://mangadot.to/) ==MangaDot== | ==l:mangadotnet== | :sync::ie: | :ms::up: | :sp::dp::ls: | :cmnt::frm: |
 | [Weeb Central](https://weebcentral.com/) ==WeebCentral== | ==l:weebcentral== | :msync: | :ss: | :lsg: | :cmnt::frm: |
