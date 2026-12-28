@@ -242,6 +242,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | :--- | :--- |
 | **General** | [bunkobon](https://bunkobon.moe/) |
 | ^^ | [Elscione's Library](https://server.elscione.com/) [:alt:](https://server.elsci.one/) |
+| ^^ | [NovelRaven](https://novelraven.com/) |
 | **Official** | [cyrisia](https://cyrisia.com/?type=ln) |
 | ^^ | [LNori](https://lnori.com/) |
 | **FanTL** | [Novel Updates](https://www.novelupdates.com/) |
