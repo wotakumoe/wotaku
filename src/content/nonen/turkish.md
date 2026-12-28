@@ -8,8 +8,9 @@ og:
 
 ## Anime
 
+- [AnimeciX](https://animecix.tv/)
 - [Anizm](https://anizm.net/)
-- [Türk Anime TV](https://www.turkanime.tv/)
+- [OpenAnime](https://openani.me/)
 
 ## Manga
 
