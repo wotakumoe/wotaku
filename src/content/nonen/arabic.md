@@ -24,6 +24,7 @@ og:
 - [3asQ](https://3asq.online/)
 - [Azora Manga](https://azorafly.com/)
 - [Kawaii Manga](https://kawaiimanga.org/)
+- [Stellar Saber](https://stellarsaber.pro/)
 - [Swat Manga](https://meshmanga.com/)
 
 ## NSFW
