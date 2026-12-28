@@ -73,7 +73,7 @@ All websites listed here use slow host sites to store files, unless noted otherw
 
 ## Others
 
-| Category | Resources |
+| Category | Resources {h} |
 |-|-|
 | **Community** | [Annict](https://annict.com/) |
 | **Novels** | [EPUB.moe](https://epub.moe/) |

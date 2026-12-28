@@ -16,7 +16,7 @@ For game [**downloads**](https://privateers.wiki/download) and [**emulation**](h
 ::: tabs
 
 == Database
-| Category | Websites |
+| Category | Websites {h} |
 |---|---|
 | **General** | [Backloggd](https://www.backloggd.com/) |
 | ^^ | [IGDB](https://www.igdb.com/) |
@@ -230,7 +230,7 @@ For game [**downloads**](https://privateers.wiki/download) and [**emulation**](h
 
 <Collapsible title="Related resources">
 
-| Section | Websites |
+| Section | Websites {h} |
 |-|-|
 | **Info / Wiki** | [THB Wiki](https://thwiki.cc/%E9%A6%96%E9%A1%B5) :lcn: |
 | ^^          | [Touhou Doujinshi Index](https://scarlet.nsk.sh/) [:src:](https://github.com/nanoskript/touhou-doujinshi-index) |
@@ -260,7 +260,7 @@ For game [**downloads**](https://privateers.wiki/download) and [**emulation**](h
 
 == Simulators
 
-| Type | Simulators |
+| Type | Simulators {h} |
 |---|---|
 | **Official** | [Yu-Gi-Oh! Duel Links](https://www.konami.com/yugioh/duel_links/en/) |
 | ^^ | [Yu-Gi-Oh! Master Duel](https://www.konami.com/yugioh/masterduel/us/en/) |

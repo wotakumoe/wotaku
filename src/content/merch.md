@@ -40,7 +40,7 @@ Read the guide by [BuyFag](https://www.buyfags.moe/Full_guide) and make informed
 :::
 
 ## Guides
-| Topic | Guide | Author |
+| Topic | Guide {h} | Author |
 | :--- | :--- | :--- |
 | General | [So you want to be a buyf/a/g?](https://www.buyfags.moe/) :s: | BuyFag |
 | Figure | [Bootleg Figure Spotting Guide](https://solarisjapan.com/blogs/news/ultimate-guide-bootlegs-fake-anime-figures) | Solaris |
@@ -126,7 +126,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 
 == General
 
-| Category | Websites |
+| Category | Websites {h} |
 |---|---|
 | **General** | [Alibris](https://www.alibris.com/) |
 | ^^ | [Amazon](https://www.amazon.com/) |

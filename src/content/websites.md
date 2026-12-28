@@ -61,7 +61,7 @@ outline: 2
 
 == Download
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [nekoBT](https://nekobt.to/) |
@@ -92,7 +92,7 @@ outline: 2
 Some content may not be available depending on your region.
 :::
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **OTT** | [Crunchyroll](https://www.crunchyroll.com/) |
 | ^^ | [HIDIVE](https://www.hidive.com/) |
@@ -122,7 +122,7 @@ Some content may not be available depending on your region.
 
 == Others
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **Fan Edit** | [Gabby's Anime Edits](https://linktr.ee/gabby5202) | 
 | ^^ | [One Pace](https://onepace.carrd.co/) ==r:onepace== |
@@ -196,7 +196,7 @@ Some content may not be available depending on your region.
 Some of the series/services may not be available depending on your region.
 :::
 
-| Category | Websites | Payment |
+| Category | Websites {h} | Payment |
 | :--- | :--- | :--- |
 | **General** | [MangaPlaza](https://mangaplaza.com/) | :free::coin::sub: |
 | ^^ | [Omoi](https://www.omoi.com/) | :free::paid::sub: |
@@ -244,7 +244,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 
 == Online
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **General** | [bunkobon](https://bunkobon.moe/) |
 | ^^ | [Elscione's Library](https://server.elscione.com/) [:alt:](https://server.elsci.one/) |
@@ -310,7 +310,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 
 == Download
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
@@ -326,7 +326,7 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 
 == Info / DB
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **Dedicated** | [Allcinema](https://www.allcinema.net/) :ljp: |
 | ^^ | [Cinema Ranking News](https://www.kogyotsushin.com/) :ljp: |
@@ -380,7 +380,7 @@ Some content may not be available depending on your region.
 
 == Download
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **Direct** :ddl: | [TokuArchive](https://github.com/TokuTV/TokuArchive) :sm: |
 | ^^ | [Toku DDL](https://drive.google.com/drive/folders/19kSMvTKq4UvZqMP-Cye9r2H8TVsO4Xtc) :sm: |
@@ -417,7 +417,7 @@ Some content may not be available depending on your region.
 Some content may not be available depending on your region.
 :::
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **OTT** | [Toei Tokusatsu Fan Club](https://tokusatsu-fc.jp/) :ljp: |
 | ^^ | :rd: [General OTT](#tab-legal-3) |

@@ -49,7 +49,7 @@ Sound effects in manga visualizes the character's physical or mental state, the 
 
 == General
 
-| Direction | Type |
+| Direction | Type {h} |
 |-|-|
 | Right to Left (R2L) | Manga  |
 | ^^				  | Manfra |
@@ -132,7 +132,7 @@ Doujinshi refers to self-published works. It can be a standalone self-published 
 ### Magazine
 Magazines are the most common medium of manga serialization, with the most popular ones being owned by big publishers. Each magazine focuses on a certain demographic, though some are mixed too (generally shoujo and josei). Magazines can be multi-medium too, for example Dengeki G's Magazine (by ASCII Media Works). The release intervals vary, most common being weekly, monthly or bimonthly.
 
-| Publisher    | Magazine                  | Demography | Notable Manga               |
+| Publisher    | Magazine {h}                  | Demography | Notable Manga               |
 |--------------|---------------------------|------------|----------------------------------|
 | Kadokawa Shoten | Shounen Ace            | Shounen    | Nichijou |
 | ^^           | Flos Comic                | Shoujo     | The Saint's Magic Power Is Omnipotent |
@@ -221,7 +221,7 @@ For example pixiv provides all three types of solutions:
 For publisher platforms, some of the series are website-exclusive, while others are from their serialized manga magazines. Most offer a browser reader, while some make you use their app to access all features and chapters. They usually have a coin/point-based system for payment.
 
 
-| Owner        | Platform                                                       | Genre            | Format      | Type         | Payment     |
+| Owner        | Platform {h}                                                       | Genre            | Format      | Type         | Payment     |
 |--------------|-----------------------------------------------------------------|------------------|-------------|--------------|-------------|
 | Shueisha     | [Shonen Jump+](https://shonenjumpplus.com/) :ljp:               | Shounen          | Print       | Web + App    | Point       |
 | ^^           | [Manga Plus](https://mangaplus.shueisha.co.jp/)                 | Shounen          | Print       | Web + App    | Point       |

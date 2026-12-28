@@ -28,7 +28,7 @@ og:
 
 == Media
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Local** | [mpv-android](https://play.google.com/store/apps/details?id=is.xyz.mpv) [:src:](https://github.com/mpv-android/mpv-android) |
 | ^^ | [mpvEx](https://github.com/marlboro-advance/mpvEx) [:n:](https://marlboro-advance.github.io/mpvEx/) |
@@ -40,7 +40,7 @@ og:
 
 == General
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Store** | [Aurora Store](https://auroraoss.com/) [:src:](https://gitlab.com/AuroraOSS/AuroraStore) |
 | ^^ | [Neo Store](https://github.com/NeoApplications/Neo-Store) |
@@ -66,7 +66,7 @@ og:
 
 == Others
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Player** | [Outplayer](https://apps.apple.com/app/id1449923287) :cs: |
 | **Sideloading** | [Sideloadly](https://sideloadly.io/) :cs: |
@@ -103,7 +103,7 @@ og:
 
 == Media
 
-| Category | Software | Platform |
+| Category | Software {h} | Platform |
 | :--- | :--- | :--- |
 | **Image Viewer** | [IrfanView](https://www.irfanview.com/) :cs: | :win: |
 | ^^ | [JPEGView](https://github.com/sylikc/jpegview) | :win: |
@@ -118,7 +118,7 @@ og:
 
 == MPV
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Alt UI** | [MPV Easy](https://mpv-easy.github.io/mpv-build/) [:src:](https://github.com/mpv-easy/mpv-easy) |
 | ^^ | [Material OSC](https://github.com/brahmkshatriya/material-osc) |
@@ -134,7 +134,7 @@ og:
 
 <collapsible title="Related resources">
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **QoL** | [ani-skip](https://github.com/synacktraa/ani-skip) |
 | ^^ | [mpv AniList Updater](https://github.com/AzuredBlue/mpv-anilist-updater) |
@@ -170,7 +170,7 @@ og:
 
 == Video tools
 
-| Category | Resources | Platform |
+| Category | Resources {h} | Platform |
 | :--- | :--- | :--- |
 | **General Video tools** | [FFmpeg](https://ffmpeg.org/) [:src:](https://github.com/FFmpeg/FFmpeg) | :win::app::lin::cmd: |
 | ^^ | [LosslessCut](https://losslesscut.app/) [:src:](https://github.com/mifi/lossless-cut) | :win::app::lin: |
@@ -192,7 +192,7 @@ og:
 
 <Collapsible title="Related resources">
 
-| Category | Resources | Platform |
+| Category | Resources {h} | Platform |
 | :--- | :--- | :--- |
 | **Aegisub** | [Aegisub-Motion](https://github.com/TypesettingTools/Aegisub-Motion) | |
 | ^^ | [AI2ASS](https://github.com/TypesettingTools/AI2ASS) | |
@@ -215,7 +215,7 @@ og:
 
 == arr
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Main** | [Lidarr](https://lidarr.audio/) [:src:](https://github.com/Lidarr/Lidarr) |
 | ^^ | [Radarr](https://radarr.video/) [:src:](https://github.com/Radarr/Radarr) |

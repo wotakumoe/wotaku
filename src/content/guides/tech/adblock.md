@@ -6,7 +6,7 @@ og:
 ---
 
 ## Browser
-| Based on | Browser | Platform |
+| Based on | Browser {h} | Platform |
 |-|-|-|
 | Chromium  | [Brave](https://brave.com/) [:src:](https://github.com/brave/brave-browser) | :and::ios::win::app::lin: |
 | ^^        | [Helium](https://helium.computer/) [:src:](https://github.com/imputnet/helium) | :win::app::lin: |
@@ -68,7 +68,7 @@ Adding a lot of filters to your adblocker (that you don't specifically need) can
 
 ## Annoyances
 
-| Topic  | Solutions | Platform |
+| Topic  | Solutions {h} | Platform |
 |--------|-----------|----------|
 | **Paywall** | [Bypass All Shortlinks Debloated](https://codeberg.org/gongchandang49/bypass-all-shortlinks-debloated) :s: | :js: | 
 | ^^     | [AdsBypasser](https://adsbypasser.github.io/) [:src:](https://github.com/adsbypasser/adsbypasser) | :js: |
@@ -80,7 +80,7 @@ Adding a lot of filters to your adblocker (that you don't specifically need) can
 
 ## Site-specific
 
-| Websites    | Solutions                                                                 | Platform                      |
+| Websites    | Solutions {h}                                                                 | Platform                      |
 |-------------|---------------------------------------------------------------------------|---------------------------|
 | [Discord](https://discord.com/)    | [Disblock Origin](https://codeberg.org/AllPurposeMat/Disblock-Origin)      | :css:           |
 | [Fandom](https://www.fandom.com/)   | [Fandom Fixed](https://github.com/squabbled/FandomFixed)                    | :js:                       |

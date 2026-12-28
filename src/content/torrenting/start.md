@@ -31,7 +31,7 @@ Dedicated clients are recommended since they have a lot torrent-centric features
 
 == Dedicated
 
-| Platform | Client |
+| Platform | Client {h} |
 |-|-|
 | Android   | [BiglyBT](https://play.google.com/store/apps/details?id=com.biglybt.android.client) |
 | ^^        | [LibreTorrent](https://github.com/proninyaroslav/libretorrent) :s: |
@@ -44,7 +44,7 @@ Dedicated clients are recommended since they have a lot torrent-centric features
 
 == General
 
-| Platform | Client |
+| Platform | Client {h} |
 |-|-|
 | Android  | [1DM](https://play.google.com/store/apps/details?id=idm.internet.download.manager) :cs: |
 | ^^       | [ADM](https://play.google.com/store/apps/details?id=com.dv.adm) :cs: |

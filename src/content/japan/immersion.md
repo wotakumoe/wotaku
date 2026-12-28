@@ -8,7 +8,7 @@ og:
 ---
 
 ## Recommendation
-| Category | Resources |
+| Category | Resources {h} |
 | :--- | :--- |
 | General | [Jiten](https://jiten.moe/decks/media?sortBy=difficulty) |
 | ^^ | [jpdb](https://jpdb.io/) |
@@ -42,7 +42,7 @@ og:
 
 == Online
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **General** | [Anisub](https://anisub.tv/) |
 | ^^ | [Kisskh](https://kisskh.co/) :hd: ==m:kisskh== |
@@ -55,7 +55,7 @@ og:
 
 == Download
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **Torrent** :mag: | [Nyaa](https://nyaa.si/) :s: <tooltip>Searching for anime with the 日 symbol will give results for uploads containing both chinese and japanese subs (usually statcked on top of each other). This trick works on both japanese and chinese trackers (found in the non-en section). The full nyaa link is: https://nyaa.si/?c=1_0&q=%E6%97%A5</tooltip> |
 | ^^ | [AvistaZ](https://avistaz.to/) :acc: [:d:](https://discord.gg/r46CFUEBNu) |
@@ -76,7 +76,7 @@ og:
 
 == Live TV
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **General** | [Famelack](https://famelack.com/jp) |
 | ^^ | [Globe TV](https://globetv.app/) |

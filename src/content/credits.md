@@ -58,7 +58,7 @@ import Credits from '@/theme/components/Contributors.vue'
 
 == Previous Assets
 
-| Artist / Studio             | Art                                                                                                | Used as             |
+| Artist / Studio             | Art {h}                                                                                                | Used as             |
 | --------------------------- | -------------------------------------------------------------------------------------------------- | ------------------- |
 | **三萬筒 (30kton)** | [Have you seen AO-chan?](https://www.pixiv.net/en/artworks/110412826) | [Default banner](/faq#general) |
 | **advarcher**               | [Gawr Gura delivering Christmas gift](https://www.pixiv.net/en/artworks/114538066)                 | Christmas card 2024 |
@@ -153,7 +153,7 @@ import Credits from '@/theme/components/Contributors.vue'
 | **Japanese with Anime** | [anime - Terminology](https://www.japanesewithanime.com/2016/08/anime.html) | [Release terms](/glossary/anime#release-terms) |
 
 == Manga
-| Artist / Author / Pub | Article | Used in |
+| Artist / Author / Pub | Article {h} | Used in |
 |-|-|-|
 | **Akutami Gege** | [Jujutsu Kaisen](https://shonenjumpplus.com/episode/10834108156650001170) | [Release Terms](/glossary/manga#release-terms) |
 | **Atelier du Noir** | [Kilroy Was Here](https://www.reddit.com/r/manga/comments/tc90d8/guys_can_you_explain_the_process_of/) | [Scanlation](/glossary/manga#scanlation) |
@@ -181,7 +181,7 @@ import Credits from '@/theme/components/Contributors.vue'
 
 == Audio
 
-| Author / Pub | Article | Used in |
+| Author / Pub | Article {h} | Used in |
 |-|-|-|
 | **Akash Murthy** | [Digital Audio Fundamentals](https://www.youtube.com/playlist?list=PLbqhA-NKGP6B6V_AiS-jbvSzdd7nbwwCw) | [Audio file](/glossary/audio#audio-file-1) |
 | **ANA[DIA]LOG** | [DSD: The Good, The Bad & The Test](https://youtu.be/eu5I-z7f6is) | [Audio Signal](/glossary/audio#audio-signal) |

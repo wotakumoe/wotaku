@@ -93,7 +93,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Anime
 
-| Format | Website | Type | Host |
+| Format | Website {h} | Type | Host |
 |-|-|-|-|
 | **FLAC + MP3** | [Nyaa](https://nyaa.si/) :s: | :mag: | :no: |
 | ^^ | [Sitting on Clouds](https://www.sittingonclouds.net/) :s: ==m:sitting-on-clouds== | :ddl: | :sm::smf: |
@@ -206,7 +206,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == General
 
-| Category    | Resource |
+| Category    | Resource {h} |
 |------------|--------------------------------------------------|
 | **Covers** | [Apple Music Artwork Fetcher](https://artwork.thekvt.eu.org/) |
 |    ^^      | [Apple Music Artwork Finder](https://bendodson.com/projects/apple-music-artwork-finder/) |
@@ -226,7 +226,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Spotify
 
-| Category            | Resource |
+| Category            | Resource {h} |
 |--------------------|--------------------------------------------------|
 | **Availability**   | [Album Availability Map](https://kaaes.github.io/albums-availability/) [:src:](https://github.com/kaaes/albums-availability) |
 | ^^                 | [Spotify Track Checker](https://spotify-check-track-availability.vercel.app/) [:src:](https://github.com/wcelery/spotify-check-track-availability) |
@@ -269,7 +269,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Database
 
-| Category    | Links |
+| Category    | Links {h} |
 |-------------|-------|
 | **General** | [Discogs](https://www.discogs.com/) |
 | ^^          | [MusicBrainz](https://musicbrainz.org/) |
@@ -293,7 +293,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Discovery
 
-| Category    | Links |
+| Category    | Links {h} |
 |-------------|-------|
 | **General** | [Every Noise at Once](https://everynoise.com/) :s: |
 | ^^          | [Rate Your Music](https://rateyourmusic.com/) :s: |
@@ -313,7 +313,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Portal
 
-| Category             | Links |
+| Category             | Links {h} |
 |----------------------|-------|
 | **Release**         | [Japanese Music Calendar](https://docs.google.com/spreadsheets/d/1VcrXXQKn_wuwtiExqZK9Ahj2R4jqwDIgL4O7xPBKAIs/edit) |
 | ^^                  | [ORICON](https://www.oricon.co.jp/release/album/) |
@@ -329,7 +329,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Others
 
-| Category | Links  |
+| Category | Links {h}  |
 |----------|--------|
 | **Ranking**  | [Kworb](https://kworb.net/) :s: |
 | ^^          | [ORICON](https://www.oricon.co.jp/music/rankinglab/) :s: [:alt:](https://www.oricon.co.jp/rank/) |
@@ -361,7 +361,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 
 == Online Player
-| Category   | Links   |
+| Category   | Links {h}   |
 |------------|---------|
 | **General** | [Echo](https://github.com/brahmkshatriya/echo) :s::and: [:e:](/ext/echo) ==echo== |
 | ^^         | [Soundbound](https://soundbound.app/) :and::cs: |
@@ -386,7 +386,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 
 == Tools
-| Category    | Links   |
+| Category    | Links {h}   |
 |-------------|---------|
 | **Equalizer** | [Equalizer314](https://github.com/bearinmindcat/Equalizer314) :and: |
 | ^^            | [Poweramp Equalizer](https://play.google.com/store/apps/details?id=com.maxmpz.equalizer) :and::cs: |
@@ -426,7 +426,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 <collapsible title="Foobar2000 add-ons">
 
-| Type | Addon |
+| Type | Addon {h} |
 | :--- | :--- |
 | **Component** | [Coverflow](https://www.foobar2000.org/components/view/foo_chronflow) |
 | ^^ | [Discord Rich Presence Integration](https://github.com/s0hv/foo_discord_rich) [:help:](https://s0hv.github.io/foo_discord_rich/) [:alt:](https://github.com/realoksi/foobar2000-catbox) |
@@ -440,7 +440,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 </Collapsible>
 
 == Online Player
-| Source | Player | Platform |
+| Source | Player {h} | Platform |
 | :--- | :--- | :--- |
 | **Spotify** | [Spicetify](https://spicetify.app/) | :win::app::lin: |
 | ^^ | [SPOTX](https://github.com/SpotX-Official/SpotX) | :win: |
@@ -477,7 +477,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [MusicBrainz Userscripts](https://musicbrainz.org/doc/Guides/Userscripts) | **MusicBrainz** |
 
 == Converter & Ripper
-| Category | Player | Platform |
+| Category | Player {h} | Platform |
 | :--- | :--- | :--- |
 | **General** | [FFmpeg](https://ffmpeg.org/) | :win::app::lin: |
 | ^^ | [SoX](https://sourceforge.net/projects/sox/) | :win::app: |
@@ -502,7 +502,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Others
 
-| Category | Player | Platform |
+| Category | Player {h} | Platform |
 | :--- | :--- | :--- |
 | **Checker / Visualizer** | [Bitter](https://www.stillwellaudio.com/plugins/bitter/) :cs: | :win::app: |
 | ^^ | [cambia LogTools](https://logs.musichoarders.xyz/) [:src:](https://github.com/arg274/cambia) | :ff::cr: |
@@ -523,7 +523,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 
 == Vocaloid
 
-| Category | Player | Platform |
+| Category | Player {h} | Platform |
 | :--- | :--- | :--- |
 | **Editors** | [Vocaloid](https://www.vocaloid.com/en/) :cs: | :win::app: |
 | ^^ | [Synthesizer V](https://dreamtonics.com/synthesizerv/) :cs: | :win::app: |

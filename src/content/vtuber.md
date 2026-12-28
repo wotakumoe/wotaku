@@ -108,7 +108,7 @@ og:
 
 == User Tools
 
-| Category      | Tools |
+| Category      | Tools {h} |
 |--------------|------------|
 | **Downloader** | [Chat Downloader](https://github.com/xenova/chat-downloader) |
 | ^^           | [Holoscrape](https://github.com/dannylty/holoscrape) |
@@ -123,7 +123,7 @@ og:
 
 <Collapsible title="Related resources">
 
-| Category      | Name & Link |
+| Category      | Name & Link {h} |
 |--------------|------------|
 | **Streamlink** | [Streamlink Twitch GUI](https://streamlink.github.io/streamlink-twitch-gui/) [:src:](https://github.com/streamlink/streamlink-twitch-gui) |
 | **yt-dlp**   | [yt-dlp GUI](https://github.com/kannagi0303/yt-dlp-gui-v2) |

@@ -52,7 +52,7 @@ og:
 
 == Front-end
 
-| Categories | Websites |
+| Categories | Websites {h} |
 | :--- | :--- |
 | **Booru** | [Booruview](https://booruview.com/) [:src:](https://codeberg.org/jessienyan/booruview) |
 | ^^ | [Danbooru Viewer](https://danbooru.defaultkavy.com/) [:src:](https://github.com/defaultkavy/danbooru-viewer) |
@@ -72,7 +72,7 @@ og:
 | ^^ | [Pixnoy](https://www.pixnoy.com/) ||Instagram|| |
 
 == Others
-| Type | Website |
+| Type | Website {h} |
 | :--- | :--- |
 | **Archive** | [Pawchive](https://pawchive.pw/) |
 | **Games** | [skowt.cc](https://skowt.cc/) |
@@ -93,7 +93,7 @@ og:
 ::: tabs
 
 == Anime
-| Category | Website |
+| Category | Website {h} |
 | :--- | :--- |
 | **Production** | [Character Design References](https://characterdesignreferences.com/) [:x:](https://x.com/CDReferences) |
 | ^^ | [Settai Dreams](https://setteidreams.net/) :s::fm: ==SettaiDreams== |
@@ -122,7 +122,7 @@ og:
 
 <Collapsible title="Related resources">
 
-| Category | Resource |
+| Category | Resource {h} |
 | :--- | :--- |
 | **Cover tools** | [Image Max URL](https://github.com/qsniyg/maxurl) :js::ff::cr: |
 | ^^ | [Image Picka](https://github.com/eight04/image-picka) :ff::cr: |
@@ -170,7 +170,7 @@ og:
 
 == Android
 
-| Categories | Software |
+| Categories | Software {h} |
 | :--- | :--- |
 | **Booru** | [Boorusama](https://github.com/khoadng/Boorusama) :s: |
 | ^^        | [Boorusphere](https://github.com/Kropatz/boorusphere) |
@@ -195,7 +195,7 @@ og:
 
 == PC
 
-| Categories | Software | Platform |
+| Categories | Software {h} | Platform |
 | :--- | :--- | :--- |
 | **Clients** | [Imgbrd-Grabber](https://www.bionus.org/imgbrd-grabber/) :s: | :win::app::lin: |
 | ^^ | [pixes](https://github.com/pixes-app/pixes) | :win::app::lin: |

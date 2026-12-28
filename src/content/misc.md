@@ -55,7 +55,7 @@ outline: 2
 
 <Collapsible title="The More You Know">
 
-| Section      | Database     | Rules |
+| Section      | Database {h}     | Rules |
 | :---         | :---         | :--- |
 | **Anime**        | AniList      | Only adds professionally produced animation where a Japanese studio has significant control. Example: Star Wars: Visions. |
 | **Manga**        | Anime-Planet | Does not add lolicon, shotacon, or ero manga. |
@@ -82,7 +82,7 @@ outline: 2
 
 == Anime
 
-| Category | Websites |
+| Category | Websites {h} |
 | --- | --- |
 | **Dedicated** | [aniDB](https://anidb.net/) :s: |
 | ^^ | [AnimeDB](https://animedb.jp/) :ljp: |
@@ -97,7 +97,7 @@ outline: 2
 
 == Manga
 
-| Category | Websites |
+| Category | Websites {h} |
 | --- | --- |
 | **General** | [MangaUpdates](https://www.mangaupdates.com/) :s: |
 | ^^ | [Manba](https://manba.co.jp/) :s::ljp: ==Manba== |
@@ -116,7 +116,7 @@ outline: 2
 
 == Production
 
-| Category | Websites |
+| Category | Websites {h} |
 | --- | --- |
 | **General** | [Anisil](https://www.anisil.com/) :ljp: |
 | **Animation** | [Anime Production Company Database](https://animeco.link/) :ljp: |
@@ -131,7 +131,7 @@ outline: 2
 
 == Events
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | :cjp: **Portal** | [Circle.ms](https://portal.circle.ms/) |
 | :cjp: **Index** | [Doujin Event Navi](https://shimeken.com/events) |
@@ -165,7 +165,7 @@ outline: 2
 
 == Anime
 
-| Category | Websites |  
+| Category | Websites {h} |
 |----------|----------|  
 | **Weekly** | [AniChart](https://anichart.net/airing) :s: | 
 | ^^ | [Livechart](https://www.livechart.me/schedule) :s: [:rss:](https://www.livechart.me/pages/rss) |   
@@ -192,7 +192,7 @@ outline: 2
 
 == Books - Third-party
 
-| Type | Website |
+| Type | Website {h} |
 |-|-|
 | **General** | [aniSearch Calendar](https://www.anisearch.com/manga/calendar) |
 | ^^      | [MangaCodex](https://mangacodex.com/calendar) :s: |
@@ -229,7 +229,7 @@ outline: 2
 
 == General
 
-| Category | Websites |
+| Category | Websites {h} |
 |----------|----------|
 | **General** | [animate Times](https://www.animatetimes.com/) :ljp: |
 | ^^ | [Anime News Network](https://www.animenewsnetwork.com/) :s: [:x:](https://x.com/anime) [:rss:](https://www.animenewsnetwork.com/newsfeed/) |
@@ -250,7 +250,7 @@ outline: 2
 
 == Anime
 
-| Category | Websites |  
+| Category | Websites {h} |
 |----------|----------|  
 | **General** | [Anitrendz](https://anitrendz.net/news/) [:x:](https://x.com/anitrendz) |
 | **Info / News** | [Anime Corner](https://animecorner.me/) [:x:](https://x.com/animecorner_ac) |  
@@ -268,7 +268,7 @@ outline: 2
 
 == Manga & Novels
 
-| Category | Websites |  
+| Category | Websites {h} |
 |----------|----------|  
 | **Info / News** | [Aside Manga News](https://x.com/AsideMangaNews) [:web:](https://aside-manga.news/) |
 | ^^ | [Deb Aoki](https://x.com/debaoki) :x: |  
@@ -285,7 +285,7 @@ outline: 2
 
 == Stats & More
 
-| Category | Websites |  
+| Category | Websites {h} |
 |----------|----------|  
 | **General** | [Animenomics](https://news.animenomics.com/) :fm::sub: |   
 | ^^ | [Josu Ke](https://x.com/Josu_ke) :s::x: [:web:](https://www.mangacodex.com/) ==JosuKe== | 
@@ -311,7 +311,7 @@ outline: 2
 
 == Retro Archives & Blogs
 
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **General** | [CosmoDNA](https://www.ourstarblazers.com/vault/) |
 | ^^ | [Digital World Archive](https://digitalworldarchive.wordpress.com/) [:yt:](https://www.youtube.com/@DigitalWorldArchive) [:x:](https://x.com/RavelMonte) ||Digimon|| |
@@ -367,7 +367,7 @@ outline: 2
 :::tabs
 
 == Anime & Manga
-| Category  | Websites | Service(s) |  
+| Category  | Websites {h} | Service(s) |
 |-----------|----------|------------|  
 | **General** | [Anime Bingo](https://anime-bingo.aikats.us/) [:src:](https://github.com/walfie/anime-bingo) | :al: |  
 | ^^        | [due.moe](https://due.moe/) | :al: |  
@@ -379,7 +379,7 @@ outline: 2
 | ^^        | [Spin.moe](https://spin.moe/) | :mal::al::k: |  
 
 == Image
-| Category    | Websites |
+| Category    | Websites {h} |
 |------------|----------|
 | **Search** | [SauceNAO](https://saucenao.com/) :s: |
 | ^^         | [Trace](https://trace.moe/) [:src:](https://github.com/soruly/trace.moe) |
@@ -390,7 +390,7 @@ outline: 2
 
 == Tracker
  
-| Category  | Websites | Tracker |  
+| Category  | Websites {h} | Tracker |
 |-----------|----------|---------|  
 | **Stats** | [Sekai](https://sekai.rl404.com/) [:src:](https://github.com/rl404/sekai) :s: | :mal: |  
 | ^^        | [Anistats](https://mayudev.github.io/anistats/) [:src:](https://github.com/mayudev/anistats) | :al: |   
@@ -404,7 +404,7 @@ outline: 2
 
 
 == Tierlist
-| Category | Websites | Customizable | Max RxC |
+| Category | Websites {h} | Customizable | Max RxC |
 | :--- | :--- | :---: | :---: |
 | **General** | [3x3 Generator](https://gqgs.github.io/3x3-generator/) [:src:](https://github.com/gqgs/3x3-generator/) | :no: | 5x5 |
 | ^^ | [grids.fun](https://grids.fun/) | :yes: | 6x6 |
@@ -424,7 +424,7 @@ outline: 2
 
 == Recommendations
 
-| Type | Resource |
+| Type | Resource {h} |
 | :--- | :--- |
 | **Anime** | [r/Anime](https://www.reddit.com/r/anime/wiki/recommendations/) |
 | ^^ | [/r/anime Awards](https://animeawards.moe/) [:src:](https://github.com/r-anime/awards-web) |
@@ -461,7 +461,7 @@ Only use this if you know what you're getting yourselves into. Recommended board
 
 <collapsible title="Related Software">
 
-| Category | URL | Platform |
+| Category | URL {h} | Platform |
 | :--- | :--- | :--- |
 | **Clients** | [Anychans](https://anychans.github.io/4chan/) [:src:](https://github.com/catamphetamine/anychan) | :web: |
 | ^^ | [DashchanFork](https://github.com/TrixiEther/DashchanFork) | :and: |
@@ -492,7 +492,7 @@ Only use this if you know what you're getting yourselves into. Recommended board
 
 == Scanlation
 
-| Category | Websites |
+| Category | Websites {h} |
 |-|-|
 | **SFX** | [Jaded Network's SFX library](http://thejadednetwork.com/sfx/)
 | ^^  | [Japanese Onomatopoeia Search](https://nsk.sh/tools/jp-onomatopoeia/)
@@ -516,7 +516,7 @@ Only use this if you know what you're getting yourselves into. Recommended board
 </collapsible>
 
 == Quiz
-| Category  | Website |
+| Category  | Website {h} |
 |-----------|---------|
 | **General**   | [AniGuessr](https://aniguessr.com/) |
 | **Song**      | [Anime Music Quiz](https://animemusicquiz.com/) [:e:](https://github.com/Shaykaden/AMQ-tabify-anime-selection) |
@@ -529,7 +529,7 @@ Only use this if you know what you're getting yourselves into. Recommended board
 | ^^        | [Rule34dle](https://rule34dle.vercel.app/) |
 
 == Misc
-| Category | Websites |
+| Category | Websites {h} |
 | :--- | :--- |
 | **General** | [Anime Bath Scene Wiki](https://animebathscenewiki.com/index.php?title=Main_Page) |
 | ^^ | [True Harem](https://trueharem.carrd.co/) |

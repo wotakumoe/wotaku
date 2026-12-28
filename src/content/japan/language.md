@@ -39,7 +39,7 @@ og:
 
 == Sites
 
-| Website | Page(s) | Extra |
+| Website | Page(s) {h} | Extra |
 |-|-|-|
 | [**TOFUGU**](https://www.tofugu.com/) | [Hiragana](https://www.tofugu.com/japanese/learn-hiragana/) | [||PDF||](https://www.tofugu.com/japanese/learn-hiragana-book-pdf/) |
 | ^^ | [Katakana](https://www.tofugu.com/japanese/learn-katakana/) | [||PDF||](https://www.tofugu.com/japanese/learn-katakana-book-pdf/) |
@@ -121,7 +121,7 @@ og:
 
 == Pitch Accent
 
-| Category | Resources |
+| Category | Resources {h} |
 | :--- | :--- |
 | **Guides** | [TOFUGU](https://www.tofugu.com/japanese/japanese-pronunciation/) |
 | ^^ | [Kanshudo](https://www.kanshudo.com/howto/pitch) |
@@ -201,7 +201,7 @@ og:
 
 == YouTube
 
-| Category | Resources |
+| Category | Resources {h} |
 | :--- | :--- |
 | **Channels** | [JapanesePod101](https://www.youtube.com/@JapanesePod101) |
 | ^^ | [Japanese with Yuka](https://www.youtube.com/@japanesewithyuka) |
@@ -220,7 +220,7 @@ og:
 
 == Practice
 
-| Category | Resources |
+| Category | Resources {h} |
 | :--- | :--- |
 | **General** | [Tobira Study Resources](https://sethclydesdale.github.io/tobira-study-resources/) |
 | ^^ | [Japanese Conjugation Practice](https://baileysnyder.com/jconj/) |
@@ -235,7 +235,7 @@ og:
 ::: tabs
 
 == N5 & N4
-| **Category** | **Resources** |  
+| **Category** | **Resources** {h} |
 |--------------|---------------|  
 | **Kanji** | [Remembering the Kanji 1](https://www.amazon.com/gp/product/0824835921) [:alt:](https://www.amazon.com/gp/product/0824836693) ||General|| |
 | ^^          | [The Kodansha Kanji Learner's Course](https://www.amazon.com/dp/1568365268) |
@@ -252,7 +252,7 @@ og:
 
 
 == N3
-| **Category** | **Resources** |  
+| **Category** | **Resources** {h} |
 |--------------|---------------|  
 | **Kanji** | [Jlpt N3 Nihongo Somatome Kanji](https://www.amazon.com/dp/4872177304) |
 | **Reading** | [日本語能力試験問題集N3読解スピードマスタ](https://www.amazon.co.jp/dp/4863920342) |
@@ -263,7 +263,7 @@ og:
 
 
 == N2
-| **Category** | **Resources** |  
+| **Category** | **Resources** {h} |
 |--------------|---------------|  
 | **Kanji** | [Nihongo Somatome N2 Kanji](https://www.amazon.com/dp/4872177274) |  
 | **Reading** | [Nihongo Somatome N2 Reading](https://www.amazon.com/dp/4872177649) |  
@@ -277,7 +277,7 @@ og:
 
 
 == N1
-| **Category** | **Resources** |  
+| **Category** | **Resources** {h} |
 |--------------|---------------|  
 | **Kanji** | [Kanzen Master Kanji](https://www.amazon.com/dp/4883195465) |  
 | ^^          | [Nihongo Somatome Kanji](https://www.amazon.com/dp/487217724X) |  
@@ -303,7 +303,7 @@ Check out the [**Japanese Mega Learning Pack**](https://nyaa.si/user/Noelle) and
 
 == Course Sites
 
-| Category | Resources |
+| Category | Resources {h} |
 | :--- | :--- |
 | **General** | [Hanabira](https://hanabira.org/)  |
 | ^^ | [Kanshudo](https://www.kanshudo.com/)|
