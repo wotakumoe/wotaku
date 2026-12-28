@@ -116,7 +116,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 | :--- | :--- |
 | **Online** | [Aidoku](https://aidoku.app/) [:src:](https://github.com/Aidoku/Aidoku) [:e:](/ext/aidoku) |
 | ^^ | [Mana](https://discord.com/invite/UPDd53D8un) :cs: [:tf:](https://testflight.apple.com/join/x2nujKx9) [:e:](/ext/mana) |
-| ^^ | [Paperback](https://paperback.moe/) :cs::sub: [:e:](/ext/paperback) |
+| ^^ | [Paperback](https://paperback.moe/) :cs: [:e:](/ext/paperback) |
 | ^^ | [Suwatte](https://suwatte.app/) :cs: [:e:](/ext/suwatte) |
 | ^^ | [AnymeX](https://anymex.vercel.app/) [:src:](https://github.com/RyanYuuki/AnymeX) [:e:](/ext/) |
 | ^^ | [Seanime](https://seanime.app/) [:src:](https://github.com/5rahim/seanime) [:e:](/ext/seanime)  |
@@ -131,7 +131,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 | :--- | :--- |
 | **Online** | [Aidoku](https://aidoku.app/) [:src:](https://github.com/Aidoku/Aidoku) [:e:](/ext/aidoku) |
 | ^^ | [Mana](https://discord.com/invite/UPDd53D8un) :cs: [:tf:](https://testflight.apple.com/join/x2nujKx9) [:e:](/ext/mana) |
-| ^^ | [Paperback](https://paperback.moe/) :cs::sub: [:e:](/ext/paperback) <tooltip>Only v0.9 supports novels</tooltip>  |
+| ^^ | [Paperback](https://paperback.moe/) :cs: [:e:](/ext/paperback) <tooltip>Only v0.9 supports novels</tooltip>  |
 | ^^ | [Suwatte](https://suwatte.app/) :cs: [:e:](/ext/suwatte) |
 | ^^ | [AnymeX](https://anymex.vercel.app/) [:src:](https://github.com/RyanYuuki/AnymeX) [:e:](/ext/) |
 | ^^ | [Dartotsu](https://github.com/aayush2622/Dartotsu) [:e:](/ext/) |
