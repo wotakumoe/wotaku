@@ -171,30 +171,32 @@
  * Table
  * -------------------------------------------------------------------------- */
 
-.wotaku-doc table:not(.dt-table):not(.scrape-table) {
+.wotaku-doc table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table) {
   display: block;
   border-collapse: collapse;
   margin: 20px 0;
   overflow-x: auto;
 }
 
-.wotaku-doc table:not(.dt-table):not(.scrape-table) tr {
+.wotaku-doc table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table) tr {
   background-color: var(--wotaku-c-bg);
   border-top: 1px solid var(--wotaku-c-divider);
   transition: background-color 0.5s;
 }
 
-.wotaku-doc table:not(.dt-table):not(.scrape-table) tr:nth-child(2n) {
+.wotaku-doc
+  table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table)
+  tr:nth-child(2n) {
   background-color: var(--wotaku-c-bg-soft);
 }
 
-.wotaku-doc table:not(.dt-table):not(.scrape-table) th,
-.wotaku-doc table:not(.dt-table):not(.scrape-table) td {
+.wotaku-doc table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table) th,
+.wotaku-doc table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table) td {
   border: 1px solid var(--wotaku-c-divider);
   padding: 8px 16px;
 }
 
-.wotaku-doc table:not(.dt-table):not(.scrape-table) th {
+.wotaku-doc table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table) th {
   text-align: left;
   font-size: 14px;
   font-weight: 600;
@@ -202,7 +204,7 @@
   background-color: var(--wotaku-c-bg-soft);
 }
 
-.wotaku-doc table:not(.dt-table):not(.scrape-table) td {
+.wotaku-doc table:not(.dt-table):not(.scrape-table):not(.dt-sticky-table) td {
   font-size: 14px;
 }
 

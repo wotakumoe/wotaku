@@ -38,6 +38,7 @@ const props = defineProps<{ model: DataTableModel }>()
 const shell = ref<HTMLElement>()
 const scroller = ref<HTMLElement>()
 const tableEl = ref<HTMLTableElement>()
+const stickyTable = ref<HTMLTableElement>()
 
 const hoveredRow = ref<{ sectionIndex: number; rowIndex: number } | null>(null)
 const openAnchors = ref<string[]>([])
@@ -45,12 +46,18 @@ const activeRowKey = ref<string | null>(null)
 const canScrollLeft = ref(false)
 const canScrollRight = ref(false)
 const scrollHintSeen = ref(false)
+const isHeaderStuck = ref(false)
 let resizeObserver: ResizeObserver | undefined
 let scrollFrame = 0
 let columnFrame = 0
+let stickyFrame = 0
+let pageScrollFrame = 0
 let containerWidth = 0
 let pendingScrollLeft: number | null = null
 let scrollHintKey = ''
+let stickyTopPx = 0
+let stickyGeometryReady = false
+let stickyScrollLeft = Number.NaN
 
 const hasRowspans = computed(
   () =>
@@ -227,6 +234,7 @@ function onExpandEvent(event: Event) {
   openAnchors.value = next
   void nextTick(() => {
     updateOverflow()
+    scheduleStickyHeaderSync()
     requestTableUrlUpdate({
       table: shell.value!,
       row: activeRowKey.value ?? selectedTableRowKey.value,
@@ -267,6 +275,7 @@ function restoreScrollPosition(left: number) {
   if (!el || Math.abs(el.scrollLeft - left) <= 0.5) return
 
   el.scrollLeft = left
+  applyStickyScroll(el.scrollLeft)
 }
 
 function toggleSection(index: number) {
@@ -295,6 +304,7 @@ function toggleSection(index: number) {
   void nextTick(() => {
     restoreScrollPosition(scrollLeft)
     updateOverflow()
+    scheduleStickyHeaderSync()
     requestTableUrlUpdate({
       table: shell.value!,
       row: activeRowKey.value ?? selectedTableRowKey.value
@@ -414,6 +424,199 @@ function clearHoveredRow() {
   hoveredRow.value = null
 }
 
+function applyStickyScroll(left: number) {
+  const sticky = stickyTable.value
+
+  if (!sticky) return
+
+  if (Math.abs(left - stickyScrollLeft) < 0.01) return
+
+  stickyScrollLeft = left
+  sticky.style.transform = `translate3d(${-left}px, 0, 0)`
+}
+
+function computeStickyTop() {
+  return 0
+}
+
+function measureStickyColumns(count: number) {
+  const table = tableEl.value
+
+  if (!table || count <= 0) return null
+
+  const tableRect = table.getBoundingClientRect()
+
+  if (!(tableRect.width > 0)) return null
+
+  const widths = Array.from({ length: count }, () => 0)
+  const spans: { col: number; span: number; width: number }[] = []
+
+  function visit(root: ParentNode) {
+    for (const cell of root.querySelectorAll<HTMLTableCellElement>(
+      'th[data-col], td[data-col]'
+    )) {
+      const col = Number(cell.dataset.col)
+      const span = Number(cell.dataset.colspan ?? 1)
+
+      if (!Number.isInteger(col) || col < 0 || col >= count) continue
+      if (!Number.isInteger(span) || span <= 0) continue
+
+      const rect = cell.getBoundingClientRect()
+
+      if (!(rect.width > 0)) continue
+
+      const clampedSpan = Math.min(span, count - col)
+
+      if (clampedSpan === 1) {
+        widths[col] = Math.max(widths[col] ?? 0, rect.width)
+      } else {
+        spans.push({ col, span: clampedSpan, width: rect.width })
+      }
+    }
+  }
+
+  const thead = table.querySelector<HTMLTableSectionElement>(':scope > thead')
+
+  if (thead) visit(thead)
+
+  if (widths.some((width) => !width)) {
+    for (const tbody of table.querySelectorAll<HTMLTableSectionElement>(
+      ':scope > tbody'
+    )) {
+      visit(tbody)
+      if (!widths.some((width) => !width)) break
+    }
+  }
+
+  let progress = true
+
+  while (progress) {
+    progress = false
+
+    for (const span of spans) {
+      const cols: number[] = []
+
+      for (let i = span.col; i < span.col + span.span; i++) cols.push(i)
+
+      const missing = cols.filter((col) => !widths[col])
+
+      if (missing.length !== 1) continue
+
+      const known = cols.reduce((sum, col) => sum + (widths[col] ?? 0), 0)
+
+      widths[missing[0]!] = Math.max(0, span.width - known)
+      progress = true
+    }
+  }
+
+  const missingCols = widths
+    .map((width, index) => (width > 0 ? -1 : index))
+    .filter((index) => index >= 0)
+
+  if (missingCols.length) {
+    const known = widths.reduce((sum, width) => sum + width, 0)
+    const remaining = Math.max(0, tableRect.width - known)
+    const fallback = remaining / missingCols.length
+
+    for (const index of missingCols) widths[index] = fallback > 0 ? fallback : 80
+  }
+
+  const total = widths.reduce((sum, width) => sum + width, 0)
+
+  if (!(total > 0)) return null
+
+  if (Math.abs(total - tableRect.width) > 0.5) {
+    const scale = tableRect.width / total
+
+    for (let i = 0; i < widths.length; i++) widths[i] = (widths[i] ?? 0) * scale
+  }
+
+  return { width: tableRect.width, widths }
+}
+
+function updateHeaderStuck() {
+  const el = shell.value
+
+  if (!el || !stickyGeometryReady) {
+    isHeaderStuck.value = false
+    return
+  }
+
+  const rect = el.getBoundingClientRect()
+  const stuck = rect.top < stickyTopPx && rect.bottom > stickyTopPx
+
+  if (stuck !== isHeaderStuck.value) isHeaderStuck.value = stuck
+}
+
+function syncStickyHeader() {
+  const shellEl = shell.value
+  const table = tableEl.value
+  const sticky = stickyTable.value
+
+  if (!shellEl || !table || !sticky) return
+
+  const thead = table.querySelector<HTMLTableSectionElement>(':scope > thead')
+  const cols = [
+    ...sticky.querySelectorAll<HTMLTableColElement>(':scope > colgroup > col')
+  ]
+  const measured = measureStickyColumns(cols.length || props.model.columns.length)
+
+  if (!measured || !thead) {
+    stickyGeometryReady = false
+    isHeaderStuck.value = false
+    return
+  }
+
+  sticky.style.width = `${measured.width}px`
+  measured.widths.forEach((width, index) => {
+    const col = cols[index]
+
+    if (col) col.style.width = `${width}px`
+  })
+
+  const headHeight = thead.getBoundingClientRect().height
+
+  shellEl.style.setProperty('--dt-sticky-head-height', `${headHeight}px`)
+
+  stickyTopPx = computeStickyTop()
+  shellEl.style.setProperty('--dt-sticky-top', `${stickyTopPx}px`)
+  stickyGeometryReady = true
+  applyStickyScroll(scroller.value?.scrollLeft ?? 0)
+  updateHeaderStuck()
+}
+
+function scheduleStickyHeaderSync() {
+  if (stickyFrame) return
+
+  stickyFrame = requestAnimationFrame(() => {
+    stickyFrame = 0
+    syncStickyHeader()
+  })
+}
+
+function onPageScroll() {
+  if (pageScrollFrame) return
+
+  pageScrollFrame = requestAnimationFrame(() => {
+    pageScrollFrame = 0
+    updateHeaderStuck()
+  })
+}
+
+function onStickyWheel(event: WheelEvent) {
+  const el = scroller.value
+
+  if (!el) return
+
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+
+  const previous = el.scrollLeft
+
+  el.scrollLeft += event.deltaX
+
+  if (el.scrollLeft !== previous) event.preventDefault()
+}
+
 function measureScroll() {
   const el = scroller.value
 
@@ -428,6 +631,8 @@ function measureScroll() {
   }
 
   const left = el.scrollLeft
+
+  applyStickyScroll(left)
 
   if (!scrollHintSeen.value && max > 0 && left > max * 0.1) {
     scrollHintSeen.value = true
@@ -506,12 +711,14 @@ function scheduleColumnWidthSync() {
   columnFrame = requestAnimationFrame(() => {
     columnFrame = 0
     syncColumnWidths()
+    syncStickyHeader()
   })
 }
 
 function onResize() {
   updateOverflow()
   scheduleColumnWidthSync()
+  scheduleStickyHeaderSync()
 }
 
 onMounted(() => {
@@ -528,16 +735,19 @@ onMounted(() => {
   }
 
   syncColumnWidths()
+  syncStickyHeader()
 
   resizeObserver = new ResizeObserver(onResize)
   if (scroller.value) resizeObserver.observe(scroller.value)
   if (tableEl.value) resizeObserver.observe(tableEl.value)
   measureScroll()
   window.addEventListener('resize', onResize, { passive: true })
+  window.addEventListener('scroll', onPageScroll, { passive: true })
   window.addEventListener(TABLE_EXPAND_EVENT, onExpandEvent)
   if (document.fonts?.ready) {
     void document.fonts.ready.then(() => {
       syncColumnWidths()
+      syncStickyHeader()
       updateOverflow()
     })
   }
@@ -546,9 +756,12 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   window.removeEventListener('resize', onResize)
+  window.removeEventListener('scroll', onPageScroll)
   window.removeEventListener(TABLE_EXPAND_EVENT, onExpandEvent)
   if (scrollFrame) cancelAnimationFrame(scrollFrame)
   if (columnFrame) cancelAnimationFrame(columnFrame)
+  if (stickyFrame) cancelAnimationFrame(stickyFrame)
+  if (pageScrollFrame) cancelAnimationFrame(pageScrollFrame)
 })
 
 const openAnchorAttr = computed(() => openAnchors.value.join(','))
@@ -558,11 +771,47 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
   <div
     ref="shell"
     class="dt-shell"
-    :class="{ 'dt-shell-compact': model.compact }"
+    :class="{
+      'dt-shell-compact': model.compact,
+      'dt-sticky-active': isHeaderStuck
+    }"
     :data-open-more="openAnchorAttr"
     :data-active-row="activeRowKey ?? undefined"
   >
     <div class="dt-viewport">
+      <div
+        class="dt-sticky-head"
+        :inert="!isHeaderStuck"
+        :aria-hidden="isHeaderStuck ? undefined : 'true'"
+        @wheel="onStickyWheel"
+      >
+        <div class="dt-sticky-head-clip">
+          <table ref="stickyTable" class="dt-sticky-table">
+            <colgroup>
+              <col v-for="column in model.columns.length" :key="column" />
+            </colgroup>
+            <thead>
+              <tr v-for="(row, rowIndex) in headRows" :key="rowIndex">
+                <th
+                  v-for="cell in row.cells"
+                  :key="cell.slot"
+                  scope="col"
+                  :colspan="cell.colspan && cell.colspan > 1 ? cell.colspan : undefined"
+                  :rowspan="cell.rowspan && cell.rowspan > 1 ? cell.rowspan : undefined"
+                  :style="cellStyle(cell)"
+                  :data-col="cell.col"
+                  :data-colspan="cell.colspan ?? 1"
+                  class="dt-cell dt-head-cell"
+                  :class="cellClasses(cell)"
+                  v-bind="cellAttrs(cell)"
+                >
+                  <slot :name="cell.slot" />
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
       <div
         ref="scroller"
         class="dt-scroll"
@@ -584,7 +833,7 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
           <colgroup v-if="moreAnchors.length">
             <col v-for="column in model.columns.length" :key="column" />
           </colgroup>
-          <thead>
+          <thead :inert="isHeaderStuck" :aria-hidden="isHeaderStuck ? 'true' : undefined">
             <tr v-for="(row, rowIndex) in headRows" :key="rowIndex">
               <th
                 v-for="cell in row.cells"

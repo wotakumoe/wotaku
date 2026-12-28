@@ -2538,6 +2538,199 @@ test('DataTable styling, row highlight and overflow fades work', async () => {
   }
 })
 
+test('DataTable header sticks to the viewport top until the table ends', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    await page.evaluate(() => document.fonts.ready)
+
+    const shell = page.locator('.dt-shell').first()
+    await shell.waitFor()
+
+    const tableTop = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('.dt-shell')!
+      return window.scrollY + root.getBoundingClientRect().top
+    })
+    const tableHeight = await shell.evaluate(
+      (root) => root.getBoundingClientRect().height
+    )
+
+    const initial = await shell.evaluate((root) => {
+      const table = root.querySelector<HTMLTableElement>('.dt-table')!
+      const sticky = root.querySelector<HTMLTableElement>('.dt-sticky-table')!
+      const head = root.querySelector<HTMLElement>('.dt-sticky-head')!
+      const originalCells = [
+        ...table.querySelectorAll<HTMLTableCellElement>(':scope > thead th')
+      ]
+      const stickyCells = [
+        ...sticky.querySelectorAll<HTMLTableCellElement>(':scope > thead th')
+      ]
+
+      return {
+        active: root.classList.contains('dt-sticky-active'),
+        visibility: getComputedStyle(head).visibility,
+        stickyInert: head.inert,
+        originalTheadInert: table.querySelector('thead')!.inert,
+        headerCells: originalCells.length,
+        stickyCells: stickyCells.length,
+        maxWidthDelta: Math.max(
+          ...originalCells.map((cell, index) =>
+            Math.abs(
+              cell.getBoundingClientRect().width -
+                stickyCells[index]!.getBoundingClientRect().width
+            )
+          )
+        ),
+        maxLeftDelta: Math.max(
+          ...originalCells.map((cell, index) =>
+            Math.abs(
+              cell.getBoundingClientRect().left -
+                stickyCells[index]!.getBoundingClientRect().left
+            )
+          )
+        )
+      }
+    })
+
+    expect(initial.active).toBe(false)
+    expect(initial.visibility).toBe('hidden')
+    expect(initial.stickyInert).toBe(true)
+    expect(initial.originalTheadInert).toBe(false)
+    expect(initial.stickyCells).toBe(initial.headerCells)
+    expect(initial.headerCells).toBeGreaterThan(1)
+    expect(initial.maxWidthDelta).toBeLessThan(1)
+    expect(initial.maxLeftDelta).toBeLessThan(1)
+
+    await page.evaluate((top) => window.scrollTo(0, top + 100), tableTop)
+    await page.waitForFunction(() =>
+      document
+        .querySelector<HTMLElement>('.dt-shell')
+        ?.classList.contains('dt-sticky-active')
+    )
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    )
+
+    const stuck = await shell.evaluate((root) => {
+      const table = root.querySelector<HTMLTableElement>('.dt-table')!
+      const sticky = root.querySelector<HTMLTableElement>('.dt-sticky-table')!
+      const head = root.querySelector<HTMLElement>('.dt-sticky-head')!
+      const scroller = root.querySelector<HTMLElement>('.dt-scroll')!
+      const originalCells = [
+        ...table.querySelectorAll<HTMLTableCellElement>(':scope > thead th')
+      ]
+      const stickyCells = [
+        ...sticky.querySelectorAll<HTMLTableCellElement>(':scope > thead th')
+      ]
+
+      scroller.scrollLeft = Math.min(80, scroller.scrollWidth - scroller.clientWidth)
+      scroller.dispatchEvent(new Event('scroll'))
+
+      return {
+        active: root.classList.contains('dt-sticky-active'),
+        visibility: getComputedStyle(head).visibility,
+        stickyInert: head.inert,
+        originalTheadInert: table.querySelector('thead')!.inert,
+        headTop: head.getBoundingClientRect().top,
+        maxWidthDelta: Math.max(
+          ...originalCells.map((cell, index) =>
+            Math.abs(
+              cell.getBoundingClientRect().width -
+                stickyCells[index]!.getBoundingClientRect().width
+            )
+          )
+        ),
+        maxLeftDelta: Math.max(
+          ...originalCells.map((cell, index) =>
+            Math.abs(
+              cell.getBoundingClientRect().left -
+                stickyCells[index]!.getBoundingClientRect().left
+            )
+          )
+        )
+      }
+    })
+
+    expect(stuck.active).toBe(true)
+    expect(stuck.visibility).toBe('visible')
+    expect(stuck.stickyInert).toBe(false)
+    expect(stuck.originalTheadInert).toBe(true)
+    expect(Math.abs(stuck.headTop)).toBeLessThanOrEqual(0.5)
+    expect(stuck.maxWidthDelta).toBeLessThan(1)
+    expect(stuck.maxLeftDelta).toBeLessThan(1)
+
+    await page.evaluate(({ top, height }) => window.scrollTo(0, top + height - 20), {
+      top: tableTop,
+      height: tableHeight
+    })
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    )
+
+    const ending = await shell.evaluate((root) => {
+      const head = root.querySelector<HTMLElement>('.dt-sticky-head')!
+      const shellRect = root.getBoundingClientRect()
+      const headRect = head.getBoundingClientRect()
+
+      return {
+        active: root.classList.contains('dt-sticky-active'),
+        headTop: headRect.top,
+        headBottom: headRect.bottom,
+        shellBottom: shellRect.bottom
+      }
+    })
+
+    expect(ending.active).toBe(true)
+    expect(ending.headTop).toBeLessThan(0)
+    expect(ending.headBottom).toBeLessThanOrEqual(ending.shellBottom + 0.5)
+
+    await page.evaluate(({ top, height }) => window.scrollTo(0, top + height + 120), {
+      top: tableTop,
+      height: tableHeight
+    })
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector<HTMLElement>('.dt-shell')
+          ?.classList.contains('dt-sticky-active')
+    )
+
+    const past = await shell.evaluate((root) => {
+      const table = root.querySelector<HTMLTableElement>('.dt-table')!
+      const head = root.querySelector<HTMLElement>('.dt-sticky-head')!
+
+      return {
+        active: root.classList.contains('dt-sticky-active'),
+        visibility: getComputedStyle(head).visibility,
+        stickyInert: head.inert,
+        originalTheadInert: table.querySelector('thead')!.inert
+      }
+    })
+
+    expect(past.active).toBe(false)
+    expect(past.visibility).toBe('hidden')
+    expect(past.stickyInert).toBe(true)
+    expect(past.originalTheadInert).toBe(false)
+  } finally {
+    await context.close()
+  }
+})
+
 test('DataTable keeps rowspan columns content-sized', async () => {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 852 },

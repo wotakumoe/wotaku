@@ -25,7 +25,27 @@
   background: var(--wotaku-c-bg);
 }
 
+.dt-shell .dt-sticky-head {
+  position: sticky;
+  top: var(--dt-sticky-top, 0px);
+  z-index: 2;
+  height: var(--dt-sticky-head-height, 0px);
+  visibility: hidden;
+}
+
+.dt-shell.dt-sticky-active .dt-sticky-head {
+  visibility: visible;
+}
+
+.dt-shell .dt-sticky-head-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
 .dt-shell .dt-scroll {
+  margin-top: calc(var(--dt-sticky-head-height, 0px) * -1);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: none;
@@ -46,7 +66,8 @@
   outline-offset: -2px;
 }
 
-.dt-shell .dt-table {
+.dt-shell .dt-table,
+.dt-shell .dt-sticky-table {
   display: table !important;
   width: max-content;
   min-width: 100%;
@@ -59,14 +80,22 @@
   border: 0 !important;
 }
 
-.dt-shell .dt-table tr {
+.dt-shell .dt-sticky-table {
+  table-layout: fixed !important;
+  min-width: 0;
+  will-change: transform;
+}
+
+.dt-shell .dt-table tr,
+.dt-shell .dt-sticky-table tr {
   background: transparent !important;
   border: 0 !important;
   transition: none !important;
 }
 
 .dt-shell .dt-table th,
-.dt-shell .dt-table td {
+.dt-shell .dt-table td,
+.dt-shell .dt-sticky-table th {
   border: 0 !important;
   border-bottom: 1px solid var(--wotaku-c-divider) !important;
   background-color: transparent;
@@ -76,7 +105,8 @@
   transition: background-color 0.16s ease;
 }
 
-.dt-shell .dt-table th {
+.dt-shell .dt-table th,
+.dt-shell .dt-sticky-table th {
   background-color: var(--wotaku-c-bg-soft) !important;
   color: var(--wotaku-c-text-2);
   font-size: 13px;
@@ -128,7 +158,8 @@
   width: 100%;
 }
 
-.dt-shell .dt-table .dt-col-rowspan {
+.dt-shell .dt-table .dt-col-rowspan,
+.dt-shell .dt-sticky-table .dt-col-rowspan {
   width: 1%;
   white-space: nowrap;
 }
@@ -293,7 +324,8 @@
   }
 
   .dt-shell .dt-table th,
-  .dt-shell .dt-table td {
+  .dt-shell .dt-table td,
+  .dt-shell .dt-sticky-table th {
     white-space: nowrap;
   }
 }
@@ -303,7 +335,8 @@
   .dt-shell .dt-fade-icon,
   .dt-shell .dt-more-icon,
   .dt-shell .dt-table th,
-  .dt-shell .dt-table td {
+  .dt-shell .dt-table td,
+  .dt-shell .dt-sticky-table th {
     animation: none !important;
     transition: none !important;
   }
@@ -313,20 +346,26 @@ html.effects-disabled .dt-shell .dt-fade,
 html.effects-disabled .dt-shell .dt-fade-icon,
 html.effects-disabled .dt-shell .dt-more-icon,
 html.effects-disabled .dt-shell .dt-table th,
-html.effects-disabled .dt-shell .dt-table td {
+html.effects-disabled .dt-shell .dt-table td,
+html.effects-disabled .dt-shell .dt-sticky-table th {
   animation: none !important;
   transition: none !important;
 }
 
 @media print {
   .dt-shell .dt-fade,
-  .dt-shell .dt-more-row {
+  .dt-shell .dt-more-row,
+  .dt-shell .dt-sticky-head {
     display: none !important;
   }
 
   .dt-shell .dt-row-hidden {
     display: table-row !important;
     visibility: visible !important;
+  }
+
+  .dt-shell .dt-scroll {
+    margin-top: 0 !important;
   }
 
   .dt-shell .dt-table .dt-cell {
