@@ -12,7 +12,7 @@ export const AccentColorStorageKey = 'preference-accent-color'
 export const AccentBgStorageKey = 'preference-accent-bg'
 /** Accent background tint strength, 0–100. */
 export const AccentBgStrengthStorageKey = 'preference-accent-bg-strength'
-// compact bar (≥768px icon rail) on/off toggle
+// compact bar (≥960px icon rail) on/off toggle
 export const CompactBarStorageKey = 'preference-compact-bar'
 // bookmarks on/off toggle
 export const BookmarksEnabledKey = 'preference-bookmarks'

@@ -7,16 +7,16 @@
 -->
 
 <script setup lang="ts">
-import { onClickOutside, useEventListener, useMediaQuery, useMounted } from '@vueuse/core'
+import { onClickOutside, useEventListener } from '@vueuse/core'
 import { inBrowser } from '@/theme/shared/client'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useBookmarks } from '../../composables/use-bookmarks'
+import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import MobileSheet from '../MobileSheet.vue'
 import BookmarksContent from './BookmarksContent.vue'
 
-const ICON_SIZE = 18
-
 const { bookmarks, enabled } = useBookmarks()
+const { mobile, mounted } = useMobileNavigation()
 const isOpen = ref(false)
 const wrapperRef = ref<HTMLElement>()
 const buttonRef = ref<HTMLElement>()
@@ -24,9 +24,7 @@ const panelRef = ref<HTMLDialogElement>()
 const scrollRef = ref<HTMLElement>()
 const showFade = ref(true)
 const panelStyle = ref<Record<string, string>>({})
-const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
-const isMobile = computed(() => mounted.value && mediaMobile.value)
+const isMobile = computed(() => mounted.value && mobile.value)
 
 onClickOutside(wrapperRef, () => {
   if (isMobile.value) return
@@ -128,16 +126,7 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
-      <span
-        class="i-hugeicons:bookmark-01"
-        :style="{
-          width: `${ICON_SIZE}px`,
-          height: `${ICON_SIZE}px`,
-          minWidth: `${ICON_SIZE}px`,
-          minHeight: `${ICON_SIZE}px`
-        }"
-        aria-hidden="true"
-      />
+      <span class="i-hugeicons:bookmark-01 bookmarks-btn-icon" aria-hidden="true" />
     </button>
 
     <Transition name="bookmarks-panel">
@@ -190,6 +179,12 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
   transition:
     opacity 0.25s,
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bookmarks-btn-icon {
+  width: var(--nav-pill-icon-size);
+  height: var(--nav-pill-icon-size);
+  min-width: var(--nav-pill-icon-size);
+  min-height: var(--nav-pill-icon-size);
 }
 
 .bookmarks-btn:hover,

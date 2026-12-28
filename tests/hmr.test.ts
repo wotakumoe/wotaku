@@ -275,8 +275,8 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     ).toBe(0)
     const bounds = (await menu.boundingBox())!
     expect(bounds.y).toBeGreaterThan(0)
-    expect(bounds.x).toBeGreaterThanOrEqual(0)
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
+    expect(bounds.x).toBe(0)
+    expect(Math.round(bounds.width)).toBe(390)
     await mobile.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
     expect(await navigation.evaluate((el) => el === document.activeElement)).toBe(true)
@@ -837,9 +837,31 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       0
     )
     await mobile.setViewportSize({ width: 820, height: 1180 })
+    await expect.poll(() => controls.isVisible()).toBe(true)
+    expect(await mobile.locator('.reading-tools').isVisible()).toBe(false)
+    const tabletNavigation = (await controls
+      .getByRole('button', { name: 'Navigation', exact: true })
+      .boundingBox())!
+    expect(Math.round(tabletNavigation.width)).toBe(48)
+    expect(Math.round(tabletNavigation.height)).toBe(48)
     expect(
-      await mobile.getByRole('button', { name: 'On this page', exact: true }).isVisible()
-    ).toBe(true)
+      Math.round(
+        (await controls.locator('.mobile-island-navigation-icon').boundingBox())!.width
+      )
+    ).toBe(20)
+    await controls.getByRole('button', { name: 'Navigation', exact: true }).click()
+    await dialog.waitFor()
+    const tabletSheet = (await dialog.boundingBox())!
+    expect(Math.round(tabletSheet.width)).toBe(410)
+    expect(Math.round(tabletSheet.x)).toBe(205)
+    await dialog.getByRole('tab', { name: 'On this page', exact: true }).click()
+    await dialog.getByRole('navigation', { name: 'On this page' }).waitFor()
+    await mobile.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+
+    await mobile.setViewportSize({ width: 960, height: 900 })
+    await expect.poll(() => mobile.locator('.reading-tools').isVisible()).toBe(true)
+    expect(await controls.isVisible()).toBe(false)
     expect(errors).toEqual([])
   } finally {
     await context.close()

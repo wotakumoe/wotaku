@@ -61,7 +61,7 @@ const target = computed(() =>
   transition: opacity 0.25s;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBarTitle .title {
     flex-shrink: 0;
     justify-content: center;

@@ -111,7 +111,7 @@ defineOptions({ inheritAttrs: false })
   flex-shrink: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .search-keyboard-shortcuts {
     display: none;
   }

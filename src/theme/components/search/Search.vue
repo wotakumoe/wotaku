@@ -110,7 +110,7 @@ import SearchSettings from './SearchSettings.vue'
 const showSearch = defineModel<boolean>()
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 
 const el = shallowRef<HTMLElement>()
@@ -2012,7 +2012,7 @@ function onMouseMove(e: MouseEvent) {
   align-items: flex-start;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .WotakuLocalSearchBox {
     align-items: stretch;
   }
@@ -2086,7 +2086,7 @@ html.effects-disabled .search-header-btn:active {
   min-height: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .search-body--mobile {
     display: flex;
     flex-direction: column;
@@ -2118,7 +2118,7 @@ html.effects-disabled .search-header-btn:active {
   border-radius: 6px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .shell {
     margin: 0;
     width: 100vw;
@@ -2163,7 +2163,7 @@ html.effects-disabled .search-header-btn:active {
   overflow: hidden;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .result > div {
     margin: 8px;
   }

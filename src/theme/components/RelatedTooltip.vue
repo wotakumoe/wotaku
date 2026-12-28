@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{ title?: string }>(), {
 })
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 const isOpen = ref(false)
 const wrapperRef = useTemplateRef<HTMLElement>('wrapper')

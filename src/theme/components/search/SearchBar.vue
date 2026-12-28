@@ -130,7 +130,7 @@ defineExpose({ searchInput, settingsButtonRef })
   transition: border-color 0.15s;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .search-bar {
     min-height: 44px !important;
   }

@@ -47,18 +47,22 @@ afterAll(async () => {
   if (outDir) rmSync(outDir, { recursive: true, force: true })
 })
 
-test('production first paint always uses the island on mobile and hydrates working controls', async () => {
+test('production first paint always uses the island on mobile and tablet and hydrates working controls', async () => {
   for (const [width, style, colorScheme] of [
     [393, 'island', 'light'],
     [393, 'island', 'dark'],
     [320, 'island', 'light'],
     [393, 'classic', 'light'],
+    [768, 'island', 'light'],
+    [820, 'classic', 'light'],
+    [959, 'island', 'light'],
     [1280, 'island', 'light']
   ] as const) {
+    const compact = width < 960
     const context = await browser.newContext({
       viewport: { width, height: 852 },
-      hasTouch: width < 768,
-      isMobile: width < 768,
+      hasTouch: compact,
+      isMobile: compact,
       colorScheme,
       reducedMotion: 'reduce'
     })
@@ -91,7 +95,7 @@ test('production first paint always uses the island on mobile and hydrates worki
       })
       await controls.waitFor({ state: 'attached' })
       await page.evaluate(() => document.fonts.ready)
-      const island = width < 768
+      const island = width < 960
       expect(await controls.isVisible()).toBe(island)
       expect(await page.locator('.WotakuNav').isVisible()).toBe(!island)
       expect(await page.evaluate(() => innerWidth)).toBe(width)
@@ -115,6 +119,23 @@ test('production first paint always uses the island on mobile and hydrates worki
       ).toBe(true)
 
       if (island) {
+        const expectedSize = width >= 768 ? 48 : 40
+        const expectedIcon = width >= 768 ? 20 : 18
+        for (const selector of [
+          '.mobile-island-logo',
+          '.nav-action--search',
+          '.mobile-island-navigation'
+        ]) {
+          const box = (await controls.locator(selector).boundingBox())!
+          expect(Math.round(box.width)).toBe(expectedSize)
+          expect(Math.round(box.height)).toBe(expectedSize)
+        }
+        const navigationIcon = (await controls
+          .locator('.mobile-island-navigation-icon')
+          .boundingBox())!
+        expect(Math.round(navigationIcon.width)).toBe(expectedIcon)
+        expect(Math.round(navigationIcon.height)).toBe(expectedIcon)
+
         const bookmarks = controls.locator('.bookmarks-btn')
         await bookmarks.tap()
         const bookmarkPanel = page.getByRole('dialog', { name: 'Bookmarks', exact: true })
@@ -165,93 +186,112 @@ test('production first paint always uses the island on mobile and hydrates worki
 })
 
 test('prerendered mobile island honors the floating navbar preference before hydration', async () => {
-  for (const floating of [true, false]) {
-    const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-      reducedMotion: 'reduce'
-    })
-    let release!: () => void
-    const hydration = new Promise<void>((resolve) => {
-      release = resolve
-    })
-
-    try {
-      await context.addInitScript((value) => {
-        localStorage.setItem('preference-mobile-nav-floating', value)
-      }, String(floating))
-      await context.route('https://**', (route) => route.abort())
-      await context.route('**/*', async (route) => {
-        if (route.request().resourceType() === 'script') await hydration
-
-        await route.continue()
+  for (const width of [390, 820]) {
+    for (const floating of [true, false]) {
+      const context = await browser.newContext({
+        viewport: { width, height: width >= 768 ? 1180 : 844 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: 'reduce'
       })
-      const page = await context.newPage()
-      await page.goto(origin + '/software', { waitUntil: 'commit' })
-      const controls = page.getByRole('group', {
-        name: 'Mobile site controls',
-        includeHidden: true
+      let release!: () => void
+      const hydration = new Promise<void>((resolve) => {
+        release = resolve
       })
-      await controls.waitFor({ state: 'attached' })
-      const hasBarClass = () =>
-        page.evaluate(() => document.documentElement.classList.contains('mobile-nav-bar'))
 
-      // Before hydration, the prerendered island must already match the pref.
-      expect(await hasBarClass()).toBe(!floating)
-      const before = (await controls.boundingBox())!
+      try {
+        await context.addInitScript((value) => {
+          localStorage.setItem('preference-mobile-nav-floating', value)
+        }, String(floating))
+        await context.route('https://**', (route) => route.abort())
+        await context.route('**/*', async (route) => {
+          if (route.request().resourceType() === 'script') await hydration
 
-      if (floating) {
-        expect(before.x).toBeGreaterThan(0)
-        expect(before.width).toBeLessThan(390)
-      } else {
-        expect(before.x).toBe(0)
-        expect(Math.round(before.width)).toBe(390)
-      }
+          await route.continue()
+        })
+        const page = await context.newPage()
+        await page.goto(origin + '/software', { waitUntil: 'commit' })
+        const controls = page.getByRole('group', {
+          name: 'Mobile site controls',
+          includeHidden: true
+        })
+        await controls.waitFor({ state: 'attached' })
+        const hasBarClass = () =>
+          page.evaluate(() =>
+            document.documentElement.classList.contains('mobile-nav-bar')
+          )
+        const tablet = width >= 768
+        const expectedSize = tablet ? 48 : 40
+        const expectedIcon = tablet ? 20 : 18
 
-      // The settings gear is present in the prerendered island instead of
-      // popping in once hydration removes the pending class.
-      const gear = page.locator('.nav-settings-mobile')
-      expect(await gear.isVisible()).toBe(true)
-      const gearBox = (await gear.boundingBox())!
-      expect(gearBox.y).toBeGreaterThanOrEqual(before.y)
-      expect(gearBox.y + gearBox.height).toBeLessThanOrEqual(before.y + before.height + 1)
-      expect(Math.round(gearBox.width)).toBe(40)
-      expect(Math.round(gearBox.height)).toBe(40)
+        // Before hydration, the prerendered island must already match the pref.
+        expect(await hasBarClass()).toBe(!floating)
+        const before = (await controls.boundingBox())!
 
-      // The prerendered controls must already have their final spacing.
-      const controlSelectors = [
-        '.mobile-island-logo',
-        '.nav-action--search',
-        '.nav-action--bookmarks',
-        '.nav-action--settings',
-        '.mobile-island-navigation'
-      ]
-      const controlBoxes = () =>
-        Promise.all(
-          controlSelectors.map((selector) => page.locator(selector).first().boundingBox())
+        if (floating) {
+          expect(before.x).toBeGreaterThan(0)
+          expect(before.width).toBeLessThan(width)
+        } else {
+          expect(before.x).toBe(0)
+          expect(Math.round(before.width)).toBe(width)
+        }
+
+        // The settings gear is present in the prerendered island instead of
+        // popping in once hydration removes the pending class.
+        const gear = page.locator('.nav-settings-mobile')
+        expect(await gear.isVisible()).toBe(true)
+        const gearBox = (await gear.boundingBox())!
+        expect(gearBox.y).toBeGreaterThanOrEqual(before.y)
+        expect(gearBox.y + gearBox.height).toBeLessThanOrEqual(
+          before.y + before.height + 1
         )
-      const beforeControls = await controlBoxes()
+        expect(Math.round(gearBox.width)).toBe(expectedSize)
+        expect(Math.round(gearBox.height)).toBe(expectedSize)
 
-      release()
-      await page.waitForFunction(
-        () => !document.documentElement.classList.contains('mobile-navigation-pending')
-      )
-      expect(await hasBarClass()).toBe(!floating)
-      const after = (await controls.boundingBox())!
-      expect(Math.round(after.x)).toBe(Math.round(before.x))
-      expect(Math.round(after.width)).toBe(Math.round(before.width))
-      expect(await gear.isVisible()).toBe(true)
-      const afterControls = await controlBoxes()
-      for (const [index, beforeControl] of beforeControls.entries()) {
-        expect(Math.round(afterControls[index]!.x)).toBe(Math.round(beforeControl!.x))
-        expect(Math.round(afterControls[index]!.width)).toBe(
-          Math.round(beforeControl!.width)
+        // The prerendered controls must already have their final spacing.
+        const controlSelectors = [
+          '.mobile-island-logo',
+          '.nav-action--search',
+          '.nav-action--bookmarks',
+          '.nav-action--settings',
+          '.mobile-island-navigation'
+        ]
+        const controlBoxes = () =>
+          Promise.all(
+            controlSelectors.map((selector) =>
+              page.locator(selector).first().boundingBox()
+            )
+          )
+        const beforeControls = await controlBoxes()
+        const beforeIcon = (await page
+          .locator('.mobile-island-navigation-icon')
+          .boundingBox())!
+        expect(Math.round(beforeIcon.width)).toBe(expectedIcon)
+
+        release()
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('mobile-navigation-pending')
         )
+        expect(await hasBarClass()).toBe(!floating)
+        const after = (await controls.boundingBox())!
+        expect(Math.round(after.x)).toBe(Math.round(before.x))
+        expect(Math.round(after.width)).toBe(Math.round(before.width))
+        expect(await gear.isVisible()).toBe(true)
+        const afterControls = await controlBoxes()
+        for (const [index, beforeControl] of beforeControls.entries()) {
+          expect(Math.round(afterControls[index]!.x)).toBe(Math.round(beforeControl!.x))
+          expect(Math.round(afterControls[index]!.width)).toBe(
+            Math.round(beforeControl!.width)
+          )
+        }
+        const afterIcon = (await page
+          .locator('.mobile-island-navigation-icon')
+          .boundingBox())!
+        expect(Math.round(afterIcon.width)).toBe(expectedIcon)
+      } finally {
+        release()
+        await context.close()
       }
-    } finally {
-      release()
-      await context.close()
     }
   }
 })
@@ -443,10 +483,11 @@ test('OpenSearch URLs open local search and follow browser history', async () =>
 
 test('documentation tabs, disclosures, wide tables and outlines work with a keyboard', async () => {
   for (const width of [320, 390, 768, 1024, 1440]) {
+    const compact = width < 960
     const context = await browser.newContext({
       viewport: { width, height: 852 },
-      hasTouch: width < 768,
-      isMobile: width < 768,
+      hasTouch: compact,
+      isMobile: compact,
       reducedMotion: 'reduce'
     })
     try {
@@ -498,6 +539,10 @@ test('documentation tabs, disclosures, wide tables and outlines work with a keyb
           .poll(() => table.evaluate((el) => el.scrollLeft))
           .toBeGreaterThan(before)
         await page.keyboard.press('Tab')
+      }
+
+      if (compact) {
+        await page.evaluate(() => window.scrollTo(0, 0))
         await page.getByRole('button', { name: 'Navigation', exact: true }).click()
         if (width === 320) {
           await page.getByRole('tab', { name: 'On this page', exact: true }).click()
@@ -506,13 +551,12 @@ test('documentation tabs, disclosures, wide tables and outlines work with a keyb
         await page.getByRole('button', { name: 'On this page', exact: true }).click()
       }
 
-      const outline =
-        width < 768
-          ? page.getByRole('dialog', { name: 'Navigation', exact: true })
-          : page.getByRole('navigation', { name: 'On this page', exact: true })
+      const outline = compact
+        ? page.getByRole('dialog', { name: 'Navigation', exact: true })
+        : page.getByRole('navigation', { name: 'On this page', exact: true })
       expect(await outline.getByRole('button', { name: /Bookmark/ }).count()).toBe(0)
       expect(await page.locator('.toc-bookmark-btn').count()).toBe(0)
-      if (width >= 768 && width < 1280) {
+      if (!compact && width < 1280) {
         const trigger = page.getByRole('button', { name: 'On this page', exact: true })
         await page.keyboard.press('Escape')
         expect(await trigger.evaluate((el) => el === document.activeElement)).toBe(true)
@@ -1057,6 +1101,7 @@ test('extension directory stays wide and missing pages autoplay the original art
 test('mirror and tooltip button spacing matches inline spacing on desktop and mobile', async () => {
   for (const [name, viewport, isMobile] of [
     ['desktop', { width: 1280, height: 852 }, false],
+    ['tablet', { width: 820, height: 1180 }, true],
     ['mobile', { width: 393, height: 852 }, true]
   ] as const) {
     const context = await browser.newContext({

@@ -217,7 +217,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function onResize() {
-  if (!window.matchMedia('(min-width: 768px)').matches) {
+  if (!window.matchMedia('(min-width: 960px)').matches) {
     closeFlyout()
     return
   }

@@ -989,7 +989,7 @@ function pageNav(delta: number) {
   background: rgba(128, 128, 128, 0.18);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .page-pill {
     height: 32px;
     padding: 0 10px;
@@ -1004,7 +1004,7 @@ function pageNav(delta: number) {
   overflow: visible;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .ribbon-page-nav {
     display: none;
   }

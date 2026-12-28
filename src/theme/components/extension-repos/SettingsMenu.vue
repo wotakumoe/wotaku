@@ -51,7 +51,7 @@ const menuRef = ref<HTMLElement>()
 const open = ref(false)
 const menuStyle = ref<Record<string, string>>({})
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 let raf = 0
 

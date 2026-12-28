@@ -96,7 +96,7 @@ function positionHelpPopup(btn: HTMLElement) {
     const popupH = helpPopupEl.value?.offsetHeight || 200
     const vw = window.innerWidth
     const margin = 8
-    const isMobile = vw < 768
+    const isMobile = vw < 960
 
     if (isMobile) {
       const vh = window.innerHeight
@@ -620,7 +620,7 @@ onClickOutside(
   line-height: 1.4;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .search-help-popup {
     position: fixed !important;
     width: calc(100vw - 16px);

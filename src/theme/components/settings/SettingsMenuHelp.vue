@@ -65,7 +65,7 @@ const helpPopupStyle = computed(() => {
   const popupH = popupBounding.height.value
   const vw = window.innerWidth
   const vh = window.innerHeight
-  const isMobile = vw < 768
+  const isMobile = vw < 960
 
   let top: number
   let left: number

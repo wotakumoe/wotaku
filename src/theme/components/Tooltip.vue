@@ -15,7 +15,7 @@ import MobileSheet from './MobileSheet.vue'
 defineProps<{ title?: string }>()
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const popperId = useId()

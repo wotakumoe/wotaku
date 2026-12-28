@@ -16,7 +16,8 @@ import {
 } from '../shared/go-to-top-preview'
 
 export function useMobileNavigation() {
-  const mobile = useMediaQuery('(max-width: 767px)')
+  // The bottom island navigation is used on phones and tablets alike.
+  const mobile = useMediaQuery('(max-width: 959px)')
   const mounted = useMounted()
   const tabs = useStorage('preference-mobile-menu-tabs', true)
   const pinned = useStorage('preference-mobile-nav-pinned', false)

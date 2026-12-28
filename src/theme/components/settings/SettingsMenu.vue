@@ -84,7 +84,7 @@ function onTabChange() {
   transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .settings-menu-flyout {
     display: flex;
     align-items: center;

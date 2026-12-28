@@ -121,10 +121,14 @@ const readLayout = () => {
   tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'))
   const active = tabs.findIndex((tab) => tab.dataset.state === 'active')
   if (active < 0 || !tabs[active]?.offsetWidth) return null
-  slots = tabs.map((tab) => ({
-    l: tab.offsetLeft + props.inset,
-    r: tab.offsetLeft + tab.offsetWidth - props.inset
-  }))
+  const origin = list.getBoundingClientRect().left + list.clientLeft
+  slots = tabs.map((tab) => {
+    const rect = tab.getBoundingClientRect()
+    return {
+      l: rect.left - origin + props.inset,
+      r: rect.right - origin - props.inset
+    }
+  })
   return active
 }
 

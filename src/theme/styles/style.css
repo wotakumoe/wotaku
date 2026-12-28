@@ -509,7 +509,7 @@ main figure figcaption {
     max-width: 70% !important;
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar {
     --wotaku-sidebar-width: 72px;
     --wotaku-z-index-sidebar: 25;
@@ -1161,25 +1161,6 @@ main figure figcaption {
   @apply min-h-8;
 }
 
-.WotakuLocalNav {
-  @apply bg-transparent! border-0!;
-  pointer-events: none;
-}
-.WotakuLocalNav > .container {
-  @apply relative flex bg-transparent mx-auto px-4 sm:px-6 md:px-0 lg:px-0
-      py-0 mt-2;
-  max-width: 688px;
-  pointer-events: none;
-}
-.WotakuLocalNav > .container > .menu {
-  @apply p-0;
-  pointer-events: auto;
-}
-.WotakuLocalNav > .container > .menu {
-  @apply bg-white/80! dark:bg-neutral-800/80! px-2 py-0.75 rounded-xl border
-        border-neutral-700/10 dark:border-neutral-300/10 backdrop-blur-md;
-}
-
 @media (max-width: 1280px) {
   .WotakuNav {
     z-index: 40 !important;
@@ -1494,7 +1475,7 @@ main figure figcaption {
   pointer-events: auto;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .WotakuNavBar .wrapper {
     padding-right: 24px !important;
   }
@@ -1636,7 +1617,6 @@ html.effects-disabled .WotakuLocalSearchBox * {
   scroll-behavior: auto !important;
   transition-duration: 0s !important;
 }
-html.effects-disabled .WotakuLocalNav > .container > .menu,
 html.effects-disabled .WotakuSidebar,
 html.effects-disabled .WotakuLocalSearchBox > .shell,
 html.effects-disabled #local-search > .nav-search-button,
@@ -1645,7 +1625,6 @@ html.effects-disabled .nav-actions {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html.effects-disabled .WotakuLocalNav > .container > .menu,
 html.effects-disabled .WotakuLocalSearchBox > .shell,
 html.effects-disabled .settings-menu-flyout,
 html.effects-disabled .nav-actions:not(.mobile-island .nav-actions) {
@@ -2033,14 +2012,13 @@ html.effects-disabled .settings-popup-leave-to {
   padding-bottom: 16px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobile-island {
     display: none !important;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .WotakuNav,
-  .WotakuLocalNav,
   .WotakuSidebar {
     display: none !important;
   }
@@ -2054,6 +2032,8 @@ html.effects-disabled .settings-popup-leave-to {
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   html.mobile-navigation-pending {
+    --nav-pill-item-size: 40px;
+    --nav-pill-icon-size: 18px;
     /* search, bookmarks and settings */
     --mobile-island-actions-width: 120px;
   }
@@ -2078,7 +2058,7 @@ html.effects-disabled .settings-popup-leave-to {
     position: fixed;
     left: calc(50% - var(--mobile-island-actions-width) / 2);
     bottom: calc(21px + env(safe-area-inset-bottom));
-    height: 40px;
+    height: var(--nav-pill-item-size);
     padding: 0;
     gap: 0;
     border: 0;
@@ -2088,7 +2068,7 @@ html.effects-disabled .settings-popup-leave-to {
     -webkit-backdrop-filter: none;
   }
   html.mobile-navigation-pending .nav-action {
-    width: 40px;
+    width: var(--nav-pill-item-size);
   }
   html.mobile-navigation-pending .nav-action-btn,
   html.mobile-navigation-pending .bookmarks-btn {
@@ -2115,7 +2095,7 @@ html.effects-disabled .settings-popup-leave-to {
   }
   /* The pill's fixed-height row is gone, so keep the action hit areas square. */
   html.mobile-nav-bar .mobile-island .nav-action {
-    height: 40px;
+    height: var(--nav-pill-item-size);
   }
   /* Size the reserved slot like the action group plus the gaps it will get, so
      the logo and nav already sit where the hydrated bar puts them. */
@@ -2157,7 +2137,27 @@ html.effects-disabled .settings-popup-leave-to {
     .nav-actions::after {
     content: '';
     flex: none;
-    width: 40px;
-    height: 40px;
+    width: var(--nav-pill-item-size);
+    height: var(--nav-pill-item-size);
+  }
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  html.mobile-navigation-pending {
+    --nav-pill-item-size: 48px;
+    --nav-pill-icon-size: 20px;
+    --mobile-island-actions-width: 144px;
+  }
+  html.mobile-navigation-pending.mobile-bookmarks-disabled {
+    --mobile-island-actions-width: 96px;
+  }
+  html.mobile-navigation-pending.mobile-nav-bar #mobile-island-actions {
+    width: calc(144px + (100% - 240px) / 3);
+  }
+  html.mobile-navigation-pending.mobile-nav-bar.mobile-bookmarks-disabled
+    #mobile-island-actions {
+    width: calc(96px + (100% - 192px) / 5);
+  }
+  html.mobile-nav-bar .mobile-island.hidden {
+    bottom: -140px;
   }
 }

@@ -127,19 +127,19 @@ watch(mobile, (value) => {
   display: none;
 }
 
-/* Social links move to the full-screen menu on phones. */
+/* Social links move to the full-screen menu on phones and tablets. */
 .nav-action--link {
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .nav-action--link {
     display: flex;
   }
 }
 
 /* Doubled class outranks the later `.nav-action-btn { display: flex }`. */
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .nav-action-btn.nav-settings-mobile {
     display: none;
   }
@@ -159,10 +159,10 @@ watch(mobile, (value) => {
 }
 
 .nav-action-icon {
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
-  min-height: 18px;
+  width: var(--nav-pill-icon-size);
+  height: var(--nav-pill-icon-size);
+  min-width: var(--nav-pill-icon-size);
+  min-height: var(--nav-pill-icon-size);
 }
 
 .nav-action-btn:hover {
@@ -205,8 +205,8 @@ watch(mobile, (value) => {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Phones use the full-screen gear instead of the flyout. */
-@media (max-width: 767.9px) {
+/* Phones and tablets use the sheet gear instead of the flyout. */
+@media (max-width: 959px) {
   .nav-action--settings :deep(.settings-menu-flyout) {
     display: none !important;
   }
