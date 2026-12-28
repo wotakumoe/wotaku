@@ -86,7 +86,7 @@ og:
 
 == Stats
 
-- [Hololive Spotify Stats](https://holo-spotify-stats.jirikunes.eu/) [:src:](https://github.com/kunesj/holo-spotify-stats)
+- [Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/) [:src:](https://github.com/kunesj/holo-spotify-stats)
 - [HoloChatStats](https://holochatstats.info/) [:src:](https://github.com/mipacd/HoloChatStats)
 - [HoloLogs](https://logs.holofun.net/)
 - [HoloTracker](https://trackholo.live/en/)

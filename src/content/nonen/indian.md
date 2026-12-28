@@ -27,7 +27,7 @@ og:
 
 == DDL
 
-- [AnimeVilla](https://animevilla.org/) :ero:
+- [AnimeVilla](https://animevilla.net/) :ero:
 - [ATOZ CARTOONIST](https://www.atozcartoonist.com/)
 - [GokuHD](https://gokuhd.my/) + :len:
 - [SDToons](https://sdtoons.com/) :ero: + :len:
