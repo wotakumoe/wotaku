@@ -25,6 +25,8 @@ import {
 const MORE_RE = /^<more\s*\/?>$/i
 const ATTRS_RE = /\s*\{([^{}]*)\}\s*$/
 const HEADER_TARGET_RE = /\s*\{h\}\s*/
+const COMPACT_MARKER_RE = /\s*\{c\}\s*/
+const COMPACT_MARKER_STRIP_RE = /\s*\{c\}\s*/g
 
 interface CellSource {
   raw: string
@@ -46,6 +48,7 @@ interface ParsedTable {
   aligns: DataTableAlign[]
   head: CellSource[]
   targetColumn?: number
+  compact?: boolean
   sections: { anchor?: string; rows: ParsedSourceRow[] }[]
   endLine: number
 }
@@ -173,9 +176,10 @@ function cellDisplayText(raw: string) {
     .trim()
 }
 
-/** Strip `{h}` markers and return the first marked column. */
-function extractHeaderTarget(head: CellSource[]): number | undefined {
+/** Strip `{h}` / `{c}` markers from header cells. */
+function extractHeaderMarkers(head: CellSource[]) {
   let targetColumn: number | undefined
+  let compact = false
   let column = 0
 
   for (const cell of head) {
@@ -184,10 +188,15 @@ function extractHeaderTarget(head: CellSource[]): number | undefined {
       cell.raw = cell.raw.replace(HEADER_TARGET_RE, ' ').trim()
     }
 
+    if (COMPACT_MARKER_RE.test(cell.raw)) {
+      compact = true
+      cell.raw = cell.raw.replace(COMPACT_MARKER_STRIP_RE, ' ').trim()
+    }
+
     column += cell.colspan ?? 1
   }
 
-  return targetColumn
+  return { targetColumn, compact }
 }
 
 function cellAtColumn(cells: CellSource[], targetColumn: number) {
@@ -256,7 +265,7 @@ export function createTableRowKeyTracker() {
   return {
     resetTable(headerLine = '') {
       rowNumber = 0
-      targetColumn = extractHeaderTarget(parseSourceCells(headerLine))
+      targetColumn = extractHeaderMarkers(parseSourceCells(headerLine)).targetColumn
       previousTargetLabel = undefined
     },
     resetSection() {
@@ -320,7 +329,7 @@ function parseTable(state: any, startLine: number, endLine: number): ParsedTable
 
   if (!head.length) return null
 
-  const targetColumn = extractHeaderTarget(head)
+  const { targetColumn, compact } = extractHeaderMarkers(head)
   let columns = Math.max(cellsWidth(head), delimiter.length)
   const aligns = Array.from({ length: columns }, (_, i) => delimiter[i] ?? 'left')
   const sections: ParsedTable['sections'] = [{ rows: [] }]
@@ -419,6 +428,7 @@ function parseTable(state: any, startLine: number, endLine: number): ParsedTable
     aligns,
     head,
     ...(targetColumn !== undefined ? { targetColumn } : {}),
+    ...(compact ? { compact } : {}),
     sections,
     endLine: line
   }
@@ -558,6 +568,7 @@ function buildModel(
   return {
     model: {
       columns: parsed.aligns,
+      ...(parsed.compact ? { compact: true } : {}),
       head,
       sections
     },

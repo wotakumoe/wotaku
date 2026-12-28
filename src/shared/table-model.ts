@@ -31,6 +31,7 @@ export interface DataTableSection {
 
 export interface DataTableModel {
   columns: DataTableAlign[]
+  compact?: boolean
   head: DataTableRow[]
   sections: DataTableSection[]
 }

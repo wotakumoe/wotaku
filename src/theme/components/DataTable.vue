@@ -558,6 +558,7 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
   <div
     ref="shell"
     class="dt-shell"
+    :class="{ 'dt-shell-compact': model.compact }"
     :data-open-more="openAnchorAttr"
     :data-active-row="activeRowKey ?? undefined"
   >
@@ -573,7 +574,10 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
         <table
           ref="tableEl"
           class="dt-table"
-          :class="{ 'dt-table-rowspan': hasRowspans }"
+          :class="{
+            'dt-table-rowspan': hasRowspans,
+            'dt-table-compact': model.compact
+          }"
           @pointermove="updateHoveredRow"
           @pointerleave="clearHoveredRow"
         >

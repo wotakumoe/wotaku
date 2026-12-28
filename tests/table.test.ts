@@ -279,6 +279,23 @@ describe('DataTable Markdown table model', () => {
     }
   })
 
+  test('uses {c} header marker to mark a table compact and strips the marker', async () => {
+    const source = `${prefix}| Category | Apps {h} {c} |
+| --- | --- |
+| **Online** | [App A](https://a.example) |
+| ^^ | [App B](https://b.example) |
+`
+    const result = await compiler.compile(source, fixtureFile)
+    const [model] = parseDataTableModels(result.html)
+
+    expect(model).toMatchObject({ compact: true })
+    expect(result.html).not.toContain('{c}')
+    expect(result.html).not.toContain('{h}')
+    expect(result.html).toContain('<template #c1>Apps</template>')
+    expect(result.html).toContain('"compact":true')
+    expect(model!.sections[0]!.rows.map((row) => row.key)).toEqual(['app-a', 'app-b'])
+  })
+
   test('row keys are unique page-wide and match links in the search scanner', async () => {
     const source = `${prefix}::: tabs
 == First Tab

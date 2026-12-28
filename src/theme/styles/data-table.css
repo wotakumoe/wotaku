@@ -109,6 +109,25 @@
   width: 100%;
 }
 
+.dt-shell .dt-table.dt-table-compact {
+  width: max-content;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.dt-shell.dt-shell-compact {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.dt-shell.dt-shell-compact .dt-scroll {
+  container-type: normal;
+}
+
+.dt-shell.dt-shell-compact .dt-more-bar {
+  width: 100%;
+}
+
 .dt-shell .dt-table .dt-col-rowspan {
   width: 1%;
   white-space: nowrap;
