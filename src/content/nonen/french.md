@@ -25,6 +25,7 @@ og:
 
 - [Aniverse](https://aniverse.fr/manga)
 - [Japscan](https://www.japscan.foo/)
+- [LelscanFR](https://www.lelscanfr.com/)
 - [LPEBK](https://www.lpebk.com/forumv2/) :ddl::acc:
 - [Mangadraft](https://www.mangadraft.com/)
 - [Mangakawaii](https://www.mangakawaii.fr/)
