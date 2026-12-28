@@ -15,6 +15,7 @@ og:
 
 ## Manga
 
+- [HTT Production](https://ddt.hastateam.com/)
 - [MangaWorld](https://www.mangaworld.me/)
 - [One Piece Power](https://onepiecepower.net/) :acc:
 
