@@ -99,6 +99,26 @@ const resolvedSections = computed(() =>
 
 const headRows = computed(() => resolveRows(props.model.head))
 
+const activeRowPosition = computed(() => {
+  const key = activeRowKey.value
+
+  if (!key) return null
+
+  for (
+    let sectionIndex = 0;
+    sectionIndex < resolvedSections.value.length;
+    sectionIndex++
+  ) {
+    const rowIndex = resolvedSections.value[sectionIndex]!.rows.findIndex(
+      (row) => row.key === key
+    )
+
+    if (rowIndex >= 0) return { sectionIndex, rowIndex }
+  }
+
+  return null
+})
+
 const rowspanColumns = computed(() => {
   const columns = new Set<number>()
   const rows = [
@@ -305,17 +325,33 @@ function cellStyle(cell: DataTableCell) {
 
 function cellClasses(cell: ResolvedCell, sectionIndex?: number) {
   const span = cell.colspan ?? 1
+  const rowspan = cell.rowspan ?? 1
   const hovered = hoveredRow.value
+  const active = activeRowPosition.value
   const rowActive =
     sectionIndex !== undefined &&
     hovered !== null &&
     hovered.sectionIndex === sectionIndex &&
     hovered.rowIndex >= cell.row &&
-    hovered.rowIndex < cell.row + (cell.rowspan ?? 1)
+    hovered.rowIndex < cell.row + rowspan
+  const linkedRow =
+    sectionIndex !== undefined &&
+    active !== null &&
+    active.sectionIndex === sectionIndex &&
+    active.rowIndex === cell.row
+  const linked = linkedRow && rowspan === 1
+  const linkedStart =
+    linked &&
+    sectionIndex !== undefined &&
+    resolvedSections.value[sectionIndex]?.rows[cell.row]?.cells.find(
+      (rowCell) => (rowCell.rowspan ?? 1) === 1
+    )?.col === cell.col
 
   return {
     'dt-row-active': rowActive,
-    'dt-cell-merged': span > 1 || (cell.rowspan ?? 1) > 1,
+    'dt-cell-linked': linked,
+    'dt-cell-linked-start': linkedStart,
+    'dt-cell-merged': span > 1 || rowspan > 1,
     'dt-col-rowspan': rowspanColumns.value.has(cell.col),
     [cell.attrs?.class ?? '']: Boolean(cell.attrs?.class)
   }

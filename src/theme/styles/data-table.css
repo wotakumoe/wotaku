@@ -118,11 +118,11 @@
   background-color: var(--dt-row-hover-bg) !important;
 }
 
-.dt-shell .dt-table .dt-row-linked > .dt-cell {
+.dt-shell .dt-table .dt-cell-linked {
   background-color: var(--dt-linked-bg) !important;
 }
 
-.dt-shell .dt-table .dt-row-linked > .dt-cell:first-child {
+.dt-shell .dt-table .dt-cell-linked-start {
   box-shadow: inset 3px 0 0 var(--wotaku-c-brand-1);
 }
 
@@ -314,7 +314,7 @@ html.effects-disabled .dt-shell .dt-table td {
     background: transparent !important;
   }
 
-  .dt-shell .dt-table .dt-row-linked > .dt-cell {
+  .dt-shell .dt-table .dt-cell-linked-start {
     box-shadow: none;
   }
 }
