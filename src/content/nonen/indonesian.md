@@ -39,12 +39,13 @@ og:
 - [AnimeAct](https://animeact.net/manga) :acc:
 - [Komik Indo](https://komikindo.to/)
 - [Komiku](https://komiku.to/)
+- [Maid](https://www.maid.my.id/)
 - [Mynimeku](https://www.mynimeku.com/)
 - [Softkomik](https://softkomik.app/)
+- [VoraToon](https://voratoon.co/) ==m:https://voratoon.me/==
 - [YuuManga](https://yuumanga.blogspot.com/)
 
 ## Light Novels
 
 - [BacaLightNovel](https://bacalightnovel.co/)
-- [Meionovel](https://meionovels.com/)
-- [Sakuranovel](https://sakuranovel.id/)
+- [MeioNovel](https://meionovels.com/)
