@@ -22,6 +22,7 @@ import CopyToast from '../CopyToast.vue'
 import UpdateToast from '../UpdateToast.vue'
 import { useEffects } from '../../composables/use-effects'
 import { useCompactBar } from '../../composables/use-compact-bar'
+import { useCompactTable } from '../../composables/use-compact-table'
 import {
   applyFavicons,
   removeFavicons,
@@ -1214,6 +1215,7 @@ const breadcrumbs = computed(() => {
 
 const { effectsEnabled } = useEffects()
 const { compactBarEnabled } = useCompactBar()
+const { compactTableEnabled } = useCompactTable()
 
 watchEffect(() => {
   if (import.meta.env.SSR) return
@@ -1226,10 +1228,15 @@ if (!import.meta.env.SSR) {
   // Sync after storage loads; the head script sets the class before paint.
   onMounted(() => {
     document.documentElement.classList.toggle('compact-bar', compactBarEnabled.value)
+    document.documentElement.classList.toggle('compact-table', compactTableEnabled.value)
   })
 
   watch(compactBarEnabled, (enabled) => {
     document.documentElement.classList.toggle('compact-bar', enabled)
+  })
+
+  watch(compactTableEnabled, (enabled) => {
+    document.documentElement.classList.toggle('compact-table', enabled)
   })
 }
 

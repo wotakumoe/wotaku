@@ -16,6 +16,7 @@ import Appearance from './SettingsAppearance.vue'
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
 import Bookmarks from './SettingsBookmarks.vue'
+import CompactTable from './SettingsCompactTable.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import GoToTop from './SettingsGoToTop.vue'
@@ -58,6 +59,7 @@ function onTabChange() {
       <TabsContent value="layout" class="settings-tab-panel">
         <Bookmarks />
         <MobileNavigationPreferences />
+        <CompactTable />
       </TabsContent>
       <TabsContent value="others" class="settings-tab-panel">
         <Effects />

@@ -623,6 +623,55 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings
       .getByRole('heading', { name: 'Floating Navbar', exact: true })
       .waitFor()
+    await settings.getByRole('heading', { name: 'Compact table', exact: true }).waitFor()
+    const compactTable = settings.getByRole('radiogroup', {
+      name: 'Compact table',
+      exact: true
+    })
+    const compactTableOn = compactTable.getByRole('radio', {
+      name: 'On',
+      exact: true
+    })
+    const compactTableOff = compactTable.getByRole('radio', {
+      name: 'Off',
+      exact: true
+    })
+    expect(await compactTableOn.isChecked()).toBe(true)
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-compact-table'),
+          active: document.documentElement.classList.contains('compact-table'),
+          tables: [...document.querySelectorAll('.dt-table')].every((table) =>
+            table.classList.contains('dt-table-compact')
+          )
+        }))
+      )
+      .toEqual({ stored: null, active: true, tables: true })
+    await compactTableOff.check()
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-compact-table'),
+          active: document.documentElement.classList.contains('compact-table'),
+          tables: [...document.querySelectorAll('.dt-table')].every(
+            (table) => !table.classList.contains('dt-table-compact')
+          )
+        }))
+      )
+      .toEqual({ stored: 'off', active: false, tables: true })
+    await compactTableOn.check()
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-compact-table'),
+          active: document.documentElement.classList.contains('compact-table'),
+          tables: [...document.querySelectorAll('.dt-table')].every((table) =>
+            table.classList.contains('dt-table-compact')
+          )
+        }))
+      )
+      .toEqual({ stored: 'on', active: true, tables: true })
     expect(await settings.getByRole('radio', { name: 'Dark', exact: true }).count()).toBe(
       0
     )
@@ -925,6 +974,7 @@ test('desktop settings theme control keeps device mode live and synchronized', a
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
     await menu.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor()
     await menu.getByRole('heading', { name: 'Compact Bar', exact: true }).waitFor()
+    await menu.getByRole('heading', { name: 'Compact table', exact: true }).waitFor()
     await lookTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
 

@@ -17,6 +17,7 @@ import AccentColor from './SettingsAccentColor.vue'
 import Appearance from './SettingsAppearance.vue'
 import Bookmarks from './SettingsBookmarks.vue'
 import CompactBar from './SettingsCompactBar.vue'
+import CompactTable from './SettingsCompactTable.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import SettingsFlyout from './SettingsFlyout.vue'
@@ -68,6 +69,7 @@ function onTabChange() {
         <TabsContent value="layout" class="settings-menu-tab-panel">
           <Bookmarks />
           <CompactBar />
+          <CompactTable />
         </TabsContent>
         <TabsContent value="others" class="settings-menu-tab-panel">
           <Effects />

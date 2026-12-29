@@ -139,22 +139,26 @@
   width: 100%;
 }
 
-.dt-shell .dt-table.dt-table-compact {
+.dt-shell .dt-table.dt-table-compact,
+html.compact-table .dt-shell .dt-table {
   width: max-content;
   min-width: 0;
   table-layout: auto;
 }
 
-.dt-shell.dt-shell-compact {
+.dt-shell.dt-shell-compact,
+html.compact-table .dt-shell {
   width: fit-content;
   max-width: 100%;
 }
 
-.dt-shell.dt-shell-compact .dt-scroll {
+.dt-shell.dt-shell-compact .dt-scroll,
+html.compact-table .dt-shell .dt-scroll {
   container-type: normal;
 }
 
-.dt-shell.dt-shell-compact .dt-more-bar {
+.dt-shell.dt-shell-compact .dt-more-bar,
+html.compact-table .dt-shell .dt-more-bar {
   width: 100%;
 }
 

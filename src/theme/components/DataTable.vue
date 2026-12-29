@@ -21,6 +21,7 @@ import {
   selectedTableRowKey,
   setSelectedTableRowKey
 } from '../shared/table-nav'
+import { useCompactTable } from '../composables/use-compact-table'
 
 defineOptions({ name: 'DataTable' })
 
@@ -34,6 +35,10 @@ interface ResolvedRow extends Omit<DataTableRow, 'cells'> {
 }
 
 const props = defineProps<{ model: DataTableModel }>()
+const { compactTableEnabled } = useCompactTable()
+const isCompact = computed(
+  () => Boolean(props.model.compact) || compactTableEnabled.value
+)
 
 const shell = ref<HTMLElement>()
 const scroller = ref<HTMLElement>()
@@ -721,6 +726,16 @@ function onResize() {
   scheduleStickyHeaderSync()
 }
 
+watch(isCompact, () => {
+  if (import.meta.env.SSR) return
+
+  nextTick(() => {
+    syncColumnWidths()
+    syncStickyHeader()
+    updateOverflow()
+  })
+})
+
 onMounted(() => {
   applyRequestedAnchors(requestedTableMoreAnchors.value)
   applySelectedRow(selectedTableRowKey.value)
@@ -772,7 +787,7 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
     ref="shell"
     class="dt-shell"
     :class="{
-      'dt-shell-compact': model.compact,
+      'dt-shell-compact': isCompact,
       'dt-sticky-active': isHeaderStuck
     }"
     :data-open-more="openAnchorAttr"
@@ -825,7 +840,7 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
           class="dt-table"
           :class="{
             'dt-table-rowspan': hasRowspans,
-            'dt-table-compact': model.compact
+            'dt-table-compact': isCompact
           }"
           @pointermove="updateHoveredRow"
           @pointerleave="clearHoveredRow"

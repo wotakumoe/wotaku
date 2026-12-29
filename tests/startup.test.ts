@@ -2789,6 +2789,71 @@ test('DataTable keeps rowspan columns content-sized', async () => {
   }
 })
 
+test('compact table preference narrows tables across all UI ranges', async () => {
+  for (const width of [390, 820, 1280]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 852 },
+      hasTouch: width < 960,
+      isMobile: width < 960,
+      reducedMotion: 'reduce'
+    })
+
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin + '/glossary/general')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      await page.evaluate(() => document.fonts.ready)
+
+      const metrics = () =>
+        page
+          .locator('.dt-shell')
+          .first()
+          .evaluate((shell) => {
+            const table = shell.querySelector<HTMLTableElement>('.dt-table')!
+            const content = shell.closest<HTMLElement>('.content-container')!
+            return {
+              shellWidth: Math.round(shell.getBoundingClientRect().width),
+              tableWidth: Math.round(table.getBoundingClientRect().width),
+              contentWidth: Math.round(content.getBoundingClientRect().width),
+              compactShell: shell.classList.contains('dt-shell-compact'),
+              compactTable: table.classList.contains('dt-table-compact'),
+              active: document.documentElement.classList.contains('compact-table')
+            }
+          })
+
+      const compact = await metrics()
+      expect(compact).toMatchObject({
+        compactShell: true,
+        compactTable: true,
+        active: true
+      })
+
+      await page.evaluate(() => localStorage.setItem('preference-compact-table', 'off'))
+      await page.reload()
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      await page.evaluate(() => document.fonts.ready)
+
+      const normal = await metrics()
+      expect(normal).toMatchObject({
+        compactShell: false,
+        compactTable: false,
+        active: false
+      })
+      expect(Math.abs(normal.shellWidth - normal.contentWidth)).toBeLessThanOrEqual(1)
+      expect(compact.shellWidth).toBeLessThan(normal.shellWidth - 20)
+      expect(compact.shellWidth).toBeLessThanOrEqual(compact.contentWidth)
+      expect(Math.abs(compact.shellWidth - compact.tableWidth)).toBeLessThanOrEqual(2)
+    } finally {
+      await context.close()
+    }
+  }
+})
+
 test('section menu shares table rows across tabs, collapsibles and <more> sections', async () => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 852 },

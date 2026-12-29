@@ -13,7 +13,8 @@ import {
   AccentBgStorageKey,
   AccentBgStrengthStorageKey,
   AccentColorStorageKey,
-  CompactBarStorageKey
+  CompactBarStorageKey,
+  CompactTableStorageKey
 } from '../theme/shared/constants.ts'
 import { accentPalettes } from '../theme/shared/accent-palettes.ts'
 
@@ -1046,6 +1047,12 @@ export const siteConfig = {
       'script',
       {},
       `(function(){try{if(localStorage.getItem('${CompactBarStorageKey}')==='on')document.documentElement.classList.add('compact-bar')}catch(e){}})()`
+    ],
+    // Apply Compact Table before first paint to avoid a layout flash.
+    [
+      'script',
+      {},
+      `(function(){try{if(localStorage.getItem('${CompactTableStorageKey}')!=='off')document.documentElement.classList.add('compact-table')}catch(e){}})()`
     ],
     ['script', {}, accentThemeScript],
     ['script', {}, sidebarBannerScript],

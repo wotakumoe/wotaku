@@ -86,7 +86,7 @@ outline: 2
 Some content may not be available depending on your region.
 :::
 
-| Category | Websites {h} {c} |
+| Category | Websites {h} |
 | :--- | :--- |
 | **OTT** | [Crunchyroll](https://www.crunchyroll.com/) |
 | ^^ | [HIDIVE](https://www.hidive.com/) |

@@ -14,6 +14,8 @@ export const AccentBgStorageKey = 'preference-accent-bg'
 export const AccentBgStrengthStorageKey = 'preference-accent-bg-strength'
 // compact bar (≥960px icon rail) on/off toggle
 export const CompactBarStorageKey = 'preference-compact-bar'
+// compact table (fit-content width) on/off toggle
+export const CompactTableStorageKey = 'preference-compact-table'
 // bookmarks on/off toggle
 export const BookmarksEnabledKey = 'preference-bookmarks'
 // mobile back-to-top button on/off toggle
