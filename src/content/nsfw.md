@@ -33,7 +33,6 @@ og:
 
 - [HenVids](https://henvids.com/)
 - [MMani](https://mmani.com/)
-- [Rule34video](https://rule34video.com/)
 - [SakuraCircle](https://sakuracircle.com/) :ddl::ded: [||Nyaa||](https://sukebei.nyaa.si/user/Tennouji)
 - [UnderHentai](https://www.underhentai.net/) :strm::ddl:
 
@@ -43,7 +42,6 @@ og:
 
 - [E-Hentai](https://e-hentai.org/) :s: [:help:](https://e-hentaitagsearch.blogspot.com/) ==EHentai==
 - [Akuma](https://akuma.moe/) ==EHclone==
-- [HDoujin](https://hdoujin.org/) :s: ==HDoujin==
 - [Hitomi](https://hitomi.la/) ==Hitomi==
 - [IMHentai](https://imhentai.xxx/home/) ==m:imhentai== ==IMHentai==
 - [Koakuma](https://koakuma.moe/) :s: ==m:https://niyaniya.moe/== ==Koakuma==
