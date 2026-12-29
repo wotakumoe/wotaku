@@ -1,1 +1,0 @@
-Side project of Schale Network that's currently being migrated into Koakuma.
