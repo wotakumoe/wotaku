@@ -17,9 +17,9 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 - [Hachiraw](https://hachiraw.net/)
 - [KL Manga](https://old.klz9.com/) ==m:kl-manga==
 - [MangaKuro](https://mangakuro.net/home)
-- [Manga Raw (.ad)](https://mangarawad.mobi/)
-- [Manga Raw (.ai)](https://mangaraw.ai/) ==m:mangarawspoil==
-- [Manga Raw (.best)](https://mangaraw.best/)
+- [Mangarawad](https://mangarawad.mobi/)
+- [Manga Raw.ai](https://mangaraw.ai/) ==m:mangarawspoil==
+- [Manga Raw.best](https://mangaraw.best/) [:alt:](https://mangaraw.xyz/)
 - [RAW 1001](https://raw1001.net/home) ==m:raw1001==
 - [Rawkuma](https://rawkuma.net/)
 - [Raw FREE](https://rawfree.mobi/)
