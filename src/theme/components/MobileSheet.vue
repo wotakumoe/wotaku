@@ -338,6 +338,13 @@ function onCloseAutoFocus(event: Event) {
   will-change: transform, translate;
 }
 
+@media (min-width: 768px) and (max-width: 959px) {
+  .mobile-sheet-card {
+    width: 50vw;
+    margin-inline: auto;
+  }
+}
+
 .mobile-sheet-card.mobile-sheet-opening {
   animation: mobile-sheet-in 450ms cubic-bezier(0.32, 0.72, 0, 1);
 }

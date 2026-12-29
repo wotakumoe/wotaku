@@ -10,7 +10,6 @@
 import { watch } from 'vue'
 import WotakuBackdrop from '../WotakuBackdrop.vue'
 import WotakuContent from '../WotakuContent.vue'
-import WotakuLocalNav from '../local-nav/WotakuLocalNav.vue'
 import WotakuNav from '../nav/WotakuNav.vue'
 import MobileNavigation from '../nav/MobileNavigation.vue'
 import WotakuSidebar from '../sidebar/WotakuSidebar.vue'
@@ -20,11 +19,7 @@ import { registerWatchers } from '../../composables/base/layout'
 import { useSidebarControl } from '../../composables/base/sidebar'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 
-const {
-  isOpen: isSidebarOpen,
-  open: openSidebar,
-  close: closeSidebar
-} = useSidebarControl()
+const { isOpen: isSidebarOpen, close: closeSidebar } = useSidebarControl()
 
 registerWatchers({ closeSidebar })
 
@@ -49,7 +44,6 @@ watch(island, (value) => {
         /></template>
         <template #nav-bar-content-after><slot name="nav-bar-content-after" /></template>
       </WotakuNav>
-      <WotakuLocalNav :open="isSidebarOpen" @open-menu="openSidebar" />
 
       <WotakuSidebar :open="isSidebarOpen">
         <template #sidebar-nav-before><slot name="sidebar-nav-before" /></template>

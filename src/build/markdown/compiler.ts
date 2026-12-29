@@ -298,7 +298,9 @@ export async function createMarkdownCompiler(): Promise<MarkdownCompiler> {
       headers,
       params,
       relativePath,
-      filePath: relativePath
+      filePath: relativePath,
+      ...(env.tableTargets ? { tableTargets: env.tableTargets } : {}),
+      ...(env.tableMoreTargets ? { tableMoreTargets: env.tableMoreTargets } : {})
     }
 
     if (frontmatter.lastUpdated !== false) {

@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { contentRoot } from '../paths.ts'
 import { renderEmojiShortcodes } from '../markdown/emoji.ts'
 import { readRelated } from '../data/related.ts'
+import { createTableRowKeyTracker } from '../markdown/table.ts'
 import {
   getCollapsibleHeadingAnchor,
   getTabAnchor,
@@ -30,6 +31,7 @@ export interface PageLink {
   titles: string[]
   tabs?: string[]
   tables?: string[]
+  row?: string
   mirror?: string
   related?: string
 }
@@ -45,13 +47,12 @@ interface PageSearchMetadata {
   tabTargets: TabTarget[]
 }
 
-interface TableMoreBlock {
-  anchor: string
-  startLine: number
-  endLine: number
+interface TableLineInfo {
+  row: string
+  tables?: string[]
 }
 
-const isPipeLine = (line: string) => line.trim().startsWith('|')
+const isPipeLine = (line: string) => line.trim().includes('|')
 
 function splitTableCells(line: string): string[] {
   let s = line.trim()
@@ -70,122 +71,121 @@ function isDelimiterRow(line: string): boolean {
 
 const isMoreMarker = (line: string) => /^<more\s*\/?>$/i.test(line.trim())
 
-// Find `data-table-more` anchors in document order (mirrors tableMorePlugin).
-function findTableMoreBlocks(lines: string[]): TableMoreBlock[] {
-  const blocks: TableMoreBlock[] = []
+const fenceOpenRe = /^\s*(`{3,}|~{3,})/
+
+// Map body rows to row keys and `<more>` anchors like the table parser.
+function scanTableRows(lines: string[]): Map<number, TableLineInfo> {
+  const info = new Map<number, TableLineInfo>()
+  const rowKeys = createTableRowKeyTracker()
   const n = lines.length
-  let count = 0
+  let moreCount = 0
   let i = 0
 
   while (i < n) {
-    if (!isMoreMarker(lines[i])) {
+    const fence = lines[i].match(fenceOpenRe)
+
+    if (fence) {
+      const marker = fence[1][0]
+      const minLength = fence[1].length
       i++
-      continue
-    }
-    // Marker must directly follow a table run.
-    let t = i - 1
 
-    while (t >= 0 && lines[t].trim() === '') t--
+      while (i < n) {
+        const close = lines[i].match(/^\s*(`{3,}|~{3,})\s*$/)
 
-    if (t < 0 || !isPipeLine(lines[t])) {
-      i++
-      continue
-    }
-
-    let runStart = t
-
-    while (runStart - 1 >= 0 && isPipeLine(lines[runStart - 1])) runStart--
-
-    let hasDelimiter = false
-
-    for (let k = runStart; k <= t; k++) {
-      if (isDelimiterRow(lines[k])) {
-        hasDelimiter = true
-        break
-      }
-    }
-
-    if (!hasDelimiter) {
-      i++
-      continue
-    }
-    // Hidden rows: bare pipe lines or a full table.
-    let h = i + 1
-
-    while (h < n && lines[h].trim() === '') h++
-
-    let hiddenEnd = -1
-    let firstIsFullTable = false
-
-    if (h < n && isPipeLine(lines[h])) {
-      if (h + 1 < n && isPipeLine(lines[h + 1]) && isDelimiterRow(lines[h + 1])) {
-        // Full second table needs a body row.
-        if (h + 2 < n && isPipeLine(lines[h + 2])) {
-          let e = h + 2
-
-          while (e + 1 < n && isPipeLine(lines[e + 1])) e++
-
-          hiddenEnd = e
-          firstIsFullTable = true
+        if (close && close[1][0] === marker && close[1].length >= minLength) {
+          i++
+          break
         }
-      } else {
-        let e = h
 
-        while (e + 1 < n && isPipeLine(lines[e + 1])) e++
-
-        hiddenEnd = e
+        i++
       }
+
+      continue
     }
 
-    if (hiddenEnd === -1) {
+    if (!isPipeLine(lines[i]) || i + 1 >= n || !isDelimiterRow(lines[i + 1])) {
       i++
       continue
     }
-    // One block per <more> section; anchors mirror the renderer counter.
-    if (firstIsFullTable) {
-      blocks.push({
-        anchor: String(count++),
-        startLine: runStart,
-        endLine: hiddenEnd
-      })
-      i = hiddenEnd + 1
-      continue
+
+    rowKeys.resetTable(lines[i])
+    const baseRows: { line: number; key: string }[] = []
+    const sections: {
+      anchor: string
+      rows: { line: number; key: string }[]
+    }[] = []
+    let line = i + 2
+
+    while (line < n) {
+      const text = lines[line]
+
+      if (isPipeLine(text)) {
+        if (isDelimiterRow(text)) break
+        baseRows.push({ line, key: rowKeys.key(text) })
+        line++
+        continue
+      }
+
+      if (text.trim() === '') {
+        let next = line + 1
+
+        while (next < n && lines[next].trim() === '') next++
+
+        if (next >= n || !isMoreMarker(lines[next])) break
+        line = next
+        continue
+      }
+
+      if (isMoreMarker(text.trim())) {
+        const anchor = String(moreCount)
+        line++
+
+        while (line < n && lines[line].trim() === '') line++
+
+        if (line >= n || !isPipeLine(lines[line])) break
+
+        if (line + 1 < n && isDelimiterRow(lines[line + 1])) line += 2
+
+        const rows: { line: number; key: string }[] = []
+        rowKeys.resetSection()
+
+        while (line < n && isPipeLine(lines[line])) {
+          const bodyLine = lines[line]
+
+          if (isDelimiterRow(bodyLine)) {
+            line++
+            continue
+          }
+
+          rows.push({ line, key: rowKeys.key(bodyLine) })
+          line++
+        }
+
+        if (rows.length) {
+          sections.push({ anchor, rows })
+          moreCount++
+        }
+
+        continue
+      }
+
+      break
     }
 
-    blocks.push({
-      anchor: String(count++),
-      startLine: runStart,
-      endLine: hiddenEnd
-    })
-    let end = hiddenEnd
-
-    while (true) {
-      let m = end + 1
-
-      while (m < n && lines[m].trim() === '') m++
-
-      if (m >= n || !isMoreMarker(lines[m])) break
-
-      let h2 = m + 1
-
-      while (h2 < n && lines[h2].trim() === '') h2++
-
-      if (h2 >= n || !isPipeLine(lines[h2])) break
-      // Bare rows only; stop at repeated header.
-      if (h2 + 1 < n && isPipeLine(lines[h2 + 1]) && isDelimiterRow(lines[h2 + 1])) break
-
-      let e = h2
-
-      while (e + 1 < n && isPipeLine(lines[e + 1])) e++
-
-      blocks.push({ anchor: String(count++), startLine: h2, endLine: e })
-      end = e
+    for (const row of baseRows) {
+      info.set(row.line, { row: row.key })
     }
 
-    i = end + 1
+    for (const section of sections) {
+      for (const row of section.rows) {
+        info.set(row.line, { row: row.key, tables: [section.anchor] })
+      }
+    }
+
+    i = line > i ? line : i + 1
   }
 
-  return blocks
+  return info
 }
 
 function extractSearchMetadataFromMarkdown(
@@ -338,18 +338,8 @@ function extractSearchMetadataFromMarkdown(
 
   const getTabsDepth = () => containerStack.filter((name) => name === 'tabs').length
 
-  // Anchors must match the renderer `data-table-more` counter.
-  const tableMoreBlocks = findTableMoreBlocks(lines)
-
-  const tablesForLine = (idx: number): string[] => {
-    const out: string[] = []
-
-    for (const block of tableMoreBlocks) {
-      if (idx >= block.startLine && idx <= block.endLine) out.push(block.anchor)
-    }
-
-    return out
-  }
+  // Match the Markdown table parser's keys and anchors.
+  const tableRows = scanTableRows(lines)
 
   const pushLink = (
     href: string,
@@ -358,8 +348,10 @@ function extractSearchMetadataFromMarkdown(
     extra?: { mirror?: string; related?: string }
   ) => {
     const tabs = getCurrentTabPath()
-    const tables = tablesForLine(lineIdx)
-    const key = [href, currentAnchor, tabs.join('/')].join('\x00')
+    const lineInfo = tableRows.get(lineIdx)
+    const tables = lineInfo?.tables ?? []
+    const row = lineInfo?.row
+    const key = [href, currentAnchor, tabs.join('/'), row ?? ''].join('\x00')
     const existing = seenLinks.get(key)
 
     if (existing) {
@@ -373,6 +365,7 @@ function extractSearchMetadataFromMarkdown(
         existing.tables = merged
       }
 
+      if (row && !existing.row) existing.row = row
       if (extra?.mirror && !existing.mirror) existing.mirror = extra.mirror
       if (extra?.related && !existing.related) existing.related = extra.related
 
@@ -387,6 +380,7 @@ function extractSearchMetadataFromMarkdown(
       titles: getTitles(),
       ...(tabs.length ? { tabs } : {}),
       ...(tables.length ? { tables } : {}),
+      ...(row ? { row } : {}),
       ...(extra?.mirror ? { mirror: extra.mirror } : {}),
       ...(extra?.related ? { related: extra.related } : {})
     }
@@ -602,7 +596,8 @@ function getDedupedLinks() {
         link.pageId,
         link.anchor,
         link.tabs?.join('/') ?? '',
-        link.tables?.join('/') ?? ''
+        link.tables?.join('/') ?? '',
+        link.row ?? ''
       ].join('\x00')
       const idx = seen.get(key)
 

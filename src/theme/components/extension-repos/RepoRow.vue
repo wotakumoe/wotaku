@@ -44,7 +44,7 @@ const open = ref(false)
 const noteOpen = ref(false)
 const noteButtonRef = ref<HTMLButtonElement>()
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 
 const sites = computed(() => {

@@ -275,8 +275,8 @@ test('mobile menu preferences stay exclusive, persist, and use native drawers', 
     ).toBe(0)
     const bounds = (await menu.boundingBox())!
     expect(bounds.y).toBeGreaterThan(0)
-    expect(bounds.x).toBeGreaterThanOrEqual(0)
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
+    expect(bounds.x).toBe(0)
+    expect(Math.round(bounds.width)).toBe(390)
     await mobile.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
     expect(await navigation.evaluate((el) => el === document.activeElement)).toBe(true)
@@ -623,6 +623,55 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings
       .getByRole('heading', { name: 'Floating Navbar', exact: true })
       .waitFor()
+    await settings.getByRole('heading', { name: 'Compact table', exact: true }).waitFor()
+    const compactTable = settings.getByRole('radiogroup', {
+      name: 'Compact table',
+      exact: true
+    })
+    const compactTableOn = compactTable.getByRole('radio', {
+      name: 'On',
+      exact: true
+    })
+    const compactTableOff = compactTable.getByRole('radio', {
+      name: 'Off',
+      exact: true
+    })
+    expect(await compactTableOn.isChecked()).toBe(true)
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-compact-table'),
+          active: document.documentElement.classList.contains('compact-table'),
+          tables: [...document.querySelectorAll('.dt-table')].every((table) =>
+            table.classList.contains('dt-table-compact')
+          )
+        }))
+      )
+      .toEqual({ stored: null, active: true, tables: true })
+    await compactTableOff.check()
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-compact-table'),
+          active: document.documentElement.classList.contains('compact-table'),
+          tables: [...document.querySelectorAll('.dt-table')].every(
+            (table) => !table.classList.contains('dt-table-compact')
+          )
+        }))
+      )
+      .toEqual({ stored: 'off', active: false, tables: true })
+    await compactTableOn.check()
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-compact-table'),
+          active: document.documentElement.classList.contains('compact-table'),
+          tables: [...document.querySelectorAll('.dt-table')].every((table) =>
+            table.classList.contains('dt-table-compact')
+          )
+        }))
+      )
+      .toEqual({ stored: 'on', active: true, tables: true })
     expect(await settings.getByRole('radio', { name: 'Dark', exact: true }).count()).toBe(
       0
     )
@@ -837,9 +886,31 @@ test('mobile navigation shows the active page TOC, preserves reading position an
       0
     )
     await mobile.setViewportSize({ width: 820, height: 1180 })
+    await expect.poll(() => controls.isVisible()).toBe(true)
+    expect(await mobile.locator('.reading-tools').isVisible()).toBe(false)
+    const tabletNavigation = (await controls
+      .getByRole('button', { name: 'Navigation', exact: true })
+      .boundingBox())!
+    expect(Math.round(tabletNavigation.width)).toBe(48)
+    expect(Math.round(tabletNavigation.height)).toBe(48)
     expect(
-      await mobile.getByRole('button', { name: 'On this page', exact: true }).isVisible()
-    ).toBe(true)
+      Math.round(
+        (await controls.locator('.mobile-island-navigation-icon').boundingBox())!.width
+      )
+    ).toBe(20)
+    await controls.getByRole('button', { name: 'Navigation', exact: true }).click()
+    await dialog.waitFor()
+    const tabletSheet = (await dialog.boundingBox())!
+    expect(Math.round(tabletSheet.width)).toBe(410)
+    expect(Math.round(tabletSheet.x)).toBe(205)
+    await dialog.getByRole('tab', { name: 'On this page', exact: true }).click()
+    await dialog.getByRole('navigation', { name: 'On this page' }).waitFor()
+    await mobile.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+
+    await mobile.setViewportSize({ width: 960, height: 900 })
+    await expect.poll(() => mobile.locator('.reading-tools').isVisible()).toBe(true)
+    expect(await controls.isVisible()).toBe(false)
     expect(errors).toEqual([])
   } finally {
     await context.close()
@@ -903,6 +974,7 @@ test('desktop settings theme control keeps device mode live and synchronized', a
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
     await menu.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor()
     await menu.getByRole('heading', { name: 'Compact Bar', exact: true }).waitFor()
+    await menu.getByRole('heading', { name: 'Compact table', exact: true }).waitFor()
     await lookTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
 
@@ -1347,7 +1419,7 @@ test('search fields keep their names after typing and remain readable on phones'
       const help = reader.getByRole('button', { name: 'Search mode help' })
       await help.waitFor()
       await reader.waitForTimeout(200)
-      await readableText(help.locator('svg'), 3)
+      await readableText(help, 3)
       const target = (await help.boundingBox())!
       expect(target.width).toBeGreaterThanOrEqual(24)
       expect(target.height).toBeGreaterThanOrEqual(24)
@@ -1878,6 +1950,235 @@ test('browser history follows pages and reading tabs without invisible stops', a
             ?.getAttribute('aria-selected') === 'true'
       )
       expect(await metadata.getAttribute('aria-selected')).toBe('true')
+    } finally {
+      await context.close()
+    }
+  }
+}, 90000)
+
+test('settings backup exports and imports preferences, sliders, home cards, and bookmarks', async () => {
+  const origin = new URL(page.url()).origin
+  const backup = {
+    format: 'wotaku-settings',
+    version: 1,
+    settings: {
+      appearance: 'dark',
+      accentColor: 'asuka',
+      accentBackground: true,
+      accentBackgroundStrength: 73,
+      favicons: true,
+      effects: false,
+      bookmarksEnabled: true,
+      compactBar: true,
+      compactTable: false,
+      mobileNavTabs: true,
+      mobileNavPinned: true,
+      mobileNavFloating: false,
+      goToTopEnabled: true,
+      goToTopProgress: 67,
+      searchMode: 'fuzzy',
+      searchHighlight: 'solid',
+      searchSaveHistory: true,
+      searchPreload: 'all',
+      searchRibbon: 'tabs',
+      searchDetailedList: false,
+      homeCards: ['tools', 'websites'],
+      homeCardColumns: 'max',
+      homeCardView: 'mini'
+    },
+    bookmarks: [{ title: 'Tools', path: '/tools', anchor: 'tools' }]
+  }
+
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({
+      ...(width < 960 ? devices['iPhone 13'] : {}),
+      viewport: { width, height: 844 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+      reducedMotion: 'reduce'
+    })
+
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const reader = await context.newPage()
+      const errors: string[] = []
+      reader.on('pageerror', (error) => errors.push(error.message))
+
+      const openSettings = async () => {
+        if (width < 960) {
+          await reader.evaluate(() => window.scrollTo(0, 0))
+          const controls = reader.getByRole('group', { name: 'Mobile site controls' })
+          await controls.getByRole('button', { name: 'Settings', exact: true }).click()
+          const dialog = reader.getByRole('dialog', { name: 'Settings', exact: true })
+          await dialog.waitFor()
+          return dialog
+        }
+
+        const actions = reader.getByRole('group', { name: 'Site actions', exact: true })
+        await actions.locator('.settings-menu-flyout > .button').click()
+        const menu = reader.locator('.settings-menu-flyout .WotakuMenu')
+        await menu.waitFor({ state: 'visible' })
+        return menu
+      }
+
+      await reader.goto(origin + '/websites')
+      let settings = await openSettings()
+      await settings.getByRole('tab', { name: 'Others', exact: true }).click()
+      await settings
+        .getByRole('heading', { name: 'Settings Backup', exact: true })
+        .waitFor()
+      const exportButton = settings.getByRole('button', { name: 'Export', exact: true })
+      const importButton = settings.getByRole('button', { name: 'Import', exact: true })
+      await exportButton.waitFor()
+      await importButton.waitFor()
+
+      await reader.evaluate(
+        (text) => navigator.clipboard.writeText(text),
+        JSON.stringify(backup)
+      )
+      await importButton.click()
+      const pasteField = settings.getByRole('textbox', {
+        name: 'Settings backup JSON'
+      })
+      await pasteField.waitFor()
+      await expect
+        .poll(() => pasteField.evaluate((el) => el === document.activeElement))
+        .toBe(true)
+      await Promise.all([reader.waitForEvent('load'), reader.keyboard.press('Control+V')])
+      await reader.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+
+      const restored = await reader.evaluate(() => {
+        const root = document.documentElement
+        return {
+          appearance: localStorage.getItem('wotaku-theme-appearance'),
+          accentColor: localStorage.getItem('preference-accent-color'),
+          accentBg: localStorage.getItem('preference-accent-bg'),
+          accentStrength: localStorage.getItem('preference-accent-bg-strength'),
+          favicons: localStorage.getItem('preference-favicons'),
+          effects: localStorage.getItem('preference-effects-v2'),
+          bookmarksEnabled: localStorage.getItem('preference-bookmarks'),
+          compactBar: localStorage.getItem('preference-compact-bar'),
+          compactTable: localStorage.getItem('preference-compact-table'),
+          mobileTabs: localStorage.getItem('preference-mobile-menu-tabs'),
+          mobilePinned: localStorage.getItem('preference-mobile-nav-pinned'),
+          mobileFloating: localStorage.getItem('preference-mobile-nav-floating'),
+          goToTop: localStorage.getItem('preference-mobile-go-to-top'),
+          goToTopProgress: localStorage.getItem(
+            'preference-mobile-go-to-top-progress-v2'
+          ),
+          searchMode: localStorage.getItem('wotaku:local-search-mode'),
+          searchHighlight: localStorage.getItem('wotaku:local-search-result-highlight'),
+          searchSaveHistory: localStorage.getItem('wotaku:local-search-save-history'),
+          searchPreload: localStorage.getItem('wotaku:local-search-excerpt-preload'),
+          searchRibbon: localStorage.getItem('wotaku:local-search-ribbon-style'),
+          searchDetailedList: localStorage.getItem('wotaku:local-search-detailed-list'),
+          homeCards: localStorage.getItem('wotaku-home-cards-v3'),
+          homePrefs: localStorage.getItem('wotaku-home-prefs-v1'),
+          bookmarks: localStorage.getItem('wotaku-bookmarks'),
+          classes: {
+            dark: root.classList.contains('dark'),
+            effectsDisabled: root.classList.contains('effects-disabled'),
+            compactBar: root.classList.contains('compact-bar'),
+            compactTable: root.classList.contains('compact-table'),
+            accentBg: root.hasAttribute('data-accent-bg')
+          },
+          intensity: root.style.getPropertyValue('--wotaku-accent-bg-intensity')
+        }
+      })
+
+      expect(restored).toEqual({
+        appearance: 'dark',
+        accentColor: 'asuka',
+        accentBg: 'true',
+        accentStrength: '73',
+        favicons: 'on',
+        effects: 'off',
+        bookmarksEnabled: 'on',
+        compactBar: 'on',
+        compactTable: 'off',
+        mobileTabs: 'true',
+        mobilePinned: 'true',
+        mobileFloating: 'false',
+        goToTop: 'on',
+        goToTopProgress: '67',
+        searchMode: '"fuzzy"',
+        searchHighlight: '"solid"',
+        searchSaveHistory: 'true',
+        searchPreload: '"all"',
+        searchRibbon: '"tabs"',
+        searchDetailedList: 'false',
+        homeCards: '{"homepage":["tools","websites"]}',
+        homePrefs: '{"columnMode":"max","viewMode":"mini"}',
+        bookmarks: '[{"title":"Tools","path":"/tools","anchor":"tools"}]',
+        classes: {
+          dark: true,
+          effectsDisabled: true,
+          compactBar: true,
+          compactTable: false,
+          accentBg: true
+        },
+        intensity: '0.73'
+      })
+
+      settings = await openSettings()
+      await settings.getByRole('tab', { name: 'Others', exact: true }).click()
+      await settings.getByRole('button', { name: 'Export', exact: true }).click()
+      await expect
+        .poll(() => reader.locator('.copy-toast').allTextContents())
+        .toContain('Settings copied to clipboard')
+      const exported = await reader.evaluate(() => navigator.clipboard.readText())
+      const exportedBackup = JSON.parse(exported)
+      expect(exportedBackup).toEqual({
+        format: 'wotaku-settings',
+        version: 1,
+        settings: {
+          appearance: 'dark',
+          accentColor: 'asuka',
+          accentBackground: true,
+          accentBackgroundStrength: 73,
+          favicons: true,
+          effects: false,
+          compactBar: true,
+          compactTable: false,
+          mobileNavPinned: true,
+          mobileNavFloating: false,
+          goToTopProgress: 67,
+          searchMode: 'fuzzy',
+          searchHighlight: 'solid',
+          searchSaveHistory: true,
+          searchPreload: 'all',
+          searchRibbon: 'tabs',
+          searchDetailedList: false,
+          homeCards: ['tools', 'websites'],
+          homeCardColumns: 'max',
+          homeCardView: 'mini'
+        },
+        bookmarks: backup.bookmarks
+      })
+      expect(exportedBackup.settings).not.toHaveProperty('bookmarksEnabled')
+      expect(exportedBackup.settings).not.toHaveProperty('mobileNavTabs')
+      expect(exportedBackup.settings).not.toHaveProperty('goToTopEnabled')
+      expect(exportedBackup.settings).not.toHaveProperty('searchHistory')
+
+      await reader.evaluate(() => navigator.clipboard.writeText('not a backup'))
+      await settings.getByRole('button', { name: 'Import', exact: true }).click()
+      await pasteField.waitFor()
+      await expect
+        .poll(() => pasteField.evaluate((el) => el === document.activeElement))
+        .toBe(true)
+      await reader.keyboard.press('Control+V')
+      await expect(settings.getByRole('alert').textContent()).resolves.toBe(
+        "Clipboard doesn't contain valid JSON."
+      )
+      expect(
+        await reader.evaluate(() => localStorage.getItem('wotaku-theme-appearance'))
+      ).toBe('dark')
+
+      await settings.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await settings.getByRole('button', { name: 'Export', exact: true }).waitFor()
+      await expect(settings.getByRole('alert').count()).resolves.toBe(0)
+      expect(errors).toEqual([])
     } finally {
       await context.close()
     }

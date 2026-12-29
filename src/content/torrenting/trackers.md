@@ -12,7 +12,7 @@ og:
 
 == Public Trackers
 
-| Category    | Websites |
+| Category    | Websites {h} |
 |-------------|----------|
 | **General** | [Nyaa](https://nyaa.si/) :s: |
 | ^^          | [Tokyo Toshokan](https://www.tokyotosho.info/) [:alt:](https://tokyo-tosho.net/) |
@@ -22,7 +22,7 @@ og:
 
 == Private Trackers
 
-| Category        | Websites |
+| Category        | Websites {h} |
 |-----------------|----------|
 | **General**     | [AnimeBytes](https://animebytes.tv/) |
 | ^^              | [BakaBT](https://bakabt.me/) [:help:](https://wiki.bakabt.me/index.php/Sign_up) |
@@ -55,7 +55,7 @@ og:
 
 == Chinese
 
-| Category    | Websites |
+| Category    | Websites {h} |
 |-------------|----------|
 | **General** | [DMHY](https://dmhy.org/) |
 | ^^          | [MioBT](http://www.miobt.com/) |
@@ -68,7 +68,7 @@ og:
 
 == Others
 
-| Language    | Websites |
+| Language    | Websites {h} |
 |-------------|----------|
 | **Catalan** | [TotsRucs](http://forum.totsrucs.cat/) |
 | **German** | [AnimeWorld](https://animeworld.cx/) ||Private|| |

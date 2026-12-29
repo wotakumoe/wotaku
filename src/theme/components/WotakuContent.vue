@@ -68,7 +68,7 @@ const { isHome, hasSidebar } = useLayout()
   margin: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuContent {
     padding-top: var(--wotaku-nav-height);
   }
@@ -83,9 +83,7 @@ const { isHome, hasSidebar } = useLayout()
   html.compact-bar .WotakuContent.has-sidebar:has(> .NotFoundPage) {
     padding-left: var(--wotaku-sidebar-width);
   }
-}
 
-@media (min-width: 960px) {
   .WotakuContent {
     padding-top: var(--wotaku-nav-height);
   }

@@ -15,8 +15,10 @@ import { ref } from 'vue'
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
 import Appearance from './SettingsAppearance.vue'
+import SettingsBackup from './SettingsBackup.vue'
 import Bookmarks from './SettingsBookmarks.vue'
 import CompactBar from './SettingsCompactBar.vue'
+import CompactTable from './SettingsCompactTable.vue'
 import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import SettingsFlyout from './SettingsFlyout.vue'
@@ -68,10 +70,12 @@ function onTabChange() {
         <TabsContent value="layout" class="settings-menu-tab-panel">
           <Bookmarks />
           <CompactBar />
+          <CompactTable />
         </TabsContent>
         <TabsContent value="others" class="settings-menu-tab-panel">
           <Effects />
           <GoToTop />
+          <SettingsBackup />
         </TabsContent>
       </TabsRoot>
     </div>
@@ -84,7 +88,7 @@ function onTabChange() {
   transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .settings-menu-flyout {
     display: flex;
     align-items: center;

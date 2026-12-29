@@ -22,7 +22,7 @@ og:
 - [Panels](https://apps.apple.com/app/id1236567663) :fm::sub::cs:
 
 == PC
-| Type | Reader | Platform |
+| Type | Reader {h} | Platform |
 | :--- | :--- | :--- |
 | Dedicated | [OpenComic](https://opencomic.app/) :s: [:src:](https://github.com/ollm/OpenComic) | :win::app::lin: |
 | ^^ | [NeeView](https://neelabo.github.io/NeeView/en-us/) [:src:](https://github.com/neelabo/NeeView) | :win: |

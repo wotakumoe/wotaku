@@ -465,7 +465,7 @@ const grouped = computed((): GroupEntry[] => {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .bookmarks-empty-hint--mobile {
     display: block;
   }

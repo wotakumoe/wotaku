@@ -212,6 +212,8 @@ function withLinkPathTitles(results: WorkerSearchResult[], query: string) {
           titles: link.titles,
           _linkIndex: i,
           ...(link.tabs?.length ? { tabs: link.tabs } : {}),
+          ...(link.tables?.length ? { tables: link.tables } : {}),
+          ...(link.row ? { row: link.row } : {}),
           ...(link.related ? { related: link.related } : {})
         })
       }

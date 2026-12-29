@@ -509,7 +509,7 @@ main figure figcaption {
     max-width: 70% !important;
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar {
     --wotaku-sidebar-width: 72px;
     --wotaku-z-index-sidebar: 25;
@@ -737,111 +737,45 @@ main figure figcaption {
   display: none;
 }
 
-/** Two-tone rows, applied per-cell so rowspan cells keep the default color */
-.wotaku-doc table tbody tr:nth-child(even) td:not([rowspan]),
-table tbody tr:nth-child(even) td:not([rowspan]) {
-  background-color: var(--wotaku-c-bg-soft);
-}
-
-.wotaku-doc table tbody td[rowspan],
-.wotaku-doc table tbody th[rowspan],
-table tbody td[rowspan],
-table tbody th[rowspan] {
-  background-color: var(--wotaku-c-bg);
-}
-
-.wotaku-doc table tr,
-.wotaku-doc table,
-.wotaku-doc table td,
-.wotaku-doc table th {
-  border-color: #3d3d3d;
-}
-
-/* width: max-content forces exact column sizing so favicon toggling doesn't shrink the right-side gap. */
-@media (max-width: 767px) {
-  .wotaku-doc table:not(.scrape-table) {
-    width: max-content;
-  }
-  .wotaku-doc table:not(.scrape-table) th,
-  .wotaku-doc table:not(.scrape-table) td {
-    white-space: nowrap;
-  }
-  .wotaku-doc table:not(.scrape-table):not(.table-scroll > table) {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-}
-/* Scroll container injected by wrapTablesInRoot in Layout.vue. */
-.wotaku-doc .table-scroll {
-  position: relative;
-  margin: 20px 0;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  padding: 1px;
-  border-radius: 4px;
-}
-
-.wotaku-doc .table-scroll > table {
-  position: relative;
-  display: table;
-  margin: 0;
-  overflow: visible;
-}
-
-.wotaku-doc .table-scroll > table::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--wotaku-c-divider);
-  border-color: inherit;
-  border-radius: 4px;
-  pointer-events: none;
-}
-
-.wotaku-doc .table-scroll:focus-visible {
-  outline: 2px solid var(--wotaku-c-text-1);
-  outline-offset: 2px;
-}
-
-.tip.custom-block table,
-.tip.custom-block table tr,
-.tip.custom-block table td,
-.tip.custom-block table th {
+.tip.custom-block table:not(.dt-table):not(.dt-sticky-table),
+.tip.custom-block table:not(.dt-table):not(.dt-sticky-table) tr,
+.tip.custom-block table:not(.dt-table):not(.dt-sticky-table) td,
+.tip.custom-block table:not(.dt-table):not(.dt-sticky-table) th {
   border-color: theme('colors.meadow.800') !important;
 }
 
-.info.custom-block table,
-.info.custom-block table tr,
-.info.custom-block table td,
-.info.custom-block table th {
+.info.custom-block table:not(.dt-table):not(.dt-sticky-table),
+.info.custom-block table:not(.dt-table):not(.dt-sticky-table) tr,
+.info.custom-block table:not(.dt-table):not(.dt-sticky-table) td,
+.info.custom-block table:not(.dt-table):not(.dt-sticky-table) th {
   border-color: var(--wotaku-c-brand-3) !important;
 }
 
-.warning.custom-block table,
-.warning.custom-block table tr,
-.warning.custom-block table td,
-.warning.custom-block table th {
+.warning.custom-block table:not(.dt-table):not(.dt-sticky-table),
+.warning.custom-block table:not(.dt-table):not(.dt-sticky-table) tr,
+.warning.custom-block table:not(.dt-table):not(.dt-sticky-table) td,
+.warning.custom-block table:not(.dt-table):not(.dt-sticky-table) th {
   border-color: theme('colors.merlin.800') !important;
 }
 
-.danger.custom-block table,
-.danger.custom-block table tr,
-.danger.custom-block table td,
-.danger.custom-block table th {
+.danger.custom-block table:not(.dt-table):not(.dt-sticky-table),
+.danger.custom-block table:not(.dt-table):not(.dt-sticky-table) tr,
+.danger.custom-block table:not(.dt-table):not(.dt-sticky-table) td,
+.danger.custom-block table:not(.dt-table):not(.dt-sticky-table) th {
   border-color: theme('colors.carnation.800') !important;
 }
 
-.duck.custom-block table,
-.duck.custom-block table tr,
-.duck.custom-block table td,
-.duck.custom-block table th {
+.duck.custom-block table:not(.dt-table):not(.dt-sticky-table),
+.duck.custom-block table:not(.dt-table):not(.dt-sticky-table) tr,
+.duck.custom-block table:not(.dt-table):not(.dt-sticky-table) td,
+.duck.custom-block table:not(.dt-table):not(.dt-sticky-table) th {
   border-color: var(--wotaku-custom-block-duck-border) !important;
 }
 
-.details.custom-block table:not(.scrape-table),
-.details.custom-block table:not(.scrape-table) tr,
-.details.custom-block table:not(.scrape-table) td,
-.details.custom-block table:not(.scrape-table) th {
+.details.custom-block table:not(.scrape-table):not(.dt-table):not(.dt-sticky-table),
+.details.custom-block table:not(.scrape-table):not(.dt-table):not(.dt-sticky-table) tr,
+.details.custom-block table:not(.scrape-table):not(.dt-table):not(.dt-sticky-table) td,
+.details.custom-block table:not(.scrape-table):not(.dt-table):not(.dt-sticky-table) th {
   border-color: var(--wotaku-c-brand-3) !important;
 }
 
@@ -1227,25 +1161,6 @@ table tbody th[rowspan] {
   @apply min-h-8;
 }
 
-.WotakuLocalNav {
-  @apply bg-transparent! border-0!;
-  pointer-events: none;
-}
-.WotakuLocalNav > .container {
-  @apply relative flex bg-transparent mx-auto px-4 sm:px-6 md:px-0 lg:px-0
-      py-0 mt-2;
-  max-width: 688px;
-  pointer-events: none;
-}
-.WotakuLocalNav > .container > .menu {
-  @apply p-0;
-  pointer-events: auto;
-}
-.WotakuLocalNav > .container > .menu {
-  @apply bg-white/80! dark:bg-neutral-800/80! px-2 py-0.75 rounded-xl border
-        border-neutral-700/10 dark:border-neutral-300/10 backdrop-blur-md;
-}
-
 @media (max-width: 1280px) {
   .WotakuNav {
     z-index: 40 !important;
@@ -1560,7 +1475,7 @@ table tbody th[rowspan] {
   pointer-events: auto;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .WotakuNavBar .wrapper {
     padding-right: 24px !important;
   }
@@ -1702,7 +1617,6 @@ html.effects-disabled .WotakuLocalSearchBox * {
   scroll-behavior: auto !important;
   transition-duration: 0s !important;
 }
-html.effects-disabled .WotakuLocalNav > .container > .menu,
 html.effects-disabled .WotakuSidebar,
 html.effects-disabled .WotakuLocalSearchBox > .shell,
 html.effects-disabled #local-search > .nav-search-button,
@@ -1711,7 +1625,6 @@ html.effects-disabled .nav-actions {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html.effects-disabled .WotakuLocalNav > .container > .menu,
 html.effects-disabled .WotakuLocalSearchBox > .shell,
 html.effects-disabled .settings-menu-flyout,
 html.effects-disabled .nav-actions:not(.mobile-island .nav-actions) {
@@ -1753,30 +1666,31 @@ html.effects-disabled .settings-popup-leave-to {
   width: 14px;
   height: 14px;
   margin: 0 0.3em 0 0.1em;
-  vertical-align: -2px;
+  vertical-align: middle;
   border-radius: 3px;
   background-color: var(--wotaku-c-default-soft);
 }
 
 .wk-favicon.wk-favicon-fallback {
+  vertical-align: middle;
   background-color: currentColor;
   color: var(--wotaku-c-text-3);
-  position: relative;
-  top: 2px;
+}
+
+/* Inline icon wrappers share one middle alignment with inline controls. */
+.icon-tip,
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 /* Informational icons; linked icons also show tooltips on keyboard focus. */
 .icon-tip {
   position: relative;
-  display: inline-block;
-  vertical-align: -0.125em;
   cursor: help;
-}
-
-/* Base icon wrapper for consistent alignment */
-.icon {
-  display: inline-block;
-  vertical-align: -0.125em;
 }
 
 /* Fixed-position tooltip rendered into <body> by JS to escape table overflow clipping */
@@ -1810,7 +1724,7 @@ html.effects-disabled .settings-popup-leave-to {
 }
 
 .manual-copy-btn {
-  vertical-align: -0.2em;
+  vertical-align: middle;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2099,14 +2013,13 @@ html.effects-disabled .settings-popup-leave-to {
   padding-bottom: 16px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobile-island {
     display: none !important;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .WotakuNav,
-  .WotakuLocalNav,
   .WotakuSidebar {
     display: none !important;
   }
@@ -2120,6 +2033,8 @@ html.effects-disabled .settings-popup-leave-to {
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   html.mobile-navigation-pending {
+    --nav-pill-item-size: 40px;
+    --nav-pill-icon-size: 18px;
     /* search, bookmarks and settings */
     --mobile-island-actions-width: 120px;
   }
@@ -2144,7 +2059,7 @@ html.effects-disabled .settings-popup-leave-to {
     position: fixed;
     left: calc(50% - var(--mobile-island-actions-width) / 2);
     bottom: calc(21px + env(safe-area-inset-bottom));
-    height: 40px;
+    height: var(--nav-pill-item-size);
     padding: 0;
     gap: 0;
     border: 0;
@@ -2154,7 +2069,7 @@ html.effects-disabled .settings-popup-leave-to {
     -webkit-backdrop-filter: none;
   }
   html.mobile-navigation-pending .nav-action {
-    width: 40px;
+    width: var(--nav-pill-item-size);
   }
   html.mobile-navigation-pending .nav-action-btn,
   html.mobile-navigation-pending .bookmarks-btn {
@@ -2181,7 +2096,7 @@ html.effects-disabled .settings-popup-leave-to {
   }
   /* The pill's fixed-height row is gone, so keep the action hit areas square. */
   html.mobile-nav-bar .mobile-island .nav-action {
-    height: 40px;
+    height: var(--nav-pill-item-size);
   }
   /* Size the reserved slot like the action group plus the gaps it will get, so
      the logo and nav already sit where the hydrated bar puts them. */
@@ -2223,7 +2138,27 @@ html.effects-disabled .settings-popup-leave-to {
     .nav-actions::after {
     content: '';
     flex: none;
-    width: 40px;
-    height: 40px;
+    width: var(--nav-pill-item-size);
+    height: var(--nav-pill-item-size);
+  }
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  html.mobile-navigation-pending {
+    --nav-pill-item-size: 48px;
+    --nav-pill-icon-size: 20px;
+    --mobile-island-actions-width: 144px;
+  }
+  html.mobile-navigation-pending.mobile-bookmarks-disabled {
+    --mobile-island-actions-width: 96px;
+  }
+  html.mobile-navigation-pending.mobile-nav-bar #mobile-island-actions {
+    width: calc(144px + (100% - 240px) / 3);
+  }
+  html.mobile-navigation-pending.mobile-nav-bar.mobile-bookmarks-disabled
+    #mobile-island-actions {
+    width: calc(96px + (100% - 192px) / 5);
+  }
+  html.mobile-nav-bar .mobile-island.hidden {
+    bottom: -140px;
   }
 }

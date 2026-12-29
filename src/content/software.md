@@ -32,7 +32,7 @@ og:
 
 == Manga 
 
-| Type | Reader |
+| Type | Reader {h} |
 | :--- | :--- |
 | **Mihon** | [Mihon](https://mihon.app/) :s: [:src:](https://github.com/mihonapp/mihon) [:n:](https://github.com/mihonapp/mihon-preview) ==r:mihon== |
 | ^^ | [Komikku](https://komikku-app.github.io/) [:src:](https://github.com/komikku-app/komikku) [:n:](https://github.com/komikku-app/komikku-preview) |
@@ -60,7 +60,7 @@ this flowchart probably wont receive any updates anytime soon; too many slop for
 
 == Novel
 
-| Category | Apps |
+| Category | Apps {h} |
 | :--- | :--- |
 | **Online** | [IReader](https://ireaderorg.netlify.app/) [:src:](https://github.com/IReaderorg/IReader) |
 | ^^ | [LN Reader](https://www.lnreader.app/) [:src:](https://github.com/LNReader/lnreader) |
@@ -76,7 +76,7 @@ this flowchart probably wont receive any updates anytime soon; too many slop for
 
 == Trackers
 
-| Tracker       | App |
+| Tracker       | App {h} |
 |---------------|-------------|
 | **AniList**   | [AL-Chan](https://github.com/zend10/AL-chan) |
 | ^^            | [Aluminium](https://play.google.com/store/apps/details?id=moe.emi.aluminium) :cs: |
@@ -112,7 +112,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 
 == Manga
 
-| Category | Apps |
+| Category | Apps {h} |
 | :--- | :--- |
 | **Online** | [Aidoku](https://aidoku.app/) [:src:](https://github.com/Aidoku/Aidoku) [:e:](/ext/aidoku) |
 | ^^ | [Mana](https://discord.com/invite/UPDd53D8un) :cs: [:tf:](https://testflight.apple.com/join/x2nujKx9) [:e:](/ext/mana) |
@@ -127,7 +127,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 
 == Novel
 
-| Category | Apps |
+| Category | Apps {h} |
 | :--- | :--- |
 | **Online** | [Aidoku](https://aidoku.app/) [:src:](https://github.com/Aidoku/Aidoku) [:e:](/ext/aidoku) |
 | ^^ | [Mana](https://discord.com/invite/UPDd53D8un) :cs: [:tf:](https://testflight.apple.com/join/x2nujKx9) [:e:](/ext/mana) |
@@ -139,7 +139,7 @@ Check out [**CFW**](https://ios.cfw.guide/), [**JCoinx**](https://jcionx.dev/ios
 | ^^ | [Yomu](https://www.yomu-reader.com/) :paid::cs: |
 
 == Trackers
-| Category       | Name & Links |
+| Category       | Name & Links {h} |
 |----------------|--------------|
 | **AniList**  | [AniClient](https://apps.apple.com/app/id6474905817) :cs: |
 | ^^           | [MyAniList](https://apps.apple.com/app/id741257899) :cs::fm::sub: |
@@ -194,7 +194,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Manga
 
-| Category | Software | Platform | Reading Mode |
+| Category | Software {h} | Platform | Reading Mode |
 | :--- | :--- | :--- | :--- |
 | **Online** | [AnymeX](https://anymex.vercel.app/) [:src:](https://github.com/RyanYuuki/AnymeX) | :win::app::lin: | :sp::dp::ls: |
 | ^^ | [Seanime](https://seanime.app/) [:src:](https://github.com/5rahim/seanime) [:e:](/ext/seanime) | :win::app::lin: | :sp::dp::ls: |
@@ -241,7 +241,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 ## E-reader
 
-| Category | Software | Platform |
+| Category | Software {h} | Platform |
 |-|-|-|
 | **Reader** | [KOReader](https://koreader.rocks/) [:src:](https://github.com/koreader/koreader) | :and::lin: |
 | **General**    | [Calibre](https://calibre-ebook.com/) :s: [:src:](https://github.com/kovidgoyal/calibre) | :win::app::lin: |
@@ -264,7 +264,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Downloaders
 
-| Category | Software | Platform |
+| Category | Software {h} | Platform |
 | :--- | :--- | :--- |
 | **Anime** | [Anime Downloader NX](https://github.com/anidl/multi-downloader-nx) | :win::app::lin::cmd: |
 | **Manga** | [Free Manga Downloader 2](https://github.com/dazedcat19/FMD2) :s: | :win: |
@@ -305,7 +305,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Manga
 
-| Category     | Software | Platform |
+| Category     | Software {h} | Platform |
 |-------------|----------|----------|
 | **Conversion** | [ACBR](https://github.com/binarynonsense/comic-book-reader) | :win::lin: |
 | ^^          | [CBconvert](https://github.com/gen2brain/cbconvert) | :win::app::lin: |
@@ -322,7 +322,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Stremio
 
-| Category   | Resource |
+| Category   | Resource {h} |
 |------------|----------|
 | **Starter** | [Viren070's Guides](https://guides.viren070.me/) [:src:](https://github.com/Viren070/guides) |
 | ^^         | [Stremio Addons](https://stremio-addons.net/) |
@@ -339,7 +339,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Others
 
-| Category       | Resource                                                       | Platform             |
+| Category       | Resource {h}                                                       | Platform             |
 |---------------|-----------------------------------------------------------------|----------------------|
 | **Image Search** | [SmartImage](https://github.com/Decimation/SmartImage)       | :win::lin:          |
 | ^^            | [Search by Image](https://github.com/dessant/search-by-image)   | :ff::cr::sfr: |
@@ -360,7 +360,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Server
 
-| Category       | Solution |
+| Category       | Solution {h} |
 |----------- |----------|
 | **Anime**      | [Jellyfin](https://jellyfin.org/) :s: [:src:](https://github.com/jellyfin/jellyfin) |
 | ^^         | [Plex](https://www.plex.tv/your-media/) :cs: |
@@ -383,7 +383,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Client
 
-| Category | Client | Platform |
+| Category | Client {h} | Platform |
 |---|---|---|
 | **General** | [Plezy](https://plezy.app/) [:src:](https://github.com/edde746/plezy) | :and::ios::win::app::lin: |
 | ^^ | [Symfonium](https://symfonium.app/) :paid: | :and: |
@@ -403,7 +403,7 @@ You can use [qBittorrent](https://www.qbittorrent.org/) to stream a video you're
 
 == Tools
 
-| Category   | Tools |
+| Category   | Tools {h} |
 |----------- |--------------|
 | **General**    | [MAL-Sync](https://github.com/MALSync/MALSync) |
 | **Jellyfin** | [Jellyfin MAL Metadata Plugin](https://github.com/ryandash/jellyfin-plugin-myanimelist) |

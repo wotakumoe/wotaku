@@ -201,6 +201,18 @@ function getTabAnchorCounts(env: any) {
 }
 
 export function tabsMarkdownPlugin(md: MarkdownRenderer) {
+  md.core.ruler.push('tab_anchors', (state: any) => {
+    for (const token of state.tokens) {
+      if (token.type !== 'tab_open') continue
+
+      const parsed = parseTabLabel(token.info)
+      const anchor =
+        parsed.anchor || getUniqueAnchor(parsed.label, getTabAnchorCounts(state.env))
+
+      token.meta = { ...token.meta, anchor }
+    }
+  })
+
   containerPlugin(md, 'tabs', {
     render(tokens: any[], index: number) {
       const token = tokens[index]
@@ -219,7 +231,10 @@ export function tabsMarkdownPlugin(md: MarkdownRenderer) {
 
   md.renderer.rules.tab_open = (tokens, index, _options, env) => {
     const parsed = parseTabLabel(tokens[index].info)
-    const anchor = parsed.anchor || getUniqueAnchor(parsed.label, getTabAnchorCounts(env))
+    const anchor =
+      (tokens[index].meta as { anchor?: string } | undefined)?.anchor ||
+      parsed.anchor ||
+      getUniqueAnchor(parsed.label, getTabAnchorCounts(env))
 
     return `<PluginTabsTab label="${md.utils.escapeHtml(
       parsed.label

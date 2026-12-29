@@ -124,7 +124,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 
 == Android
 
-| Categories | Software |
+| Categories | Software {h} |
 | :--- | :--- |
 | **General** | [Komikku](https://komikku-app.github.io/) [:src:](https://github.com/komikku-app/komikku) [:e:](/ext/mihon) |
 | ^^ | [Hentoid](https://codeberg.org/VioletKnight/Hentoid) |
@@ -150,7 +150,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 - [Javinizer Go](https://github.com/javinizer/javinizer-go) :win::app::lin:
 
 == Downloader
-| Website  | Downloader | Platform |
+| Website  | Downloader {h} | Platform |
 |----------|------------|----------|
 | **Multi** | [Free Manga Downloader 2](https://github.com/dazedcat19/FMD2) | :win: |
 |    ^^     | [HDoujin Downloader](https://doujindownloader.com/) | :win: |
@@ -195,7 +195,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 ::: tabs
 
 == Database
-| Category | Websites |
+| Category | Websites {h} |
 |-|-|
 | **Database** | [DOJINDB](https://dojindb.net/) :ljp: |
 | ^^ | [Doujinshi.info](https://www.doujinshi.info/) |
@@ -205,7 +205,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
  
 == AV
 
-| Categories | Software |
+| Categories | Software {h} |
 | :--- | :--- |
 | **Stream** | [MissAV](https://missav.ws/) |
 | ^^ | [JAVGG](https://javgg.net/) [:alt:](https://javgg.co/) |
@@ -225,7 +225,7 @@ Try searching with Japanese titles or [**DLSite**](https://www.dlsite.com/index.
 
 == Scripts
 
-| Categories | Software |
+| Categories | Software {h} |
 | :--- | :--- |
 | **General** | [Comic Looms](https://github.com/MapoMagpie/comic-looms) |
 | ^^ | [Eza's Image Glutton](https://sleazyfork.org/en/scripts/4713-eza-s-image-glutton) |

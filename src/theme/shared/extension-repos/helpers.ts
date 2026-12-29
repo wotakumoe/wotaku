@@ -76,12 +76,8 @@ export function escapeHtml(text: string): string {
 }
 
 const HOUR_MS = 60 * 60 * 1000
-const DAY_MS = 24 * HOUR_MS
 
-export function formatAge(
-  timestamp: number,
-  now: number = Date.now()
-): string {
+export function formatAge(timestamp: number, now: number = Date.now()): string {
   const hours = Math.floor(Math.max(0, now - timestamp) / HOUR_MS)
   if (hours < 24) {
     const value = Math.max(1, hours)

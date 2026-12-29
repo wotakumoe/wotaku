@@ -15,6 +15,10 @@ import site from '../../shared/site.ts'
 import { appearanceBootScript } from '../../shared/appearance.ts'
 import { APPEARANCE_KEY } from '../../shared/client.ts'
 import {
+  BookmarksEnabledKey,
+  MobileNavFloatingStorageKey
+} from '../../theme/shared/constants.ts'
+import {
   contentRoot,
   dataRoot,
   markdownRoot,
@@ -533,9 +537,9 @@ if (import.meta.hot) {
   root.classList.add('mobile-navigation-pending');
 
   try {
-    if (localStorage.getItem('preference-bookmarks') === 'off') root.classList.add('mobile-bookmarks-disabled');
+    if (localStorage.getItem('${BookmarksEnabledKey}') === 'off') root.classList.add('mobile-bookmarks-disabled');
 
-    const floating = localStorage.getItem('preference-mobile-nav-floating');
+    const floating = localStorage.getItem('${MobileNavFloatingStorageKey}');
     if (floating !== null && floating !== 'true') root.classList.add('mobile-nav-bar');
   } catch {}
 })();`,

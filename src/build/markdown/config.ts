@@ -12,7 +12,6 @@ import { figure } from '@mdit/plugin-figure'
 import { imgLazyload } from '@mdit/plugin-img-lazyload'
 import { imgSize } from '@mdit/plugin-img-size'
 import type { MarkdownRenderer } from '@/theme/shared/client'
-import MdMTables from 'markdown-it-multimd-table'
 import MdReg from 'markdown-it-regexp'
 import {
   getCollapsibleHeadingAnchor,
@@ -21,6 +20,8 @@ import {
   getUniqueAnchor,
   parseTabLabel
 } from '../../shared/tab-anchors.ts'
+import { lookupLibrarySize, type LibrarySizeMap } from '../../shared/library-sizes.ts'
+import { loadLibrarySizes } from '../data/library-sizes.ts'
 import { getMirror } from '../data/mirrors.ts'
 import { getRelated } from '../data/related.ts'
 import { getTooltip } from '../data/tooltips.ts'
@@ -31,11 +32,13 @@ import { nestedContainersPlugin } from './nested-containers.ts'
 import { compatiblePlugin } from './plugins/compatibility.ts'
 import { scrapeTablePlugin } from './scrape-table-plugin.ts'
 import markdownSteps from './steps.ts'
-import { tableMorePlugin } from './table-more.ts'
+import { dataTablePlugin } from './table.ts'
 import { tabsMarkdownPlugin } from './tabs.ts'
 import { themeRepoPlugin } from './theme-repo-plugin.ts'
 
-export function configureMarkdown(md: MarkdownRenderer) {
+export async function configureMarkdown(md: MarkdownRenderer) {
+  const librarySizes = await loadLibrarySizes()
+
   md.use(emojiRender)
   md.use(compatiblePlugin(imgLazyload))
   md.use(compatiblePlugin(align))
@@ -44,32 +47,35 @@ export function configureMarkdown(md: MarkdownRenderer) {
   md.use(nestedContainersPlugin)
   md.use(compatiblePlugin(imgSize))
   md.use(headersPlugin)
-  md.use(compatiblePlugin(MdMTables), {
-    multiline: true,
-    rowspan: true,
-    headerless: true,
-    multibody: true,
-    aotolabel: true
-  })
   md.use(compatiblePlugin(attrs))
   renderMirrorTooltip(md)
   renderRelatedTooltip(md)
-  renderLibrarySize(md)
+  renderLibrarySize(md, librarySizes)
   renderTooltip(md)
   renderInlineTooltip(md)
   md.use(markdownSteps)
-  md.use(tableMorePlugin)
+  md.use(dataTablePlugin)
   md.use(scrapeTablePlugin)
   md.use(extRepoPlugin)
   md.use(themeRepoPlugin)
   renderHighlight(md)
 }
 
-function renderLibrarySize(md: MarkdownRenderer) {
+function escapeAttr(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+function renderLibrarySize(md: MarkdownRenderer, librarySizes: LibrarySizeMap) {
   md.use(
     MdReg(/==l:(.+?)==/, ([, name]: string[]) => {
-      const site = name.trim().replace(/"/g, '&quot;')
-      return `<LibrarySize name="${site}" />`
+      const site = name.trim()
+      const size = lookupLibrarySize(librarySizes, site)
+      const initialSize = size ? ` initial-size="${escapeAttr(size)}"` : ''
+      return `<LibrarySize name="${escapeAttr(site)}"${initialSize} />`
     })
   )
 }

@@ -1,0 +1,403 @@
+/**
+ * All Rights Reserved
+ *
+ * Copyright (c) 2026 taskylizard
+ *
+ * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
+ */
+
+.dt-shell {
+  --dt-radius: 12px;
+  --dt-row-hover-bg: color-mix(in srgb, var(--wotaku-c-brand-1) 8%, transparent);
+  --dt-linked-bg: color-mix(in srgb, var(--wotaku-c-brand-1) 15%, var(--wotaku-c-bg));
+  position: relative;
+  margin: 20px 0;
+  border: 1px solid #3d3d3d;
+  border-radius: var(--dt-radius);
+  background: var(--wotaku-c-bg);
+  min-width: 0;
+  timeline-scope: --dt-sticky-scroll;
+}
+
+.dt-shell .dt-viewport {
+  position: relative;
+  border-radius: inherit;
+  overflow: clip;
+  background: var(--wotaku-c-bg);
+}
+
+.dt-shell .dt-sticky-head {
+  position: sticky;
+  top: var(--dt-sticky-top, 0px);
+  z-index: 2;
+  height: var(--dt-sticky-head-height, 0px);
+  visibility: hidden;
+}
+
+.dt-shell.dt-sticky-active .dt-sticky-head {
+  visibility: visible;
+}
+
+.dt-shell .dt-sticky-head-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
+.dt-shell .dt-scroll {
+  margin-top: calc(var(--dt-sticky-head-height, 0px) * -1);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: auto;
+  border-radius: inherit;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-anchor: none;
+  container-type: inline-size;
+  scroll-timeline: --dt-sticky-scroll inline;
+}
+
+.dt-shell .dt-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.dt-shell .dt-scroll:focus-visible {
+  outline: 2px solid var(--wotaku-c-brand-1);
+  outline-offset: -2px;
+}
+
+.dt-shell .dt-table,
+.dt-shell .dt-sticky-table {
+  display: table !important;
+  width: max-content;
+  min-width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.dt-shell .dt-sticky-table {
+  table-layout: fixed !important;
+  min-width: 0;
+  will-change: transform;
+}
+
+@supports (animation-timeline: scroll()) and (timeline-scope: --dt-sticky-scroll) and
+  (scroll-timeline: --dt-sticky-scroll inline) {
+  .dt-shell .dt-sticky-table {
+    animation: dt-sticky-scroll linear both;
+    animation-delay: 0s !important;
+    animation-duration: auto !important;
+    animation-timeline: --dt-sticky-scroll;
+  }
+}
+
+@keyframes dt-sticky-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--dt-sticky-scroll-range, 0px) * -1), 0, 0);
+  }
+}
+
+.dt-shell .dt-table tr,
+.dt-shell .dt-sticky-table tr {
+  background: transparent !important;
+  border: 0 !important;
+  transition: none !important;
+}
+
+.dt-shell .dt-table th,
+.dt-shell .dt-table td,
+.dt-shell .dt-sticky-table th {
+  border: 0 !important;
+  border-bottom: 1px solid var(--wotaku-c-divider) !important;
+  background-color: transparent;
+  color: var(--wotaku-c-text-1);
+  padding: 10px 14px;
+  vertical-align: middle;
+  transition: background-color 0.16s ease;
+}
+
+.dt-shell .dt-table th,
+.dt-shell .dt-sticky-table th {
+  background-color: var(--wotaku-c-bg-soft) !important;
+  color: var(--wotaku-c-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dt-shell .dt-table td {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.dt-shell .dt-table td:first-child {
+  color: var(--wotaku-c-text-1);
+  font-weight: 500;
+}
+
+.dt-shell .dt-table tbody tr:last-child > td {
+  border-bottom-color: transparent !important;
+}
+
+.dt-shell .dt-table .dt-cell {
+  background-color: transparent;
+}
+
+.dt-shell .dt-table-rowspan {
+  table-layout: auto;
+  width: 100%;
+}
+
+.dt-shell .dt-table.dt-table-compact,
+html.compact-table .dt-shell .dt-table {
+  width: max-content;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.dt-shell.dt-shell-compact,
+html.compact-table .dt-shell {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.dt-shell.dt-shell-compact .dt-scroll,
+html.compact-table .dt-shell .dt-scroll {
+  container-type: normal;
+}
+
+.dt-shell.dt-shell-compact .dt-more-bar,
+html.compact-table .dt-shell .dt-more-bar {
+  width: var(--dt-more-width, 100%);
+}
+
+.dt-shell .dt-table .dt-col-rowspan,
+.dt-shell .dt-sticky-table .dt-col-rowspan {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.dt-shell .dt-table .dt-row-active {
+  background-color: var(--dt-row-hover-bg) !important;
+}
+
+.dt-shell .dt-table .dt-cell-linked {
+  background-color: var(--dt-linked-bg) !important;
+}
+
+.dt-shell .dt-table .dt-cell-linked-start {
+  box-shadow: inset 3px 0 0 var(--wotaku-c-brand-1);
+}
+
+.dt-shell .dt-table .dt-row-hidden {
+  display: table-row;
+  visibility: collapse;
+}
+
+.dt-shell .dt-table.dt-measuring .dt-row-hidden {
+  visibility: visible !important;
+}
+
+.dt-shell .dt-table.dt-width-locked {
+  table-layout: fixed !important;
+  min-width: 0 !important;
+}
+
+.dt-shell .dt-table .dt-row:focus {
+  outline: none;
+}
+
+.dt-shell .dt-table .dt-row:focus-visible > .dt-cell {
+  outline: 2px solid var(--wotaku-c-brand-1);
+  outline-offset: -2px;
+}
+
+/* Expandable <more> sections */
+.dt-shell .dt-more-row > .dt-more-cell {
+  padding: 0 !important;
+  background: var(--wotaku-c-bg-soft) !important;
+  border-bottom: 1px solid var(--wotaku-c-divider) !important;
+}
+
+.dt-shell .dt-more-bar {
+  position: sticky;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  width: var(--dt-more-width, 100cqw);
+}
+
+.dt-shell .dt-more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  width: 100%;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--wotaku-c-text-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dt-shell .dt-more-toggle:hover {
+  color: var(--wotaku-c-brand-1);
+}
+
+.dt-shell .dt-more-toggle:focus-visible {
+  outline: 2px solid var(--wotaku-c-brand-1);
+  outline-offset: -2px;
+}
+
+.dt-shell .dt-more-icon {
+  font-size: 16px;
+  transition: transform 0.22s ease;
+}
+
+.dt-shell .dt-more-toggle[aria-expanded='true'] .dt-more-icon {
+  transform: rotate(180deg);
+}
+
+/* Overflow hints */
+.dt-shell .dt-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 60px;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--wotaku-c-text-2);
+  transition: opacity 0.22s ease;
+}
+
+.dt-shell .dt-fade.is-visible {
+  opacity: 1;
+}
+
+.dt-shell .dt-fade-right {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: 8px;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--wotaku-c-bg) 55%, transparent) 0%,
+    color-mix(in srgb, var(--wotaku-c-bg) 24%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+.dt-shell .dt-fade-icon {
+  font-size: 19px;
+  opacity: 0.9;
+}
+
+.dt-shell .dt-fade-left.is-visible .dt-fade-icon {
+  animation: dt-nudge-left 1.8s ease-in-out infinite;
+}
+
+.dt-shell .dt-fade-right.is-visible .dt-fade-icon {
+  animation: dt-nudge-right 1.8s ease-in-out infinite;
+}
+
+@keyframes dt-nudge-left {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateX(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes dt-nudge-right {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateX(3px);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .dt-shell .dt-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .dt-shell .dt-table th,
+  .dt-shell .dt-table td,
+  .dt-shell .dt-sticky-table th {
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-shell .dt-fade,
+  .dt-shell .dt-fade-icon,
+  .dt-shell .dt-more-icon,
+  .dt-shell .dt-table th,
+  .dt-shell .dt-table td,
+  .dt-shell .dt-sticky-table th {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html.effects-disabled .dt-shell .dt-fade,
+html.effects-disabled .dt-shell .dt-fade-icon,
+html.effects-disabled .dt-shell .dt-more-icon,
+html.effects-disabled .dt-shell .dt-table th,
+html.effects-disabled .dt-shell .dt-table td,
+html.effects-disabled .dt-shell .dt-sticky-table th {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media print {
+  .dt-shell .dt-fade,
+  .dt-shell .dt-more-row,
+  .dt-shell .dt-sticky-head {
+    display: none !important;
+  }
+
+  .dt-shell .dt-row-hidden {
+    display: table-row !important;
+    visibility: visible !important;
+  }
+
+  .dt-shell .dt-scroll {
+    margin-top: 0 !important;
+  }
+
+  .dt-shell .dt-table .dt-cell {
+    background: transparent !important;
+  }
+
+  .dt-shell .dt-table .dt-cell-linked-start {
+    box-shadow: none;
+  }
+}

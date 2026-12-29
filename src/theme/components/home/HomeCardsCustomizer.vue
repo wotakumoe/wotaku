@@ -63,7 +63,7 @@ const panelOpen = computed({
 
 const cardMap = computed(() => new Map(cards.map((card) => [card.id, card])))
 
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mediaMobile.value)
 const dropdownOpen = ref(false)
 const cardQuery = ref('')
@@ -107,7 +107,7 @@ function positionHelpPopup(btn: HTMLElement) {
     const popupH = helpPopupEl.value?.offsetHeight || 200
     const vw = window.innerWidth
     const margin = 8
-    const isMobile = vw < 768
+    const isMobile = vw < 960
 
     if (isMobile) {
       const aboveTop = rect.top - popupH - margin

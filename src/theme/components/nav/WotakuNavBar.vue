@@ -69,7 +69,7 @@ watchPostEffect(() => {
   background-color: var(--wotaku-nav-bg-color);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBar:not(.home) {
     background-color: transparent;
   }
@@ -93,7 +93,7 @@ watchPostEffect(() => {
   padding: 0 8px 0 24px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .wrapper {
     padding: 0 32px;
   }
@@ -127,7 +127,7 @@ watchPostEffect(() => {
   pointer-events: auto;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBar .container {
     max-width: 100%;
   }
@@ -145,7 +145,7 @@ watchPostEffect(() => {
   transition: background-color 0.5s;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBar .title {
     position: absolute;
     top: 0;
@@ -191,7 +191,7 @@ watchPostEffect(() => {
   flex-grow: 1;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBar .content {
     position: relative;
     z-index: 1;
@@ -237,7 +237,7 @@ watchPostEffect(() => {
   transition: background-color 0.5s;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBar:not(.home.top) .content-body {
     position: relative;
   }
@@ -254,7 +254,7 @@ watchPostEffect(() => {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .content-body {
     column-gap: 0.5rem;
   }
@@ -280,7 +280,7 @@ watchPostEffect(() => {
   height: 1px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNavBar .divider {
     padding-left: var(--wotaku-sidebar-width);
   }

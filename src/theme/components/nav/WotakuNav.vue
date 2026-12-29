@@ -48,7 +48,7 @@ watchEffect(() => {
   transition: background-color 0.5s;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuNav {
     position: fixed;
   }

@@ -9,6 +9,16 @@
 import { useLocalStorage } from '@vueuse/core'
 import { ref } from 'vue'
 
+import {
+  SearchDetailedListStorageKey,
+  SearchHistoryStorageKey,
+  SearchHighlightStorageKey,
+  SearchModeStorageKey,
+  SearchPreloadStorageKey,
+  SearchRibbonStorageKey,
+  SearchSaveHistoryStorageKey
+} from './constants'
+
 export type SearchResultHighlightMode = 'off' | 'soft' | 'solid'
 export type SearchSortMode = 'exact' | 'fuzzy' | 'url'
 export type SearchExcerptPreload = 'off' | 'next' | 'all'
@@ -24,39 +34,30 @@ export interface SearchHistoryEntry {
 export const searchOpen = ref(false)
 
 export const searchResultHighlightMode = useLocalStorage<SearchResultHighlightMode>(
-  'wotaku:local-search-result-highlight',
+  SearchHighlightStorageKey,
   'off'
 )
 
-export const showDetailedList = useLocalStorage('wotaku:local-search-detailed-list', true)
+export const showDetailedList = useLocalStorage(SearchDetailedListStorageKey, true)
 
-export const searchMode = useLocalStorage<SearchSortMode>(
-  'wotaku:local-search-mode',
-  'exact'
-)
+export const searchMode = useLocalStorage<SearchSortMode>(SearchModeStorageKey, 'exact')
 
 // How many result pages get their excerpts rendered ahead of time
 export const excerptPreload = useLocalStorage<SearchExcerptPreload>(
-  'wotaku:local-search-excerpt-preload',
+  SearchPreloadStorageKey,
   'off'
 )
 
-export const saveHistoryEnabled = useLocalStorage(
-  'wotaku:local-search-save-history',
-  false
-)
+export const saveHistoryEnabled = useLocalStorage(SearchSaveHistoryStorageKey, false)
 
 export const searchHistory = useLocalStorage<SearchHistoryEntry[]>(
-  'wotaku:local-search-history',
+  SearchHistoryStorageKey,
   []
 )
 
 export type RibbonStyle = 'tabs' | 'list'
 
-export const ribbonStyle = useLocalStorage<RibbonStyle>(
-  'wotaku:local-search-ribbon-style',
-  'list'
-)
+export const ribbonStyle = useLocalStorage<RibbonStyle>(SearchRibbonStorageKey, 'list')
 
 export function openSearch() {
   searchOpen.value = true

@@ -136,7 +136,8 @@ export function buildResultHref(
   pageId: string,
   tabs?: string[],
   anchor = '',
-  tables?: string[]
+  tables?: string[],
+  row?: string
 ) {
   const params: string[] = []
 
@@ -163,6 +164,10 @@ export function buildResultHref(
     params.push(`m=${tables.map((table) => encodeURIComponent(table)).join(',')}`)
   }
 
+  if (row?.trim()) {
+    params.push(`tb=${encodeURIComponent(row.trim())}`)
+  }
+
   const query = params.length ? `?${params.join('&')}` : ''
   return `${pageId}${query}${hash}`
 }
@@ -171,9 +176,15 @@ export function getSearchResultHref(item: SearchResult & Result) {
   const id = String(item.id)
   const hashIndex = id.indexOf('#')
 
-  if (hashIndex < 0) return buildResultHref(id, item.tabs)
+  if (hashIndex < 0) return buildResultHref(id, item.tabs, '', item.tables, item.row)
 
-  return buildResultHref(id.slice(0, hashIndex), item.tabs, id.slice(hashIndex + 1))
+  return buildResultHref(
+    id.slice(0, hashIndex),
+    item.tabs,
+    id.slice(hashIndex + 1),
+    item.tables,
+    item.row
+  )
 }
 
 export function stripNonCloneable(value: unknown): unknown {

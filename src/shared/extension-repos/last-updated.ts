@@ -18,10 +18,7 @@ export interface GithubTarget {
   repo: string
 }
 
-export function githubTargets(
-  indexUrl: string,
-  repoUrl?: string
-): GithubTarget[] {
+export function githubTargets(indexUrl: string, repoUrl?: string): GithubTarget[] {
   const targets: GithubTarget[] = []
   const seen = new Set<string>()
   const add = (owner: string, repo: string) => {
@@ -65,8 +62,7 @@ export function githubTargets(
       if (parts.length > 1) add(owner, parts[0])
       add(owner, `${owner}.github.io`)
     }
-  } catch {
-  }
+  } catch {}
   return targets
 }
 
@@ -74,10 +70,7 @@ export interface GitlabTarget {
   path: string
 }
 
-export function gitlabTargets(
-  indexUrl: string,
-  repoUrl?: string
-): GitlabTarget[] {
+export function gitlabTargets(indexUrl: string, repoUrl?: string): GitlabTarget[] {
   const targets: GitlabTarget[] = []
   const seen = new Set<string>()
   const add = (raw: string): boolean => {
@@ -122,10 +115,7 @@ export interface CodebergTarget {
   repo: string
 }
 
-export function codebergTargets(
-  indexUrl: string,
-  repoUrl?: string
-): CodebergTarget[] {
+export function codebergTargets(indexUrl: string, repoUrl?: string): CodebergTarget[] {
   const targets: CodebergTarget[] = []
   const seen = new Set<string>()
   const add = (raw: string): boolean => {
@@ -167,9 +157,7 @@ export async function fetchCodebergUpdated(
   return Number.isFinite(ts) ? ts : undefined
 }
 
-export async function fetchLastModified(
-  url: string
-): Promise<number | undefined> {
+export async function fetchLastModified(url: string): Promise<number | undefined> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS)
   try {
@@ -191,9 +179,7 @@ interface GithubApiResult {
   limited: boolean
 }
 
-async function fetchGithubApiUpdated(
-  target: GithubTarget
-): Promise<GithubApiResult> {
+async function fetchGithubApiUpdated(target: GithubTarget): Promise<GithubApiResult> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS)
   try {
@@ -206,7 +192,7 @@ async function fetchGithubApiUpdated(
     )
     if (res.status === 403 || res.status === 429) return { limited: true }
     if (!res.ok) return { limited: false }
-    const json = await res.json() as unknown
+    const json = (await res.json()) as unknown
     if (!Array.isArray(json) || json.length === 0) return { limited: false }
     const first = json[0] as Record<string, unknown>
     const commit = first.commit as Record<string, unknown> | undefined
@@ -232,7 +218,7 @@ async function fetchGithubRemaining(): Promise<number | undefined> {
       headers: { accept: 'application/vnd.github+json' }
     })
     if (!res.ok) return undefined
-    const json = await res.json() as {
+    const json = (await res.json()) as {
       rate?: { remaining?: unknown }
     }
     const remaining = json?.rate?.remaining
@@ -243,7 +229,6 @@ async function fetchGithubRemaining(): Promise<number | undefined> {
     clearTimeout(timer)
   }
 }
-
 
 export function createClientLastUpdated(): FetchLastUpdated {
   let budget: number | undefined
@@ -294,10 +279,7 @@ export function createClientLastUpdated(): FetchLastUpdated {
       if (ts !== undefined) return ts
     }
     for (const target of gitlabTargets(url, repoUrl)) {
-      const ts = await once(
-        `gitlab:${target.path}`,
-        () => fetchGitlabUpdated(target)
-      )
+      const ts = await once(`gitlab:${target.path}`, () => fetchGitlabUpdated(target))
       if (ts !== undefined) return ts
     }
     for (const target of codebergTargets(url, repoUrl)) {

@@ -64,7 +64,7 @@ og:
 
 == Decks
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Kanji** | [Hanzi Web](https://ankiweb.net/shared/info/125468335?cb=1740905928130) [:src:](https://github.com/elizagamedev/anki-hanziweb) |
 | ^^ | [KanjiDamage](https://ankiweb.net/shared/info/748570187) |
@@ -89,7 +89,7 @@ og:
 
 == Dictionary
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Android** | [Aedict3 Japanese Dictionary](https://play.google.com/store/apps/details?id=sk.baka.aedict3) |
 | ^^ | [Kaku Japanese Dictionary (OCR)](https://github.com/0xbad1d3a5/Kaku) |
@@ -102,7 +102,7 @@ og:
 
 == Learning
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **Android** | [Japanese Kanji Study](https://play.google.com/store/apps/details?id=com.mindtwisted.kanjistudy) |
 | ^^ | [Kakugo](https://f-droid.org/packages/org.kaqui/) [:src:](https://github.com/blastrock/kakugo) |
@@ -123,7 +123,7 @@ og:
 
 == Reader
 
-| Category | Software |
+| Category | Software {h} |
 | :--- | :--- |
 | **General** | [Immersion Reader](https://reader.immersionkit.com/) |
 | ^^ | [Satori Reader](https://www.satorireader.com/) |
@@ -197,7 +197,7 @@ og:
 
 == Subtitle
 
-| Category | Software | Platform |
+| Category | Software {h} | Platform |
 | :--- | :--- | :--- |
 | **Sub provider** | [Jimakufin](https://github.com/bpwhelan/Jimakufin) | |
 | ^^ | [mpv jimaku](https://github.com/ZXY101/mpv-jimaku) | |

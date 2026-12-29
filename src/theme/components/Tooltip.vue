@@ -15,7 +15,7 @@ import MobileSheet from './MobileSheet.vue'
 defineProps<{ title?: string }>()
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const popperId = useId()
@@ -88,16 +88,22 @@ function restoreTriggerFocus() {
 <style>
 .tooltip-mobile {
   display: inline-flex;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .v-popper__popper {
   --uno: z-9999;
 }
 
-.v-popper {
+.v-popper.v-popper--theme-wotaku-tooltip {
   display: inline-flex !important;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .v-popper__popper .content ol,

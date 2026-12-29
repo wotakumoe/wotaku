@@ -55,7 +55,7 @@ function renderNoteLinks(text: string): string {
 const noteHtml = computed(() => renderNoteLinks(props.note))
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 const isOpen = ref(false)
 const buttonRef = ref<HTMLElement>()
@@ -311,7 +311,10 @@ watch(faviconsEnabled, (enabled) => {
 <style scoped>
 .mirror-wrapper {
   display: inline-flex !important;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .mirror-btn {

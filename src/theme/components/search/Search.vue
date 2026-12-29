@@ -110,7 +110,7 @@ import SearchSettings from './SearchSettings.vue'
 const showSearch = defineModel<boolean>()
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 
 const el = shallowRef<HTMLElement>()
@@ -296,6 +296,7 @@ const filteredUrlResults = computed((): UrlResult[] => {
       titles: link.titles,
       tabs: link.tabs,
       tables: link.tables,
+      row: link.row,
       mirror: link.mirror,
       related: link.related,
       highlighted: highlightUrl(link.href, query)
@@ -939,8 +940,11 @@ function buildDocExcerpt(docId: string): Promise<void> {
       }
 
       const headings = div.querySelectorAll('h1, h2, h3, h4, h5, h6')
-      div.querySelectorAll<HTMLInputElement>('.table-more-checkbox').forEach((box) => {
-        box.setAttribute('checked', '')
+      div.querySelectorAll('.dt-row-hidden').forEach((row) => {
+        row.classList.remove('dt-row-hidden')
+      })
+      div.querySelectorAll('.dt-more-row, .dt-fade').forEach((el) => {
+        el.remove()
       })
       headings.forEach((heading) => {
         const href = heading.querySelector('a')?.getAttribute('href')
@@ -1450,7 +1454,7 @@ function navigateToUrlResult(item: UrlResult) {
     [getPageLabel(item.pageId, pageMeta), ...item.titles, item.linkText]
       .map(toHistoryPathHtml)
       .filter(Boolean),
-    buildResultHref(item.pageId, item.tabs, item.anchor, item.tables),
+    buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row),
     item.linkText
   )
   window.dispatchEvent(
@@ -1462,7 +1466,7 @@ function navigateToUrlResult(item: UrlResult) {
       }
     })
   )
-  router.go(buildResultHref(item.pageId, item.tabs, item.anchor, item.tables))
+  router.go(buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row))
   showSearch.value = false
 }
 
@@ -2008,7 +2012,7 @@ function onMouseMove(e: MouseEvent) {
   align-items: flex-start;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .WotakuLocalSearchBox {
     align-items: stretch;
   }
@@ -2082,7 +2086,7 @@ html.effects-disabled .search-header-btn:active {
   min-height: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .search-body--mobile {
     display: flex;
     flex-direction: column;
@@ -2114,7 +2118,7 @@ html.effects-disabled .search-header-btn:active {
   border-radius: 6px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .shell {
     margin: 0;
     width: 100vw;
@@ -2159,7 +2163,7 @@ html.effects-disabled .search-header-btn:active {
   overflow: hidden;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 959px) {
   .result > div {
     margin: 8px;
   }

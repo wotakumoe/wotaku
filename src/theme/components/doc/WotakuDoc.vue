@@ -80,16 +80,6 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
   }
 }
 
-@media (min-width: 768px) {
-  html.compact-bar .WotakuDoc.has-sidebar {
-    padding-top: 24px;
-  }
-
-  html.compact-bar .reading-tools {
-    display: none;
-  }
-}
-
 @media (min-width: 960px) {
   .WotakuDoc {
     padding: 48px 32px 0;
@@ -97,6 +87,14 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
 
   .WotakuDoc.has-sidebar {
     padding-top: 24px;
+  }
+
+  html.compact-bar .WotakuDoc.has-sidebar {
+    padding-top: 24px;
+  }
+
+  html.compact-bar .reading-tools {
+    display: none;
   }
 
   .WotakuDoc:not(.has-sidebar) .container {
@@ -224,7 +222,7 @@ const pageName = computed(() => route.path.replace(/[./]+/g, '_').replace(/_html
   z-index: 1;
 }
 
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 960px) and (max-width: 1279px) {
   .reading-tools {
     display: flex;
   }

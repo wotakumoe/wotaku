@@ -230,14 +230,8 @@ useEventListener(globalThis.window, 'keydown', (event) => {
         @click="openNavigation()"
       >
         <span
-          class="i-hugeicons:menu-01"
+          class="i-hugeicons:menu-01 mobile-island-navigation-icon"
           aria-hidden="true"
-          :style="{
-            width: '18px',
-            height: '18px',
-            minWidth: '18px',
-            minHeight: '18px'
-          }"
         />
       </button>
     </div>
@@ -251,16 +245,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
       aria-label="Back to top"
       @click="scrollToTop()"
     >
-      <span
-        class="i-hugeicons:arrow-up-02"
-        aria-hidden="true"
-        :style="{
-          width: '18px',
-          height: '18px',
-          minWidth: '18px',
-          minHeight: '18px'
-        }"
-      />
+      <span class="i-hugeicons:arrow-up-02 mobile-go-to-top-icon" aria-hidden="true" />
     </button>
   </Teleport>
   <MobileSheet
@@ -278,26 +263,14 @@ useEventListener(globalThis.window, 'keydown', (event) => {
         <TabsIndicator />
         <TabsTrigger value="navigation"
           ><span
-            class="i-hugeicons:list"
+            class="i-hugeicons:list mobile-navigation-tab-icon"
             aria-hidden="true"
-            :style="{
-              width: '18px',
-              height: '18px',
-              minWidth: '18px',
-              minHeight: '18px'
-            }"
           /><span>All pages</span></TabsTrigger
         >
         <TabsTrigger value="page"
           ><span
-            class="i-hugeicons:text-align-left"
+            class="i-hugeicons:text-align-left mobile-navigation-tab-icon"
             aria-hidden="true"
-            :style="{
-              width: '18px',
-              height: '18px',
-              minWidth: '18px',
-              minHeight: '18px'
-            }"
           /><span>On this page</span></TabsTrigger
         >
       </TabsList>
@@ -356,6 +329,7 @@ useEventListener(globalThis.window, 'keydown', (event) => {
 <style scoped>
 .mobile-island {
   --nav-pill-item-size: 40px;
+  --nav-pill-icon-size: 18px;
   position: fixed;
   inset-inline: 0;
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -384,6 +358,8 @@ useEventListener(globalThis.window, 'keydown', (event) => {
 }
 /* Right-hand thumb target that floats above the navigation controls. */
 .mobile-go-to-top {
+  --mobile-go-to-top-size: 40px;
+  --mobile-go-to-top-icon-size: 18px;
   position: fixed;
   right: 16px;
   bottom: calc(80px + env(safe-area-inset-bottom));
@@ -391,8 +367,8 @@ useEventListener(globalThis.window, 'keydown', (event) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--mobile-go-to-top-size);
+  height: var(--mobile-go-to-top-size);
   border: 2px solid #3d3d3d;
   border-radius: 50%;
   background: var(--wotaku-sidebar-bg-color);
@@ -422,20 +398,26 @@ useEventListener(globalThis.window, 'keydown', (event) => {
 html.mobile-nav-bar .mobile-go-to-top {
   bottom: calc(64px + env(safe-area-inset-bottom));
 }
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .mobile-go-to-top,
   html.mobile-nav-bar .mobile-go-to-top {
     right: 24px;
     bottom: 24px;
   }
 }
+.mobile-go-to-top-icon {
+  width: var(--mobile-go-to-top-icon-size);
+  height: var(--mobile-go-to-top-icon-size);
+  min-width: var(--mobile-go-to-top-icon-size);
+  min-height: var(--mobile-go-to-top-icon-size);
+}
 .mobile-island-logo,
 .mobile-island-navigation {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--nav-pill-item-size);
+  height: var(--nav-pill-item-size);
   flex: none;
   border-radius: 50%;
 }
@@ -451,6 +433,12 @@ html.mobile-nav-bar .mobile-go-to-top {
     opacity 0.25s,
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.mobile-island-navigation-icon {
+  width: var(--nav-pill-icon-size);
+  height: var(--nav-pill-icon-size);
+  min-width: var(--nav-pill-icon-size);
+  min-height: var(--nav-pill-icon-size);
+}
 .mobile-island-navigation:hover {
   opacity: 1;
 }
@@ -462,7 +450,7 @@ html.mobile-nav-bar .mobile-go-to-top {
 }
 /* A filtered or transformed ancestor would trap the existing full-screen action panels. */
 .mobile-island :deep(.nav-actions) {
-  height: 40px;
+  height: var(--nav-pill-item-size);
   padding: 0;
   gap: 0;
   border: 0;
@@ -472,7 +460,7 @@ html.mobile-nav-bar .mobile-go-to-top {
   -webkit-backdrop-filter: none;
 }
 .mobile-island :deep(.nav-action) {
-  width: 40px;
+  width: var(--nav-pill-item-size);
 }
 .mobile-island :deep(.nav-action-btn),
 .mobile-island :deep(.bookmarks-btn) {
@@ -513,6 +501,12 @@ html.mobile-nav-bar .mobile-go-to-top {
 }
 .mobile-navigation-tabs button[data-state='active'] {
   color: var(--wotaku-c-text-1);
+}
+.mobile-navigation-tab-icon {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
 }
 .mobile-navigation-content {
   flex: 1;
@@ -575,6 +569,37 @@ html.mobile-nav-bar .mobile-go-to-top {
 :global(.mobile-navigation-sheet-body a:focus-visible) {
   outline: 2px solid var(--wotaku-c-text-1);
   outline-offset: -2px;
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  .mobile-island {
+    --nav-pill-item-size: 48px;
+    --nav-pill-icon-size: 20px;
+    border-radius: 32px;
+  }
+  .mobile-island.hidden {
+    bottom: -140px;
+  }
+  .mobile-island-logo :deep(img) {
+    width: 28px;
+    height: 28px;
+  }
+  .mobile-go-to-top {
+    --mobile-go-to-top-size: 48px;
+    --mobile-go-to-top-icon-size: 20px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  html.mobile-nav-bar .mobile-go-to-top {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .mobile-navigation-tabs button {
+    min-height: 48px;
+  }
+  .mobile-navigation-tab-icon {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mobile-island {

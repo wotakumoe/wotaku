@@ -329,7 +329,7 @@ function onFocusIn(event: FocusEvent) {
 function onResize() {
   hideTooltip()
 
-  if (!window.matchMedia('(min-width: 768px)').matches) {
+  if (!window.matchMedia('(min-width: 960px)').matches) {
     closeFlyout()
     return
   }
@@ -636,7 +636,7 @@ onUnmounted(() => {
   padding-top: 8px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .CompactBar {
     display: flex;
     flex: 1 1 auto;

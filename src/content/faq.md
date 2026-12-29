@@ -83,7 +83,7 @@ Rippers upload what they like, without following any specific schedule (even in 
 
 <Collapsible title="What's the best reader for manga?">
 
-| Platform | Type | Reader |
+| Platform | Type | Reader {h} |
 |-|-|-|
 | **Android**| Local     | [Perfect viewer](https://play.google.com/store/apps/details?id=com.rookiestudio.perfectviewer) :cs: |
 | ^^        | Online    | [Mihon](https://mihon.app/) :s: [:src:](https://github.com/mihonapp/mihon) |

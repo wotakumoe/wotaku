@@ -125,7 +125,7 @@ html.effects-disabled .WotakuSidebar {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   html.compact-bar .WotakuSidebar {
     display: flex;
     flex-direction: column;

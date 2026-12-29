@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{ title?: string }>(), {
 })
 
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 const isOpen = ref(false)
 const wrapperRef = useTemplateRef<HTMLElement>('wrapper')
@@ -197,7 +197,10 @@ watch(faviconsEnabled, (enabled) => {
 <style>
 .related-wrapper {
   display: inline-flex !important;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .related-btn {

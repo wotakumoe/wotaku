@@ -92,9 +92,6 @@ importers:
       markdown-it-emoji:
         specifier: 3.0.0
         version: 3.0.0
-      markdown-it-multimd-table:
-        specifier: 4.2.3
-        version: 4.2.3
       markdown-it-regexp:
         specifier: 0.4.0
         version: 0.4.0
@@ -2130,9 +2127,6 @@ packages:
 
   markdown-it-emoji@3.0.0:
     resolution: {integrity: sha512-+rUD93bXHubA4arpEZO3q80so0qgoFJEKRkRbjKX8RTdca89v2kfyF+xR3i2sQTwql9tpPZPOQN5B+PunspXRg==}
-
-  markdown-it-multimd-table@4.2.3:
-    resolution: {integrity: sha512-KepCr2OMJqm7IT6sOIbuqHGe+NERhgy66XMrc5lo6dHW7oaPzMDtYwR1EGwK16/blb6mCSg4jqityOe0o/H7HA==}
 
   markdown-it-regexp@0.4.0:
     resolution: {integrity: sha512-0XQmr46K/rMKnI93Y3CLXsHj4jIioRETTAiVnJnjrZCEkGaDOmUxTbZj/aZ17G5NlRcVpWBYjqpwSlQ9lj+Kxw==}
@@ -4316,8 +4310,6 @@ snapshots:
   markdown-it-container@4.0.0: {}
 
   markdown-it-emoji@3.0.0: {}
-
-  markdown-it-multimd-table@4.2.3: {}
 
   markdown-it-regexp@0.4.0: {}
 

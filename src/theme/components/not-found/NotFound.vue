@@ -14,7 +14,7 @@ import Feedback from '../Feedback.vue'
 const feedbackOpen = ref(false)
 const reportButton = ref<HTMLButtonElement | null>(null)
 const mounted = useMounted()
-const mediaMobile = useMediaQuery('(max-width: 767px)')
+const mediaMobile = useMediaQuery('(max-width: 959px)')
 const isMobile = computed(() => mounted.value && mediaMobile.value)
 </script>
 
@@ -103,7 +103,7 @@ h1 {
   display: inline-block;
   width: 1em;
   height: auto;
-  vertical-align: -0.125em;
+  vertical-align: middle;
 }
 
 .error-description {

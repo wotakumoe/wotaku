@@ -78,15 +78,9 @@ onKeyStroke('/', (event) => {
   align-items: center;
 }
 
-@media (min-width: 768px) {
-  .WotakuNavBarSearch {
-    flex-grow: 1;
-    padding-left: 24px;
-  }
-}
-
 @media (min-width: 960px) {
   .WotakuNavBarSearch {
+    flex-grow: 1;
     padding-left: 32px;
   }
 }
