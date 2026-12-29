@@ -197,7 +197,10 @@ watch(faviconsEnabled, (enabled) => {
 <style>
 .related-wrapper {
   display: inline-flex !important;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .related-btn {

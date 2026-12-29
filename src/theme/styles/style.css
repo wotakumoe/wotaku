@@ -1666,30 +1666,31 @@ html.effects-disabled .settings-popup-leave-to {
   width: 14px;
   height: 14px;
   margin: 0 0.3em 0 0.1em;
-  vertical-align: -2px;
+  vertical-align: middle;
   border-radius: 3px;
   background-color: var(--wotaku-c-default-soft);
 }
 
 .wk-favicon.wk-favicon-fallback {
+  vertical-align: middle;
   background-color: currentColor;
   color: var(--wotaku-c-text-3);
-  position: relative;
-  top: 2px;
+}
+
+/* Inline icon wrappers share one middle alignment with inline controls. */
+.icon-tip,
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 /* Informational icons; linked icons also show tooltips on keyboard focus. */
 .icon-tip {
   position: relative;
-  display: inline-block;
-  vertical-align: -0.125em;
   cursor: help;
-}
-
-/* Base icon wrapper for consistent alignment */
-.icon {
-  display: inline-block;
-  vertical-align: -0.125em;
 }
 
 /* Fixed-position tooltip rendered into <body> by JS to escape table overflow clipping */
@@ -1723,7 +1724,7 @@ html.effects-disabled .settings-popup-leave-to {
 }
 
 .manual-copy-btn {
-  vertical-align: -0.2em;
+  vertical-align: middle;
   display: inline-flex;
   align-items: center;
   justify-content: center;

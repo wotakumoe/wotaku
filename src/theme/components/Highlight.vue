@@ -28,7 +28,9 @@ defineProps({
 
 <style scoped>
 .highlight-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   padding: 0 0.25em;
   border-radius: 4px;
@@ -36,7 +38,7 @@ defineProps({
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
-  vertical-align: baseline;
+  vertical-align: middle;
   border: 1px solid;
 }
 

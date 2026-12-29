@@ -311,7 +311,10 @@ watch(faviconsEnabled, (enabled) => {
 <style scoped>
 .mirror-wrapper {
   display: inline-flex !important;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .mirror-btn {

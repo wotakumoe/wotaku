@@ -103,7 +103,7 @@ h1 {
   display: inline-block;
   width: 1em;
   height: auto;
-  vertical-align: -0.125em;
+  vertical-align: middle;
 }
 
 .error-description {

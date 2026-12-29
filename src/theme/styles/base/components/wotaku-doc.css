@@ -568,10 +568,10 @@
 /* prettier-ignore */
 :is(.wotaku-external-link-icon, .wotaku-doc a[href*='://'], .wotaku-doc a[target='_blank']):not(:is(.no-icon, svg a, :has(img, svg)))::after {
   display: inline-block;
-  margin-top: -1px;
   margin-left: 4px;
   width: 11px;
   height: 11px;
+  vertical-align: middle;
   background: currentColor;
   color: var(--wotaku-c-text-3);
   flex-shrink: 0;

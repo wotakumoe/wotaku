@@ -88,16 +88,22 @@ function restoreTriggerFocus() {
 <style>
 .tooltip-mobile {
   display: inline-flex;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .v-popper__popper {
   --uno: z-9999;
 }
 
-.v-popper {
+.v-popper.v-popper--theme-wotaku-tooltip {
   display: inline-flex !important;
-  vertical-align: -0.125em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .v-popper__popper .content ol,

@@ -1134,12 +1134,22 @@ test('mirror and tooltip button spacing matches inline spacing on desktop and mo
         if (!link || !mirror || !tooltip) {
           throw new Error(`Missing icon controls on ${label}`)
         }
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        link.after(probe)
         const linkRect = link.getBoundingClientRect()
         const mirrorRect = mirror.getBoundingClientRect()
         const tooltipRect = tooltip.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        probe.remove()
+        const centerDelta = (rect: DOMRect) =>
+          (rect.top + rect.bottom - probeRect.top - probeRect.bottom) / 2
         return {
           nameToMirror: mirrorRect.left - linkRect.right,
           mirrorToInfo: tooltipRect.left - mirrorRect.right,
+          mirrorDelta: centerDelta(mirrorRect),
+          tooltipDelta: centerDelta(tooltipRect),
           mirrorWidth: mirrorRect.width,
           mirrorHeight: mirrorRect.height,
           tooltipWidth: tooltipRect.width,
@@ -1153,19 +1163,69 @@ test('mirror and tooltip button spacing matches inline spacing on desktop and mo
         const link = cell.querySelector('a[href="https://reanime.cz/home"]')
         const mirror = cell.querySelector('a[href="https://reindex.to"] .icon-tip > *')
         if (!link || !mirror) throw new Error(`Missing direct mirror on ${label}`)
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        link.after(probe)
         const linkRect = link.getBoundingClientRect()
         const mirrorRect = mirror.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        probe.remove()
         return {
           gap: mirrorRect.left - linkRect.right,
+          delta:
+            (mirrorRect.top + mirrorRect.bottom - probeRect.top - probeRect.bottom) / 2,
           width: mirrorRect.width,
           height: mirrorRect.height
         }
       }, name)
+      const libraryHeader = page.locator('.dt-table thead th').filter({
+        hasText: 'Library'
+      })
+      const header = await libraryHeader.first().evaluate((cell, mobile) => {
+        const info = cell.querySelector(
+          mobile
+            ? '.tooltip-mobile button > *'
+            : '.v-popper--theme-wotaku-tooltip button > *'
+        )
+        const refreshButton = cell.querySelector<HTMLElement>('.library-refresh')
+        const refresh = refreshButton?.querySelector('span')
+        if (!info || !refresh || !refreshButton) {
+          throw new Error('Missing library header controls')
+        }
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        refreshButton.after(probe)
+        const infoRect = info.getBoundingClientRect()
+        const refreshRect = refresh.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        probe.remove()
+        const centerDelta = (rect: DOMRect) =>
+          (rect.top + rect.bottom - probeRect.top - probeRect.bottom) / 2
+        return {
+          gap: refreshRect.left - infoRect.right,
+          infoDelta: centerDelta(infoRect),
+          refreshDelta: centerDelta(refreshRect),
+          refreshMarginLeft: getComputedStyle(refreshButton).marginLeft
+        }
+      }, isMobile)
 
       expect(gaps.mirrorToInfo).toBeGreaterThan(0)
       expect(directGap.gap).toBeGreaterThan(0)
+      expect(header.gap).toBeGreaterThan(0)
+      expect(header.refreshMarginLeft).toBe('4px')
       expect(Math.abs(gaps.mirrorToInfo - gaps.nameToMirror)).toBeLessThan(0.75)
       expect(Math.abs(directGap.gap - gaps.nameToMirror)).toBeLessThan(0.75)
+      for (const gap of [gaps.nameToMirror, gaps.mirrorToInfo, directGap.gap]) {
+        expect(gap).toBeGreaterThan(3.25)
+        expect(gap).toBeLessThan(4.75)
+      }
+      expect(Math.abs(gaps.mirrorDelta)).toBeLessThan(0.75)
+      expect(Math.abs(gaps.tooltipDelta)).toBeLessThan(0.75)
+      expect(Math.abs(directGap.delta)).toBeLessThan(0.75)
+      expect(Math.abs(header.infoDelta)).toBeLessThan(0.75)
+      expect(Math.abs(header.refreshDelta)).toBeLessThan(0.75)
       for (const [width, height] of [
         [gaps.mirrorWidth, gaps.mirrorHeight],
         [gaps.tooltipWidth, gaps.tooltipHeight],
@@ -1175,6 +1235,384 @@ test('mirror and tooltip button spacing matches inline spacing on desktop and mo
         expect(height).toBeGreaterThanOrEqual(19.1)
         expect(Math.abs(width - height)).toBeLessThan(0.75)
       }
+    } finally {
+      await context.close()
+    }
+  }
+})
+
+test('inline emoji aliases and related controls align with surrounding text', async () => {
+  for (const [name, viewport, isMobile] of [
+    ['desktop', { width: 1280, height: 852 }, false],
+    ['tablet', { width: 820, height: 1180 }, true],
+    ['mobile', { width: 393, height: 852 }, true]
+  ] as const) {
+    const context = await browser.newContext({
+      viewport,
+      isMobile,
+      hasTouch: isMobile,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin + '/japan/software')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      await page.evaluate(() => document.fonts.ready)
+
+      const emoji = await page.evaluate((label) => {
+        const checks: Array<[string, string, string]> = [
+          ['cell .icon', '.wotaku-doc td .icon', 'span'],
+          ['list .icon-tip', '.wotaku-doc li .icon-tip', 'span'],
+          ['linked .icon-tip', '.wotaku-doc a .icon-tip', 'span'],
+          ['cell .icon-tip', '.wotaku-doc td .icon-tip[data-tip]', 'span']
+        ]
+        return checks.map(([name, wrapperSelector, iconSelector]) => {
+          const wrapper = document.querySelector(wrapperSelector)
+          const icon = wrapper?.querySelector(iconSelector)
+          if (!wrapper || !icon) {
+            throw new Error(`Missing ${name} icon on ${label}`)
+          }
+          const probe = document.createElement('span')
+          probe.style.cssText =
+            'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+          wrapper.after(probe)
+          const iconRect = icon.getBoundingClientRect()
+          const wrapperRect = wrapper.getBoundingClientRect()
+          const probeRect = probe.getBoundingClientRect()
+          probe.remove()
+          return {
+            name,
+            delta:
+              (iconRect.top + iconRect.bottom - probeRect.top - probeRect.bottom) / 2,
+            wrapperHeight: wrapperRect.height,
+            iconHeight: iconRect.height
+          }
+        })
+      }, name)
+
+      for (const check of emoji) {
+        expect(Math.abs(check.delta), `${name} ${check.name}`).toBeLessThan(0.75)
+        expect(
+          Math.abs(check.wrapperHeight - check.iconHeight),
+          `${name} ${check.name} wrapper height`
+        ).toBeLessThan(0.75)
+      }
+
+      await page.locator('#tab-decks-v-0').click()
+      await page.locator('.wotaku-doc .highlight-pill').first().waitFor({
+        state: 'visible'
+      })
+      const highlights = await page.evaluate((label) => {
+        const pills = [
+          ...document.querySelectorAll<HTMLElement>('.wotaku-doc .highlight-pill')
+        ]
+        if (!pills.length) throw new Error(`Missing highlight pills on ${label}`)
+        return pills.map((pill) => {
+          const probe = document.createElement('span')
+          probe.style.cssText =
+            'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+          pill.after(probe)
+          const pillRect = pill.getBoundingClientRect()
+          const probeRect = probe.getBoundingClientRect()
+          probe.remove()
+          return {
+            text: pill.textContent?.trim() ?? '',
+            delta: (pillRect.top + pillRect.bottom - probeRect.top - probeRect.bottom) / 2
+          }
+        })
+      }, name)
+      for (const check of highlights) {
+        expect(Math.abs(check.delta), `${name} highlight ${check.text}`).toBeLessThan(
+          0.75
+        )
+      }
+
+      await page.locator('#tab-guides-v-0').click()
+      await page.locator('.wotaku-doc .highlight-pill.has-link').first().waitFor({
+        state: 'visible'
+      })
+      const linkedHighlight = await page.evaluate(() => {
+        const pill = document.querySelector<HTMLElement>(
+          '.wotaku-doc .highlight-pill.has-link'
+        )
+        const icon = pill?.querySelector<HTMLElement>('.link-icon')
+        if (!pill || !icon) throw new Error('Missing linked highlight pill')
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        pill.after(probe)
+        const pillRect = pill.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        const iconRect = icon.getBoundingClientRect()
+        probe.remove()
+        return {
+          delta: (pillRect.top + pillRect.bottom - probeRect.top - probeRect.bottom) / 2,
+          iconWidth: iconRect.width,
+          iconRight: iconRect.right - pillRect.right,
+          iconTop: iconRect.top - pillRect.top
+        }
+      })
+      expect(Math.abs(linkedHighlight.delta), `${name} linked highlight`).toBeLessThan(
+        0.75
+      )
+      expect(linkedHighlight.iconWidth).toBeGreaterThan(0)
+      expect(linkedHighlight.iconRight).toBeGreaterThan(0)
+      expect(linkedHighlight.iconTop).toBeLessThan(0)
+
+      await page.goto(origin + '/tools')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      const related = await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll('.related-btn')]
+        if (!buttons.length) throw new Error('Missing related controls')
+        return buttons.map((button) => {
+          const wrapper = button.closest('.related-wrapper')
+          const icon = button.querySelector('span')
+          if (!wrapper || !icon) throw new Error('Missing related wrapper')
+          const probe = document.createElement('span')
+          probe.style.cssText =
+            'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+          wrapper.after(probe)
+          const iconRect = icon.getBoundingClientRect()
+          const wrapperRect = wrapper.getBoundingClientRect()
+          const probeRect = probe.getBoundingClientRect()
+          probe.remove()
+          return {
+            delta:
+              (iconRect.top + iconRect.bottom - probeRect.top - probeRect.bottom) / 2,
+            wrapperHeight: wrapperRect.height,
+            iconHeight: iconRect.height
+          }
+        })
+      })
+      for (const check of related) {
+        expect(Math.abs(check.delta), `${name} related control`).toBeLessThan(0.75)
+        expect(
+          Math.abs(check.wrapperHeight - check.iconHeight),
+          `${name} related wrapper height`
+        ).toBeLessThan(0.75)
+      }
+
+      await page.goto(origin + '/glossary/audio')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      const paragraphIcon = await page.evaluate(() => {
+        const wrapper = document.querySelector('.wotaku-doc p .icon')
+        const icon = wrapper?.querySelector('span')
+        if (!wrapper || !icon) throw new Error('Missing paragraph icon')
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        wrapper.after(probe)
+        const iconRect = icon.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        probe.remove()
+        return (iconRect.top + iconRect.bottom - probeRect.top - probeRect.bottom) / 2
+      })
+      expect(Math.abs(paragraphIcon), `${name} paragraph icon`).toBeLessThan(0.75)
+
+      await page.goto(origin + '/this-page-does-not-exist-xyz')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      await page.evaluate(() => document.fonts.ready)
+      const notFoundEmoji = await page.evaluate(() => {
+        const emoji = document.querySelector('.ina-emoji')
+        if (!emoji) throw new Error('Missing not-found emoji')
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        emoji.after(probe)
+        const emojiRect = emoji.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        probe.remove()
+        return (emojiRect.top + emojiRect.bottom - probeRect.top - probeRect.bottom) / 2
+      })
+      expect(Math.abs(notFoundEmoji), `${name} not-found emoji`).toBeLessThan(0.75)
+    } finally {
+      await context.close()
+    }
+  }
+})
+
+test('favicons, external link markers and manual copy buttons keep spacing and alignment', async () => {
+  for (const [name, viewport, isMobile] of [
+    ['desktop', { width: 1280, height: 852 }, false],
+    ['mobile', { width: 393, height: 852 }, true]
+  ] as const) {
+    const context = await browser.newContext({
+      viewport,
+      isMobile,
+      hasTouch: isMobile,
+      reducedMotion: 'reduce'
+    })
+    try {
+      await context.addInitScript(() => {
+        localStorage.setItem('preference-favicons', 'on')
+      })
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin + '/websites')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+      await page.evaluate(() => document.fonts.ready)
+      await page.locator('.wotaku-doc .wk-favicon').first().waitFor({
+        state: 'attached'
+      })
+
+      const favicon = await page.evaluate((label) => {
+        const icons = [
+          ...document.querySelectorAll<HTMLElement>('.wotaku-doc .wk-favicon')
+        ]
+        const icon = icons.find((el) => el.getBoundingClientRect().width > 0) ?? icons[0]
+        if (!icon) throw new Error(`Missing favicon on ${label}`)
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        icon.after(probe)
+        const iconRect = icon.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        const styles = getComputedStyle(icon)
+        probe.remove()
+        return {
+          delta: (iconRect.top + iconRect.bottom - probeRect.top - probeRect.bottom) / 2,
+          marginLeft: styles.marginLeft,
+          marginRight: styles.marginRight
+        }
+      }, name)
+      expect(Math.abs(favicon.delta), `${name} favicon`).toBeLessThan(0.75)
+      expect(parseFloat(favicon.marginLeft)).toBeGreaterThan(0)
+      expect(parseFloat(favicon.marginRight)).toBeGreaterThan(0)
+
+      const faviconImage = await page.evaluate(() => {
+        const host = document.createElement('p')
+        host.style.cssText = 'margin:0;font-size:14px;line-height:21.7px;'
+        const image = document.createElement('img')
+        image.className = 'wk-favicon'
+        image.alt = ''
+        image.width = 14
+        image.height = 14
+        image.src =
+          'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+        host.append(image)
+        document.body.append(host)
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        image.after(probe)
+        const imageRect = image.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        const styles = getComputedStyle(image)
+        const marginLeft = styles.marginLeft
+        const marginRight = styles.marginRight
+        host.remove()
+        return {
+          delta:
+            (imageRect.top + imageRect.bottom - probeRect.top - probeRect.bottom) / 2,
+          marginLeft,
+          marginRight
+        }
+      })
+      expect(Math.abs(faviconImage.delta), `${name} favicon image`).toBeLessThan(0.75)
+      expect(parseFloat(faviconImage.marginLeft)).toBeGreaterThan(0)
+      expect(parseFloat(faviconImage.marginRight)).toBeGreaterThan(0)
+
+      const faviconFallback = await page.evaluate(() => {
+        const host = document.createElement('p')
+        host.style.cssText = 'margin:0;font-size:14px;line-height:21.7px;'
+        const icon = document.createElement('span')
+        icon.className = 'wk-favicon wk-favicon-fallback i-hugeicons:globe-02'
+        host.append(icon)
+        document.body.append(host)
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        icon.after(probe)
+        const iconRect = icon.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        const styles = getComputedStyle(icon)
+        const marginLeft = styles.marginLeft
+        const marginRight = styles.marginRight
+        const position = styles.position
+        const top = styles.top
+        host.remove()
+        return {
+          delta: (iconRect.top + iconRect.bottom - probeRect.top - probeRect.bottom) / 2,
+          marginLeft,
+          marginRight,
+          position,
+          top
+        }
+      })
+      expect(Math.abs(faviconFallback.delta), `${name} fallback favicon`).toBeLessThan(
+        0.75
+      )
+      expect(parseFloat(faviconFallback.marginLeft)).toBeGreaterThan(0)
+      expect(parseFloat(faviconFallback.marginRight)).toBeGreaterThan(0)
+      expect(faviconFallback.position).toBe('static')
+      expect(faviconFallback.top).toBe('auto')
+
+      const external = await page.evaluate(() => {
+        const host = document.createElement('p')
+        host.style.cssText = 'margin:0;font-size:14px;line-height:21.7px;'
+        const link = document.createElement('a')
+        link.className = 'wotaku-external-link-icon'
+        link.href = 'https://example.com/'
+        link.textContent = 'External'
+        host.append(link)
+        document.body.append(host)
+        const styles = getComputedStyle(link, '::after')
+        const result = {
+          verticalAlign: styles.verticalAlign,
+          marginLeft: styles.marginLeft,
+          marginTop: styles.marginTop,
+          width: styles.width,
+          height: styles.height
+        }
+        host.remove()
+        return result
+      })
+      expect(external).toEqual({
+        verticalAlign: 'middle',
+        marginLeft: '4px',
+        marginTop: '0px',
+        width: '11px',
+        height: '11px'
+      })
+
+      const manual = await page.evaluate(() => {
+        const host = document.createElement('p')
+        host.style.cssText = 'margin:0;font-size:14px;line-height:21.7px;'
+        host.append(document.createTextNode('Copy '))
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'manual-copy-btn'
+        const icon = document.createElement('span')
+        icon.className = 'i-hugeicons:copy'
+        button.append(icon)
+        host.append(button)
+        document.body.append(host)
+        const probe = document.createElement('span')
+        probe.style.cssText =
+          'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+        button.after(probe)
+        const iconRect = icon.getBoundingClientRect()
+        const probeRect = probe.getBoundingClientRect()
+        const marginLeft = getComputedStyle(button).marginLeft
+        host.remove()
+        return {
+          delta: (iconRect.top + iconRect.bottom - probeRect.top - probeRect.bottom) / 2,
+          marginLeft
+        }
+      })
+      expect(Math.abs(manual.delta), `${name} manual copy`).toBeLessThan(0.75)
+      expect(manual.marginLeft).toBe('4px')
     } finally {
       await context.close()
     }
@@ -2868,6 +3306,10 @@ test('compact tables keep expandable table <more> controls aligned with the scro
         }>
       }>
     > = { on: [], off: [] }
+    const alignments: Record<'on' | 'off', Array<{ label: string; delta: number }>> = {
+      on: [],
+      off: []
+    }
 
     for (const compact of ['on', 'off'] as const) {
       const context = await browser.newContext({
@@ -2934,6 +3376,55 @@ test('compact tables keep expandable table <more> controls aligned with the scro
             ]
           })
         )
+        alignments[compact].push(
+          ...(await page.evaluate(() => {
+            const targets: Array<[string, string, string]> = [
+              [
+                'header info',
+                '.dt-table thead th .v-popper button > span, .dt-table thead th .tooltip-mobile button > span',
+                '.v-popper, .tooltip-mobile'
+              ],
+              ['header refresh', '.library-refresh > span', '.library-refresh'],
+              ['mirror', '.mirror-btn > *', '.mirror-wrapper'],
+              [
+                'cell info',
+                '.dt-table td .v-popper button > span, .dt-table td .tooltip-mobile button > span',
+                '.v-popper, .tooltip-mobile'
+              ],
+              [
+                'direct mirror',
+                'a[href="https://reindex.to"] .icon-tip > *',
+                'a[href="https://reindex.to"]'
+              ],
+              [
+                'emoji tip',
+                '.dt-table td .icon-tip[data-tip]:not(button) > span',
+                '.icon-tip'
+              ]
+            ]
+            return targets.map(([label, targetSelector, anchorSelector]) => {
+              const target = document.querySelector(targetSelector)
+              const anchor = target?.closest(anchorSelector)
+              if (!target || !anchor) throw new Error(`Missing ${label} control`)
+              const probe = document.createElement('span')
+              probe.style.cssText =
+                'display:inline-block;width:0;height:1em;vertical-align:middle;pointer-events:none;'
+              anchor.after(probe)
+              const targetRect = target.getBoundingClientRect()
+              const probeRect = probe.getBoundingClientRect()
+              probe.remove()
+              return {
+                label,
+                delta:
+                  (targetRect.top +
+                    targetRect.bottom -
+                    probeRect.top -
+                    probeRect.bottom) /
+                  2
+              }
+            })
+          }))
+        )
       } finally {
         await context.close()
       }
@@ -2941,6 +3432,12 @@ test('compact tables keep expandable table <more> controls aligned with the scro
 
     expect(modes.on.length).toBeGreaterThan(0)
     expect(modes.on.length).toBe(modes.off.length)
+    for (const compact of ['on', 'off'] as const) {
+      expect(alignments[compact].length).toBeGreaterThan(0)
+      for (const { label, delta } of alignments[compact]) {
+        expect(Math.abs(delta), `${compact} ${label}`).toBeLessThan(0.75)
+      }
+    }
 
     for (const compact of ['on', 'off'] as const) {
       for (const table of modes[compact]) {
