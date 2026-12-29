@@ -3061,7 +3061,7 @@ test('DataTable header sticks to the viewport top until the table ends', async (
         )
     )
 
-    const stuck = await shell.evaluate((root) => {
+    const stuck = await shell.evaluate(async (root) => {
       const table = root.querySelector<HTMLTableElement>('.dt-table')!
       const sticky = root.querySelector<HTMLTableElement>('.dt-sticky-table')!
       const head = root.querySelector<HTMLElement>('.dt-sticky-head')!
@@ -3072,9 +3072,27 @@ test('DataTable header sticks to the viewport top until the table ends', async (
       const stickyCells = [
         ...sticky.querySelectorAll<HTMLTableCellElement>(':scope > thead th')
       ]
+      const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth)
+      const scrollPositions = [0, Math.min(80, maxScroll), maxScroll]
+      const samples = []
 
-      scroller.scrollLeft = Math.min(80, scroller.scrollWidth - scroller.clientWidth)
-      scroller.dispatchEvent(new Event('scroll'))
+      for (const scrollLeft of scrollPositions) {
+        scroller.scrollLeft = scrollLeft
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+        samples.push({
+          scrollLeft: scroller.scrollLeft,
+          maxLeftDelta: Math.max(
+            ...originalCells.map((cell, index) =>
+              Math.abs(
+                cell.getBoundingClientRect().left -
+                  stickyCells[index]!.getBoundingClientRect().left
+              )
+            )
+          )
+        })
+      }
 
       return {
         active: root.classList.contains('dt-sticky-active'),
@@ -3082,6 +3100,9 @@ test('DataTable header sticks to the viewport top until the table ends', async (
         stickyInert: head.inert,
         originalTheadInert: table.querySelector('thead')!.inert,
         headTop: head.getBoundingClientRect().top,
+        animationTimeline:
+          getComputedStyle(sticky).getPropertyValue('animation-timeline'),
+        stickyInlineTransform: sticky.style.transform,
         maxWidthDelta: Math.max(
           ...originalCells.map((cell, index) =>
             Math.abs(
@@ -3090,14 +3111,7 @@ test('DataTable header sticks to the viewport top until the table ends', async (
             )
           )
         ),
-        maxLeftDelta: Math.max(
-          ...originalCells.map((cell, index) =>
-            Math.abs(
-              cell.getBoundingClientRect().left -
-                stickyCells[index]!.getBoundingClientRect().left
-            )
-          )
-        )
+        samples
       }
     })
 
@@ -3106,8 +3120,15 @@ test('DataTable header sticks to the viewport top until the table ends', async (
     expect(stuck.stickyInert).toBe(false)
     expect(stuck.originalTheadInert).toBe(true)
     expect(Math.abs(stuck.headTop)).toBeLessThanOrEqual(0.5)
+    expect(stuck.animationTimeline).toBe('--dt-sticky-scroll')
+    expect(stuck.stickyInlineTransform).toBe('')
     expect(stuck.maxWidthDelta).toBeLessThan(1)
-    expect(stuck.maxLeftDelta).toBeLessThan(1)
+    for (const sample of stuck.samples) {
+      expect(
+        sample.maxLeftDelta,
+        `Sticky header at scrollLeft ${sample.scrollLeft}`
+      ).toBeLessThan(1)
+    }
 
     await page.evaluate(({ top, height }) => window.scrollTo(0, top + height - 20), {
       top: tableTop,

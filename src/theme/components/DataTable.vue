@@ -63,6 +63,8 @@ let scrollHintKey = ''
 let stickyTopPx = 0
 let stickyGeometryReady = false
 let stickyScrollLeft = Number.NaN
+let stickyScrollRange = -1
+let cssStickyScrollSupported: boolean | undefined
 let moreBarWidth = -1
 
 const hasRowspans = computed(
@@ -430,15 +432,41 @@ function clearHoveredRow() {
   hoveredRow.value = null
 }
 
+function supportsCssStickyScroll() {
+  if (cssStickyScrollSupported !== undefined) return cssStickyScrollSupported
+
+  cssStickyScrollSupported =
+    typeof CSS !== 'undefined' &&
+    CSS.supports('animation-timeline: scroll()') &&
+    CSS.supports('scroll-timeline: --dt-sticky-scroll inline') &&
+    CSS.supports('timeline-scope: --dt-sticky-scroll')
+
+  return cssStickyScrollSupported
+}
+
 function applyStickyScroll(left: number) {
   const sticky = stickyTable.value
 
   if (!sticky) return
 
+  if (supportsCssStickyScroll()) {
+    if (sticky.style.transform) sticky.style.removeProperty('transform')
+    return
+  }
+
   if (Math.abs(left - stickyScrollLeft) < 0.01) return
 
   stickyScrollLeft = left
   sticky.style.transform = `translate3d(${-left}px, 0, 0)`
+}
+
+function syncStickyScrollRange(range: number) {
+  const root = shell.value
+
+  if (!root || Math.abs(range - stickyScrollRange) < 0.01) return
+
+  stickyScrollRange = range
+  root.style.setProperty('--dt-sticky-scroll-range', `${range}px`)
 }
 
 function computeStickyTop() {
@@ -586,8 +614,14 @@ function syncStickyHeader() {
 
   stickyTopPx = computeStickyTop()
   shellEl.style.setProperty('--dt-sticky-top', `${stickyTopPx}px`)
+  const scrollEl = scroller.value
+
+  if (scrollEl) {
+    syncStickyScrollRange(Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth))
+  }
+
   stickyGeometryReady = true
-  applyStickyScroll(scroller.value?.scrollLeft ?? 0)
+  applyStickyScroll(scrollEl?.scrollLeft ?? 0)
   updateHeaderStuck()
 }
 
@@ -620,7 +654,10 @@ function onStickyWheel(event: WheelEvent) {
 
   el.scrollLeft += event.deltaX
 
-  if (el.scrollLeft !== previous) event.preventDefault()
+  if (el.scrollLeft !== previous) {
+    event.preventDefault()
+    applyStickyScroll(el.scrollLeft)
+  }
 }
 
 function syncMoreBarWidth() {
@@ -642,6 +679,7 @@ function measureScroll() {
 
   if (!el) return
 
+  applyStickyScroll(el.scrollLeft)
   syncMoreBarWidth()
 
   const max = Math.max(0, el.scrollWidth - el.clientWidth)
@@ -654,6 +692,7 @@ function measureScroll() {
 
   const left = el.scrollLeft
 
+  syncStickyScrollRange(max)
   applyStickyScroll(left)
 
   if (!scrollHintSeen.value && max > 0 && left > max * 0.1) {
