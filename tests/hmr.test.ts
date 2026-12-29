@@ -1955,3 +1955,232 @@ test('browser history follows pages and reading tabs without invisible stops', a
     }
   }
 }, 90000)
+
+test('settings backup exports and imports preferences, sliders, home cards, and bookmarks', async () => {
+  const origin = new URL(page.url()).origin
+  const backup = {
+    format: 'wotaku-settings',
+    version: 1,
+    settings: {
+      appearance: 'dark',
+      accentColor: 'asuka',
+      accentBackground: true,
+      accentBackgroundStrength: 73,
+      favicons: true,
+      effects: false,
+      bookmarksEnabled: true,
+      compactBar: true,
+      compactTable: false,
+      mobileNavTabs: true,
+      mobileNavPinned: true,
+      mobileNavFloating: false,
+      goToTopEnabled: true,
+      goToTopProgress: 67,
+      searchMode: 'fuzzy',
+      searchHighlight: 'solid',
+      searchSaveHistory: true,
+      searchPreload: 'all',
+      searchRibbon: 'tabs',
+      searchDetailedList: false,
+      homeCards: ['tools', 'websites'],
+      homeCardColumns: 'max',
+      homeCardView: 'mini'
+    },
+    bookmarks: [{ title: 'Tools', path: '/tools', anchor: 'tools' }]
+  }
+
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({
+      ...(width < 960 ? devices['iPhone 13'] : {}),
+      viewport: { width, height: 844 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+      reducedMotion: 'reduce'
+    })
+
+    try {
+      await context.route('https://**', (route) => route.abort())
+      const reader = await context.newPage()
+      const errors: string[] = []
+      reader.on('pageerror', (error) => errors.push(error.message))
+
+      const openSettings = async () => {
+        if (width < 960) {
+          await reader.evaluate(() => window.scrollTo(0, 0))
+          const controls = reader.getByRole('group', { name: 'Mobile site controls' })
+          await controls.getByRole('button', { name: 'Settings', exact: true }).click()
+          const dialog = reader.getByRole('dialog', { name: 'Settings', exact: true })
+          await dialog.waitFor()
+          return dialog
+        }
+
+        const actions = reader.getByRole('group', { name: 'Site actions', exact: true })
+        await actions.locator('.settings-menu-flyout > .button').click()
+        const menu = reader.locator('.settings-menu-flyout .WotakuMenu')
+        await menu.waitFor({ state: 'visible' })
+        return menu
+      }
+
+      await reader.goto(origin + '/websites')
+      let settings = await openSettings()
+      await settings.getByRole('tab', { name: 'Others', exact: true }).click()
+      await settings
+        .getByRole('heading', { name: 'Settings Backup', exact: true })
+        .waitFor()
+      const exportButton = settings.getByRole('button', { name: 'Export', exact: true })
+      const importButton = settings.getByRole('button', { name: 'Import', exact: true })
+      await exportButton.waitFor()
+      await importButton.waitFor()
+
+      await reader.evaluate(
+        (text) => navigator.clipboard.writeText(text),
+        JSON.stringify(backup)
+      )
+      await importButton.click()
+      const pasteField = settings.getByRole('textbox', {
+        name: 'Settings backup JSON'
+      })
+      await pasteField.waitFor()
+      await expect
+        .poll(() => pasteField.evaluate((el) => el === document.activeElement))
+        .toBe(true)
+      await Promise.all([reader.waitForEvent('load'), reader.keyboard.press('Control+V')])
+      await reader.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+
+      const restored = await reader.evaluate(() => {
+        const root = document.documentElement
+        return {
+          appearance: localStorage.getItem('wotaku-theme-appearance'),
+          accentColor: localStorage.getItem('preference-accent-color'),
+          accentBg: localStorage.getItem('preference-accent-bg'),
+          accentStrength: localStorage.getItem('preference-accent-bg-strength'),
+          favicons: localStorage.getItem('preference-favicons'),
+          effects: localStorage.getItem('preference-effects-v2'),
+          bookmarksEnabled: localStorage.getItem('preference-bookmarks'),
+          compactBar: localStorage.getItem('preference-compact-bar'),
+          compactTable: localStorage.getItem('preference-compact-table'),
+          mobileTabs: localStorage.getItem('preference-mobile-menu-tabs'),
+          mobilePinned: localStorage.getItem('preference-mobile-nav-pinned'),
+          mobileFloating: localStorage.getItem('preference-mobile-nav-floating'),
+          goToTop: localStorage.getItem('preference-mobile-go-to-top'),
+          goToTopProgress: localStorage.getItem(
+            'preference-mobile-go-to-top-progress-v2'
+          ),
+          searchMode: localStorage.getItem('wotaku:local-search-mode'),
+          searchHighlight: localStorage.getItem('wotaku:local-search-result-highlight'),
+          searchSaveHistory: localStorage.getItem('wotaku:local-search-save-history'),
+          searchPreload: localStorage.getItem('wotaku:local-search-excerpt-preload'),
+          searchRibbon: localStorage.getItem('wotaku:local-search-ribbon-style'),
+          searchDetailedList: localStorage.getItem('wotaku:local-search-detailed-list'),
+          homeCards: localStorage.getItem('wotaku-home-cards-v3'),
+          homePrefs: localStorage.getItem('wotaku-home-prefs-v1'),
+          bookmarks: localStorage.getItem('wotaku-bookmarks'),
+          classes: {
+            dark: root.classList.contains('dark'),
+            effectsDisabled: root.classList.contains('effects-disabled'),
+            compactBar: root.classList.contains('compact-bar'),
+            compactTable: root.classList.contains('compact-table'),
+            accentBg: root.hasAttribute('data-accent-bg')
+          },
+          intensity: root.style.getPropertyValue('--wotaku-accent-bg-intensity')
+        }
+      })
+
+      expect(restored).toEqual({
+        appearance: 'dark',
+        accentColor: 'asuka',
+        accentBg: 'true',
+        accentStrength: '73',
+        favicons: 'on',
+        effects: 'off',
+        bookmarksEnabled: 'on',
+        compactBar: 'on',
+        compactTable: 'off',
+        mobileTabs: 'true',
+        mobilePinned: 'true',
+        mobileFloating: 'false',
+        goToTop: 'on',
+        goToTopProgress: '67',
+        searchMode: '"fuzzy"',
+        searchHighlight: '"solid"',
+        searchSaveHistory: 'true',
+        searchPreload: '"all"',
+        searchRibbon: '"tabs"',
+        searchDetailedList: 'false',
+        homeCards: '{"homepage":["tools","websites"]}',
+        homePrefs: '{"columnMode":"max","viewMode":"mini"}',
+        bookmarks: '[{"title":"Tools","path":"/tools","anchor":"tools"}]',
+        classes: {
+          dark: true,
+          effectsDisabled: true,
+          compactBar: true,
+          compactTable: false,
+          accentBg: true
+        },
+        intensity: '0.73'
+      })
+
+      settings = await openSettings()
+      await settings.getByRole('tab', { name: 'Others', exact: true }).click()
+      await settings.getByRole('button', { name: 'Export', exact: true }).click()
+      await expect
+        .poll(() => reader.locator('.copy-toast').allTextContents())
+        .toContain('Settings copied to clipboard')
+      const exported = await reader.evaluate(() => navigator.clipboard.readText())
+      const exportedBackup = JSON.parse(exported)
+      expect(exportedBackup).toEqual({
+        format: 'wotaku-settings',
+        version: 1,
+        settings: {
+          appearance: 'dark',
+          accentColor: 'asuka',
+          accentBackground: true,
+          accentBackgroundStrength: 73,
+          favicons: true,
+          effects: false,
+          compactBar: true,
+          compactTable: false,
+          mobileNavPinned: true,
+          mobileNavFloating: false,
+          goToTopProgress: 67,
+          searchMode: 'fuzzy',
+          searchHighlight: 'solid',
+          searchSaveHistory: true,
+          searchPreload: 'all',
+          searchRibbon: 'tabs',
+          searchDetailedList: false,
+          homeCards: ['tools', 'websites'],
+          homeCardColumns: 'max',
+          homeCardView: 'mini'
+        },
+        bookmarks: backup.bookmarks
+      })
+      expect(exportedBackup.settings).not.toHaveProperty('bookmarksEnabled')
+      expect(exportedBackup.settings).not.toHaveProperty('mobileNavTabs')
+      expect(exportedBackup.settings).not.toHaveProperty('goToTopEnabled')
+      expect(exportedBackup.settings).not.toHaveProperty('searchHistory')
+
+      await reader.evaluate(() => navigator.clipboard.writeText('not a backup'))
+      await settings.getByRole('button', { name: 'Import', exact: true }).click()
+      await pasteField.waitFor()
+      await expect
+        .poll(() => pasteField.evaluate((el) => el === document.activeElement))
+        .toBe(true)
+      await reader.keyboard.press('Control+V')
+      await expect(settings.getByRole('alert').textContent()).resolves.toBe(
+        "Clipboard doesn't contain valid JSON."
+      )
+      expect(
+        await reader.evaluate(() => localStorage.getItem('wotaku-theme-appearance'))
+      ).toBe('dark')
+
+      await settings.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await settings.getByRole('button', { name: 'Export', exact: true }).waitFor()
+      await expect(settings.getByRole('alert').count()).resolves.toBe(0)
+      expect(errors).toEqual([])
+    } finally {
+      await context.close()
+    }
+  }
+}, 90000)

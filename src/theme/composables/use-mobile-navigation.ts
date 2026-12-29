@@ -9,7 +9,13 @@
 import { useMediaQuery, useMounted, useStorage } from '@vueuse/core'
 import { computed } from 'vue'
 
-import { GoToTopEnabledKey, GoToTopProgressKey } from '../shared/constants'
+import {
+  GoToTopEnabledKey,
+  GoToTopProgressKey,
+  MobileMenuTabsStorageKey,
+  MobileNavFloatingStorageKey,
+  MobileNavPinnedStorageKey
+} from '../shared/constants'
 import {
   goToTopProgressPreview,
   normalizeGoToTopProgress
@@ -19,9 +25,9 @@ export function useMobileNavigation() {
   // The bottom island navigation is used on phones and tablets alike.
   const mobile = useMediaQuery('(max-width: 959px)')
   const mounted = useMounted()
-  const tabs = useStorage('preference-mobile-menu-tabs', true)
-  const pinned = useStorage('preference-mobile-nav-pinned', false)
-  const floating = useStorage('preference-mobile-nav-floating', true)
+  const tabs = useStorage(MobileMenuTabsStorageKey, true)
+  const pinned = useStorage(MobileNavPinnedStorageKey, false)
+  const floating = useStorage(MobileNavFloatingStorageKey, true)
   const goToTop = useStorage(GoToTopEnabledKey, 'on')
   const goToTopProgress = useStorage(GoToTopProgressKey, 40)
   const goToTopEnabled = computed(() => goToTop.value !== 'off')

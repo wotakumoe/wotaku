@@ -15,6 +15,7 @@ import { ref } from 'vue'
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
 import Appearance from './SettingsAppearance.vue'
+import SettingsBackup from './SettingsBackup.vue'
 import Bookmarks from './SettingsBookmarks.vue'
 import CompactBar from './SettingsCompactBar.vue'
 import CompactTable from './SettingsCompactTable.vue'
@@ -74,6 +75,7 @@ function onTabChange() {
         <TabsContent value="others" class="settings-menu-tab-panel">
           <Effects />
           <GoToTop />
+          <SettingsBackup />
         </TabsContent>
       </TabsRoot>
     </div>

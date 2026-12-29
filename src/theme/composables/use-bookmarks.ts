@@ -9,7 +9,7 @@
 import { useStorage } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
-import { BookmarksEnabledKey } from '../shared/constants'
+import { BookmarksEnabledKey, BookmarksStorageKey } from '../shared/constants'
 
 export interface Bookmark {
   title: string
@@ -17,7 +17,6 @@ export interface Bookmark {
   path: string
 }
 
-const STORAGE_KEY = 'wotaku-bookmarks'
 export const BOOKMARK_CHANGE_EVENT = 'wotaku-bookmarks-changed'
 
 const bookmarks = ref<Bookmark[]>([])
@@ -25,14 +24,14 @@ let initialized = false
 
 function loadFromStorage(): Bookmark[] {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    return JSON.parse(localStorage.getItem(BookmarksStorageKey) ?? '[]')
   } catch {
     return []
   }
 }
 
 function saveToStorage(): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks.value))
+  localStorage.setItem(BookmarksStorageKey, JSON.stringify(bookmarks.value))
 }
 
 if (typeof window !== 'undefined') {

@@ -13,6 +13,7 @@ import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import { ref } from 'vue'
 
 import Appearance from './SettingsAppearance.vue'
+import SettingsBackup from './SettingsBackup.vue'
 import AccentBackground from './SettingsAccentBackground.vue'
 import AccentColor from './SettingsAccentColor.vue'
 import Bookmarks from './SettingsBookmarks.vue'
@@ -64,6 +65,7 @@ function onTabChange() {
       <TabsContent value="others" class="settings-tab-panel">
         <Effects />
         <GoToTop />
+        <SettingsBackup />
       </TabsContent>
     </TabsRoot>
   </div>
