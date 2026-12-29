@@ -46,7 +46,7 @@ og:
 - [IMHentai](https://imhentai.xxx/home/) ==m:imhentai== ==IMHentai==
 - [Koakuma](https://koakuma.moe/) :s: ==m:https://niyaniya.moe/== ==Koakuma==
 - [nHentai](https://nhentai.net/) ==nHentai==
-- [Panda Backup](https://panda.chaika.moe/) ==PandaBackup==
+- [Panda Backup](https://panda.chaika.moe/) [:src:](https://github.com/pandabuilder/pandachaika) ==PandaBackup==
 - [Yabai](https://yabai.si/g) ==EHclone==
 
 <collapsible title="English-only">
