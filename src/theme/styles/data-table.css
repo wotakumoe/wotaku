@@ -159,7 +159,7 @@ html.compact-table .dt-shell .dt-scroll {
 
 .dt-shell.dt-shell-compact .dt-more-bar,
 html.compact-table .dt-shell .dt-more-bar {
-  width: 100%;
+  width: var(--dt-more-width, 100%);
 }
 
 .dt-shell .dt-table .dt-col-rowspan,
@@ -216,7 +216,7 @@ html.compact-table .dt-shell .dt-more-bar {
   display: flex;
   justify-content: center;
   width: 100%;
-  width: 100cqw;
+  width: var(--dt-more-width, 100cqw);
 }
 
 .dt-shell .dt-more-toggle {

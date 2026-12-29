@@ -63,6 +63,7 @@ let scrollHintKey = ''
 let stickyTopPx = 0
 let stickyGeometryReady = false
 let stickyScrollLeft = Number.NaN
+let moreBarWidth = -1
 
 const hasRowspans = computed(
   () =>
@@ -622,10 +623,26 @@ function onStickyWheel(event: WheelEvent) {
   if (el.scrollLeft !== previous) event.preventDefault()
 }
 
+function syncMoreBarWidth() {
+  const el = scroller.value
+  const root = shell.value
+
+  if (!el || !root) return
+
+  const width = el.getBoundingClientRect().width
+
+  if (Math.abs(width - moreBarWidth) < 0.01) return
+
+  moreBarWidth = width
+  root.style.setProperty('--dt-more-width', `${width}px`)
+}
+
 function measureScroll() {
   const el = scroller.value
 
   if (!el) return
+
+  syncMoreBarWidth()
 
   const max = Math.max(0, el.scrollWidth - el.clientWidth)
 

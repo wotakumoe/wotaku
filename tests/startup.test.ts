@@ -2854,6 +2854,121 @@ test('compact table preference narrows tables across all UI ranges', async () =>
   }
 })
 
+test('compact tables keep expandable table <more> controls aligned with the scroller', async () => {
+  for (const width of [390, 1280]) {
+    const modes: Record<
+      'on' | 'off',
+      Array<{
+        compact: boolean
+        samples: Array<{
+          centerOffset: number
+          barWidth: number
+          toggleWidth: number
+          scrollWidth: number
+        }>
+      }>
+    > = { on: [], off: [] }
+
+    for (const compact of ['on', 'off'] as const) {
+      const context = await browser.newContext({
+        viewport: { width, height: 852 },
+        hasTouch: width < 960,
+        isMobile: width < 960,
+        reducedMotion: 'reduce'
+      })
+
+      try {
+        await context.addInitScript((value) => {
+          localStorage.setItem('preference-compact-table', value)
+        }, compact)
+        await context.route('https://**', (route) => route.abort())
+        const page = await context.newPage()
+        await page.goto(origin + '/websites')
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('mobile-navigation-pending')
+        )
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForFunction(() => {
+          const toggle = document.querySelector<HTMLElement>('.dt-more-toggle')
+          const shell = toggle?.closest<HTMLElement>('.dt-shell')
+          return Boolean(shell?.style.getPropertyValue('--dt-more-width'))
+        })
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+            })
+        )
+
+        modes[compact] = await page.locator('.dt-shell').evaluateAll((shells) =>
+          shells.flatMap((shell) => {
+            const scroll = shell.querySelector<HTMLElement>('.dt-scroll')
+            const bar = shell.querySelector<HTMLElement>('.dt-more-bar')
+            const toggle = shell.querySelector<HTMLElement>('.dt-more-toggle')
+
+            if (!scroll || !bar || !toggle) return []
+
+            const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth)
+            const scrollRect = scroll.getBoundingClientRect()
+            const scrollCenter = scrollRect.left + scrollRect.width / 2
+            const samples = [0, max / 2, max].map((scrollLeft) => {
+              scroll.scrollLeft = scrollLeft
+              const barRect = bar.getBoundingClientRect()
+              const toggleRect = toggle.getBoundingClientRect()
+              return {
+                centerOffset: Math.abs(
+                  toggleRect.left + toggleRect.width / 2 - scrollCenter
+                ),
+                barWidth: barRect.width,
+                toggleWidth: toggleRect.width,
+                scrollWidth: scrollRect.width
+              }
+            })
+            scroll.scrollLeft = 0
+
+            return [
+              {
+                compact: shell.classList.contains('dt-shell-compact'),
+                samples
+              }
+            ]
+          })
+        )
+      } finally {
+        await context.close()
+      }
+    }
+
+    expect(modes.on.length).toBeGreaterThan(0)
+    expect(modes.on.length).toBe(modes.off.length)
+
+    for (const compact of ['on', 'off'] as const) {
+      for (const table of modes[compact]) {
+        expect(table.compact).toBe(compact === 'on')
+
+        for (const sample of table.samples) {
+          expect(sample.centerOffset).toBeLessThanOrEqual(1)
+          expect(Math.abs(sample.barWidth - sample.scrollWidth)).toBeLessThanOrEqual(1)
+          expect(Math.abs(sample.toggleWidth - sample.scrollWidth)).toBeLessThanOrEqual(1)
+        }
+      }
+    }
+
+    modes.on.forEach((table, tableIndex) => {
+      const normal = modes.off[tableIndex]!
+
+      table.samples.forEach((sample, sampleIndex) => {
+        const original = normal.samples[sampleIndex]!
+        expect(Math.abs(sample.barWidth - original.barWidth)).toBeLessThanOrEqual(1)
+        expect(Math.abs(sample.toggleWidth - original.toggleWidth)).toBeLessThanOrEqual(1)
+        expect(Math.abs(sample.centerOffset - original.centerOffset)).toBeLessThanOrEqual(
+          1
+        )
+      })
+    })
+  }
+})
+
 test('section menu shares table rows across tabs, collapsibles and <more> sections', async () => {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 852 },
