@@ -15,7 +15,8 @@ og:
 
 ## Cartoons
 
-- [Gledaj Crtaće](https://www.gledajcrtace.rs/)
+- [Gledaj Crtaće.rs](https://www.gledajcrtace.rs/)
+- [Gledaj Crtaće.org](https://www.gledajcrtace.org/)
 
 ## Manga
 
