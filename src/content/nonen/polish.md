@@ -21,7 +21,7 @@ og:
 
 ## Others
 
-| Category | Resources |
+| Category | Resources {h} |
 |-|-|
 | **Cartoons** | [KreskowkaSubs](https://kreskowkasubs.blogspot.com/) |
 | **Drama** | [Centrum-Dramy](https://centrum-dramy.pl/) |
