@@ -26,7 +26,7 @@ outline: 2
 | [ani.pm](https://anipm.pk/) ==m:anipm== ==anipm== | ==l:anipm== | :sync::ie: | :yes: | :cc::oc::mdub: | :cmnt::frm: |
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |
 | [AnimeStream](https://anime.uniquestream.net/) ==AnimeStream== | ==l:uniquestream== | :msync: | :yes: | :cc::mdub: | :no: |
-| [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
+| [Gotaku](https://gotaku.to/) ==m:https://igotaku.to/== | ==l:gotaku== | :sync::ie: | :yes: | :oc: | :cmnt::frm: |
 
 <more>
 
@@ -35,7 +35,7 @@ outline: 2
 | [Animotvslash](https://www.animotvslash.org/) ==m:https://animotv.ru== ==Animotvslash== | ==l:animotvslash== | :no: | :yes: | :cc::oc: | :cmnt::frm: |
 | [AniZone](https://anizone.to/) | ==l:anizone== | :msync: | :no: | :cc::mdub: | :no: |
 | [anv](https://anv.to/) | ==l:anv== | :sync: | :yes: | :cc: | :cmnt::frm: |
-| [Gotaku](https://gotaku.to/) ==m:https://igotaku.to/== | ==l:gotaku== | :sync::ie: | :yes: | :oc: | :cmnt::frm: |
+| [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
 | [KickAssAnime](https://kaa.al/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
 
 == Donghua
