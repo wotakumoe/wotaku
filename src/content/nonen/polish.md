@@ -7,6 +7,7 @@ og:
 ---
 
 ## Anime
+
 - [Anime Odcinki](https://anime-odcinki.pl/)
 - [Animesub](http://animesub.info/)
 - [Anime Zone](https://animezone.pl/pl/)
@@ -15,9 +16,14 @@ og:
 - [Grupa Mirai](https://www.grupa-mirai.pl/)
 - [Lycoris](https://www.lycoris.cafe/)
 - [NanaSubs](https://nanasubs.com.pl/)
-- [Oglądaj Anime](https://ogladajanime.pl/)
+- [Ogladaj Anime](https://ogladajanime.pl/)
 - [Shinden](https://shinden.pl/main)
 
-## Software
+## Others
 
-- [Naikamu](https://naikamu.com/) [:src:](https://github.com/fezmlg/naikamu)
+| Category | Resources |
+|-|-|
+| **Cartoons** | [KreskowkaSubs](https://kreskowkasubs.blogspot.com/) |
+| **Drama** | [Centrum-Dramy](https://centrum-dramy.pl/) |
+| **Manga** | [Shinden](https://shinden.pl/manga) |
+| **Software** | [Naikamu](https://naikamu.com/) [:src:](https://github.com/fezmlg/naikamu) |
