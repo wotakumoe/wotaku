@@ -12,13 +12,9 @@ og:
 
 == Stream
 
-- [Aniflix](https://aniflix.us/)
-- [AniFugen](https://anifugen.site/) + :len:
 - [Anime Bash India](https://animebashindia.me/home)
 - [Anime Joker](https://animejoker.com/) + :len:
 - [AnimeLok](https://animelok.cc/home) + :len:
-- [Anime Salt](https://animesalt.pw/) + :len:
-- [Anime Sky](https://animesky.app/) + :len:
 - [Anime World India](https://watchanimeworld.one/) + :len:
 - [Desi Dub Anime](https://www.desidubanime.me/)
 - [Dora Bash](https://dorabash.in/) + :len:
