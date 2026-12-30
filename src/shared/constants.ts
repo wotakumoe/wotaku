@@ -14,7 +14,8 @@ import {
   AccentBgStrengthStorageKey,
   AccentColorStorageKey,
   CompactBarStorageKey,
-  CompactTableStorageKey
+  CompactTableStorageKey,
+  TableStripedStorageKey
 } from '../theme/shared/constants.ts'
 import { accentPalettes } from '../theme/shared/accent-palettes.ts'
 
@@ -1053,6 +1054,12 @@ export const siteConfig = {
       'script',
       {},
       `(function(){try{if(localStorage.getItem('${CompactTableStorageKey}')!=='off')document.documentElement.classList.add('compact-table')}catch(e){}})()`
+    ],
+    // Apply alternating row colors before first paint when enabled.
+    [
+      'script',
+      {},
+      `(function(){try{if(localStorage.getItem('${TableStripedStorageKey}')==='on')document.documentElement.classList.add('table-striped')}catch(e){}})()`
     ],
     ['script', {}, accentThemeScript],
     ['script', {}, sidebarBannerScript],

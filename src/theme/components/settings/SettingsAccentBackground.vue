@@ -65,7 +65,7 @@ onBeforeUnmount(cancelStrength)
       :items="BOOLEAN_ON_OFF_OPTIONS"
     />
     <WotakuVerticalTransition :duration="200">
-      <div v-show="accentBg" mt-5>
+      <div v-show="accentBg" class="settings-subfield">
         <SettingsSliderField
           v-model="strengthValue"
           title="Tint Intensity"
@@ -82,3 +82,9 @@ onBeforeUnmount(cancelStrength)
     </WotakuVerticalTransition>
   </div>
 </template>
+
+<style scoped>
+.settings-subfield {
+  margin-top: var(--settings-panel-gap, 8px);
+}
+</style>

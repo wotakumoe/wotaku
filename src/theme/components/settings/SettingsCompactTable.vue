@@ -17,7 +17,7 @@ const { compactTable } = useCompactTable()
 <template>
   <SettingsSegmentedField
     v-model="compactTable"
-    title="Compact table"
+    title="Compact Table"
     icon="i-hugeicons:rows-4"
     help="Forces every table to use its content width instead of stretching to the page width."
     :items="ON_OFF_OPTIONS"

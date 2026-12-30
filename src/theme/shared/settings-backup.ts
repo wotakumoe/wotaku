@@ -27,6 +27,7 @@ import {
   BookmarksStorageKey,
   CompactBarStorageKey,
   CompactTableStorageKey,
+  TableStripedStorageKey,
   EffectsStorageKey,
   FaviconsStorageKey,
   GoToTopEnabledKey,
@@ -67,6 +68,7 @@ export interface SettingsBackupSettings {
   bookmarksEnabled: boolean
   compactBar: boolean
   compactTable: boolean
+  tableStriped: boolean
   mobileNavTabs: boolean
   mobileNavPinned: boolean
   mobileNavFloating: boolean
@@ -425,6 +427,11 @@ const settingsDefinitions: Record<keyof SettingsBackupSettings, SettingDefinitio
     key: CompactTableStorageKey,
     label: 'compact table',
     fallback: true
+  }),
+  tableStriped: onOffSetting({
+    key: TableStripedStorageKey,
+    label: 'alternating row colors',
+    fallback: false
   }),
   mobileNavTabs: rawBooleanSetting({
     key: MobileMenuTabsStorageKey,

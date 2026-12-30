@@ -623,9 +623,9 @@ test('mobile navigation shows the active page TOC, preserves reading position an
     await settings
       .getByRole('heading', { name: 'Floating Navbar', exact: true })
       .waitFor()
-    await settings.getByRole('heading', { name: 'Compact table', exact: true }).waitFor()
+    await settings.getByRole('heading', { name: 'Compact Table', exact: true }).waitFor()
     const compactTable = settings.getByRole('radiogroup', {
-      name: 'Compact table',
+      name: 'Compact Table',
       exact: true
     })
     const compactTableOn = compactTable.getByRole('radio', {
@@ -672,6 +672,67 @@ test('mobile navigation shows the active page TOC, preserves reading position an
         }))
       )
       .toEqual({ stored: 'on', active: true, tables: true })
+    await settings
+      .getByRole('heading', { name: 'Alternating Row Colors', exact: true })
+      .waitFor()
+    const striped = settings.getByRole('radiogroup', {
+      name: 'Alternating Row Colors',
+      exact: true
+    })
+    const stripedOff = striped.getByRole('radio', { name: 'Off', exact: true })
+    const stripedOn = striped.getByRole('radio', { name: 'On', exact: true })
+    expect(await stripedOff.isChecked()).toBe(true)
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-table-striped'),
+          active: document.documentElement.classList.contains('table-striped')
+        }))
+      )
+      .toEqual({ stored: null, active: false })
+    await stripedOn.check()
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => {
+          const cell = document.querySelector<HTMLElement>(
+            '.dt-row-striped > .dt-cell:not([rowspan])'
+          )
+          const normal = document.querySelector<HTMLElement>(
+            '.dt-row:not(.dt-row-striped) > .dt-cell:not([rowspan])'
+          )
+          return {
+            stored: localStorage.getItem('preference-table-striped'),
+            active: document.documentElement.classList.contains('table-striped'),
+            cellBg: cell ? getComputedStyle(cell).backgroundColor : null,
+            normalBg: normal ? getComputedStyle(normal).backgroundColor : null
+          }
+        })
+      )
+      .toMatchObject({ stored: 'on', active: true })
+    expect(
+      await mobile.evaluate(() => {
+        const cell = document.querySelector<HTMLElement>(
+          '.dt-row-striped > .dt-cell:not([rowspan])'
+        )
+        const normal = document.querySelector<HTMLElement>(
+          '.dt-row:not(.dt-row-striped) > .dt-cell:not([rowspan])'
+        )
+        if (!cell || !normal) return null
+        return (
+          getComputedStyle(cell).backgroundColor !==
+          getComputedStyle(normal).backgroundColor
+        )
+      })
+    ).toBe(true)
+    await stripedOff.check()
+    await expect
+      .poll(() =>
+        mobile.evaluate(() => ({
+          stored: localStorage.getItem('preference-table-striped'),
+          active: document.documentElement.classList.contains('table-striped')
+        }))
+      )
+      .toEqual({ stored: 'off', active: false })
     expect(await settings.getByRole('radio', { name: 'Dark', exact: true }).count()).toBe(
       0
     )
@@ -974,7 +1035,7 @@ test('desktop settings theme control keeps device mode live and synchronized', a
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
     await menu.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor()
     await menu.getByRole('heading', { name: 'Compact Bar', exact: true }).waitFor()
-    await menu.getByRole('heading', { name: 'Compact table', exact: true }).waitFor()
+    await menu.getByRole('heading', { name: 'Compact Table', exact: true }).waitFor()
     await lookTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
 
@@ -1971,6 +2032,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
       bookmarksEnabled: true,
       compactBar: true,
       compactTable: false,
+      tableStriped: true,
       mobileNavTabs: true,
       mobileNavPinned: true,
       mobileNavFloating: false,
@@ -2060,6 +2122,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
           bookmarksEnabled: localStorage.getItem('preference-bookmarks'),
           compactBar: localStorage.getItem('preference-compact-bar'),
           compactTable: localStorage.getItem('preference-compact-table'),
+          tableStriped: localStorage.getItem('preference-table-striped'),
           mobileTabs: localStorage.getItem('preference-mobile-menu-tabs'),
           mobilePinned: localStorage.getItem('preference-mobile-nav-pinned'),
           mobileFloating: localStorage.getItem('preference-mobile-nav-floating'),
@@ -2081,6 +2144,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
             effectsDisabled: root.classList.contains('effects-disabled'),
             compactBar: root.classList.contains('compact-bar'),
             compactTable: root.classList.contains('compact-table'),
+            tableStriped: root.classList.contains('table-striped'),
             accentBg: root.hasAttribute('data-accent-bg')
           },
           intensity: root.style.getPropertyValue('--wotaku-accent-bg-intensity')
@@ -2097,6 +2161,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
         bookmarksEnabled: 'on',
         compactBar: 'on',
         compactTable: 'off',
+        tableStriped: 'on',
         mobileTabs: 'true',
         mobilePinned: 'true',
         mobileFloating: 'false',
@@ -2116,6 +2181,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
           effectsDisabled: true,
           compactBar: true,
           compactTable: false,
+          tableStriped: true,
           accentBg: true
         },
         intensity: '0.73'
@@ -2141,6 +2207,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
           effects: false,
           compactBar: true,
           compactTable: false,
+          tableStriped: true,
           mobileNavPinned: true,
           mobileNavFloating: false,
           goToTopProgress: 67,

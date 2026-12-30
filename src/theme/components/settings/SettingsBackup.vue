@@ -210,9 +210,11 @@ function onPasteKeydown(event: KeyboardEvent) {
   --settings-backup-thumb: var(--wotaku-c-bg);
   --settings-backup-ink: var(--wotaku-c-text-1);
   --settings-backup-shadow: 0 2px 4px 0 #bababa8c;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
+  height: 36px;
   padding: 3px;
   border-radius: 10px;
   background: var(--settings-backup-track);
@@ -234,7 +236,7 @@ html.dark .settings-backup {
   justify-content: center;
   gap: 6px;
   min-width: 0;
-  min-height: 36px;
+  height: 100%;
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
@@ -279,8 +281,11 @@ html.dark .settings-backup {
 }
 
 @media (max-width: 767px) {
+  .settings-backup {
+    height: 44px;
+  }
+
   .settings-backup-button {
-    min-height: 44px;
     font-size: 14px;
   }
 }

@@ -23,6 +23,7 @@ import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import SettingsFlyout from './SettingsFlyout.vue'
 import GoToTop from './SettingsGoToTop.vue'
+import TableStriped from './SettingsTableStriped.vue'
 
 const mounted = useMounted()
 const activeTab = ref('look')
@@ -68,6 +69,7 @@ function onTabChange() {
           <Appearance />
         </TabsContent>
         <TabsContent value="layout" class="settings-menu-tab-panel">
+          <TableStriped />
           <Bookmarks />
           <CompactBar />
           <CompactTable />
@@ -137,7 +139,8 @@ function onTabChange() {
   height: 15px;
 }
 .settings-menu-tab-panel {
+  --settings-panel-gap: 8px;
   display: grid;
-  gap: 8px;
+  gap: var(--settings-panel-gap);
 }
 </style>

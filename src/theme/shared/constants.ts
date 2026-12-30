@@ -16,6 +16,8 @@ export const AccentBgStrengthStorageKey = 'preference-accent-bg-strength'
 export const CompactBarStorageKey = 'preference-compact-bar'
 // compact table (fit-content width) on/off toggle
 export const CompactTableStorageKey = 'preference-compact-table'
+// alternating row colors on/off toggle
+export const TableStripedStorageKey = 'preference-table-striped'
 // bookmarks on/off toggle
 export const BookmarksEnabledKey = 'preference-bookmarks'
 // mobile back-to-top button on/off toggle

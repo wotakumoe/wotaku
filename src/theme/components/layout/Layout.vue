@@ -23,6 +23,7 @@ import UpdateToast from '../UpdateToast.vue'
 import { useEffects } from '../../composables/use-effects'
 import { useCompactBar } from '../../composables/use-compact-bar'
 import { useCompactTable } from '../../composables/use-compact-table'
+import { useTableStriped } from '../../composables/use-table-striped'
 import {
   applyFavicons,
   removeFavicons,
@@ -1216,6 +1217,7 @@ const breadcrumbs = computed(() => {
 const { effectsEnabled } = useEffects()
 const { compactBarEnabled } = useCompactBar()
 const { compactTableEnabled } = useCompactTable()
+const { tableStripedEnabled } = useTableStriped()
 
 watchEffect(() => {
   if (import.meta.env.SSR) return
@@ -1229,6 +1231,7 @@ if (!import.meta.env.SSR) {
   onMounted(() => {
     document.documentElement.classList.toggle('compact-bar', compactBarEnabled.value)
     document.documentElement.classList.toggle('compact-table', compactTableEnabled.value)
+    document.documentElement.classList.toggle('table-striped', tableStripedEnabled.value)
   })
 
   watch(compactBarEnabled, (enabled) => {
@@ -1237,6 +1240,10 @@ if (!import.meta.env.SSR) {
 
   watch(compactTableEnabled, (enabled) => {
     document.documentElement.classList.toggle('compact-table', enabled)
+  })
+
+  watch(tableStripedEnabled, (enabled) => {
+    document.documentElement.classList.toggle('table-striped', enabled)
   })
 }
 

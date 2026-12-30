@@ -965,7 +965,8 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
               :class="{
                 'dt-row-hover': isRowHovered(sectionIndex, rowIndex),
                 'dt-row-linked': activeRowKey === row.key,
-                'dt-row-hidden': sectionRowHidden(sectionIndex)
+                'dt-row-hidden': sectionRowHidden(sectionIndex),
+                'dt-row-striped': rowIndex % 2 === 1
               }"
               :tabindex="activeRowKey === row.key ? -1 : undefined"
               :aria-selected="activeRowKey === row.key ? 'true' : undefined"

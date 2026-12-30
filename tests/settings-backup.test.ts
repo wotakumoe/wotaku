@@ -62,6 +62,7 @@ const DEFAULT_SETTINGS: SettingsBackupSettings = {
   bookmarksEnabled: true,
   compactBar: false,
   compactTable: true,
+  tableStriped: false,
   mobileNavTabs: true,
   mobileNavPinned: false,
   mobileNavFloating: true,
@@ -115,6 +116,7 @@ describe('settings backup', () => {
     source.setItem('preference-bookmarks', 'off')
     source.setItem('preference-compact-bar', 'on')
     source.setItem('preference-compact-table', 'off')
+    source.setItem('preference-table-striped', 'on')
     source.setItem('preference-mobile-menu-tabs', 'false')
     source.setItem('preference-mobile-nav-pinned', 'true')
     source.setItem('preference-mobile-nav-floating', 'false')
@@ -150,6 +152,7 @@ describe('settings backup', () => {
       bookmarksEnabled: false,
       compactBar: true,
       compactTable: false,
+      tableStriped: true,
       mobileNavTabs: false,
       mobileNavPinned: true,
       mobileNavFloating: false,
@@ -180,6 +183,7 @@ describe('settings backup', () => {
     expect(target.getItem('preference-accent-bg')).toBe('true')
     expect(target.getItem('preference-accent-bg-strength')).toBe('73')
     expect(target.getItem('preference-compact-table')).toBe('off')
+    expect(target.getItem('preference-table-striped')).toBe('on')
     expect(target.getItem('preference-mobile-nav-pinned')).toBe('true')
     expect(target.getItem('wotaku:local-search-mode')).toBe('"fuzzy"')
     expect(target.getItem('wotaku:local-search-save-history')).toBe('true')
@@ -224,6 +228,7 @@ describe('settings backup', () => {
     expect(storage.getItem('wotaku-theme-appearance')).toBe('dark')
     expect(storage.getItem('compact-table')).toBeNull()
     expect(storage.getItem('preference-compact-table')).toBe('on')
+    expect(storage.getItem('preference-table-striped')).toBe('off')
   })
 
   test('drops malformed and duplicate bookmark entries but keeps valid ones', () => {
@@ -313,6 +318,10 @@ describe('settings backup', () => {
     [
       backupPayload({ settings: { compactTable: 'yes' } }),
       'This backup has an invalid compact table value.'
+    ],
+    [
+      backupPayload({ settings: { tableStriped: 'yes' } }),
+      'This backup has an invalid alternating row colors value.'
     ],
     [
       backupPayload({ settings: { searchMode: 'bogus' } }),

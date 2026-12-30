@@ -59,7 +59,7 @@ onBeforeUnmount(cancelProgress)
       :items="ON_OFF_OPTIONS"
     />
     <WotakuVerticalTransition :duration="200">
-      <div v-show="goToTopEnabled" mt-5>
+      <div v-show="goToTopEnabled" class="settings-subfield">
         <SettingsSliderField
           v-model="progressValue"
           title="Show Arrow at"
@@ -76,3 +76,9 @@ onBeforeUnmount(cancelProgress)
     </WotakuVerticalTransition>
   </div>
 </template>
+
+<style scoped>
+.settings-subfield {
+  margin-top: var(--settings-panel-gap, 8px);
+}
+</style>

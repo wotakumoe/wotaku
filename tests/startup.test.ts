@@ -3313,6 +3313,78 @@ test('compact table preference narrows tables across all UI ranges', async () =>
   }
 })
 
+test('alternating row colors preference is off by default and stripes DataTable rows when enabled', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(origin + '/websites')
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    await page.evaluate(() => document.fonts.ready)
+
+    const metrics = () =>
+      page.evaluate(() => {
+        const probe = document.createElement('div')
+        probe.style.backgroundColor = 'var(--wotaku-c-bg-soft)'
+        document.body.append(probe)
+        const softBg = getComputedStyle(probe).backgroundColor
+        probe.remove()
+
+        const striped = document.querySelector<HTMLElement>(
+          '.dt-row-striped > .dt-cell:not([rowspan])'
+        )
+        const normal = document.querySelector<HTMLElement>(
+          '.dt-row:not(.dt-row-striped) > .dt-cell:not([rowspan])'
+        )
+        const rowspan = document.querySelector<HTMLElement>(
+          '.dt-row-striped > .dt-cell[rowspan]'
+        )
+        const rowspanColumn = document.querySelector<HTMLElement>(
+          '.dt-row-striped > .dt-cell.dt-col-rowspan:not([rowspan])'
+        )
+
+        return {
+          active: document.documentElement.classList.contains('table-striped'),
+          stripedBg: striped ? getComputedStyle(striped).backgroundColor : null,
+          normalBg: normal ? getComputedStyle(normal).backgroundColor : null,
+          rowspanBg: rowspan ? getComputedStyle(rowspan).backgroundColor : null,
+          rowspanColumnBg: rowspanColumn
+            ? getComputedStyle(rowspanColumn).backgroundColor
+            : null,
+          softBg,
+          stripedRows: document.querySelectorAll('.dt-row-striped').length
+        }
+      })
+
+    const off = await metrics()
+    expect(off.active).toBe(false)
+    expect(off.stripedRows).toBeGreaterThan(0)
+    expect(off.stripedBg).toBe(off.normalBg)
+
+    await page.evaluate(() => localStorage.setItem('preference-table-striped', 'on'))
+    await page.reload()
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    await page.evaluate(() => document.fonts.ready)
+
+    const on = await metrics()
+    expect(on.active).toBe(true)
+    expect(on.stripedBg).toBe(on.softBg)
+    expect(on.normalBg).not.toBe(on.softBg)
+    if (on.rowspanBg !== null) expect(on.rowspanBg).not.toBe(on.softBg)
+    if (on.rowspanColumnBg !== null) expect(on.rowspanColumnBg).not.toBe(on.softBg)
+  } finally {
+    await context.close()
+  }
+})
+
 test('compact tables keep expandable table <more> controls aligned with the scroller', async () => {
   for (const width of [390, 1280]) {
     const modes: Record<

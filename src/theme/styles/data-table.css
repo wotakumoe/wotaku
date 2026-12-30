@@ -142,6 +142,14 @@
   line-height: 1.55;
 }
 
+html.table-striped
+  .dt-shell
+  .dt-table
+  .dt-row-striped
+  > .dt-cell:not([rowspan]):not(.dt-col-rowspan) {
+  background-color: var(--wotaku-c-bg-soft);
+}
+
 .dt-shell .dt-table td:first-child {
   color: var(--wotaku-c-text-1);
   font-weight: 500;

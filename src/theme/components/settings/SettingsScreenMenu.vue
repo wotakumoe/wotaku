@@ -22,6 +22,7 @@ import Effects from './SettingsEffects.vue'
 import Favicons from './SettingsFavicons.vue'
 import GoToTop from './SettingsGoToTop.vue'
 import MobileNavigationPreferences from './SettingsMobileNavigation.vue'
+import TableStriped from './SettingsTableStriped.vue'
 
 const mounted = useMounted()
 const activeTab = ref('theme')
@@ -58,9 +59,10 @@ function onTabChange() {
         <Appearance />
       </TabsContent>
       <TabsContent value="layout" class="settings-tab-panel">
+        <TableStriped />
         <Bookmarks />
-        <MobileNavigationPreferences />
         <CompactTable />
+        <MobileNavigationPreferences />
       </TabsContent>
       <TabsContent value="others" class="settings-tab-panel">
         <Effects />
@@ -124,7 +126,8 @@ function onTabChange() {
   }
 }
 .settings-tab-panel {
+  --settings-panel-gap: 20px;
   display: grid;
-  gap: 20px;
+  gap: var(--settings-panel-gap);
 }
 </style>
