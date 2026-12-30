@@ -50,16 +50,6 @@ onMounted(() => {
   background-color: var(--wotaku-c-bg-alt);
 }
 
-@media (min-width: 960px) {
-  html.compact-bar .site-footer {
-    padding-left: calc(24px + var(--wotaku-sidebar-width));
-  }
-
-  html.compact-bar.compact-bar-float .site-footer {
-    padding-left: 24px;
-  }
-}
-
 .footer-center {
   display: flex;
   align-items: center;

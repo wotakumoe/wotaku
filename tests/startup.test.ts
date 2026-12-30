@@ -3908,65 +3908,67 @@ test('compact-mode sidebar renders as a detached rounded rail', async () => {
   }
 })
 
-test('floating sidebar centers page content and footer in the viewport', async () => {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 852 },
-    reducedMotion: 'reduce'
-  })
-
-  try {
-    await context.addInitScript(() => {
-      localStorage.setItem('preference-compact-bar', 'on')
-      localStorage.setItem('preference-compact-bar-float', 'on')
-      localStorage.setItem('preference-compact-bar-pinned', 'on')
+test('compact and floating sidebars center page content and footer in the viewport', async () => {
+  for (const floatMode of ['off', 'on'] as const) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 852 },
+      reducedMotion: 'reduce'
     })
-    await context.route('https://**', (route) => route.abort())
-    const page = await context.newPage()
-    const ready = async () => {
-      await page.waitForFunction(
-        () => !document.documentElement.classList.contains('mobile-navigation-pending')
-      )
-      await page.evaluate(() => document.fonts.ready)
-    }
-    const measure = () =>
-      page.evaluate(() => {
-        const centerOffset = (selector: string) => {
-          const element = document.querySelector<HTMLElement>(selector)
-          if (!element) return null
-          const box = element.getBoundingClientRect()
-          return Math.round(box.left + box.width / 2 - innerWidth / 2)
-        }
-        const content = document.querySelector<HTMLElement>('.WotakuContent')!
-        return {
-          paddingLeft: getComputedStyle(content).paddingLeft,
-          paddingRight: getComputedStyle(content).paddingRight,
-          contentCenterOffset: centerOffset('.WotakuDoc .content-container'),
-          heroCenterOffset: centerOffset('.wotaku-hero'),
-          footerCenterOffset: centerOffset('.site-footer .footer-center')
-        }
+
+    try {
+      await context.addInitScript((floatMode) => {
+        localStorage.setItem('preference-compact-bar', 'on')
+        localStorage.setItem('preference-compact-bar-float', floatMode)
+        localStorage.setItem('preference-compact-bar-pinned', 'on')
+      }, floatMode)
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      const ready = async () => {
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('mobile-navigation-pending')
+        )
+        await page.evaluate(() => document.fonts.ready)
+      }
+      const measure = () =>
+        page.evaluate(() => {
+          const centerOffset = (selector: string) => {
+            const element = document.querySelector<HTMLElement>(selector)
+            if (!element) return null
+            const box = element.getBoundingClientRect()
+            return Math.round(box.left + box.width / 2 - innerWidth / 2)
+          }
+          const content = document.querySelector<HTMLElement>('.WotakuContent')!
+          return {
+            paddingLeft: getComputedStyle(content).paddingLeft,
+            paddingRight: getComputedStyle(content).paddingRight,
+            contentCenterOffset: centerOffset('.WotakuDoc .content-container'),
+            heroCenterOffset: centerOffset('.wotaku-hero'),
+            footerCenterOffset: centerOffset('.site-footer .footer-center')
+          }
+        })
+
+      await page.goto(origin + '/websites')
+      await ready()
+      expect(await measure()).toEqual({
+        paddingLeft: '0px',
+        paddingRight: '0px',
+        contentCenterOffset: 0,
+        heroCenterOffset: null,
+        footerCenterOffset: null
       })
 
-    await page.goto(origin + '/websites')
-    await ready()
-    expect(await measure()).toEqual({
-      paddingLeft: '0px',
-      paddingRight: '0px',
-      contentCenterOffset: 0,
-      heroCenterOffset: null,
-      footerCenterOffset: null
-    })
-
-    await page.goto(origin + '/')
-    await ready()
-    expect(await measure()).toEqual({
-      paddingLeft: '0px',
-      paddingRight: '0px',
-      contentCenterOffset: null,
-      heroCenterOffset: 0,
-      footerCenterOffset: 0
-    })
-  } finally {
-    await context.close()
+      await page.goto(origin + '/')
+      await ready()
+      expect(await measure()).toEqual({
+        paddingLeft: '0px',
+        paddingRight: '0px',
+        contentCenterOffset: null,
+        heroCenterOffset: 0,
+        footerCenterOffset: 0
+      })
+    } finally {
+      await context.close()
+    }
   }
 })
 
@@ -4036,7 +4038,7 @@ test('compact bar mode switches between classic, compact and float', async () =>
       curtainDisplay: 'block',
       logoDisplay: 'none',
       navbarTitleDisplay: 'flex',
-      contentPaddingLeft: '72px'
+      contentPaddingLeft: '0px'
     })
 
     const actions = page.getByRole('group', { name: 'Site actions', exact: true })
@@ -4150,6 +4152,7 @@ test('compact bar mode switches between classic, compact and float', async () =>
     await expect
       .poll(async () => (await compactState()).navbarActionsDisplay)
       .toBe('flex')
+    expect((await compactState()).contentPaddingLeft).toBe('280px')
 
     menu = await openSettings(page)
     modeGroup = menu.getByRole('radiogroup', {
@@ -4188,7 +4191,7 @@ test('compact bar mode switches between classic, compact and float', async () =>
       curtainDisplay: 'block',
       logoDisplay: 'none',
       navbarTitleDisplay: 'flex',
-      contentPaddingLeft: '72px'
+      contentPaddingLeft: '0px'
     })
     expect(await actions.count()).toBe(1)
   } finally {

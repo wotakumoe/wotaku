@@ -76,12 +76,13 @@ const { isHome, hasSidebar } = useLayout()
   html.compact-bar .WotakuContent.has-sidebar {
     margin: var(--wotaku-layout-top-height, 0px) 0 0;
     padding-top: 0;
-    padding-left: var(--wotaku-sidebar-width);
+    padding-right: 0;
+    padding-left: 0;
   }
 
-  html.compact-bar .WotakuContent:not(.has-sidebar),
-  html.compact-bar .WotakuContent.has-sidebar:has(> .NotFoundPage) {
-    padding-left: var(--wotaku-sidebar-width);
+  html.compact-bar .WotakuContent:not(.has-sidebar) {
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .WotakuContent {
@@ -93,10 +94,6 @@ const { isHome, hasSidebar } = useLayout()
     padding-top: 0;
     padding-left: var(--wotaku-sidebar-width);
   }
-
-  html.compact-bar .WotakuContent.has-sidebar:has(> .NotFoundPage) {
-    padding-left: var(--wotaku-sidebar-width);
-  }
 }
 
 @media (min-width: 1440px) {
@@ -105,15 +102,6 @@ const { isHome, hasSidebar } = useLayout()
     padding-left: calc(
       (100vw - var(--wotaku-layout-max-width)) / 2 + var(--wotaku-sidebar-width)
     );
-  }
-}
-
-@media (min-width: 960px) {
-  /* Float mode overlays the rail. */
-  html.compact-bar.compact-bar-float .WotakuContent:not(.has-sidebar),
-  html.compact-bar.compact-bar-float .WotakuContent.has-sidebar {
-    padding-right: 0;
-    padding-left: 0;
   }
 }
 </style>
