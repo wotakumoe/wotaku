@@ -25,6 +25,8 @@ import {
   AccentColorStorageKey,
   BookmarksEnabledKey,
   BookmarksStorageKey,
+  CompactBarFloatStorageKey,
+  CompactBarPinnedStorageKey,
   CompactBarStorageKey,
   CompactTableStorageKey,
   TableStripedStorageKey,
@@ -67,6 +69,8 @@ export interface SettingsBackupSettings {
   effects: boolean
   bookmarksEnabled: boolean
   compactBar: boolean
+  compactBarFloat: boolean
+  compactBarPinned: boolean
   compactTable: boolean
   tableStriped: boolean
   mobileNavTabs: boolean
@@ -421,6 +425,16 @@ const settingsDefinitions: Record<keyof SettingsBackupSettings, SettingDefinitio
   compactBar: onOffSetting({
     key: CompactBarStorageKey,
     label: 'compact bar',
+    fallback: false
+  }),
+  compactBarFloat: onOffSetting({
+    key: CompactBarFloatStorageKey,
+    label: 'float compact bar',
+    fallback: false
+  }),
+  compactBarPinned: onOffSetting({
+    key: CompactBarPinnedStorageKey,
+    label: 'pin sidebar',
     fallback: false
   }),
   compactTable: onOffSetting({

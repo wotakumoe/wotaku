@@ -107,4 +107,13 @@ const { isHome, hasSidebar } = useLayout()
     );
   }
 }
+
+@media (min-width: 960px) {
+  /* Float mode overlays the rail. */
+  html.compact-bar.compact-bar-float .WotakuContent:not(.has-sidebar),
+  html.compact-bar.compact-bar-float .WotakuContent.has-sidebar {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
 </style>

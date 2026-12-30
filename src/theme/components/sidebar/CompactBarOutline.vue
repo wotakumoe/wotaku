@@ -12,6 +12,7 @@ import { useRoute } from '@/theme/shared/client'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData } from '../../composables/base/data'
 import { resolveTitle, useActiveAnchor } from '../../composables/base/outline'
+import { useSidebarFlyoutState } from '../../composables/use-sidebar-flyout'
 import WotakuDocOutlineItem from '../doc/WotakuDocOutlineItem.vue'
 
 type OutlineItem = DefaultTheme.OutlineItem
@@ -22,6 +23,7 @@ const props = defineProps<{
 
 const { theme } = useData()
 const route = useRoute()
+const sidebarFlyout = useSidebarFlyoutState()
 
 const flyoutEl = ref<HTMLElement | null>(null)
 const scrollEl = ref<HTMLElement | null>(null)
@@ -248,6 +250,14 @@ watch(
   }
 )
 
+watch(
+  open,
+  (value) => {
+    sidebarFlyout?.setOpen('compact-bar-outline', value)
+  },
+  { immediate: true }
+)
+
 onMounted(() => {
   document.addEventListener('pointerdown', onPointerDown, true)
   document.addEventListener('keydown', onKeydown)
@@ -257,6 +267,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  sidebarFlyout?.setOpen('compact-bar-outline', false)
   document.removeEventListener('pointerdown', onPointerDown, true)
   document.removeEventListener('keydown', onKeydown)
   document.removeEventListener('focusin', onFocusIn)
@@ -377,6 +388,24 @@ onUnmounted(() => {
   width: 24px;
   height: 24px;
   opacity: 0.9;
+}
+
+@media (min-width: 960px) {
+  html.compact-bar.compact-bar-float .compact-bar-outline-trigger {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-outline-trigger.is-open::before {
+    left: calc(1px - var(--wotaku-compact-rail-padding, 8px));
+    height: 20px;
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-outline-trigger-icon {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .compact-bar-outline-trigger.is-open .compact-bar-outline-trigger-icon {

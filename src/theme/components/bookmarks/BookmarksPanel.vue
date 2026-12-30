@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import type { NavActionsPlacement } from '../../shared/nav-actions'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { inBrowser } from '@/theme/shared/client'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -14,6 +15,13 @@ import { useBookmarks } from '../../composables/use-bookmarks'
 import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import MobileSheet from '../MobileSheet.vue'
 import BookmarksContent from './BookmarksContent.vue'
+
+const props = withDefaults(
+  defineProps<{
+    placement?: NavActionsPlacement
+  }>(),
+  { placement: 'navbar' }
+)
 
 const { bookmarks, enabled } = useBookmarks()
 const { mobile, mounted } = useMobileNavigation()
@@ -56,6 +64,24 @@ function updatePanelPosition() {
   const viewportMargin = 12
   const wrapperRect = wrapper.getBoundingClientRect()
   const buttonRect = button.getBoundingClientRect()
+
+  if (props.placement === 'sidebar') {
+    const sidebar = wrapper.closest<HTMLElement>('.WotakuSidebar')
+    const panelHeight = panel.offsetHeight
+    const anchorRight = sidebar?.getBoundingClientRect().right ?? wrapperRect.right
+    const top = Math.min(
+      Math.max(8, buttonRect.top),
+      Math.max(8, window.innerHeight - panelHeight - 8)
+    )
+
+    panelStyle.value = {
+      '--bookmarks-panel-left': `${anchorRight + 10 - wrapperRect.left}px`,
+      '--bookmarks-panel-top': `${top - wrapperRect.top}px`,
+      '--bookmarks-panel-shift': '0px'
+    }
+    return
+  }
+
   const panelWidth = panel.offsetWidth
   const centeredLeft = buttonRect.left + buttonRect.width / 2 - panelWidth / 2
   const maxLeft = Math.max(
@@ -66,6 +92,7 @@ function updatePanelPosition() {
 
   panelStyle.value = {
     '--bookmarks-panel-left': `${viewportLeft - wrapperRect.left}px`,
+    '--bookmarks-panel-top': '',
     '--bookmarks-panel-shift': '0px'
   }
 }
@@ -134,6 +161,7 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
         v-if="!isMobile && isOpen"
         ref="panelRef"
         class="bookmarks-panel"
+        :class="{ 'bookmarks-panel--sidebar': placement === 'sidebar' }"
         :style="panelStyle"
         aria-label="Bookmarks"
         @cancel.prevent="isOpen = false"
@@ -202,7 +230,7 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
   padding: 0;
   max-height: none;
   color: var(--wotaku-c-text-1);
-  top: calc(var(--wotaku-nav-height) / 2 + 20px);
+  top: var(--bookmarks-panel-top, calc(var(--wotaku-nav-height) / 2 + 20px));
   left: var(--bookmarks-panel-left, 50%);
   z-index: 100;
   width: 282px;
@@ -218,6 +246,12 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
   overflow: hidden;
 }
 
+.bookmarks-panel--sidebar {
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  transform-origin: top left;
+}
+
 .bookmarks-scroll {
   height: 400px;
   overflow-y: auto;
@@ -226,6 +260,11 @@ useEventListener(inBrowser ? document : undefined, 'keydown', (event) => {
   padding: 20px;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+.bookmarks-panel--sidebar .bookmarks-scroll {
+  height: min(400px, calc(100vh - 24px));
+  height: min(400px, calc(100dvh - 24px));
 }
 
 .bookmarks-scroll::-webkit-scrollbar {

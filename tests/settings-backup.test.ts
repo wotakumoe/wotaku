@@ -61,6 +61,8 @@ const DEFAULT_SETTINGS: SettingsBackupSettings = {
   effects: true,
   bookmarksEnabled: true,
   compactBar: false,
+  compactBarFloat: false,
+  compactBarPinned: false,
   compactTable: true,
   tableStriped: false,
   mobileNavTabs: true,
@@ -115,6 +117,8 @@ describe('settings backup', () => {
     source.setItem('preference-effects-v2', 'off')
     source.setItem('preference-bookmarks', 'off')
     source.setItem('preference-compact-bar', 'on')
+    source.setItem('preference-compact-bar-float', 'on')
+    source.setItem('preference-compact-bar-pinned', 'on')
     source.setItem('preference-compact-table', 'off')
     source.setItem('preference-table-striped', 'on')
     source.setItem('preference-mobile-menu-tabs', 'false')
@@ -151,6 +155,8 @@ describe('settings backup', () => {
       effects: false,
       bookmarksEnabled: false,
       compactBar: true,
+      compactBarFloat: true,
+      compactBarPinned: true,
       compactTable: false,
       tableStriped: true,
       mobileNavTabs: false,
@@ -182,6 +188,8 @@ describe('settings backup', () => {
 
     expect(target.getItem('preference-accent-bg')).toBe('true')
     expect(target.getItem('preference-accent-bg-strength')).toBe('73')
+    expect(target.getItem('preference-compact-bar-float')).toBe('on')
+    expect(target.getItem('preference-compact-bar-pinned')).toBe('on')
     expect(target.getItem('preference-compact-table')).toBe('off')
     expect(target.getItem('preference-table-striped')).toBe('on')
     expect(target.getItem('preference-mobile-nav-pinned')).toBe('true')

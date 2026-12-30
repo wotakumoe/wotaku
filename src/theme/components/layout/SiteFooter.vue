@@ -54,6 +54,10 @@ onMounted(() => {
   html.compact-bar .site-footer {
     padding-left: calc(24px + var(--wotaku-sidebar-width));
   }
+
+  html.compact-bar.compact-bar-float .site-footer {
+    padding-left: 24px;
+  }
 }
 
 .footer-center {

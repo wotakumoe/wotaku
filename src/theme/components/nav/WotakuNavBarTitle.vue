@@ -70,6 +70,10 @@ const target = computed(() =>
     border-bottom-color: var(--wotaku-c-divider);
   }
 
+  html.compact-bar.compact-bar-float .WotakuNavBarTitle .title {
+    border-bottom-color: transparent;
+  }
+
   html.compact-bar .WotakuNavBarTitle.has-logo .site-title {
     display: none;
   }

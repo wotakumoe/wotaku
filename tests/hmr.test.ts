@@ -1034,7 +1034,7 @@ test('desktop settings theme control keeps device mode live and synchronized', a
     await layoutTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
     await menu.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor()
-    await menu.getByRole('heading', { name: 'Compact Bar', exact: true }).waitFor()
+    await menu.getByRole('heading', { name: 'Sidebar Style', exact: true }).waitFor()
     await menu.getByRole('heading', { name: 'Compact Table', exact: true }).waitFor()
     await lookTab.click()
     await expect.poll(underline).toEqual({ inset: 12, width: 24, height: 2 })
@@ -2031,6 +2031,8 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
       effects: false,
       bookmarksEnabled: true,
       compactBar: true,
+      compactBarFloat: true,
+      compactBarPinned: true,
       compactTable: false,
       tableStriped: true,
       mobileNavTabs: true,
@@ -2121,6 +2123,8 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
           effects: localStorage.getItem('preference-effects-v2'),
           bookmarksEnabled: localStorage.getItem('preference-bookmarks'),
           compactBar: localStorage.getItem('preference-compact-bar'),
+          compactBarFloat: localStorage.getItem('preference-compact-bar-float'),
+          compactBarPinned: localStorage.getItem('preference-compact-bar-pinned'),
           compactTable: localStorage.getItem('preference-compact-table'),
           tableStriped: localStorage.getItem('preference-table-striped'),
           mobileTabs: localStorage.getItem('preference-mobile-menu-tabs'),
@@ -2143,6 +2147,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
             dark: root.classList.contains('dark'),
             effectsDisabled: root.classList.contains('effects-disabled'),
             compactBar: root.classList.contains('compact-bar'),
+            compactBarFloat: root.classList.contains('compact-bar-float'),
             compactTable: root.classList.contains('compact-table'),
             tableStriped: root.classList.contains('table-striped'),
             accentBg: root.hasAttribute('data-accent-bg')
@@ -2160,6 +2165,8 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
         effects: 'off',
         bookmarksEnabled: 'on',
         compactBar: 'on',
+        compactBarFloat: 'on',
+        compactBarPinned: 'on',
         compactTable: 'off',
         tableStriped: 'on',
         mobileTabs: 'true',
@@ -2180,6 +2187,7 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
           dark: true,
           effectsDisabled: true,
           compactBar: true,
+          compactBarFloat: true,
           compactTable: false,
           tableStriped: true,
           accentBg: true
@@ -2206,6 +2214,8 @@ test('settings backup exports and imports preferences, sliders, home cards, and 
           favicons: true,
           effects: false,
           compactBar: true,
+          compactBarFloat: true,
+          compactBarPinned: true,
           compactTable: false,
           tableStriped: true,
           mobileNavPinned: true,
