@@ -8,13 +8,36 @@
 
 <script lang="ts" setup>
 import { useScrollLock } from '@vueuse/core'
-import { inBrowser } from '@/theme/shared/client'
-import { ref, watch } from 'vue'
+import { inBrowser, withBase } from '@/theme/shared/client'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useData } from '../../composables/base/data'
 import { useLayout } from '../../composables/base/layout'
+import { useCompactBar } from '../../composables/use-compact-bar'
+import { useMobileNavigation } from '../../composables/use-mobile-navigation'
+import { provideSidebarFlyoutState } from '../../composables/use-sidebar-flyout'
+import NavActions from '../nav/NavActions.vue'
+import WotakuImage from '../WotakuImage.vue'
 import WotakuSidebarGroup from './WotakuSidebarGroup.vue'
 import CompactBar from './CompactBar.vue'
 
 const { sidebar, sidebarGroups, hasSidebar } = useLayout()
+const { site, theme } = useData()
+const { compactBarEnabled, compactBarFloatEnabled, compactBarPinnedEnabled } =
+  useCompactBar()
+const { island } = useMobileNavigation()
+const { active: flyoutOpen } = provideSidebarFlyoutState()
+
+const logoLink = computed(() =>
+  typeof theme.value.logoLink === 'string'
+    ? theme.value.logoLink
+    : theme.value.logoLink?.link
+)
+const logoRel = computed(() =>
+  typeof theme.value.logoLink === 'string' ? undefined : theme.value.logoLink?.rel
+)
+const logoTarget = computed(() =>
+  typeof theme.value.logoLink === 'string' ? undefined : theme.value.logoLink?.target
+)
 
 const props = defineProps<{
   open: boolean
@@ -44,18 +67,89 @@ watch(
   },
   { deep: true }
 )
+
+const hoverZoneEl = ref<HTMLElement | null>(null)
+const hovered = ref(false)
+const focused = ref(false)
+const sidebarHidden = computed(
+  () =>
+    compactBarEnabled.value &&
+    !island.value &&
+    !compactBarPinnedEnabled.value &&
+    !hovered.value &&
+    !focused.value &&
+    !flyoutOpen.value
+)
+
+function isInsideSidebar(target: EventTarget | null) {
+  return (
+    target instanceof Node &&
+    (navEl.value?.contains(target) || hoverZoneEl.value?.contains(target))
+  )
+}
+
+function onPointerEnter() {
+  hovered.value = true
+}
+
+function onPointerLeave(event: PointerEvent) {
+  if (isInsideSidebar(event.relatedTarget)) return
+  hovered.value = false
+}
+
+function onFocusIn() {
+  focused.value = true
+}
+
+function onFocusOut(event: FocusEvent) {
+  if (isInsideSidebar(event.relatedTarget)) return
+  focused.value = false
+}
+
+onMounted(() => {
+  const root = document.documentElement
+
+  if (!root.classList.contains('compact-bar-hidden')) return
+
+  void nextTick(() => root.classList.remove('compact-bar-hidden'))
+})
 </script>
 
 <template>
   <aside
     v-if="sidebar.length"
     class="WotakuSidebar"
-    :class="{ open, 'has-content-sidebar': hasSidebar }"
+    :class="{ open, 'has-content-sidebar': hasSidebar, 'sidebar-hidden': sidebarHidden }"
     ref="navEl"
     @click.stop
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+    @focusin="onFocusIn"
+    @focusout="onFocusOut"
   >
-    <div class="compact-bar-curtain" aria-hidden="true" />
-    <CompactBar :items="sidebar" />
+    <div class="compact-bar-rail">
+      <a
+        class="compact-bar-logo"
+        :href="logoLink ?? withBase('/')"
+        :rel="logoRel"
+        :target="logoTarget"
+      >
+        <WotakuImage v-if="theme.logo" class="logo" :image="theme.logo" />
+        <span
+          v-else-if="theme.siteTitle"
+          class="site-title"
+          v-html="theme.siteTitle"
+        ></span>
+        <span v-else-if="theme.siteTitle === undefined" class="site-title">{{
+          site.title
+        }}</span>
+      </a>
+      <CompactBar :items="sidebar" />
+    </div>
+
+    <div v-if="compactBarFloatEnabled && !island" class="compact-bar-actions">
+      <NavActions placement="sidebar" />
+    </div>
 
     <div v-if="hasSidebar" class="expanded-sidebar">
       <div class="curtain" />
@@ -74,6 +168,14 @@ watch(
       </nav>
     </div>
   </aside>
+  <div
+    v-if="compactBarEnabled && !island && sidebar.length"
+    ref="hoverZoneEl"
+    class="compact-bar-hover-zone"
+    aria-hidden="true"
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+  />
 </template>
 
 <style scoped>
@@ -115,7 +217,12 @@ html.effects-disabled .WotakuSidebar {
   transition: none !important;
 }
 
-.compact-bar-curtain {
+.compact-bar-rail {
+  display: contents;
+}
+
+.compact-bar-logo,
+.compact-bar-actions {
   display: none;
 }
 
@@ -157,14 +264,90 @@ html.effects-disabled .WotakuSidebar {
     display: none;
   }
 
-  html.compact-bar .compact-bar-curtain {
-    display: block;
-    position: relative;
-    z-index: 2;
+  html.compact-bar .WotakuSidebar .compact-bar-logo {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     height: var(--wotaku-nav-height);
+    border-bottom: 1px solid var(--wotaku-c-divider);
+    color: var(--wotaku-c-text-1);
+    text-decoration: none;
+  }
+
+  html.compact-bar .WotakuSidebar .compact-bar-logo :deep(.logo) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: var(--wotaku-nav-logo-height);
+    margin: 0;
+  }
+
+  html.compact-bar .WotakuSidebar .compact-bar-logo .site-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html.compact-bar.compact-bar-float .WotakuSidebar {
+    row-gap: 8px;
+    top: calc(
+      var(--wotaku-layout-top-height, 0px) + var(--wotaku-compact-rail-inset, 12px)
+    );
+    bottom: var(--wotaku-compact-rail-inset, 12px);
+    left: var(--wotaku-compact-rail-inset, 12px);
+    padding: 0 !important;
+    width: var(--wotaku-compact-rail-width, 58px);
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-rail,
+  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-actions {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--wotaku-c-divider);
+    border-radius: var(--wotaku-compact-rail-radius, 16px);
     background-color: var(--wotaku-sidebar-bg-color);
-    pointer-events: none;
+    box-shadow: var(--wotaku-shadow-2);
+  }
+
+  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-rail {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--wotaku-compact-rail-padding, 8px);
+    overflow: hidden;
+  }
+
+  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-actions {
+    display: block;
+    flex: none;
+    padding: var(--wotaku-compact-rail-padding, 8px);
+  }
+
+  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-logo {
+    height: 34px;
+    margin-bottom: 2px;
+    padding: 6px 4px;
+    border-bottom: 0;
+  }
+
+  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-logo :deep(.logo) {
+    height: 22px;
   }
 }
 
@@ -211,5 +394,44 @@ html.effects-disabled .WotakuSidebar {
 
 .nav {
   outline: 0;
+}
+
+.compact-bar-hover-zone {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  html.compact-bar .compact-bar-hover-zone {
+    display: block;
+    position: fixed;
+    top: var(--wotaku-layout-top-height, 0px);
+    bottom: 0;
+    left: 0;
+    z-index: calc(var(--wotaku-z-index-sidebar) - 1);
+    width: var(--wotaku-sidebar-width, 82px);
+  }
+
+  html.compact-bar .WotakuSidebar {
+    transition:
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 200ms;
+  }
+
+  html.compact-bar .WotakuSidebar.sidebar-hidden,
+  html.compact-bar.compact-bar-hidden .WotakuSidebar {
+    opacity: 0;
+    transform: translateX(calc(-100% - var(--wotaku-compact-rail-inset, 0px) - 16px));
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.compact-bar .WotakuSidebar {
+    transition: none;
+  }
+}
+
+html.effects-disabled.compact-bar .WotakuSidebar {
+  transition: none;
 }
 </style>

@@ -514,10 +514,38 @@ main figure figcaption {
     --wotaku-sidebar-width: 72px;
     --wotaku-z-index-sidebar: 25;
   }
+
+  html.compact-bar.compact-bar-float {
+    --wotaku-compact-rail-inset: 12px;
+    --wotaku-compact-rail-width: 58px;
+    --wotaku-compact-rail-padding: 8px;
+    --wotaku-compact-rail-radius: 16px;
+    --wotaku-sidebar-width: calc(
+      var(--wotaku-compact-rail-width) + var(--wotaku-compact-rail-inset) +
+        var(--wotaku-compact-rail-inset)
+    );
+  }
+
+  html.compact-bar:has(.WotakuSidebar) .WotakuNavBar .title {
+    display: none;
+  }
+
+  html.compact-bar.compact-bar-float:has(.WotakuSidebar)
+    .WotakuNav
+    .nav-actions-container {
+    display: none;
+  }
 }
 @media (min-width: 1440px) {
   html.compact-bar {
     --wotaku-sidebar-width: 72px !important;
+  }
+
+  html.compact-bar.compact-bar-float {
+    --wotaku-sidebar-width: calc(
+      var(--wotaku-compact-rail-width) + var(--wotaku-compact-rail-inset) +
+        var(--wotaku-compact-rail-inset)
+    ) !important;
   }
 }
 .custom-block {

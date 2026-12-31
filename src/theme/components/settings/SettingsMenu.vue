@@ -7,6 +7,7 @@
 -->
 
 <script setup lang="ts">
+import type { NavActionsPlacement } from '../../shared/nav-actions'
 import { useMounted } from '@vueuse/core'
 import { TabsIndicator } from '@/theme/components/ui'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
@@ -25,6 +26,13 @@ import SettingsFlyout from './SettingsFlyout.vue'
 import GoToTop from './SettingsGoToTop.vue'
 import TableStriped from './SettingsTableStriped.vue'
 
+const props = withDefaults(
+  defineProps<{
+    placement?: NavActionsPlacement
+  }>(),
+  { placement: 'navbar' }
+)
+
 const mounted = useMounted()
 const activeTab = ref('look')
 const menuEl = ref<HTMLElement>()
@@ -35,7 +43,7 @@ function onTabChange() {
 </script>
 
 <template>
-  <SettingsFlyout class="settings-menu settings-menu-flyout">
+  <SettingsFlyout class="settings-menu settings-menu-flyout" :placement="props.placement">
     <div v-if="mounted" ref="menuEl" aria-label="Settings" class="min-w-64 p-2">
       <TabsRoot v-model="activeTab" @update:model-value="onTabChange">
         <TabsList class="settings-menu-tabs" aria-label="Settings sections">
@@ -71,8 +79,8 @@ function onTabChange() {
         <TabsContent value="layout" class="settings-menu-tab-panel">
           <TableStriped />
           <Bookmarks />
-          <CompactBar />
           <CompactTable />
+          <CompactBar />
         </TabsContent>
         <TabsContent value="others" class="settings-menu-tab-panel">
           <Effects />

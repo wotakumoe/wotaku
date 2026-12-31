@@ -20,8 +20,10 @@ import SidebarCard from '../sidebar/SidebarCard.vue'
 import SiteFooter from './SiteFooter.vue'
 import CopyToast from '../CopyToast.vue'
 import UpdateToast from '../UpdateToast.vue'
+import { useLayout } from '../../composables/base/layout'
 import { useEffects } from '../../composables/use-effects'
 import { useCompactBar } from '../../composables/use-compact-bar'
+import { useMobileNavigation } from '../../composables/use-mobile-navigation'
 import { useCompactTable } from '../../composables/use-compact-table'
 import { useTableStriped } from '../../composables/use-table-striped'
 import {
@@ -58,6 +60,8 @@ import {
 const route = useRoute()
 const router = useRouter()
 const { frontmatter, isDark, site, theme } = useData()
+const { sidebar: routeSidebar } = useLayout()
+const { island } = useMobileNavigation()
 const { Layout } = DefaultTheme
 
 // Home sidebar menu
@@ -1215,9 +1219,12 @@ const breadcrumbs = computed(() => {
 })
 
 const { effectsEnabled } = useEffects()
-const { compactBarEnabled } = useCompactBar()
+const { compactBarEnabled, compactBarFloatEnabled } = useCompactBar()
 const { compactTableEnabled } = useCompactTable()
 const { tableStripedEnabled } = useTableStriped()
+const showNavbarActions = computed(
+  () => !(compactBarFloatEnabled.value && routeSidebar.value.length > 0 && !island.value)
+)
 
 watchEffect(() => {
   if (import.meta.env.SSR) return
@@ -1230,12 +1237,20 @@ if (!import.meta.env.SSR) {
   // Sync after storage loads; the head script sets the class before paint.
   onMounted(() => {
     document.documentElement.classList.toggle('compact-bar', compactBarEnabled.value)
+    document.documentElement.classList.toggle(
+      'compact-bar-float',
+      compactBarFloatEnabled.value
+    )
     document.documentElement.classList.toggle('compact-table', compactTableEnabled.value)
     document.documentElement.classList.toggle('table-striped', tableStripedEnabled.value)
   })
 
   watch(compactBarEnabled, (enabled) => {
     document.documentElement.classList.toggle('compact-bar', enabled)
+  })
+
+  watch(compactBarFloatEnabled, (enabled) => {
+    document.documentElement.classList.toggle('compact-bar-float', enabled)
   })
 
   watch(compactTableEnabled, (enabled) => {
@@ -1963,7 +1978,7 @@ onUnmounted(() => {
       <SidebarCard />
     </template>
     <template #nav-bar-content-after>
-      <NavActions />
+      <NavActions v-if="showNavbarActions" />
     </template>
     <template #layout-bottom>
       <SiteFooter />

@@ -13,6 +13,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import { isActive } from '../../../shared/client'
 import { useLayout } from '../../composables/base/layout'
 import { useCompactBar } from '../../composables/use-compact-bar'
+import { useSidebarFlyoutState } from '../../composables/use-sidebar-flyout'
 import { hasActiveLink } from '../../shared/base/sidebar'
 import WotakuLink from '../link/WotakuLink.vue'
 import CompactBarOutline from './CompactBarOutline.vue'
@@ -26,7 +27,8 @@ const props = defineProps<{
 const { page } = useData()
 const route = useRoute()
 const { headers, hasAside, leftAside } = useLayout()
-const { compactBarEnabled } = useCompactBar()
+const { compactBarEnabled, compactBarFloatEnabled } = useCompactBar()
+const sidebarFlyout = useSidebarFlyoutState()
 const showOutlineTrigger = computed(
   () =>
     compactBarEnabled.value &&
@@ -97,7 +99,7 @@ function showTooltip(event: Event, item: SidebarItem) {
   tooltip.value = {
     text: itemLabel(item.text),
     top: rect.top + rect.height / 2,
-    left: rect.right + 10
+    left: compactBarFloatEnabled.value ? flyoutLeft(target) : rect.right + 10
   }
 }
 
@@ -407,11 +409,20 @@ watch(
   }
 )
 
+watch(
+  () => activeItems.value.length > 0,
+  (open) => {
+    sidebarFlyout?.setOpen('compact-bar', open)
+  },
+  { immediate: true }
+)
+
 onMounted(() => {
   if (compactBarEnabled.value) attachListeners()
 })
 
 onUnmounted(() => {
+  sidebarFlyout?.setOpen('compact-bar', false)
   detachListeners()
   cancelClose()
 })
@@ -727,6 +738,44 @@ onUnmounted(() => {
 
 .compact-bar-item.is-active .compact-bar-icon :deep(span) {
   opacity: 1;
+}
+
+@media (min-width: 960px) {
+  html.compact-bar.compact-bar-float .CompactBar {
+    padding: 0;
+    overflow: visible;
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-scroll {
+    box-sizing: border-box;
+    gap: 2px;
+    width: calc(100% + var(--wotaku-compact-rail-padding, 8px) * 2);
+    margin-inline: calc(var(--wotaku-compact-rail-padding, 8px) * -1);
+    padding-inline: var(--wotaku-compact-rail-padding, 8px);
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-footer {
+    padding-top: 4px;
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-item {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-item.is-active::before {
+    left: calc(1px - var(--wotaku-compact-rail-padding, 8px));
+    height: 20px;
+  }
+
+  html.compact-bar.compact-bar-float .compact-bar-icon,
+  html.compact-bar.compact-bar-float .compact-bar-icon :deep(span) {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+  }
 }
 
 .compact-bar-tooltip {

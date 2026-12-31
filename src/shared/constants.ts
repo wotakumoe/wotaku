@@ -13,6 +13,8 @@ import {
   AccentBgStorageKey,
   AccentBgStrengthStorageKey,
   AccentColorStorageKey,
+  CompactBarFloatStorageKey,
+  CompactBarPinnedStorageKey,
   CompactBarStorageKey,
   CompactTableStorageKey,
   TableStripedStorageKey
@@ -1047,7 +1049,7 @@ export const siteConfig = {
     [
       'script',
       {},
-      `(function(){try{if(localStorage.getItem('${CompactBarStorageKey}')==='on')document.documentElement.classList.add('compact-bar')}catch(e){}})()`
+      `(function(){try{if(localStorage.getItem('${CompactBarStorageKey}')==='on'){var r=document.documentElement;r.classList.add('compact-bar');if(localStorage.getItem('${CompactBarFloatStorageKey}')==='on')r.classList.add('compact-bar-float');if(localStorage.getItem('${CompactBarPinnedStorageKey}')!=='on')r.classList.add('compact-bar-hidden')}}catch(e){}})()`
     ],
     // Apply Compact Table before first paint to avoid a layout flash.
     [

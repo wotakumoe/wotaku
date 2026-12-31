@@ -5,6 +5,12 @@ sidebar: false
 aside: false
 
 customDescription: A wiki that covers everything weeb-related!
+head:
+  - - link
+    - rel: preload
+      href: /asset/hero.svg
+      as: image
+      type: image/svg+xml
 ---
 
 <script setup>
@@ -15,7 +21,14 @@ import { homeCards } from '@/shared/constants'
 
 <main class="wotaku-home">
   <section class="wotaku-hero" aria-labelledby="wotaku-hero-title">
-    <img class="wotaku-hero-logo" src="/asset/hero.svg" alt="Wotaku" />
+    <img
+      class="wotaku-hero-logo"
+      src="/asset/hero.svg"
+      width="1683"
+      height="529"
+      fetchpriority="high"
+      alt="Wotaku"
+    />
   </section>
 
   <HomeFeatures :cards="homeCards" />
@@ -46,6 +59,7 @@ import { homeCards } from '@/shared/constants'
   margin-bottom: 24px;
   width: min(280px, 72vw);
   height: auto;
+  aspect-ratio: 1683 / 529;
 }
 
 @media (min-width: 640px) {

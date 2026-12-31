@@ -14,6 +14,10 @@ export const AccentBgStorageKey = 'preference-accent-bg'
 export const AccentBgStrengthStorageKey = 'preference-accent-bg-strength'
 // compact bar (≥960px icon rail) on/off toggle
 export const CompactBarStorageKey = 'preference-compact-bar'
+// float compact bar (detached rounded rail) on/off toggle
+export const CompactBarFloatStorageKey = 'preference-compact-bar-float'
+// keep the floating compact sidebar always visible
+export const CompactBarPinnedStorageKey = 'preference-compact-bar-pinned'
 // compact table (fit-content width) on/off toggle
 export const CompactTableStorageKey = 'preference-compact-table'
 // alternating row colors on/off toggle

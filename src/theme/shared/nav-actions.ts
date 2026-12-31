@@ -7,6 +7,7 @@
  */
 
 export type NavBreakpoint = 'sm' | 'md' | 'lg' | 'xl'
+export type NavActionsPlacement = 'navbar' | 'sidebar'
 
 interface NavActionBase {
   hideBelow?: NavBreakpoint
