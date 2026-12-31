@@ -7,4 +7,7 @@ og:
 ---
 
 ## Anime
+
 - [AlbaNime](https://albanime.online/)
+- [Shqip Cinema](https://shqipcinema.org/)
+- [ShqipSan](https://shqipsan.com/)
