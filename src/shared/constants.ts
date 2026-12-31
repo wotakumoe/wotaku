@@ -158,6 +158,14 @@ export const homeCards: HomeCard[] = [
     section: 'Non-English'
   },
   {
+    id: 'albanian',
+    icon: ':hugeicons-map:',
+    title: 'Albanian',
+    details: 'Anime',
+    link: '/nonen/albanian',
+    section: 'Non-English'
+  },
+  {
     id: 'catalan',
     icon: ':hugeicons-map:',
     title: 'Catalan',
