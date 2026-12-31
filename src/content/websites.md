@@ -35,8 +35,8 @@ outline: 2
 | [Animotvslash](https://www.animotvslash.org/) ==m:https://animotv.ru== ==Animotvslash== | ==l:animotvslash== | :no: | :yes: | :cc::oc: | :cmnt::frm: |
 | [AniZone](https://anizone.st/) | ==l:anizone== | :msync: | :no: | :cc::mdub: | :no: |
 | [anv](https://anv.to/) | ==l:anv== | :sync: | :yes: | :cc: | :cmnt::frm: |
-| [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
 | [KickAssAnime](https://kaa.al/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
+| [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
 
 == Donghua
 
@@ -242,7 +242,8 @@ You can go through [**digital comic info**](/guides/manga/comicinfo) to get more
 | :--- | :--- |
 | **General** | [bunkobon](https://bunkobon.moe/) |
 | ^^ | [Elscione's Library](https://server.elscione.com/) [:alt:](https://server.elsci.one/) |
-| **Official** | [cyrisia](https://cyrisia.com/?type=ln) |
+| ^^ | [Folio](https://readfolio.org/) |
+| **Official** | [cyrisia](https://cyrisia.com/) |
 | ^^ | [LNori](https://lnori.com/) |
 | **FanTL** | [Novel Updates](https://www.novelupdates.com/) |
 | ^^ | [Baka-tsuki](https://www.baka-tsuki.org/project/index.php?title=Main_Page) |
