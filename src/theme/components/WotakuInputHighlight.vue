@@ -15,7 +15,6 @@ defineProps<{
 <template>
   <div
     class="input-highlight"
-    transition="outline duration-200 ease"
     :class="{
       active: Boolean(active)
     }"
@@ -30,6 +29,7 @@ defineProps<{
   outline-color: transparent;
   outline-offset: 4px;
   outline-style: dashed;
+  transition: outline-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .input-highlight.active {

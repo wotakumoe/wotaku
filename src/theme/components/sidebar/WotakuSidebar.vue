@@ -22,7 +22,8 @@ import CompactBar from './CompactBar.vue'
 
 const { sidebar, sidebarGroups, hasSidebar } = useLayout()
 const { site, theme } = useData()
-const { compactBarFloatEnabled, compactBarPinnedEnabled } = useCompactBar()
+const { compactBarEnabled, compactBarFloatEnabled, compactBarPinnedEnabled } =
+  useCompactBar()
 const { island } = useMobileNavigation()
 const { active: flyoutOpen } = provideSidebarFlyoutState()
 
@@ -70,9 +71,9 @@ watch(
 const hoverZoneEl = ref<HTMLElement | null>(null)
 const hovered = ref(false)
 const focused = ref(false)
-const floatHidden = computed(
+const sidebarHidden = computed(
   () =>
-    compactBarFloatEnabled.value &&
+    compactBarEnabled.value &&
     !island.value &&
     !compactBarPinnedEnabled.value &&
     !hovered.value &&
@@ -108,9 +109,9 @@ function onFocusOut(event: FocusEvent) {
 onMounted(() => {
   const root = document.documentElement
 
-  if (!root.classList.contains('compact-bar-float-hidden')) return
+  if (!root.classList.contains('compact-bar-hidden')) return
 
-  void nextTick(() => root.classList.remove('compact-bar-float-hidden'))
+  void nextTick(() => root.classList.remove('compact-bar-hidden'))
 })
 </script>
 
@@ -118,7 +119,7 @@ onMounted(() => {
   <aside
     v-if="sidebar.length"
     class="WotakuSidebar"
-    :class="{ open, 'has-content-sidebar': hasSidebar, 'float-hidden': floatHidden }"
+    :class="{ open, 'has-content-sidebar': hasSidebar, 'sidebar-hidden': sidebarHidden }"
     ref="navEl"
     @click.stop
     @pointerenter="onPointerEnter"
@@ -127,7 +128,6 @@ onMounted(() => {
     @focusout="onFocusOut"
   >
     <div class="compact-bar-rail">
-      <div class="compact-bar-curtain" aria-hidden="true" />
       <a
         class="compact-bar-logo"
         :href="logoLink ?? withBase('/')"
@@ -169,7 +169,7 @@ onMounted(() => {
     </div>
   </aside>
   <div
-    v-if="compactBarFloatEnabled && !island && sidebar.length"
+    v-if="compactBarEnabled && !island && sidebar.length"
     ref="hoverZoneEl"
     class="compact-bar-hover-zone"
     aria-hidden="true"
@@ -221,7 +221,6 @@ html.effects-disabled .WotakuSidebar {
   display: contents;
 }
 
-.compact-bar-curtain,
 .compact-bar-logo,
 .compact-bar-actions {
   display: none;
@@ -265,14 +264,35 @@ html.effects-disabled .WotakuSidebar {
     display: none;
   }
 
-  html.compact-bar .compact-bar-curtain {
-    display: block;
-    position: relative;
-    z-index: 2;
+  html.compact-bar .WotakuSidebar .compact-bar-logo {
+    display: flex;
     flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     height: var(--wotaku-nav-height);
-    background-color: var(--wotaku-sidebar-bg-color);
-    pointer-events: none;
+    border-bottom: 1px solid var(--wotaku-c-divider);
+    color: var(--wotaku-c-text-1);
+    text-decoration: none;
+  }
+
+  html.compact-bar .WotakuSidebar .compact-bar-logo :deep(.logo) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: var(--wotaku-nav-logo-height);
+    margin: 0;
+  }
+
+  html.compact-bar .WotakuSidebar .compact-bar-logo .site-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   html.compact-bar.compact-bar-float .WotakuSidebar {
@@ -319,40 +339,15 @@ html.effects-disabled .WotakuSidebar {
     padding: var(--wotaku-compact-rail-padding, 8px);
   }
 
-  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-curtain {
-    display: none;
-  }
-
   html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-logo {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 100%;
     height: 34px;
     margin-bottom: 2px;
     padding: 6px 4px;
-    min-width: 0;
-    color: var(--wotaku-c-text-1);
-    text-decoration: none;
+    border-bottom: 0;
   }
 
   html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-logo :deep(.logo) {
-    display: block;
-    width: auto;
-    max-width: 100%;
     height: 22px;
-    margin: 0;
-  }
-
-  html.compact-bar.compact-bar-float .WotakuSidebar .compact-bar-logo .site-title {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 13px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 
@@ -406,7 +401,7 @@ html.effects-disabled .WotakuSidebar {
 }
 
 @media (min-width: 960px) {
-  html.compact-bar.compact-bar-float .compact-bar-hover-zone {
+  html.compact-bar .compact-bar-hover-zone {
     display: block;
     position: fixed;
     top: var(--wotaku-layout-top-height, 0px);
@@ -416,27 +411,27 @@ html.effects-disabled .WotakuSidebar {
     width: var(--wotaku-sidebar-width, 82px);
   }
 
-  html.compact-bar.compact-bar-float .WotakuSidebar {
+  html.compact-bar .WotakuSidebar {
     transition:
       transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
       opacity 200ms;
   }
 
-  html.compact-bar.compact-bar-float .WotakuSidebar.float-hidden,
-  html.compact-bar.compact-bar-float.compact-bar-float-hidden .WotakuSidebar {
+  html.compact-bar .WotakuSidebar.sidebar-hidden,
+  html.compact-bar.compact-bar-hidden .WotakuSidebar {
     opacity: 0;
-    transform: translateX(calc(-100% - var(--wotaku-compact-rail-inset, 12px) - 16px));
+    transform: translateX(calc(-100% - var(--wotaku-compact-rail-inset, 0px) - 16px));
     pointer-events: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.compact-bar.compact-bar-float .WotakuSidebar {
+  html.compact-bar .WotakuSidebar {
     transition: none;
   }
 }
 
-html.effects-disabled.compact-bar-float .WotakuSidebar {
+html.effects-disabled.compact-bar .WotakuSidebar {
   transition: none;
 }
 </style>

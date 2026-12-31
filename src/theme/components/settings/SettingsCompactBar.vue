@@ -14,7 +14,7 @@ import { useCompactBar } from '../../composables/use-compact-bar'
 import { ON_OFF_OPTIONS } from './options'
 import SettingsSegmentedField from './SettingsSegmentedField.vue'
 
-const { compactBarMode, compactBarFloatEnabled, compactBarPinned } = useCompactBar()
+const { compactBarMode, compactBarEnabled, compactBarPinned } = useCompactBar()
 const ready = ref(false)
 const options = [
   { value: 'classic', label: 'Classic' },
@@ -38,12 +38,12 @@ onMounted(() => {
       :items="options"
     />
     <WotakuVerticalTransition v-if="ready" :duration="200">
-      <div v-show="compactBarFloatEnabled" class="settings-subfield">
+      <div v-show="compactBarEnabled" class="settings-subfield">
         <SettingsSegmentedField
           v-model="compactBarPinned"
           title="Pin Sidebar"
           icon="i-hugeicons:pin"
-          help="Keep the floating sidebar always visible."
+          help="Keep the sidebar always visible."
           :items="ON_OFF_OPTIONS"
         />
       </div>

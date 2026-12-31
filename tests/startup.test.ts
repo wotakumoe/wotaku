@@ -678,6 +678,61 @@ test('homepage customization contains focus and persists drag-based card orderin
   }
 })
 
+test('homepage cards stay put while the hero logo loads', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  let release!: () => void
+  const hero = new Promise<void>((resolve) => {
+    release = resolve
+  })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    await context.route('**/hero.svg', async (route) => {
+      await hero
+      await route.continue()
+    })
+    const page = await context.newPage()
+    await page.goto(origin, { waitUntil: 'domcontentloaded' })
+    expect(
+      await page
+        .locator('head link[rel="preload"][href="/asset/hero.svg"][as="image"]')
+        .count()
+    ).toBe(1)
+    const logo = page.locator('.wotaku-hero-logo')
+    await logo.waitFor()
+    const cardTop = () =>
+      page
+        .locator('.home-features .card')
+        .first()
+        .evaluate((el) => Math.round(el.getBoundingClientRect().top))
+    const logoBox = await logo.evaluate((el) => {
+      const img = el as HTMLImageElement
+      const rect = img.getBoundingClientRect()
+      return { height: Math.round(rect.height), complete: img.complete }
+    })
+    expect(logoBox.complete).toBe(false)
+    expect(logoBox.height).toBeGreaterThan(0)
+    const before = await cardTop()
+
+    release()
+    await expect
+      .poll(() =>
+        logo.evaluate((el) => {
+          const img = el as HTMLImageElement
+          return img.complete && img.naturalWidth > 0
+        })
+      )
+      .toBe(true)
+    expect(await cardTop()).toBe(before)
+  } finally {
+    release()
+    await context.close()
+  }
+})
+
 test('prerendered homepage cards honor default and customized state before hydration', async () => {
   const scenarios = [
     {
@@ -3988,7 +4043,8 @@ test('compact bar mode switches between classic, compact and float', async () =>
     await page.waitForFunction(
       () => !document.documentElement.classList.contains('mobile-navigation-pending')
     )
-    await page.locator('.WotakuSidebar').waitFor({ state: 'visible' })
+    const sidebar = page.locator('.WotakuSidebar')
+    await sidebar.waitFor({ state: 'attached' })
     await page.evaluate(() => document.fonts.ready)
 
     const compactState = () =>
@@ -4001,12 +4057,12 @@ test('compact bar mode switches between classic, compact and float', async () =>
         const navbarActions = document.querySelector<HTMLElement>(
           '.WotakuNav .nav-actions-container'
         )
-        const curtain = document.querySelector<HTMLElement>('.compact-bar-curtain')!
         const logo = document.querySelector<HTMLElement>('.compact-bar-logo')!
         const navbarTitle = document.querySelector<HTMLElement>('.WotakuNavBar .title')!
         return {
           compactClass: root.classList.contains('compact-bar'),
           floatClass: root.classList.contains('compact-bar-float'),
+          hidden: sidebar.classList.contains('sidebar-hidden'),
           left: Math.round(box.left),
           top: Math.round(box.top),
           width: Math.round(box.width),
@@ -4016,7 +4072,6 @@ test('compact bar mode switches between classic, compact and float', async () =>
           navbarActionsDisplay: navbarActions
             ? getComputedStyle(navbarActions).display
             : 'none',
-          curtainDisplay: getComputedStyle(curtain).display,
           logoDisplay: getComputedStyle(logo).display,
           navbarTitleDisplay: getComputedStyle(navbarTitle).display,
           contentPaddingLeft: getComputedStyle(
@@ -4025,20 +4080,28 @@ test('compact bar mode switches between classic, compact and float', async () =>
         }
       })
 
+    await page.mouse.move(400, 200)
+    await expect.poll(async () => (await compactState()).hidden).toBe(true)
     expect(await compactState()).toMatchObject({
       compactClass: true,
       floatClass: false,
+      hidden: true,
+      actionsDisplay: 'none',
+      navbarActionsDisplay: 'flex',
+      logoDisplay: 'flex',
+      navbarTitleDisplay: 'none',
+      contentPaddingLeft: '0px'
+    })
+    expect((await compactState()).left).toBeLessThan(0)
+
+    await page.mouse.move(40, 200)
+    await expect.poll(async () => (await compactState()).hidden).toBe(false)
+    expect(await compactState()).toMatchObject({
       left: 0,
       top: 0,
       width: 72,
       bottomGap: 0,
-      radius: '0px',
-      actionsDisplay: 'none',
-      navbarActionsDisplay: 'flex',
-      curtainDisplay: 'block',
-      logoDisplay: 'none',
-      navbarTitleDisplay: 'flex',
-      contentPaddingLeft: '0px'
+      radius: '0px'
     })
 
     const actions = page.getByRole('group', { name: 'Site actions', exact: true })
@@ -4068,6 +4131,14 @@ test('compact bar mode switches between classic, compact and float', async () =>
     expect(
       await modeGroup.getByRole('radio', { name: 'Float', exact: true }).isChecked()
     ).toBe(false)
+    let pinGroup = menu.getByRole('radiogroup', {
+      name: 'Pin Sidebar',
+      exact: true
+    })
+    await pinGroup.waitFor()
+    expect(
+      await pinGroup.getByRole('radio', { name: 'Off', exact: true }).isChecked()
+    ).toBe(true)
 
     await modeGroup.getByRole('radio', { name: 'Float', exact: true }).click()
     await expect
@@ -4079,13 +4150,12 @@ test('compact bar mode switches between classic, compact and float', async () =>
       )
       .toEqual({ compactBar: 'on', compactBarFloat: 'on' })
     await expect.poll(async () => (await compactState()).floatClass).toBe(true)
-    const sidebar = page.locator('.WotakuSidebar')
     await expect
-      .poll(() => sidebar.evaluate((el) => el.classList.contains('float-hidden')))
+      .poll(() => sidebar.evaluate((el) => el.classList.contains('sidebar-hidden')))
       .toBe(true)
     await page.mouse.move(70, 200)
     await expect
-      .poll(() => sidebar.evaluate((el) => el.classList.contains('float-hidden')))
+      .poll(() => sidebar.evaluate((el) => el.classList.contains('sidebar-hidden')))
       .toBe(false)
     expect(await compactState()).toMatchObject({
       compactClass: true,
@@ -4097,7 +4167,6 @@ test('compact bar mode switches between classic, compact and float', async () =>
       radius: '16px',
       actionsDisplay: 'block',
       navbarActionsDisplay: 'none',
-      curtainDisplay: 'none',
       logoDisplay: 'flex',
       navbarTitleDisplay: 'none',
       contentPaddingLeft: '0px'
@@ -4120,7 +4189,7 @@ test('compact bar mode switches between classic, compact and float', async () =>
     expect(
       await modeGroup.getByRole('radio', { name: 'Float', exact: true }).isChecked()
     ).toBe(true)
-    const pinGroup = menu.getByRole('radiogroup', {
+    pinGroup = menu.getByRole('radiogroup', {
       name: 'Pin Sidebar',
       exact: true
     })
@@ -4188,9 +4257,8 @@ test('compact bar mode switches between classic, compact and float', async () =>
       radius: '0px',
       actionsDisplay: 'none',
       navbarActionsDisplay: 'flex',
-      curtainDisplay: 'block',
-      logoDisplay: 'none',
-      navbarTitleDisplay: 'flex',
+      logoDisplay: 'flex',
+      navbarTitleDisplay: 'none',
       contentPaddingLeft: '0px'
     })
     expect(await actions.count()).toBe(1)
@@ -4199,141 +4267,154 @@ test('compact bar mode switches between classic, compact and float', async () =>
   }
 })
 
-test('floating sidebar reveals on hover and stays pinned when enabled', async () => {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 852 },
-    reducedMotion: 'reduce'
-  })
-
-  try {
-    await context.addInitScript(() => {
-      localStorage.setItem('preference-compact-bar', 'on')
-      localStorage.setItem('preference-compact-bar-float', 'on')
+test('compact and floating sidebars reveal on hover and stay pinned when enabled', async () => {
+  for (const floatMode of ['off', 'on'] as const) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 852 },
+      reducedMotion: 'reduce'
     })
-    await context.route('https://**', (route) => route.abort())
-    const page = await context.newPage()
-    await page.goto(origin + '/websites')
-    await page.waitForFunction(
-      () => !document.documentElement.classList.contains('mobile-navigation-pending')
-    )
-    const sidebar = page.locator('.WotakuSidebar')
-    await sidebar.waitFor({ state: 'attached' })
 
-    const sidebarState = () =>
-      sidebar.evaluate((el) => {
-        const box = el.getBoundingClientRect()
-        return {
-          hidden: el.classList.contains('float-hidden'),
-          opacity: getComputedStyle(el).opacity,
-          right: Math.round(box.right)
-        }
-      })
-
-    await page.mouse.move(400, 200)
-    await expect.poll(async () => (await sidebarState()).hidden).toBe(true)
-    expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
-    expect((await sidebarState()).right).toBeLessThan(0)
-
-    await page.evaluate(() => window.scrollTo(0, 600))
-    await page.waitForTimeout(100)
-    expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
-
-    await page.mouse.move(70, 200)
-    await expect.poll(async () => (await sidebarState()).hidden).toBe(false)
-    expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
-    expect((await sidebarState()).right).toBe(70)
-
-    await page.evaluate(() => window.scrollTo(0, 1200))
-    await page.waitForTimeout(100)
-    expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
-
-    await page.mouse.move(400, 200)
-    await expect.poll(async () => (await sidebarState()).hidden).toBe(true)
-    expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
-    expect((await sidebarState()).right).toBeLessThan(0)
-
-    await page.evaluate(() => window.scrollTo(0, 200))
-    await page.waitForTimeout(100)
-    expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
-
-    await page.mouse.move(70, 200)
-    await expect.poll(async () => (await sidebarState()).hidden).toBe(false)
-    const actions = page.locator('.compact-bar-actions')
-    await actions.locator('.settings-menu-flyout > .button').click()
-    const menu = page.locator('.settings-menu-flyout .WotakuMenu')
-    await menu.waitFor({ state: 'visible' })
-    await menu.getByRole('tab', { name: 'Layout', exact: true }).click()
-    const pinGroup = menu.getByRole('radiogroup', {
-      name: 'Pin Sidebar',
-      exact: true
-    })
-    await pinGroup.getByRole('radio', { name: 'On', exact: true }).click()
-    await expect
-      .poll(() =>
-        page.evaluate(() => localStorage.getItem('preference-compact-bar-pinned'))
+    try {
+      await context.addInitScript((floatMode) => {
+        localStorage.setItem('preference-compact-bar', 'on')
+        localStorage.setItem('preference-compact-bar-float', floatMode)
+      }, floatMode)
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin + '/websites')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
       )
-      .toBe('on')
-    await page.keyboard.press('Escape')
-    await menu.waitFor({ state: 'hidden' })
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-    await page.mouse.move(400, 200)
-    await expect.poll(async () => (await sidebarState()).hidden).toBe(false)
-    expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
-    await page.evaluate(() => window.scrollTo(0, 1400))
-    await page.waitForTimeout(100)
-    expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
-  } finally {
-    await context.close()
+      const sidebar = page.locator('.WotakuSidebar')
+      await sidebar.waitFor({ state: 'attached' })
+      const visibleRight = floatMode === 'on' ? 70 : 72
+
+      const sidebarState = () =>
+        sidebar.evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          return {
+            hidden: el.classList.contains('sidebar-hidden'),
+            opacity: getComputedStyle(el).opacity,
+            right: Math.round(box.right)
+          }
+        })
+
+      await page.mouse.move(400, 200)
+      await expect.poll(async () => (await sidebarState()).hidden).toBe(true)
+      expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
+      expect((await sidebarState()).right).toBeLessThan(0)
+
+      await page.evaluate(() => window.scrollTo(0, 600))
+      await page.waitForTimeout(100)
+      expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
+
+      await page.mouse.move(70, 200)
+      await expect.poll(async () => (await sidebarState()).hidden).toBe(false)
+      expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
+      expect((await sidebarState()).right).toBe(visibleRight)
+
+      await page.evaluate(() => window.scrollTo(0, 1200))
+      await page.waitForTimeout(100)
+      expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
+
+      await page.mouse.move(400, 200)
+      await expect.poll(async () => (await sidebarState()).hidden).toBe(true)
+      expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
+      expect((await sidebarState()).right).toBeLessThan(0)
+
+      await page.evaluate(() => window.scrollTo(0, 200))
+      await page.waitForTimeout(100)
+      expect(await sidebarState()).toMatchObject({ hidden: true, opacity: '0' })
+
+      await page.mouse.move(70, 200)
+      await expect.poll(async () => (await sidebarState()).hidden).toBe(false)
+      const actions =
+        floatMode === 'on'
+          ? page.locator('.compact-bar-actions')
+          : page.locator('.WotakuNav .nav-actions-container')
+      await actions.locator('.settings-menu-flyout > .button').click()
+      const menu = page.locator('.settings-menu-flyout .WotakuMenu')
+      await menu.waitFor({ state: 'visible' })
+      await menu.getByRole('tab', { name: 'Layout', exact: true }).click()
+      const pinGroup = menu.getByRole('radiogroup', {
+        name: 'Pin Sidebar',
+        exact: true
+      })
+      await pinGroup.getByRole('radio', { name: 'On', exact: true }).click()
+      await expect
+        .poll(() =>
+          page.evaluate(() => localStorage.getItem('preference-compact-bar-pinned'))
+        )
+        .toBe('on')
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'hidden' })
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+      await page.mouse.move(400, 200)
+      await expect.poll(async () => (await sidebarState()).hidden).toBe(false)
+      expect(await sidebarState()).toMatchObject({
+        hidden: false,
+        opacity: '1',
+        right: visibleRight
+      })
+      await page.evaluate(() => window.scrollTo(0, 1400))
+      await page.waitForTimeout(100)
+      expect(await sidebarState()).toMatchObject({ hidden: false, opacity: '1' })
+    } finally {
+      await context.close()
+    }
   }
 })
 
-test('floating sidebar stays visible while navigating flyout submenus', async () => {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 852 },
-    reducedMotion: 'reduce'
-  })
-
-  try {
-    await context.addInitScript(() => {
-      localStorage.setItem('preference-compact-bar', 'on')
-      localStorage.setItem('preference-compact-bar-float', 'on')
+test('compact and floating sidebars stay visible while navigating flyout submenus', async () => {
+  for (const floatMode of ['off', 'on'] as const) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 852 },
+      reducedMotion: 'reduce'
     })
-    await context.route('https://**', (route) => route.abort())
-    const page = await context.newPage()
-    await page.goto(origin + '/websites')
-    await page.waitForFunction(
-      () => !document.documentElement.classList.contains('mobile-navigation-pending')
-    )
 
-    const sidebar = page.locator('.WotakuSidebar')
-    const isHidden = () => sidebar.evaluate((el) => el.classList.contains('float-hidden'))
+    try {
+      await context.addInitScript((floatMode) => {
+        localStorage.setItem('preference-compact-bar', 'on')
+        localStorage.setItem('preference-compact-bar-float', floatMode)
+      }, floatMode)
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(origin + '/websites')
+      await page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
 
-    await page.mouse.move(400, 200)
-    await expect.poll(isHidden).toBe(true)
+      const sidebar = page.locator('.WotakuSidebar')
+      const isHidden = () =>
+        sidebar.evaluate((el) => el.classList.contains('sidebar-hidden'))
 
-    await page.mouse.move(40, 200)
-    await expect.poll(isHidden).toBe(false)
+      await page.mouse.move(400, 200)
+      await expect.poll(isHidden).toBe(true)
 
-    const guides = page
-      .locator('.compact-bar-item[aria-haspopup="true"]')
-      .filter({ hasText: 'Guides' })
-    await guides.hover()
-    const flyout = page.locator('#compact-bar-flyout-0')
-    await flyout.waitFor({ state: 'visible' })
+      await page.mouse.move(40, 200)
+      await expect.poll(isHidden).toBe(false)
 
-    await flyout.locator('.flyout-link', { hasText: 'Anime' }).hover()
-    const submenu = page.locator('#compact-bar-flyout-1')
-    await submenu.waitFor({ state: 'visible' })
+      const guides = page
+        .locator('.compact-bar-item[aria-haspopup="true"]')
+        .filter({ hasText: 'Guides' })
+      await guides.hover()
+      const flyout = page.locator('#compact-bar-flyout-0')
+      await flyout.waitFor({ state: 'visible' })
 
-    await submenu.locator('.flyout-link', { hasText: 'Disc Ripping' }).hover()
-    await expect.poll(isHidden).toBe(false)
-    expect(await sidebar.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
-    expect(await submenu.isVisible()).toBe(true)
+      await flyout.locator('.flyout-link', { hasText: 'Anime' }).hover()
+      const submenu = page.locator('#compact-bar-flyout-1')
+      await submenu.waitFor({ state: 'visible' })
 
-    await page.mouse.move(600, 300)
-    await expect.poll(isHidden).toBe(true)
-  } finally {
-    await context.close()
+      await submenu.locator('.flyout-link', { hasText: 'Disc Ripping' }).hover()
+      await expect.poll(isHidden).toBe(false)
+      expect(await sidebar.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+      expect(await submenu.isVisible()).toBe(true)
+
+      await page.mouse.move(600, 300)
+      await expect.poll(isHidden).toBe(true)
+    } finally {
+      await context.close()
+    }
   }
 })
 

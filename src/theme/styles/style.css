@@ -526,7 +526,7 @@ main figure figcaption {
     );
   }
 
-  html.compact-bar.compact-bar-float:has(.WotakuSidebar) .WotakuNavBar .title {
+  html.compact-bar:has(.WotakuSidebar) .WotakuNavBar .title {
     display: none;
   }
 

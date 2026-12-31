@@ -47,7 +47,8 @@ function scheduleMenuUpdate() {
 
   menuUpdateFrame = requestAnimationFrame(() => {
     menuUpdateFrame = undefined
-    if (open.value) updateMenuPosition(false)
+    if (!menu.value) return
+    updateMenuPosition(!open.value)
   })
 }
 
@@ -163,6 +164,8 @@ onMounted(() => {
       subtree: true
     })
   }
+
+  updateMenuPosition(true)
 })
 
 onUnmounted(() => {
@@ -199,7 +202,7 @@ onUnmounted(() => {
       </span>
     </button>
 
-    <div v-show="open" ref="menu" class="menu" :style="menuStyle">
+    <div ref="menu" class="menu" :class="{ 'menu--open': open }" :style="menuStyle">
       <div class="WotakuMenu">
         <slot />
       </div>
@@ -239,6 +242,13 @@ onUnmounted(() => {
   max-width: calc(100vw - 24px);
   transform: translateX(var(--settings-menu-shift, -50%));
   transform-origin: top center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.menu--open {
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .WotakuFlyout--sidebar .menu {
