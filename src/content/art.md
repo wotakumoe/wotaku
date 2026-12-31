@@ -81,6 +81,7 @@ og:
 | **Wallpaper** | [Anihonetwallpaper](https://anihonetwallpaper.com/) ||SFW|| |
 | ^^ | [Anime Pictures](https://anime-pictures.net/) |
 | ^^ | [Frutiger Aero Archive](https://frutigeraeroarchive.org/wallpapers) |
+| ^^ | [MADHOUSE Inc](https://madhouse.co.jp/special/) ||SFW|| |
 | ^^ | [Studio Ghibli](https://www.ghibli.jp/info/013772/) ||SFW|| |
 | ^^ | [Wallhaven](https://wallhaven.cc/) |
 | ^^ | [:f: /w/](http://catalog.neet.tv/w/) x||NSFL|| |
