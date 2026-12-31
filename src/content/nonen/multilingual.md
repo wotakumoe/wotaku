@@ -14,7 +14,7 @@ og:
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |
 | [AnimeStream](https://anime.uniquestream.net/) ==AnimeStream== | ==l:uniquestream== | :msync: | :yes: | :cc::mdub: | :no: |
 | [Anime Nexus](https://anime.nexus/) ==AnimeNexus== | ==l:animenexus== | :sync::ie::msync: | :yes: | :cc::mdub: | :cmnt: |
-| [Animotvslash](https://www.animotvslash.org/) ==m:https://animotv.ru== ==Animotvslash== | ==l:animotvslash== | :no: | :yes: | :cc::oc: | :cmnt::frm: |
+| [Animotvslash](https://animotv.to/) ==m:https://animotv.ru== ==Animotvslash== | ==l:animotvslash== | :no: | :yes: | :cc::oc: | :cmnt::frm: |
 | [AniZone](https://anizone.st/) | ==l:anizone== | :msync: | :no: | :cc::mdub: | :no: |
 | [anv](https://anv.to/) | ==l:anv== | :sync: | :yes: | :cc: | :cmnt::frm: |
 | [KickAssAnime](https://kaa.al/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
