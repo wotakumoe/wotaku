@@ -37,6 +37,7 @@ og:
 ## Europe
 
 <Deck mini>
+  <Card title="Albanian" href="/nonen/albanian" icon=":twemoji-flag-albania:" />
   <Card title="Catalan" href="/nonen/catalan" icon=":twemoji-flag-spain:" />
   <Card title="French" href="/nonen/french" icon=":twemoji-flag-france:" />
   <Card title="German" href="/nonen/german" icon=":twemoji-flag-germany:" />
