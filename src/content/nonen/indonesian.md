@@ -49,3 +49,4 @@ og:
 
 - [BacaLightNovel](https://bacalightnovel.co/)
 - [MeioNovel](https://meionovels.com/)
+- [Sakuranovel](https://sakuranovel.id/)
