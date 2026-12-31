@@ -12,14 +12,13 @@ og:
 
 == Stream
 
-- [Anime Bash India](https://animebashindia.me/home)
+- [Anime Bash India](https://animebashindia.me/home) [:d:](https://discord.gg/kCJeb32wMt)
 - [Anime Joker](https://animejoker.com/) + :len:
 - [AnimeLok](https://animelok.cc/home) + :len:
-- [Anime World India](https://watchanimeworld.one/) + :len:
+- [Anime World India](https://watchanimeworld.me/) + :len: [:tg:](https://t.me/watch_anime_world_updates)
 - [Desi Dub Anime](https://www.desidubanime.me/)
-- [Dora Bash](https://dorabash.in/) + :len:
-- [Kartoons](https://kartoons.to/home)
-- [PirateXPlay](https://piratexplay.cc/home) + :len:
+- [Dora Bash](https://dorabash.in/) + :len: [:d:](https://discord.gg/kCJeb32wMt)
+- [PirateXPlay](https://piratexplay.cc/home) + :len: [:tg:](https://t.me/s/animeworld_india_updates)
 - [ToonStream](https://toonstream.us/home/) + :len:
 
 == DDL
