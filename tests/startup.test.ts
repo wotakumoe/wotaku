@@ -185,6 +185,74 @@ test('production first paint always uses the island on mobile and tablet and hyd
   }
 })
 
+test('mobile island hiding uses a gentler exit transition and fully clears the viewport', async () => {
+  for (const width of [390, 820]) {
+    for (const floating of [true, false]) {
+      const height = width >= 768 ? 1180 : 844
+      const context = await browser.newContext({
+        viewport: { width, height },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: 'no-preference'
+      })
+
+      try {
+        await context.addInitScript((value) => {
+          localStorage.setItem('preference-mobile-nav-floating', value)
+          localStorage.setItem('preference-effects-v2', 'on')
+        }, String(floating))
+        await context.route('https://**', (route) => route.abort())
+        const page = await context.newPage()
+        await page.goto(origin + '/software')
+        await page.waitForFunction(
+          () =>
+            !document.documentElement.classList.contains('mobile-navigation-pending') &&
+            !document.documentElement.classList.contains('effects-disabled')
+        )
+        const island = page.getByRole('group', {
+          name: 'Mobile site controls',
+          includeHidden: true
+        })
+        await island.waitFor({ state: 'visible' })
+
+        const visibleTransition = await island.evaluate((el) => {
+          const style = getComputedStyle(el)
+          return {
+            duration: style.transitionDuration,
+            easing: style.transitionTimingFunction
+          }
+        })
+        expect(visibleTransition).toEqual({
+          duration: '0.25s, 0.2s',
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1), ease'
+        })
+
+        await page.evaluate(() => window.scrollTo(0, 600))
+        await page.waitForFunction(() =>
+          document.querySelector('.mobile-island')?.classList.contains('hidden')
+        )
+
+        const hiddenState = await island.evaluate((el) => {
+          const style = getComputedStyle(el)
+          return {
+            duration: style.transitionDuration,
+            easing: style.transitionTimingFunction
+          }
+        })
+        expect(hiddenState.duration).toBe('0.3s, 0.22s')
+        expect(hiddenState.easing).toBe('cubic-bezier(0.4, 0, 0.2, 1), ease')
+
+        await page.waitForTimeout(350)
+        expect(
+          await island.evaluate((el) => el.getBoundingClientRect().top)
+        ).toBeGreaterThanOrEqual(height)
+      } finally {
+        await context.close()
+      }
+    }
+  }
+})
+
 test('prerendered mobile island honors the floating navbar preference before hydration', async () => {
   for (const width of [390, 820]) {
     for (const floating of [true, false]) {

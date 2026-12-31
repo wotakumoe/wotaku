@@ -2142,7 +2142,7 @@ html.effects-disabled .settings-popup-leave-to {
   }
   /* Keep the bar shape while it slides away on scroll. */
   html.mobile-nav-bar .mobile-island.hidden {
-    bottom: -120px;
+    bottom: calc(-61px - env(safe-area-inset-bottom));
   }
   /* Align the prerendered actions with the bar instead of the floating pill. */
   html.mobile-navigation-pending.mobile-nav-bar
@@ -2187,6 +2187,6 @@ html.effects-disabled .settings-popup-leave-to {
     width: calc(96px + (100% - 192px) / 5);
   }
   html.mobile-nav-bar .mobile-island.hidden {
-    bottom: -140px;
+    bottom: calc(-69px - env(safe-area-inset-bottom));
   }
 }

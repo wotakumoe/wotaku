@@ -352,9 +352,13 @@ useEventListener(globalThis.window, 'keydown', (event) => {
     opacity 200ms;
 }
 .mobile-island.hidden {
-  bottom: -120px;
+  /* Keep the travel close to the bar's own height so the exit stays visible. */
+  bottom: -64px;
   opacity: 0;
   pointer-events: none;
+  transition:
+    bottom 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 220ms ease;
 }
 /* Right-hand thumb target that floats above the navigation controls. */
 .mobile-go-to-top {
@@ -577,7 +581,7 @@ html.mobile-nav-bar .mobile-go-to-top {
     border-radius: 32px;
   }
   .mobile-island.hidden {
-    bottom: -140px;
+    bottom: -72px;
   }
   .mobile-island-logo :deep(img) {
     width: 28px;
@@ -602,14 +606,16 @@ html.mobile-nav-bar .mobile-go-to-top {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mobile-island {
+  .mobile-island,
+  .mobile-island.hidden {
     transition: none;
   }
   .mobile-go-to-top {
     transition: none;
   }
 }
-html.effects-disabled .mobile-island {
+html.effects-disabled .mobile-island,
+html.effects-disabled .mobile-island.hidden {
   transition: none;
 }
 html.effects-disabled .mobile-go-to-top {
