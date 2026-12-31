@@ -336,6 +336,7 @@ outline: 2
 | ^^ | [VGDensetsu](https://vgdensetsu.net/) |
 | ^^ | [VGHF Archive](https://archive.gamehistory.org/) |
 | **IArchive** :iarch: | [Arcadia Magazine](https://archive.org/details/arcadia-magazine) |
+| ^^ | [Hubz](https://archive.org/details/@hubz) [:alt:](https://archive.org/details/@revengeofthehubz) |
 | ^^ | [Japanese Magazines Scans](https://archive.org/details/@japanesemagazinesscans) :ded: [:x:](https://x.com/JapaneseMagScan) |
 | ^^ | [Media Monster](https://archive.org/details/@media-monster_alt) [:x:](https://x.com/nuwawawon) |
 | ^^ | [Otaku Archive](https://archive.org/details/otaku-archive) <tooltip>By Gerald Rathkolb (Anime World Order)</tooltip> |
