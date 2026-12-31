@@ -8,14 +8,14 @@ og:
 
 ## Comics
 
-- [FreeToon](https://foc161.asia/) [:tg:](https://t.me/s/foclink)
+- [FreeToon](https://foc162.asia/) [:tg:](https://t.me/s/foclink)
 - [GoodToon](https://www.goodtoon019.com/?pg=1&mcat=all) [:tg:](https://t.me/s/goodtoon_url)
 - [MoneyToon](https://mtoon191.asia/) [:tg:](https://t.me/s/mtoonopen)
-- [NameeToon](https://namee150.asia/) [:tg:](https://t.me/s/nameetoonlink)
+- [NameeToon](https://namee151.asia/) [:tg:](https://t.me/s/nameetoonlink)
 - [New XToon](https://newxtoon5.com/) [:tg:](https://t.me/s/newxtoon)
 - [TOONKOR](https://022.toonkor.net/) ==m:https://korsite.net==
-- [Wolf](https://wfwf570.com/) ==m:https://xn--ph1bph0az41x.com==
-- [YaToon](https://yatoon292.asia/)
+- [Wolf](https://wfwf571.com/) ==m:https://xn--ph1bph0az41x.com==
+- [YaToon](https://yatoon293.asia/)
 
 ## Anime
 
