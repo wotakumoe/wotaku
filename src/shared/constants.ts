@@ -788,6 +788,7 @@ export const sidebar: DefaultTheme.Sidebar = [
         text: 'Europe',
         collapsed: true,
         items: [
+          { text: 'Albanian', link: '/nonen/albanian' },
           { text: 'Catalan', link: '/nonen/catalan' },
           { text: 'French', link: '/nonen/french' },
           { text: 'German', link: '/nonen/german' },
