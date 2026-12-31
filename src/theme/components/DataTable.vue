@@ -7,7 +7,7 @@
 -->
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type {
   DataTableAlign,
   DataTableCell,
@@ -21,6 +21,7 @@ import {
   selectedTableRowKey,
   setSelectedTableRowKey
 } from '../shared/table-nav'
+import { tablePreviewSymbol } from '../shared/table-preview'
 import { useCompactTable } from '../composables/use-compact-table'
 
 defineOptions({ name: 'DataTable' })
@@ -35,9 +36,10 @@ interface ResolvedRow extends Omit<DataTableRow, 'cells'> {
 }
 
 const props = defineProps<{ model: DataTableModel }>()
+const isTablePreview = inject(tablePreviewSymbol, false)
 const { compactTableEnabled } = useCompactTable()
 const isCompact = computed(
-  () => Boolean(props.model.compact) || compactTableEnabled.value
+  () => !isTablePreview && (Boolean(props.model.compact) || compactTableEnabled.value)
 )
 
 const shell = ref<HTMLElement>()
@@ -208,7 +210,7 @@ function applySelectedRow(key: string | null) {
 watch(
   selectedTableRowKey,
   (key) => {
-    applySelectedRow(key)
+    if (!isTablePreview) applySelectedRow(key)
   },
   { immediate: true }
 )
@@ -216,7 +218,7 @@ watch(
 watch(
   requestedTableMoreAnchors,
   (anchors) => {
-    applyRequestedAnchors(anchors)
+    if (!isTablePreview) applyRequestedAnchors(anchors)
   },
   { immediate: true }
 )
@@ -260,6 +262,7 @@ function isSectionOpen(index: number) {
 }
 
 function isControlVisible(index: number) {
+  if (isTablePreview) return false
   if (index === 0) return false
 
   for (let i = 1; i < index; i++) {
@@ -270,6 +273,7 @@ function isControlVisible(index: number) {
 }
 
 function sectionRowHidden(index: number) {
+  if (isTablePreview) return false
   return !isSectionOpen(index)
 }
 
@@ -793,6 +797,8 @@ watch(isCompact, () => {
 })
 
 onMounted(() => {
+  if (isTablePreview) return
+
   applyRequestedAnchors(requestedTableMoreAnchors.value)
   applySelectedRow(selectedTableRowKey.value)
 
@@ -846,11 +852,12 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
       'dt-shell-compact': isCompact,
       'dt-sticky-active': isHeaderStuck
     }"
-    :data-open-more="openAnchorAttr"
-    :data-active-row="activeRowKey ?? undefined"
+    :data-open-more="isTablePreview ? undefined : openAnchorAttr"
+    :data-active-row="isTablePreview ? undefined : (activeRowKey ?? undefined)"
   >
     <div class="dt-viewport">
       <div
+        v-if="!isTablePreview"
         class="dt-sticky-head"
         :inert="!isHeaderStuck"
         :aria-hidden="isHeaderStuck ? undefined : 'true'"
@@ -886,9 +893,15 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
       <div
         ref="scroller"
         class="dt-scroll"
-        :tabindex="canScrollLeft || canScrollRight ? 0 : undefined"
-        :role="canScrollLeft || canScrollRight ? 'region' : undefined"
-        :aria-label="canScrollLeft || canScrollRight ? 'Scrollable table' : undefined"
+        :tabindex="!isTablePreview && (canScrollLeft || canScrollRight) ? 0 : undefined"
+        :role="
+          !isTablePreview && (canScrollLeft || canScrollRight) ? 'region' : undefined
+        "
+        :aria-label="
+          !isTablePreview && (canScrollLeft || canScrollRight)
+            ? 'Scrollable table'
+            : undefined
+        "
         @scroll.passive="onScroll"
       >
         <table
@@ -926,7 +939,7 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
           <tbody
             v-for="(section, sectionIndex) in resolvedSections"
             :key="section.anchor ?? 'base'"
-            :id="sectionId(sectionIndex)"
+            :id="isTablePreview ? undefined : sectionId(sectionIndex)"
             :data-section-index="sectionIndex"
           >
             <tr
@@ -957,9 +970,10 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
             </tr>
             <tr
               v-for="(row, rowIndex) in section.rows"
-              :id="rowId(row.key)"
+              :id="isTablePreview ? undefined : rowId(row.key)"
               :key="row.key"
-              :data-row-key="row.key"
+              :data-row-key="isTablePreview ? undefined : row.key"
+              :data-preview-row-key="isTablePreview ? row.key : undefined"
               :data-row-index="rowIndex"
               class="dt-row"
               :class="{
@@ -968,8 +982,10 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
                 'dt-row-hidden': sectionRowHidden(sectionIndex),
                 'dt-row-striped': rowIndex % 2 === 1
               }"
-              :tabindex="activeRowKey === row.key ? -1 : undefined"
-              :aria-selected="activeRowKey === row.key ? 'true' : undefined"
+              :tabindex="!isTablePreview && activeRowKey === row.key ? -1 : undefined"
+              :aria-selected="
+                !isTablePreview && activeRowKey === row.key ? 'true' : undefined
+              "
             >
               <td
                 v-for="cell in row.cells"
@@ -992,6 +1008,7 @@ const openAnchorAttr = computed(() => openAnchors.value.join(','))
       </div>
 
       <div
+        v-if="!isTablePreview"
         class="dt-fade dt-fade-right"
         :class="{ 'is-visible': canScrollRight }"
         aria-hidden="true"

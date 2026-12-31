@@ -14,10 +14,18 @@ import {
   saveHistoryEnabled,
   searchMode,
   searchResultHighlightMode,
+  shortSearchPath,
   showDetailedList
 } from '../../shared/search-state'
 
-type HelpSection = 'mode' | 'view' | 'ribbon' | 'preload' | 'highlight' | 'history'
+type HelpSection =
+  | 'mode'
+  | 'view'
+  | 'ribbon'
+  | 'preload'
+  | 'highlight'
+  | 'history'
+  | 'path'
 
 defineProps<{
   activeHelpSection: HelpSection | null
@@ -53,6 +61,10 @@ const highlightOptions = [
   { value: 'off', label: 'Off' }
 ]
 const historyOptions = [
+  { value: true, label: 'On' },
+  { value: false, label: 'Off' }
+]
+const pathOptions = [
   { value: true, label: 'On' },
   { value: false, label: 'Off' }
 ]
@@ -148,6 +160,37 @@ const historyOptions = [
         v-model="saveHistoryEnabled"
         :items="historyOptions"
         aria-label="Search history"
+      />
+    </div>
+  </div>
+
+  <!-- Path -->
+  <div class="settings-section">
+    <div class="settings-section-header">
+      <div class="settings-section-label">
+        <span class="i-hugeicons:route-01 settings-section-icon" aria-hidden="true" />
+        Short path
+      </div>
+      <button
+        type="button"
+        class="settings-help-btn"
+        :class="{ active: activeHelpSection === 'path' }"
+        aria-label="Search path help"
+        @click.stop="emit('toggle-help', 'path', $event)"
+        @mouseenter="emit('help-enter', 'path', $event)"
+        @mouseleave="emit('help-leave')"
+      >
+        <span class="i-hugeicons:help-circle settings-help-icon" aria-hidden="true" />
+      </button>
+    </div>
+    <div
+      class="settings-options"
+      :class="{ 'is-highlighted': activeHelpSection === 'path' }"
+    >
+      <SegmentedControl
+        v-model="shortSearchPath"
+        :items="pathOptions"
+        aria-label="Short path"
       />
     </div>
   </div>

@@ -45,6 +45,7 @@ import { AnimatePresence } from 'motion-v'
 // @ts-ignore
 import localSearchIndex from '@localSearchIndex'
 
+import FloatingVue from 'floating-vue'
 import Mark from 'mark.js/dist/mark.es6.js'
 import { sidebar } from '../../../shared/constants'
 import { LRUCache } from '../../shared/search/lru-cache'
@@ -53,6 +54,7 @@ import { useData } from '../../composables/base/data'
 import { useEffects } from '../../composables/use-effects'
 import { applyFavicons, useFavicons } from '../../composables/use-favicons'
 import { registerGlobalComponents } from '../../shared/global-components'
+import { tablePreviewSymbol } from '../../shared/table-preview'
 import type { PageLink } from '../../../build/vite/url-search-plugin'
 import {
   excerptPreload,
@@ -63,8 +65,10 @@ import {
   searchMode,
   searchResultHighlightMode,
   type SearchSortMode,
+  shortSearchPath,
   showDetailedList
 } from '../../shared/search-state'
+import { installStaticTooltip } from '../../composables/extension-repos/use-tooltip'
 import { enhanceAppWithTabs } from '../plugin-tabs/index'
 
 import type {
@@ -80,10 +84,12 @@ import type {
 
 import {
   buildResultHref,
+  decodeHtml,
   escapeHtml,
   formMarkRegex,
   getDocAnchor,
   getDocId,
+  getPageCrumbs,
   getPageKey,
   getPageLabel,
   getPageOrder,
@@ -92,6 +98,7 @@ import {
   hasExcerptPreview,
   highlightUrl,
   nextFrame,
+  type SearchPageMeta,
   stripNonCloneable,
   toHistoryPathHtml
 } from '../../shared/search/utils'
@@ -104,6 +111,7 @@ import SearchFrame from './SearchFrame.vue'
 import SearchHistory from './SearchHistory.vue'
 import SearchKeyboardShortcuts from './SearchKeyboardShortcuts.vue'
 import SearchPagination from './SearchPagination.vue'
+import SearchPath from './SearchPath.vue'
 import SearchRibbon from './SearchRibbon.vue'
 import SearchSettings from './SearchSettings.vue'
 
@@ -403,29 +411,147 @@ const searchLoading = computed(() =>
 )
 
 const pageMeta = (() => {
-  const map = new Map<string, { label: string; order: number }>()
+  const map = new Map<string, SearchPageMeta>()
   let order = 0
   const stripIcon = (text: string) =>
     text
       .replace(/<[^>]*>/g, '')
       .replace(/\s+/g, ' ')
       .trim()
-  const walk = (items: DefaultTheme.SidebarItem[]) => {
+  const walk = (items: DefaultTheme.SidebarItem[], ancestors: string[]) => {
     for (const item of items) {
+      const label = stripIcon(item.text ?? item.link ?? '')
+      const childAncestors = label ? [...ancestors, label] : ancestors
+
       if (item.link) {
         const key = item.link.replace(/\/$/, '')
+        const fallbackLabel = stripIcon(key)
 
         if (!map.has(key)) {
-          map.set(key, { label: stripIcon(item.text ?? key), order: order++ })
+          map.set(key, {
+            label: label || fallbackLabel,
+            order: order++,
+            crumbs: childAncestors.length ? childAncestors : [fallbackLabel]
+          })
         }
       }
 
-      if (item.items) walk(item.items)
+      if (item.items) walk(item.items, childAncestors)
     }
   }
-  walk(sidebar as DefaultTheme.SidebarItem[])
+  walk(sidebar as DefaultTheme.SidebarItem[], [])
   return map
 })()
+
+function pathSegmentText(html: string) {
+  return decodeHtml(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function normalizePathSegments(segments: string[]) {
+  const out: string[] = []
+
+  for (const segment of segments) {
+    const html = segment?.trim()
+
+    if (!html) continue
+
+    const text = pathSegmentText(html).toLowerCase()
+
+    if (out.length && pathSegmentText(out[out.length - 1]).toLowerCase() === text) {
+      continue
+    }
+
+    out.push(html)
+  }
+
+  return out
+}
+
+function getPagePathCrumbs(pageId: string) {
+  if (shortSearchPath.value) return []
+
+  return getPageCrumbs(getPageKey(pageId), pageMeta).map(escapeHtml)
+}
+
+function getResultPath(item: Pick<Result, 'id' | 'titles' | 'title'>) {
+  const pageKey = getPageKey(String(item.id))
+  const crumbs = getPagePathCrumbs(pageKey)
+  return normalizePathSegments([...crumbs, ...item.titles, item.title])
+}
+
+function getUrlResultPath(item: Pick<UrlResult, 'pageId' | 'titles' | 'linkText'>) {
+  const crumbs = getPagePathCrumbs(item.pageId)
+  return normalizePathSegments([...crumbs, ...item.titles, item.linkText])
+}
+
+interface SearchPathIcon {
+  class: string
+  title?: string
+  label?: string
+  tooltip?: boolean
+}
+
+function getResultPathIcons(
+  item: Pick<Result, 'related' | 'tooltip' | 'tooltipLabel'>
+): SearchPathIcon[] {
+  const icons: SearchPathIcon[] = []
+
+  if (item.related) {
+    icons.push({
+      class: 'i-hugeicons:plus-sign-circle related-result-icon',
+      title: 'Related',
+      label: 'Related'
+    })
+  }
+
+  if (item.tooltip) {
+    const label = item.tooltipLabel
+      ? `Matched in tooltip: ${item.tooltipLabel}`
+      : 'Matched in tooltip'
+    icons.push({
+      class: 'i-hugeicons:info tooltip-result-icon',
+      title: label,
+      label,
+      tooltip: true
+    })
+  }
+
+  return icons
+}
+
+function getUrlResultPathIcons(
+  item: Pick<UrlResult, 'mirror' | 'related'>
+): SearchPathIcon[] {
+  const icons: SearchPathIcon[] = []
+
+  if (item.mirror) {
+    icons.push({
+      class: 'i-hugeicons:circle-arrow-right-02 url-mirror-icon',
+      title: 'Mirror',
+      label: 'Mirror'
+    })
+  }
+
+  if (item.related) {
+    icons.push({
+      class: 'i-hugeicons:plus-sign-circle url-related-icon',
+      title: 'Related',
+      label: 'Related'
+    })
+  }
+
+  return icons
+}
+
+function getPathLabel(segments: string[]) {
+  return segments.map(pathSegmentText).filter(Boolean).join(' > ')
+}
+
+function getHistoryPath(segments: string[]) {
+  return segments.map(toHistoryPathHtml).filter(Boolean)
+}
 
 const activePageFilter = ref<string | null>(null)
 const searchWorkerReady = ref(false)
@@ -751,7 +877,157 @@ const cache = new LRUCache<string, Map<string, string>>(120)
 const inFlightExcerpts = new Map<string, Promise<void>>()
 const excerptCache = new LRUCache<string, unknown>(24)
 
+function decorateRelatedPreviews() {
+  const root = resultsEl.value
+
+  if (!root) return
+
+  for (const result of root.querySelectorAll<HTMLElement>('.result[data-related]')) {
+    const excerpt = result.querySelector<HTMLElement>('.excerpt')
+
+    if (!excerpt) continue
+
+    const rowKey = result.dataset.previewRow
+    const scope = rowKey
+      ? (excerpt.querySelector<HTMLElement>(
+          `[data-preview-row-key="${CSS.escape(rowKey)}"]`
+        ) ?? excerpt)
+      : excerpt
+
+    scope
+      .querySelectorAll<HTMLElement>('.related-preview-tag')
+      .forEach((tag) => tag.remove())
+
+    const relatedId = result.dataset.related
+    const relatedLabel = result.dataset.relatedLabel
+
+    if (!relatedId || !relatedLabel) continue
+
+    const wrapper = scope.querySelector<HTMLElement>(
+      `.related-wrapper[data-related-id="${CSS.escape(relatedId)}"]`
+    )
+
+    if (!wrapper) continue
+
+    const tag = document.createElement('span')
+    tag.className = 'related-preview-tag'
+    tag.textContent = relatedLabel
+    wrapper.after(tag)
+  }
+}
+
+function getTooltipPreviewSnippet(text: string, terms: Set<string>) {
+  const normalized = text.replace(/\s+/g, ' ').trim()
+
+  if (!normalized) return ''
+
+  const lower = normalized.toLowerCase()
+  const sortedTerms = [...terms].sort((a, b) => b.length - a.length)
+  let matchIndex = -1
+  let matchLength = 0
+
+  for (const term of sortedTerms) {
+    const needle = term.toLowerCase()
+    const index = lower.indexOf(needle)
+
+    if (index >= 0 && (matchIndex === -1 || index < matchIndex)) {
+      matchIndex = index
+      matchLength = needle.length
+    }
+  }
+
+  if (matchIndex === -1) return normalized.slice(0, 120)
+
+  let start = Math.max(0, matchIndex - 32)
+  let end = Math.min(normalized.length, matchIndex + matchLength + 48)
+
+  if (start > 0) {
+    const space = normalized.indexOf(' ', start)
+
+    if (space >= 0 && space < matchIndex) start = space + 1
+  }
+
+  if (end < normalized.length) {
+    const space = normalized.lastIndexOf(' ', end)
+
+    if (space > matchIndex + matchLength) end = space
+  }
+
+  let snippet = normalized.slice(start, end).trim()
+
+  if (start > 0) snippet = '…' + snippet
+  if (end < normalized.length) snippet = snippet + '…'
+  return snippet
+}
+
+function decorateTooltipPreviews() {
+  const root = resultsEl.value
+
+  if (!root) return
+
+  for (const result of root.querySelectorAll<HTMLElement>('.result')) {
+    const excerpt = result.querySelector<HTMLElement>('.excerpt')
+
+    if (!excerpt) continue
+
+    excerpt
+      .querySelectorAll<HTMLElement>('.tooltip-preview-row')
+      .forEach((row) => row.classList.remove('tooltip-preview-row'))
+    excerpt
+      .querySelectorAll<HTMLElement>('.tooltip-preview-tag')
+      .forEach((tag) => tag.remove())
+
+    if (!result.dataset.tooltip) continue
+
+    const rowKey = result.dataset.previewRow
+    const row = rowKey
+      ? excerpt.querySelector<HTMLElement>(
+          `[data-preview-row-key="${CSS.escape(rowKey)}"]`
+        )
+      : null
+    const scope = row ?? excerpt
+
+    if (row) row.classList.add('tooltip-preview-row')
+
+    const label = result.dataset.tooltipLabel || result.dataset.tooltip
+    const snippet = getTooltipPreviewSnippet(
+      result.dataset.tooltipText ?? '',
+      currentTerms.value
+    )
+    const triggers = [
+      ...scope.querySelectorAll<HTMLElement>(
+        '.v-popper--theme-wotaku-tooltip, .tooltip-mobile'
+      )
+    ]
+    const trigger =
+      triggers.find(
+        (element) =>
+          element.querySelector('button')?.getAttribute('aria-label') ===
+          `More information about ${label}`
+      ) ?? triggers[0]
+
+    const tag = document.createElement('span')
+    tag.className = 'tooltip-preview-tag'
+    tag.dataset.tooltipLabel = label ?? ''
+    tag.textContent = snippet ? `Tooltip: ${snippet}` : `Tooltip: ${label ?? ''}`
+    tag.title = label ? `Matched in tooltip: ${label}` : 'Matched in tooltip'
+
+    if (trigger) {
+      trigger.after(tag)
+    } else {
+      ;(row?.querySelector<HTMLElement>('td') ?? scope).append(tag)
+    }
+  }
+}
+
+function decoratePreviews() {
+  decorateRelatedPreviews()
+  decorateTooltipPreviews()
+}
+
 async function reapplyHighlights() {
+  decoratePreviews()
+
   if (!showDetailedList.value || !currentTerms.value.size) {
     centerExcerptsUntilSettled()
     return
@@ -771,10 +1047,20 @@ async function reapplyHighlights() {
   centerExcerptsUntilSettled()
 }
 
+watch(shortSearchPath, () => {
+  nextTick(() => {
+    void reapplyHighlights()
+  })
+})
+
 const toRows = (list: (SearchResult & Result)[]) =>
   list.map((r) => {
     const map = cache.get(getDocId(r.id))
-    return { ...r, text: map?.get(getDocAnchor(r.id)) ?? '' }
+    return {
+      ...r,
+      text: map?.get(getDocAnchor(r.id)) ?? '',
+      relatedLabel: r.related ? pathSegmentText(r.title) : undefined
+    }
   })
 
 let excerptBuildToken = 0
@@ -815,6 +1101,7 @@ async function buildVisibleExcerpts() {
 
     if (token !== excerptBuildToken) return false
 
+    decoratePreviews()
     selectedIndex.value = keepSelected
     return true
   }
@@ -898,9 +1185,12 @@ function buildDocExcerpt(docId: string): Promise<void> {
     const map = new Map<string, string>()
     const app = createApp(comp)
     app.config.warnHandler = () => {}
+    app.use(FloatingVue)
+    installStaticTooltip(app)
     enhanceAppWithTabs(app, { renderAll: true })
     registerGlobalComponents(app)
     app.provide(dataSymbol, wotakuData)
+    app.provide(tablePreviewSymbol, true)
     // Pages embed <Feedback>, which calls useRouter() in the excerpt app.
     app.provide(RouterSymbol, router)
     Object.defineProperties(app.config.globalProperties, {
@@ -1170,6 +1460,7 @@ watchDebounced(
 
     if (canceled) return
 
+    decoratePreviews()
     await highlight()
     await nextTick()
     await nextFrame()
@@ -1212,6 +1503,22 @@ const shouldMarkTextNode = (textNode: Text) => {
   if (!parent) return true
 
   const resultEl = parent.closest('.result') as HTMLElement | null
+
+  if (resultEl?.dataset?.tooltip) {
+    const rowKey = resultEl.dataset.previewRow
+
+    if (!rowKey) return true
+
+    const excerpt = parent.closest('.excerpt') as HTMLElement | null
+
+    if (!excerpt) return true
+
+    const row = excerpt.querySelector<HTMLElement>(
+      `[data-preview-row-key="${CSS.escape(rowKey)}"]`
+    )
+    return row ? row.contains(textNode) : false
+  }
+
   const linkTitle = resultEl?.dataset?.linkTitle
 
   if (!linkTitle) return true
@@ -1224,70 +1531,145 @@ const shouldMarkTextNode = (textNode: Text) => {
   return targetLink ? targetLink.contains(textNode) : true
 }
 
-function centerExcerpts() {
-  const excerpts = el.value?.querySelectorAll('.result .excerpt') ?? []
+function findExcerptMark(excerptElement: HTMLElement) {
+  const resultEl = excerptElement.closest('.result') as HTMLElement | null
+  const rowKey = resultEl?.dataset?.previewRow
 
-  for (let i = 0; i < excerpts.length; i++) {
-    const excerptElement = excerpts[i] as HTMLElement
-
-    const resultEl = excerptElement.closest('.result') as HTMLElement | null
-    const linkTitle = resultEl?.dataset?.linkTitle
-
-    let markNode: HTMLElement | null
-
-    if (linkTitle) {
-      const targetLink = findTargetLinkInExcerpt(excerptElement, linkTitle)
-      markNode = targetLink
-        ? (targetLink.querySelector('mark[data-markjs="true"]') as HTMLElement | null)
-        : (excerptElement.querySelector('mark[data-markjs="true"]') as HTMLElement | null)
-    } else {
-      markNode = excerptElement.querySelector(
-        'mark[data-markjs="true"]'
-      ) as HTMLElement | null
+  if (rowKey) {
+    const row = excerptElement.querySelector<HTMLElement>(
+      `[data-preview-row-key="${CSS.escape(rowKey)}"]`
+    )
+    if (row) {
+      const mark = [
+        ...row.querySelectorAll<HTMLElement>('mark[data-markjs="true"]')
+      ].find((node) => !node.closest('.dt-cell-merged, .dt-col-rowspan'))
+      return mark ?? row
     }
-
-    if (!markNode) continue
-
-    const viewportHeight = excerptElement.clientHeight || 84
-    let offset = 0
-    let node: HTMLElement | null = markNode
-
-    while (node && node !== excerptElement) {
-      offset += node.offsetTop
-      node = node.offsetParent as HTMLElement | null
-    }
-
-    const targetScrollTop = offset - viewportHeight / 2 + markNode.offsetHeight / 2
-    excerptElement.scrollTop = Math.max(0, targetScrollTop)
   }
+
+  const linkTitle = resultEl?.dataset?.linkTitle
+
+  if (linkTitle) {
+    const targetLink = findTargetLinkInExcerpt(excerptElement, linkTitle)
+    if (targetLink) {
+      const mark = targetLink.querySelector<HTMLElement>('mark[data-markjs="true"]')
+      if (mark) return mark
+    }
+  }
+
+  const marks = [
+    ...excerptElement.querySelectorAll<HTMLElement>('mark[data-markjs="true"]')
+  ]
+  return (
+    marks.find((node) => !node.closest('.dt-cell-merged, .dt-col-rowspan')) ??
+    marks[0] ??
+    null
+  )
 }
 
-let centerHandle = 0
+function centerExcerpt(excerptElement: HTMLElement) {
+  const markNode = findExcerptMark(excerptElement)
 
-function centerExcerptsUntilSettled(duration = searchAnimationsEnabled.value ? 450 : 0) {
-  if (centerHandle) cancelAnimationFrame(centerHandle)
+  if (!markNode) return
 
-  if (duration <= 0) {
-    centerHandle = requestAnimationFrame(() => {
-      centerExcerpts()
-      centerHandle = 0
-    })
+  const maxScroll = Math.max(0, excerptElement.scrollHeight - excerptElement.clientHeight)
+
+  if (maxScroll <= 0) {
+    excerptElement.scrollTop = 0
     return
   }
 
-  const start = performance.now()
-  const tick = () => {
+  const excerptRect = excerptElement.getBoundingClientRect()
+  const markRect = markNode.getBoundingClientRect()
+  const scale =
+    excerptElement.offsetHeight > 0 && excerptRect.height > 0
+      ? excerptRect.height / excerptElement.offsetHeight
+      : 1
+  const markTop = excerptElement.scrollTop + (markRect.top - excerptRect.top) / scale
+  const markHeight = markRect.height / scale
+  const targetScrollTop = markTop - (excerptElement.clientHeight - markHeight) / 2
+
+  excerptElement.scrollTop = Math.min(maxScroll, Math.max(0, targetScrollTop))
+}
+
+function centerExcerpts() {
+  const excerpts =
+    resultsEl.value?.querySelectorAll<HTMLElement>('.result .excerpt') ?? []
+
+  for (const excerptElement of excerpts) centerExcerpt(excerptElement)
+}
+
+let centerFrame = 0
+let centerDeadline = 0
+let excerptResizeObserver: ResizeObserver | undefined
+let resultsMutationObserver: MutationObserver | undefined
+
+function scheduleExcerptCenter() {
+  if (centerFrame) return
+
+  centerFrame = requestAnimationFrame(() => {
+    centerFrame = 0
     centerExcerpts()
 
-    if (performance.now() - start < duration) {
-      centerHandle = requestAnimationFrame(tick)
-    } else centerHandle = 0
+    if (performance.now() < centerDeadline) scheduleExcerptCenter()
+  })
+}
+
+function observeResultsMutations() {
+  if (typeof MutationObserver === 'undefined' || !resultsEl.value) return
+
+  if (!resultsMutationObserver) {
+    resultsMutationObserver = new MutationObserver(() => {
+      syncExcerptObserver()
+      scheduleExcerptCenter()
+    })
   }
-  centerHandle = requestAnimationFrame(tick)
+
+  resultsMutationObserver.disconnect()
+  resultsMutationObserver.observe(resultsEl.value, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  })
+}
+
+function syncExcerptObserver() {
+  observeResultsMutations()
+
+  if (typeof ResizeObserver === 'undefined') return
+
+  if (!excerptResizeObserver) {
+    excerptResizeObserver = new ResizeObserver(() => scheduleExcerptCenter())
+  }
+
+  excerptResizeObserver.disconnect()
+
+  const excerpts =
+    resultsEl.value?.querySelectorAll<HTMLElement>('.result .excerpt') ?? []
+
+  for (const excerptElement of excerpts) {
+    excerptResizeObserver.observe(excerptElement)
+    const content = excerptElement.querySelector<HTMLElement>('.wotaku-doc')
+    if (content) excerptResizeObserver.observe(content)
+  }
+}
+
+function centerExcerptsUntilSettled(duration = searchAnimationsEnabled.value ? 450 : 0) {
+  centerDeadline = Math.max(centerDeadline, performance.now() + duration)
+  syncExcerptObserver()
+  scheduleExcerptCenter()
+
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      if (resultsEl.value) scheduleExcerptCenter()
+    })
+  }
 }
 
 onBeforeUnmount(() => {
-  if (centerHandle) cancelAnimationFrame(centerHandle)
+  if (centerFrame) cancelAnimationFrame(centerFrame)
+  excerptResizeObserver?.disconnect()
+  resultsMutationObserver?.disconnect()
 })
 
 // Search input
@@ -1451,9 +1833,7 @@ function navigateToUrlResult(item: UrlResult) {
   saveToHistory(
     filterText.value,
     searchMode.value,
-    [getPageLabel(item.pageId, pageMeta), ...item.titles, item.linkText]
-      .map(toHistoryPathHtml)
-      .filter(Boolean),
+    getHistoryPath(getUrlResultPath(item)),
     buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row),
     item.linkText
   )
@@ -1505,13 +1885,7 @@ onKeyStroke('Enter', (e) => {
     saveToHistory(
       filterText.value,
       searchMode.value,
-      [
-        getPageLabel(getPageKey(String(selectedPackage.id)), pageMeta),
-        ...selectedPackage.titles,
-        selectedPackage.title
-      ]
-        .map(toHistoryPathHtml)
-        .filter(Boolean),
+      getHistoryPath(getResultPath(selectedPackage)),
       getSearchResultHref(selectedPackage),
       selectedPackage.title
     )
@@ -1533,9 +1907,7 @@ function onResultClick(item: SearchResult & Result) {
   saveToHistory(
     filterText.value,
     searchMode.value,
-    [getPageLabel(getPageKey(String(item.id)), pageMeta), ...item.titles, item.title]
-      .map(toHistoryPathHtml)
-      .filter(Boolean),
+    getHistoryPath(getResultPath(item)),
     getSearchResultHref(item),
     item.title
   )
@@ -1822,7 +2194,7 @@ function onMouseMove(e: MouseEvent) {
                     :class="{
                       selected: selectedIndex === index + 1
                     }"
-                    :aria-label="item.href"
+                    :aria-label="getPathLabel(getUrlResultPath(item))"
                     role="button"
                     @mouseenter="!disableMouseOver && (selectedIndex = index + 1)"
                     @focusin="selectedIndex = index + 1"
@@ -1841,43 +2213,10 @@ function onMouseMove(e: MouseEvent) {
                           class="i-hugeicons:file-empty-02 url-path-icon"
                           aria-hidden="true"
                         />
-                        <span
-                          v-for="(t, ti) in item.titles"
-                          :key="ti"
-                          class="url-path-segment"
-                        >
-                          <span class="text" v-html="t" />
-                          <span
-                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <span
-                          v-if="item.linkText"
-                          class="url-path-current"
-                          v-html="item.linkText"
+                        <SearchPath
+                          :segments="getUrlResultPath(item)"
+                          :last-icons="getUrlResultPathIcons(item)"
                         />
-                        <template v-if="item.mirror">
-                          <span
-                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
-                            aria-hidden="true"
-                          />
-                          <span
-                            class="i-hugeicons:circle-arrow-right-02 url-mirror-icon"
-                            title="Mirror"
-                          />
-                        </template>
-                        <template v-if="item.related">
-                          <span
-                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
-                            aria-hidden="true"
-                          />
-                          <span
-                            class="i-hugeicons:plus-sign-circle url-related-icon"
-                            title="Related"
-                            aria-label="Related"
-                          />
-                        </template>
                       </div>
                       <a
                         :href="item.href"
@@ -1919,12 +2258,18 @@ function onMouseMove(e: MouseEvent) {
                     :class="{
                       selected: selectedIndex === index + 1
                     }"
-                    :aria-label="[...p.titles, p.title].join(' > ')"
+                    :aria-label="getPathLabel(getResultPath(p))"
                     @mouseenter="!disableMouseOver && (selectedIndex = index + 1)"
                     @focusin="selectedIndex = index + 1"
                     @click="onResultClick(p)"
                     :data-index="index + 1"
                     :data-link-title="p._linkIndex != null ? p.title : undefined"
+                    :data-preview-row="p.row ?? undefined"
+                    :data-related="p.related ?? undefined"
+                    :data-related-label="p.relatedLabel"
+                    :data-tooltip="p.tooltip ?? undefined"
+                    :data-tooltip-label="p.tooltipLabel"
+                    :data-tooltip-text="p.tooltipText"
                   >
                     <div>
                       <div class="titles">
@@ -1938,21 +2283,9 @@ function onMouseMove(e: MouseEvent) {
                           class="i-hugeicons:file-empty-02 url-path-icon"
                           aria-hidden="true"
                         />
-                        <span v-for="(t, index) in p.titles" :key="index" class="title">
-                          <span class="text" v-html="t" />
-                          <span
-                            class="i-hugeicons:arrow-right-02 url-path-icon mx-0.5"
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <span class="title main">
-                          <span class="text" v-html="p.title" />
-                        </span>
-                        <span
-                          v-if="p.related"
-                          class="i-hugeicons:plus-sign-circle related-result-icon"
-                          title="Related"
-                          aria-label="Related"
+                        <SearchPath
+                          :segments="getResultPath(p)"
+                          :last-icons="getResultPathIcons(p)"
                         />
                       </div>
                       <div
@@ -2176,8 +2509,9 @@ html.effects-disabled .search-header-btn:active {
 
 .titles {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
+  min-width: 0;
   position: relative;
   z-index: 1001;
   padding: 2px 0;
@@ -2260,8 +2594,82 @@ html.effects-disabled .search-header-btn:active {
   border-radius: 8px !important;
 }
 
+.excerpt .dt-shell {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 6px 0 !important;
+  box-sizing: border-box;
+  timeline-scope: normal;
+}
+
+.excerpt .dt-shell .dt-viewport {
+  overflow: visible;
+}
+
+.excerpt .dt-shell .dt-scroll {
+  margin-top: 0;
+  overflow: visible;
+  container-type: normal;
+  scroll-timeline: none;
+}
+
+.excerpt .dt-shell .dt-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: auto !important;
+}
+
+.excerpt .dt-shell .dt-table .dt-col-rowspan {
+  width: auto !important;
+  white-space: normal !important;
+}
+
+.excerpt .dt-shell .dt-table th,
+.excerpt .dt-shell .dt-table td {
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal !important;
+}
+
+.excerpt .dt-shell .dt-sticky-head,
+.excerpt .dt-shell .dt-fade,
+.excerpt .dt-shell .dt-more-row {
+  display: none !important;
+}
+
 .excerpt > .wotaku-doc > *:first-child {
   margin-top: 6px !important;
+}
+
+.excerpt .related-preview-tag {
+  margin-left: 4px;
+  color: var(--wotaku-c-text-2);
+  font-weight: 400;
+}
+
+.excerpt .dt-table .dt-row.tooltip-preview-row {
+  background-color: var(--dt-linked-bg) !important;
+}
+
+.excerpt .dt-row.tooltip-preview-row > td:first-child {
+  box-shadow: inset 3px 0 0 var(--wotaku-c-brand-1);
+}
+
+.excerpt .tooltip-preview-tag {
+  display: inline-block;
+  max-width: 100%;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--wotaku-c-divider);
+  border-radius: 999px;
+  background: var(--wotaku-c-bg-soft);
+  color: var(--wotaku-c-text-2);
+  font-size: 0.72rem !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
 }
 
 .excerpt-gradient-bottom {
@@ -2304,13 +2712,15 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .url-path {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
+  min-width: 0;
   color: var(--wotaku-c-text-3);
   font-size: 0.78rem;
   line-height: 1.2;
@@ -2341,15 +2751,6 @@ svg {
   display: inline-flex;
   align-items: center;
   color: var(--wotaku-c-text-2);
-}
-
-.url-mirror-icon,
-.url-related-icon,
-.related-result-icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--wotaku-c-text-3);
 }
 
 .url-link {

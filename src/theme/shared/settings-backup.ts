@@ -42,7 +42,8 @@ import {
   SearchModeStorageKey,
   SearchPreloadStorageKey,
   SearchRibbonStorageKey,
-  SearchSaveHistoryStorageKey
+  SearchSaveHistoryStorageKey,
+  SearchShortPathStorageKey
 } from './constants'
 import type {
   RibbonStyle,
@@ -84,6 +85,7 @@ export interface SettingsBackupSettings {
   searchPreload: SearchExcerptPreload
   searchRibbon: RibbonStyle
   searchDetailedList: boolean
+  searchShortPath: boolean
   homeCards: string[]
   homeCardColumns: HomeCardColumnMode
   homeCardView: HomeCardViewMode
@@ -507,6 +509,11 @@ const settingsDefinitions: Record<keyof SettingsBackupSettings, SettingDefinitio
     key: SearchDetailedListStorageKey,
     label: 'search result view',
     fallback: true
+  }),
+  searchShortPath: jsonBooleanSetting({
+    key: SearchShortPathStorageKey,
+    label: 'search short path',
+    fallback: false
   }),
   homeCards: defineSetting<string[]>({
     label: 'homepage cards',

@@ -61,7 +61,14 @@ function onSettingsScroll() {
   showFade.value = scrollTop + clientHeight < scrollHeight - 4
 }
 
-type HelpSection = 'mode' | 'view' | 'ribbon' | 'preload' | 'highlight' | 'history'
+type HelpSection =
+  | 'mode'
+  | 'view'
+  | 'ribbon'
+  | 'preload'
+  | 'highlight'
+  | 'history'
+  | 'path'
 const activeHelpSection = ref<HelpSection | null>(null)
 const helpPopupEl = ref<HTMLDivElement>()
 const helpPopupPos = ref({ top: -9999, left: -9999 })
@@ -382,6 +389,23 @@ onClickOutside(
           <p class="sh-desc">
             Saves recent searches and shows them when the search bar is empty.
           </p>
+        </template>
+        <template v-else-if="activeHelpSection === 'path'">
+          <h4 class="sh-title">
+            <span class="i-hugeicons:route-01 sh-title-icon" aria-hidden="true" />
+            Result Path
+          </h4>
+          <p class="sh-desc">Controls how much of each result's location is shown.</p>
+          <div class="sh-options">
+            <div class="sh-option">
+              <strong>On</strong>
+              <span>Short path with headings and the result title.</span>
+            </div>
+            <div class="sh-option">
+              <strong>Off</strong>
+              <span>Full path including folders and the page title.</span>
+            </div>
+          </div>
         </template>
       </div>
     </Transition>

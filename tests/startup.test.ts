@@ -3951,6 +3951,105 @@ test('table row deep links open tabs, collapsibles and <more> sections', async (
     expect(
       await page.locator('.plugin-tabs--tab[aria-selected="true"]').first().textContent()
     ).toContain('Online')
+
+    await page.goto(origin + '/faq?c=what-s-the-best-reader-for-manga&tb=mihon')
+    await ready()
+    const faqRow = page.locator('[data-row-key="mihon"]')
+    await faqRow.waitFor({ state: 'visible' })
+    const faqState = await faqRow.evaluate((row) => {
+      const details = row.closest<HTMLDetailsElement>('details')
+      return {
+        collapsible: details?.dataset.collapsibleAnchor,
+        collapsibleOpen: details?.open,
+        linked: row.classList.contains('dt-row-linked'),
+        selected: row.getAttribute('aria-selected'),
+        hidden: row.classList.contains('dt-row-hidden')
+      }
+    })
+    expect(faqState).toEqual({
+      collapsible: 'what-s-the-best-reader-for-manga',
+      collapsibleOpen: true,
+      linked: true,
+      selected: 'true',
+      hidden: false
+    })
+
+    await page.goto(origin + '/faq')
+    await ready()
+    const closedFaq = page.locator(
+      'details[data-collapsible-anchor="what-s-the-best-reader-for-manga"]'
+    )
+    await closedFaq.waitFor()
+    expect(
+      await closedFaq.evaluate((details) => (details as HTMLDetailsElement).open)
+    ).toBe(false)
+    await page.evaluate(() => {
+      const link = document.createElement('a')
+      link.id = 'faq-query-test-link'
+      link.href = '/faq?c=what-s-the-best-reader-for-manga&tb=mihon'
+      link.textContent = 'FAQ deep link'
+      link.style.cssText = 'position:fixed;top:240px;left:24px;z-index:100000'
+      document.body.appendChild(link)
+    })
+    await page.locator('#faq-query-test-link').click()
+    await expect
+      .poll(
+        () =>
+          page.locator('[data-row-key="mihon"]').evaluate((row) => {
+            const details = row.closest<HTMLDetailsElement>('details')
+            return {
+              collapsible: details?.dataset.collapsibleAnchor,
+              collapsibleOpen: details?.open,
+              linked: row.classList.contains('dt-row-linked'),
+              selected: row.getAttribute('aria-selected'),
+              hidden: row.classList.contains('dt-row-hidden')
+            }
+          }),
+        { timeout: 5_000 }
+      )
+      .toEqual({
+        collapsible: 'what-s-the-best-reader-for-manga',
+        collapsibleOpen: true,
+        linked: true,
+        selected: 'true',
+        hidden: false
+      })
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(origin + '/software')
+    await ready()
+    await page.keyboard.press('Control+k')
+    const search = page.locator('input.search-input:visible')
+    await search.waitFor()
+    await search.fill('mihon')
+    const faqResult = page
+      .locator('a.result[href*="faq?c=what-s-the-best-reader-for-manga"]')
+      .first()
+    await faqResult.waitFor()
+    await faqResult.click()
+    await page.waitForURL(/\/faq\?c=/)
+    await expect
+      .poll(
+        () =>
+          page.locator('[data-row-key="mihon"]').evaluate((row) => {
+            const details = row.closest<HTMLDetailsElement>('details')
+            return {
+              collapsible: details?.dataset.collapsibleAnchor,
+              collapsibleOpen: details?.open,
+              linked: row.classList.contains('dt-row-linked'),
+              selected: row.getAttribute('aria-selected'),
+              hidden: row.classList.contains('dt-row-hidden')
+            }
+          }),
+        { timeout: 5_000 }
+      )
+      .toEqual({
+        collapsible: 'what-s-the-best-reader-for-manga',
+        collapsibleOpen: true,
+        linked: true,
+        selected: 'true',
+        hidden: false
+      })
   } finally {
     await context.close()
   }
@@ -4887,6 +4986,386 @@ test('sidebar float panels stay within the viewport and scroll when content grow
   }
 })
 
+test('search table previews fit the excerpt width and center table matches', async () => {
+  for (const [width, reducedMotion] of [
+    [1024, 'reduce'],
+    [390, 'no-preference']
+  ] as const) {
+    const compact = width < 960
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      hasTouch: compact,
+      isMobile: compact,
+      reducedMotion
+    })
+
+    try {
+      await context.addInitScript(() => {
+        localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+        localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+        localStorage.setItem('preference-effects-v2', 'on')
+      })
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(`${origin}/?q=TachiyomiAZ`)
+      const search = page.getByRole('searchbox')
+      await search.waitFor()
+      if ((await search.inputValue()) !== 'TachiyomiAZ') {
+        await search.fill('TachiyomiAZ')
+      }
+      await page.locator('#localsearch-item-1').waitFor()
+      await page.locator('.result .excerpt .dt-shell').first().waitFor()
+      await page
+        .locator('.result .excerpt .dt-table mark[data-markjs="true"]')
+        .first()
+        .waitFor()
+      await page.waitForTimeout(reducedMotion === 'no-preference' ? 1200 : 1000)
+      const previews = await page.evaluate(() => {
+        const previews = [...document.querySelectorAll<HTMLElement>('.result .excerpt')]
+          .filter((excerpt) => excerpt.querySelector('.dt-shell'))
+          .map((excerpt) => {
+            const excerptRect = excerpt.getBoundingClientRect()
+            const tables = [...excerpt.querySelectorAll<HTMLTableElement>('.dt-table')]
+            const shells = [...excerpt.querySelectorAll<HTMLElement>('.dt-shell')]
+            const scale =
+              excerpt.offsetHeight > 0 && excerptRect.height > 0
+                ? excerptRect.height / excerpt.offsetHeight
+                : 1
+            const tableMarks = [
+              ...excerpt.querySelectorAll<HTMLElement>(
+                '.dt-table mark[data-markjs="true"]'
+              )
+            ]
+            const mark = tableMarks[0]
+            const markRect = mark?.getBoundingClientRect()
+            const maxScroll = Math.max(0, excerpt.scrollHeight - excerpt.clientHeight)
+            const unclamped = excerpt.scrollTop > 1 && excerpt.scrollTop < maxScroll - 1
+            const markInView = markRect
+              ? markRect.top >= excerptRect.top - 1 &&
+                markRect.bottom <= excerptRect.bottom + 1 &&
+                markRect.left >= excerptRect.left - 1 &&
+                markRect.right <= excerptRect.right + 1
+              : true
+            const centerDelta =
+              markRect && scale > 0
+                ? (markRect.top +
+                    markRect.bottom -
+                    excerptRect.top -
+                    excerptRect.bottom) /
+                  (2 * scale)
+                : 0
+
+            return {
+              hasTable: tables.length > 0 && shells.length > 0,
+              fitsWidth:
+                tables.length > 0 &&
+                tables.every((table) => {
+                  const rect = table.getBoundingClientRect()
+                  const headers = [
+                    ...table.querySelectorAll<HTMLTableCellElement>('thead th')
+                  ]
+                  return (
+                    rect.width > 0 &&
+                    rect.width >= excerptRect.width * 0.8 &&
+                    rect.left >= excerptRect.left - 1 &&
+                    rect.right <= excerptRect.right + 1 &&
+                    headers.length > 0 &&
+                    headers.every((header) => {
+                      const headerRect = header.getBoundingClientRect()
+                      return (
+                        headerRect.width > 0 &&
+                        headerRect.left >= excerptRect.left - 1 &&
+                        headerRect.right <= excerptRect.right + 1
+                      )
+                    })
+                  )
+                }),
+              staticPreview:
+                shells.length > 0 &&
+                shells.every((shell) => {
+                  const table = shell.querySelector<HTMLTableElement>('.dt-table')
+                  return (
+                    !table?.classList.contains('dt-width-locked') &&
+                    !shell.querySelector('.dt-sticky-head, .dt-more-toggle, .dt-fade') &&
+                    [...shell.querySelectorAll<HTMLElement>('.dt-row')].every(
+                      (row) =>
+                        getComputedStyle(row).display !== 'none' &&
+                        getComputedStyle(row).visibility !== 'collapse'
+                    )
+                  )
+                }),
+              tableMark: Boolean(mark),
+              markInView,
+              centered: !unclamped || Math.abs(centerDelta) <= 2.5,
+              scrolled: excerpt.scrollTop > 1
+            }
+          })
+
+        return {
+          count: previews.length,
+          allFit: previews.every((preview) => preview.hasTable && preview.fitsWidth),
+          allStatic: previews.every((preview) => preview.staticPreview),
+          allMarksOk: previews.every(
+            (preview) => !preview.tableMark || (preview.markInView && preview.centered)
+          ),
+          hasTableMark: previews.some((preview) => preview.tableMark && preview.scrolled)
+        }
+      })
+      expect(previews).toSatisfy(
+        (previews) =>
+          previews.count > 0 &&
+          previews.allFit &&
+          previews.allStatic &&
+          previews.allMarksOk &&
+          previews.hasTableMark
+      )
+    } finally {
+      await context.close()
+    }
+  }
+})
+
+test('search table previews keep column geometry, target rows, and deep-link scrolling', async () => {
+  for (const [width, mobile] of [
+    [1024, false],
+    [390, true]
+  ] as const) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      hasTouch: mobile,
+      isMobile: mobile,
+      reducedMotion: 'reduce'
+    })
+
+    try {
+      await context.addInitScript(() => {
+        localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+        localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+        localStorage.setItem('preference-effects-v2', 'on')
+      })
+      await context.route('https://**', (route) => route.abort())
+      const page = await context.newPage()
+      await page.goto(`${origin}/?q=hayase`)
+      const search = page.getByRole('searchbox')
+      await search.waitFor()
+      if ((await search.inputValue()) !== 'hayase') {
+        await search.fill('hayase')
+      }
+      await page.locator('.result .excerpt .dt-shell').first().waitFor()
+      await page.waitForTimeout(600)
+      const layout = await page.evaluate(() => {
+        const result = [...document.querySelectorAll<HTMLElement>('.result')].find(
+          (item) => item.querySelector('.dt-table')
+        )!
+        const excerpt = result.querySelector<HTMLElement>('.excerpt')!
+        const table = result.querySelector<HTMLTableElement>('.dt-table')!
+        const excerptRect = excerpt.getBoundingClientRect()
+        const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th')]
+        const cells = [
+          ...table.querySelectorAll<HTMLTableCellElement>('tbody tr:first-child td')
+        ]
+        return {
+          excerptWidth: excerptRect.width,
+          tableWidth: table.getBoundingClientRect().width,
+          headers: headers.map((header) => {
+            const rect = header.getBoundingClientRect()
+            return {
+              text: header.textContent?.trim() ?? '',
+              width: rect.width,
+              height: rect.height,
+              left: rect.left,
+              right: rect.right
+            }
+          }),
+          cellsInBounds: cells.every((cell) => {
+            const rect = cell.getBoundingClientRect()
+            return (
+              rect.width > 20 &&
+              rect.left >= excerptRect.left - 1 &&
+              rect.right <= excerptRect.right + 1
+            )
+          })
+        }
+      })
+      expect(layout.headers.length).toBeGreaterThanOrEqual(4)
+      expect(layout.tableWidth).toBeGreaterThanOrEqual(layout.excerptWidth - 4)
+      expect(layout.cellsInBounds).toBe(true)
+      for (const header of layout.headers) {
+        expect(header.text.length).toBeGreaterThan(0)
+        expect(header.width).toBeGreaterThan(40)
+        expect(header.height).toBeLessThan(80)
+      }
+    } finally {
+      await context.close()
+    }
+  }
+
+  const rowContext = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await rowContext.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+      localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+      localStorage.setItem('preference-effects-v2', 'on')
+    })
+    await rowContext.route('https://**', (route) => route.abort())
+    const page = await rowContext.newPage()
+    await page.goto(`${origin}/?q=mihon`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'mihon') {
+      await search.fill('mihon')
+    }
+    await page.locator('.result .excerpt .dt-shell').first().waitFor()
+    await page.waitForTimeout(800)
+    const rows = await page.evaluate(() => {
+      const previews = [
+        ...document.querySelectorAll<HTMLElement>(
+          '.result[href="/software?t=manga&tb=mihon"] .excerpt'
+        )
+      ].map((excerpt) => {
+        const excerptRect = excerpt.getBoundingClientRect()
+        const row = excerpt.querySelector<HTMLElement>(
+          '.dt-table tr[data-preview-row-key="mihon"]'
+        )
+        const marks = [
+          ...(row?.querySelectorAll<HTMLElement>('mark[data-markjs="true"]') ?? [])
+        ]
+        const mark =
+          marks.find((node) => !node.closest('.dt-cell-merged, .dt-col-rowspan')) ??
+          marks[0]
+        const markRect = mark?.getBoundingClientRect()
+        const table = excerpt.querySelector<HTMLTableElement>('.dt-table')
+        return {
+          rowKey: excerpt
+            .querySelector('.dt-table [data-preview-row-key]')
+            ?.getAttribute('data-preview-row-key'),
+          headers: [
+            ...(table?.querySelectorAll<HTMLTableCellElement>('thead th') ?? [])
+          ].map((header) => {
+            const rect = header.getBoundingClientRect()
+            return {
+              width: rect.width,
+              height: rect.height,
+              text: header.textContent?.trim() ?? ''
+            }
+          }),
+          scrollTop: excerpt.scrollTop,
+          markVisible:
+            !mark ||
+            (Boolean(markRect) &&
+              markRect!.top >= excerptRect.top - 1 &&
+              markRect!.bottom <= excerptRect.bottom + 1),
+          leakedKeys: excerpt.querySelectorAll(
+            '.dt-table [data-row-key], .dt-table [id^="dt-"]'
+          ).length
+        }
+      })
+      return previews
+    })
+    expect(rows.length).toBe(1)
+    expect(rows.every((row) => row.rowKey === 'mihon')).toBe(true)
+    expect(rows.every((row) => row.leakedKeys === 0)).toBe(true)
+    expect(rows.every((row) => row.markVisible)).toBe(true)
+    expect(
+      rows.every((row) =>
+        row.headers.every(
+          (header) => header.text.length > 0 && header.width > 40 && header.height < 60
+        )
+      )
+    ).toBe(true)
+    expect(
+      await rowContext.pages()[0]!.locator('.result[aria-label$="> github.com"]').count()
+    ).toBe(0)
+  } finally {
+    await rowContext.close()
+  }
+
+  const navContext = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'no-preference'
+  })
+
+  try {
+    await navContext.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+      localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+      localStorage.setItem('preference-effects-v2', 'on')
+    })
+    await navContext.route('https://**', (route) => route.abort())
+    const page = await navContext.newPage()
+    await page.goto(`${origin}/?q=komikku`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'komikku') {
+      await search.fill('komikku')
+    }
+    await page.locator('#localsearch-item-1').waitFor()
+    await page.waitForTimeout(600)
+    await page.locator('.result[href*="/nsfw?t=android&tb=komikku"]').first().click()
+    await page.waitForURL(/\/nsfw\?t=android&tb=komikku/)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const row = document.querySelector<HTMLElement>('[data-row-key="komikku"]')
+            if (!row) return null
+            const rect = row.getBoundingClientRect()
+            return {
+              top: Math.round(rect.top),
+              bottom: Math.round(rect.bottom),
+              viewport: innerHeight,
+              selectedTab: row
+                .closest('.plugin-tabs')
+                ?.querySelector('[aria-selected="true"]')
+                ?.textContent?.trim()
+            }
+          }),
+        { timeout: 5_000 }
+      )
+      .toSatisfy(
+        (row) =>
+          row !== null &&
+          row.selectedTab === 'Android' &&
+          row.top >= -1 &&
+          row.bottom <= row.viewport
+      )
+
+    await page.goto(`${origin}/nsfw?t=android&tb=komikku`)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const row = document.querySelector<HTMLElement>('[data-row-key="komikku"]')
+            if (!row) return null
+            const rect = row.getBoundingClientRect()
+            return {
+              top: Math.round(rect.top),
+              bottom: Math.round(rect.bottom),
+              viewport: innerHeight,
+              selectedTab: row
+                .closest('.plugin-tabs')
+                ?.querySelector('[aria-selected="true"]')
+                ?.textContent?.trim()
+            }
+          }),
+        { timeout: 5_000 }
+      )
+      .toSatisfy(
+        (row) =>
+          row !== null &&
+          row.selectedTab === 'Android' &&
+          row.top >= -1 &&
+          row.bottom <= row.viewport
+      )
+  } finally {
+    await navContext.close()
+  }
+})
+
 test('sidebar float site actions also replace navbar actions on pages without a content sidebar', async () => {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 852 },
@@ -4936,6 +5415,345 @@ test('sidebar float site actions also replace navbar actions on pages without a 
       gap: 8,
       bottomGap: 12
     })
+  } finally {
+    await context.close()
+  }
+})
+
+test('search previews annotate matched related items with their labels', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+      localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+    })
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto(`${origin}/?q=tachibk`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'tachibk') await search.fill('tachibk')
+    await page.locator('.result[data-related="mihon"] .related-preview-tag').waitFor()
+
+    const preview = await page.evaluate(() => {
+      const result = document.querySelector<HTMLElement>('.result[data-related="mihon"]')!
+      const excerpt = result.querySelector<HTMLElement>('.excerpt')!
+      const row = excerpt.querySelector<HTMLElement>('[data-preview-row-key="mihon"]')!
+      const wrapper = row.querySelector<HTMLElement>(
+        '.related-wrapper[data-related-id="mihon"]'
+      )
+      const tag = wrapper?.nextElementSibling as HTMLElement | null
+      const path = result.querySelector<HTMLElement>('.search-path')!
+      const lastSegment = path.querySelector<HTMLElement>('.search-path-segment.is-last')
+      return {
+        rowText: row.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        wrapperFound: Boolean(wrapper),
+        wrapperBeforeTag: Boolean(
+          wrapper && tag?.classList.contains('related-preview-tag')
+        ),
+        tagText: tag?.textContent?.trim() ?? '',
+        tagHighlight: tag?.querySelector('mark')?.textContent?.trim() ?? '',
+        relatedIcon: Boolean(wrapper?.querySelector('.related-btn')),
+        inlineRelatedIcon: Boolean(
+          lastSegment?.firstElementChild?.classList.contains('related-result-icon')
+        ),
+        trailingRelatedIcon: Boolean(
+          result.querySelector('.titles > .related-result-icon')
+        )
+      }
+    })
+    expect(preview.wrapperFound).toBe(true)
+    expect(preview.relatedIcon).toBe(true)
+    expect(preview.wrapperBeforeTag).toBe(true)
+    expect(preview.rowText).toContain('Mihon')
+    expect(preview.tagText).toBe('Tachibk Viewer')
+    expect(preview.tagHighlight.toLowerCase()).toBe('tachibk')
+    expect(preview.inlineRelatedIcon).toBe(true)
+    expect(preview.trailingRelatedIcon).toBe(false)
+
+    await page.goto(`${origin}/software?t=manga`)
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('mobile-navigation-pending')
+    )
+    expect(
+      await page.locator('.related-wrapper[data-related-id="mihon"]').count()
+    ).toBeGreaterThan(0)
+    expect(await page.locator('.related-preview-tag').count()).toBe(0)
+  } finally {
+    await context.close()
+  }
+})
+
+test('search results show full paths, collapse middle segments, and offer a short-path toggle', async () => {
+  const desktop = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await desktop.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(false))
+    })
+    await desktop.route('https://**', (route) => route.abort())
+    const page = await desktop.newPage()
+    await page.goto(`${origin}/?q=keiyoushi`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'keiyoushi') await search.fill('keiyoushi')
+    await page.locator('.result .search-path').first().waitFor()
+    await page.waitForFunction(
+      () => document.querySelector('.result .search-path')?.clientWidth
+    )
+
+    const readPath = (target: typeof page) =>
+      target.evaluate(() => {
+        const result = document.querySelector<HTMLElement>(
+          '.result[href^="/guides/manga/madokami"]'
+        )!
+        if (!result) throw new Error('Missing Madokami search result')
+        const path = result.querySelector<HTMLElement>('.search-path')!
+        return {
+          segments: [...path.querySelectorAll<HTMLElement>('.search-path-segment')].map(
+            (node) => node.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+          ),
+          ellipsis: Boolean(path.querySelector('.search-path-ellipsis')),
+          ariaLabel: result.getAttribute('aria-label'),
+          stored: localStorage.getItem('wotaku:local-search-short-path')
+        }
+      })
+
+    const fullPath = await readPath(page)
+    expect(fullPath.segments.slice(0, 3)).toEqual(['Guides', 'Manga', 'Madokami'])
+    expect(fullPath.segments.at(-1)).toBe('Keiyoushi repo')
+    expect(fullPath.ellipsis).toBe(false)
+
+    const settings = page.getByRole('button', { name: 'Search settings' })
+    await settings.click()
+    const shortPathGroup = page.getByRole('radiogroup', { name: 'Short path' })
+    await shortPathGroup.waitFor()
+    expect(
+      await shortPathGroup.getByRole('radio', { name: 'Off', exact: true }).isChecked()
+    ).toBe(true)
+    expect(fullPath.stored).toBe('false')
+
+    await shortPathGroup.getByRole('radio', { name: 'On', exact: true }).click()
+    await expect.poll(async () => (await readPath(page)).stored).toBe('true')
+    const shortPath = await readPath(page)
+    expect(shortPath.segments).not.toContain('Guides')
+    expect(shortPath.segments.at(-1)).toBe('Keiyoushi repo')
+
+    await shortPathGroup.getByRole('radio', { name: 'Off', exact: true }).click()
+    await expect.poll(async () => (await readPath(page)).segments[0]).toBe('Guides')
+  } finally {
+    await desktop.close()
+  }
+
+  const urlContext = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await urlContext.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-mode', 'url')
+    })
+    await urlContext.route('https://**', (route) => route.abort())
+    const page = await urlContext.newPage()
+    await page.goto(`${origin}/?q=keiyoushi`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'keiyoushi') await search.fill('keiyoushi')
+    await page.locator('.url-result-card .search-path').first().waitFor()
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.url-result-card .search-path')].some((path) =>
+        path.textContent?.includes('Madokami')
+      )
+    )
+    const path = await page.evaluate(() => {
+      const result = [...document.querySelectorAll<HTMLElement>('.url-result-card')].find(
+        (node) => node.querySelector('.search-path')?.textContent?.includes('Madokami')
+      )!
+      const path = result.querySelector<HTMLElement>('.search-path')!
+      return {
+        segments: [...path.querySelectorAll<HTMLElement>('.search-path-segment')].map(
+          (node) => node.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+        ),
+        ariaLabel: result.getAttribute('aria-label')
+      }
+    })
+    expect(path.segments.slice(0, 3)).toEqual(['Guides', 'Manga', 'Madokami'])
+    expect(path.segments.at(-1)).toContain('Keiyoushi')
+    expect(path.ariaLabel).toContain('Guides > Manga > Madokami')
+  } finally {
+    await urlContext.close()
+  }
+
+  const narrowContext = await browser.newContext({
+    viewport: { width: 320, height: 720 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await narrowContext.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(false))
+    })
+    await narrowContext.route('https://**', (route) => route.abort())
+    const page = await narrowContext.newPage()
+    await page.goto(`${origin}/?q=keiyoushi`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'keiyoushi') await search.fill('keiyoushi')
+    await page
+      .locator('.result[href^="/guides/manga/madokami"] .search-path-ellipsis')
+      .first()
+      .waitFor()
+    const narrowPath = await page.evaluate(() => {
+      const result = document.querySelector<HTMLElement>(
+        '.result[href^="/guides/manga/madokami"]'
+      )!
+      if (!result) throw new Error('Missing Madokami search result')
+      const path = result.querySelector<HTMLElement>('.search-path')!
+      const segments = [...path.querySelectorAll<HTMLElement>('.search-path-segment')]
+      const pathRect = path.getBoundingClientRect()
+      return {
+        segments: segments.map(
+          (node) => node.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+        ),
+        ellipsis: Boolean(path.querySelector('.search-path-ellipsis')),
+        overflow: path.scrollWidth > path.clientWidth + 1,
+        segmentsInBounds: segments.every((segment) => {
+          const rect = segment.getBoundingClientRect()
+          return rect.left >= pathRect.left - 1 && rect.right <= pathRect.right + 1
+        })
+      }
+    })
+    expect(narrowPath.ellipsis).toBe(true)
+    expect(narrowPath.segments[0]).toBe('Guides')
+    expect(narrowPath.segments.at(-1)).toBe('Keiyoushi repo')
+    expect(narrowPath.overflow).toBe(false)
+    expect(narrowPath.segmentsInBounds).toBe(true)
+  } finally {
+    await narrowContext.close()
+  }
+})
+
+test('exact search matches inside tooltips target their rows and mark the tooltip match', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  })
+  const errors: string[] = []
+
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-mode', 'exact')
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+      localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+      localStorage.setItem('preference-effects-v2', 'on')
+    })
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    page.on('pageerror', (error) => errors.push(error.message))
+
+    await page.goto(`${origin}/?q=comix`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'comix') await search.fill('comix')
+
+    const xcomicResult = page.locator(
+      'a.result[href="/nonen/multilingual?tb=xcomic#manga"]'
+    )
+    const mangafireResult = page.locator(
+      'a.result[href="/nonen/multilingual?tb=mangafire#manga"]'
+    )
+    await xcomicResult.waitFor()
+    await mangafireResult.waitFor()
+    await xcomicResult.locator('.tooltip-preview-tag').waitFor()
+    await xcomicResult.locator('.dt-table mark[data-markjs="true"]').waitFor()
+
+    const preview = await xcomicResult.evaluate((result) => {
+      const excerpt = result.querySelector<HTMLElement>('.excerpt')!
+      const row = excerpt.querySelector<HTMLElement>('[data-preview-row-key="xcomic"]')!
+      const tag = row.querySelector<HTMLElement>('.tooltip-preview-tag')!
+      const mark = tag.querySelector<HTMLElement>('mark[data-markjs="true"]')
+      const path = result.querySelector<HTMLElement>('.search-path')!
+      const lastSegment = path.querySelector<HTMLElement>('.search-path-segment.is-last')
+      const tooltipTrigger = row.querySelector<HTMLElement>(
+        '.v-popper--theme-wotaku-tooltip, .tooltip-mobile'
+      )
+      return {
+        previewRow: result.getAttribute('data-preview-row'),
+        tooltip: result.getAttribute('data-tooltip'),
+        indicator: result
+          .querySelector<HTMLElement>('[data-tooltip-indicator]')
+          ?.getAttribute('title'),
+        segments: [...path.querySelectorAll<HTMLElement>('.search-path-segment')].map(
+          (segment) => segment.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+        ),
+        indicatorInLastSegment: Boolean(
+          lastSegment?.firstElementChild?.matches('[data-tooltip-indicator]')
+        ),
+        trailingTooltipIcon: Boolean(
+          result.querySelector('.titles > .tooltip-result-icon')
+        ),
+        rowHighlighted: row.classList.contains('tooltip-preview-row'),
+        tooltipTriggerHighlight: tooltipTrigger
+          ? getComputedStyle(tooltipTrigger).boxShadow
+          : 'none',
+        tagText: tag.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        markText: mark?.textContent?.trim().toLowerCase() ?? ''
+      }
+    })
+
+    expect(preview.previewRow).toBe('xcomic')
+    expect(preview.tooltip).toBe('XComic')
+    expect(preview.indicator).toBe('Matched in tooltip: XComic')
+    expect(preview.segments.slice(-2)).toEqual(['Manga', 'XComic'])
+    expect(preview.indicatorInLastSegment).toBe(true)
+    expect(preview.trailingTooltipIcon).toBe(false)
+    expect(preview.rowHighlighted).toBe(true)
+    expect(preview.tooltipTriggerHighlight).toBe('none')
+    expect(preview.tagText).toContain('Comix')
+    expect(preview.markText).toBe('comix')
+
+    await xcomicResult.click()
+    await page.waitForURL(/\/nonen\/multilingual\?tb=xcomic#manga/)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const row = document.querySelector<HTMLElement>(
+              '.WotakuDoc .wotaku-doc [data-row-key="xcomic"]'
+            )
+            if (!row) return null
+            const rect = row.getBoundingClientRect()
+            return {
+              linked: row.classList.contains('dt-row-linked'),
+              selected: row.getAttribute('aria-selected'),
+              active: row
+                .closest<HTMLElement>('.dt-shell')
+                ?.getAttribute('data-active-row'),
+              visible: rect.top >= -1 && rect.bottom <= innerHeight
+            }
+          }),
+        { timeout: 5_000 }
+      )
+      .toEqual({
+        linked: true,
+        selected: 'true',
+        active: 'xcomic',
+        visible: true
+      })
+    expect(errors).toEqual([])
   } finally {
     await context.close()
   }

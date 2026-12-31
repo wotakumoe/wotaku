@@ -23,6 +23,12 @@ import {
   stripHeadingMarkup
 } from '../../shared/tab-anchors.ts'
 
+export interface TooltipInfo {
+  id: string
+  title: string
+  text: string
+}
+
 export interface PageLink {
   href: string
   linkText: string
@@ -34,6 +40,7 @@ export interface PageLink {
   row?: string
   mirror?: string
   related?: string
+  tooltips?: TooltipInfo[]
 }
 
 export interface TabTarget {
@@ -70,6 +77,24 @@ function isDelimiterRow(line: string): boolean {
 }
 
 const isMoreMarker = (line: string) => /^<more\s*\/?>$/i.test(line.trim())
+
+function tooltipPlainText(content: string) {
+  return content
+    .replace(/^---[\s\S]*?---\n?/, '')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/[`*_~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
 
 const fenceOpenRe = /^\s*(`{3,}|~{3,})/
 
@@ -297,8 +322,71 @@ function extractSearchMetadataFromMarkdown(
     return fallback
   }
 
+  const tooltipCache = new Map<string, TooltipInfo | null>()
+
+  const getTooltipInfo = (id: string): TooltipInfo | null => {
+    if (tooltipCache.has(id)) return tooltipCache.get(id) ?? null
+
+    if (!id || /[\\/]|\.\./.test(id)) {
+      tooltipCache.set(id, null)
+      return null
+    }
+
+    try {
+      const filePath = join(contentRoot, 'tooltips', `${id}.md`)
+
+      if (!existsSync(filePath)) {
+        tooltipCache.set(id, null)
+        return null
+      }
+
+      const { data, content } = matter(readFileSync(filePath, 'utf-8'))
+      const title =
+        typeof data.title === 'string' && data.title.trim() ? data.title.trim() : id
+      const entry: TooltipInfo = {
+        id,
+        title,
+        text: tooltipPlainText(content.trim())
+      }
+      tooltipCache.set(id, entry)
+      return entry
+    } catch {
+      tooltipCache.set(id, null)
+      return null
+    }
+  }
+
   const body = src.startsWith('---') ? src.replace(/^---[\s\S]*?---\n?/, '') : src
   const lines = body.split('\n')
+  const lineTooltipCache = new Map<number, TooltipInfo[]>()
+
+  const getLineTooltips = (lineIdx: number) => {
+    const cached = lineTooltipCache.get(lineIdx)
+
+    if (cached) return cached
+
+    const tooltips: TooltipInfo[] = []
+    const seen = new Set<string>()
+    const line = lines[lineIdx] ?? ''
+    const markerRE = /==(.+?)==/g
+    let match: RegExpExecArray | null
+
+    while ((match = markerRE.exec(line)) !== null) {
+      const id = match[1].trim()
+
+      if (!id || /^(?:m|r|l):/.test(id)) continue
+
+      const info = getTooltipInfo(id)
+
+      if (!info || seen.has(info.id)) continue
+
+      seen.add(info.id)
+      tooltips.push(info)
+    }
+
+    lineTooltipCache.set(lineIdx, tooltips)
+    return tooltips
+  }
 
   const getAnchor = (text: string) => {
     const slug = slugifyAnchor(text)
@@ -351,6 +439,7 @@ function extractSearchMetadataFromMarkdown(
     const lineInfo = tableRows.get(lineIdx)
     const tables = lineInfo?.tables ?? []
     const row = lineInfo?.row
+    const tooltips = getLineTooltips(lineIdx)
     const key = [href, currentAnchor, tabs.join('/'), row ?? ''].join('\x00')
     const existing = seenLinks.get(key)
 
@@ -363,6 +452,16 @@ function extractSearchMetadataFromMarkdown(
         }
 
         existing.tables = merged
+      }
+
+      if (tooltips.length) {
+        const merged = [...(existing.tooltips ?? [])]
+
+        for (const tooltip of tooltips) {
+          if (!merged.some((entry) => entry.id === tooltip.id)) merged.push(tooltip)
+        }
+
+        existing.tooltips = merged
       }
 
       if (row && !existing.row) existing.row = row
@@ -382,7 +481,8 @@ function extractSearchMetadataFromMarkdown(
       ...(tables.length ? { tables } : {}),
       ...(row ? { row } : {}),
       ...(extra?.mirror ? { mirror: extra.mirror } : {}),
-      ...(extra?.related ? { related: extra.related } : {})
+      ...(extra?.related ? { related: extra.related } : {}),
+      ...(tooltips.length ? { tooltips } : {})
     }
     seenLinks.set(key, link)
     links.push(link)
@@ -609,6 +709,16 @@ function getDedupedLinks() {
 
         if (link.related && !deduped[idx].related) {
           deduped[idx] = { ...deduped[idx], related: link.related }
+        }
+
+        if (link.tooltips?.length) {
+          const merged = [...(deduped[idx].tooltips ?? [])]
+
+          for (const tooltip of link.tooltips) {
+            if (!merged.some((entry) => entry.id === tooltip.id)) merged.push(tooltip)
+          }
+
+          deduped[idx] = { ...deduped[idx], tooltips: merged }
         }
 
         continue

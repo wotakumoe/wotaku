@@ -131,9 +131,10 @@ function renderRelatedTooltip(md: MarkdownRenderer) {
     if (!item) return `No related found for ${id}`
 
     const title = (item.title || item.id).replace(/"/g, '&quot;')
+    const relatedId = id.replace(/"/g, '&quot;')
     const renderedContent = md.render(item.content)
 
-    return `<RelatedTooltip title="${title}">${renderedContent}</RelatedTooltip>`
+    return `<RelatedTooltip title="${title}" related-id="${relatedId}">${renderedContent}</RelatedTooltip>`
   })
   md.use(rule)
 }

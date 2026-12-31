@@ -14,8 +14,9 @@ import { resolveFaviconUrl, useFavicons } from '../composables/use-favicons'
 import MobileSheet from './MobileSheet.vue'
 import { collectRelatedLinks, RelatedContent } from './RelatedContent'
 
-const props = withDefaults(defineProps<{ title?: string }>(), {
-  title: ''
+const props = withDefaults(defineProps<{ title?: string; relatedId?: string }>(), {
+  title: '',
+  relatedId: ''
 })
 
 const mounted = useMounted()
@@ -129,7 +130,7 @@ watch(faviconsEnabled, (enabled) => {
 </script>
 
 <template>
-  <span ref="wrapper" class="related-wrapper">
+  <span ref="wrapper" class="related-wrapper" :data-related-id="relatedId || undefined">
     <button
       ref="trigger"
       type="button"

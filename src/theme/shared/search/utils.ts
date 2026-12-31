@@ -118,18 +118,27 @@ export function getDocAnchor(id: string) {
   return hashIndex === -1 ? '' : id.slice(hashIndex + 1)
 }
 
-export function getPageLabel(
-  key: string,
-  pageMeta: Map<string, { label: string; order: number }>
-) {
+export interface SearchPageMeta {
+  label: string
+  order: number
+  crumbs?: string[]
+}
+
+export function getPageLabel(key: string, pageMeta: Map<string, SearchPageMeta>) {
   return pageMeta.get(key)?.label ?? key.replace(/^\//, '')
 }
 
-export function getPageOrder(
-  key: string,
-  pageMeta: Map<string, { label: string; order: number }>
-) {
+export function getPageOrder(key: string, pageMeta: Map<string, SearchPageMeta>) {
   return pageMeta.get(key)?.order ?? Number.MAX_SAFE_INTEGER
+}
+
+export function getPageCrumbs(key: string, pageMeta: Map<string, SearchPageMeta>) {
+  const crumbs = pageMeta.get(key)?.crumbs
+
+  if (crumbs?.length) return crumbs
+
+  const fallback = key.replace(/^\/+|\/+$/g, '')
+  return fallback ? [fallback] : []
 }
 
 export function buildResultHref(
@@ -210,7 +219,7 @@ export function stripNonCloneable(value: unknown): unknown {
 }
 
 export function getPageOrderEntries(
-  pageMeta: Map<string, { label: string; order: number }>
+  pageMeta: Map<string, SearchPageMeta>
 ): [string, number][] {
   return [...pageMeta.entries()].map(([key, meta]) => [key, meta.order])
 }

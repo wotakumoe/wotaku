@@ -6,7 +6,7 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
-import { inject, type InjectionKey, provide, ref } from 'vue'
+import { inject, type InjectionKey, provide, ref, type App } from 'vue'
 
 interface TooltipState {
   text: string
@@ -49,6 +49,16 @@ export function provideTooltip() {
   provide(KEY, { show, hide })
 
   return { tooltip }
+}
+
+const staticTooltip: TooltipCtx = {
+  show: () => {},
+  hide: () => {}
+}
+
+/** Provides an inert tooltip context for static apps such as search excerpts. */
+export function installStaticTooltip(app: App) {
+  app.provide(KEY, staticTooltip)
 }
 
 export function useTooltip(): TooltipCtx {

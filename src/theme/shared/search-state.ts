@@ -16,7 +16,8 @@ import {
   SearchModeStorageKey,
   SearchPreloadStorageKey,
   SearchRibbonStorageKey,
-  SearchSaveHistoryStorageKey
+  SearchSaveHistoryStorageKey,
+  SearchShortPathStorageKey
 } from './constants'
 
 export type SearchResultHighlightMode = 'off' | 'soft' | 'solid'
@@ -47,6 +48,8 @@ export const excerptPreload = useLocalStorage<SearchExcerptPreload>(
   SearchPreloadStorageKey,
   'off'
 )
+
+export const shortSearchPath = useLocalStorage(SearchShortPathStorageKey, false)
 
 export const saveHistoryEnabled = useLocalStorage(SearchSaveHistoryStorageKey, false)
 

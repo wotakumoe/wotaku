@@ -448,7 +448,9 @@ describe('dependency-aware compilation cache', () => {
       )
       const source = `${prefix}==r:${id}== ==r:https://direct.example/path==\n`
       const result = await compiler.compile(source, file)
-      expect(result.html).toContain('<RelatedTooltip title="Related Test">')
+      expect(result.html).toContain(
+        `<RelatedTooltip title="Related Test" related-id="${id}">`
+      )
       expect(result.html).toContain('https://example.org')
       expect(result.html).toContain('https://source.example')
       expect(result.html).toContain('data-tip="Yes / Available"')

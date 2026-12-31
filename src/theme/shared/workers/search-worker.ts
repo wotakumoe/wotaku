@@ -12,14 +12,23 @@ import MiniSearch, {
   type SearchResult
 } from 'minisearch'
 
-import type { PageLink, TabTarget } from '../../../build/vite/url-search-plugin'
+import type {
+  PageLink,
+  TabTarget,
+  TooltipInfo
+} from '../../../build/vite/url-search-plugin'
 
 interface Result {
   tabs?: string[]
+  tables?: string[]
+  row?: string
   title: string
   titles: string[]
   text?: string
   related?: string
+  tooltip?: string
+  tooltipLabel?: string
+  tooltipText?: string
 }
 
 type SearchMode = 'exact' | 'fuzzy' | 'url'
@@ -170,6 +179,18 @@ function getQueryTerms(query: string) {
     .filter(Boolean)
 }
 
+function getMatchingTooltip(link: PageLink, terms: string[]) {
+  if (!link.tooltips?.length) return undefined
+
+  for (const tooltip of link.tooltips) {
+    const text = tooltip.text.toLowerCase()
+
+    if (terms.every((term) => text.includes(term))) return tooltip
+  }
+
+  return undefined
+}
+
 function findMatchingLinksForResult(result: WorkerSearchResult, query: string) {
   const pageId = getPageKey(String(result.id))
   const anchor = String(result.id).split('#')[1] ?? ''
@@ -177,20 +198,29 @@ function findMatchingLinksForResult(result: WorkerSearchResult, query: string) {
 
   if (!terms.length) return []
 
-  return urlLinks.filter((link) => {
+  const matches: { link: PageLink; tooltip?: TooltipInfo }[] = []
+
+  for (const link of urlLinks) {
     // Text search matches text mentions only; mirrors are handled by URL search.
-    if (link.mirror) return false
+    if (link.mirror) continue
 
     if (link.pageId.replace(/\/$/, '') !== pageId || link.anchor !== anchor) {
-      return false
+      continue
     }
 
     const linkText = stripMarkdown(link.linkText).toLowerCase()
     const href = link.href.toLowerCase()
-    return terms.every(
+    const textMatch = terms.every(
       (term) => linkText.includes(term) || (Boolean(link.related) && href.includes(term))
     )
-  })
+    const tooltip = getMatchingTooltip(link, terms)
+
+    if (!textMatch && !tooltip) continue
+
+    matches.push({ link, tooltip })
+  }
+
+  return matches
 }
 
 function withLinkPathTitles(results: WorkerSearchResult[], query: string) {
@@ -199,24 +229,41 @@ function withLinkPathTitles(results: WorkerSearchResult[], query: string) {
   const expanded: WorkerSearchResult[] = []
 
   for (const result of results) {
-    const links = findMatchingLinksForResult(result, query)
+    const matches = findMatchingLinksForResult(result, query)
 
-    if (!links.length) {
+    if (!matches.length) {
       expanded.push(result)
-    } else {
-      for (let i = 0; i < links.length; i++) {
-        const link = links[i]
-        expanded.push({
-          ...result,
-          title: stripMarkdown(link.linkText),
-          titles: link.titles,
-          _linkIndex: i,
-          ...(link.tabs?.length ? { tabs: link.tabs } : {}),
-          ...(link.tables?.length ? { tables: link.tables } : {}),
-          ...(link.row ? { row: link.row } : {}),
-          ...(link.related ? { related: link.related } : {})
-        })
+      continue
+    }
+
+    const seenRows = new Set<string>()
+    let linkIndex = 0
+
+    for (const { link, tooltip } of matches) {
+      if (link.row) {
+        const rowKey = [result.id, link.row].join('\x00')
+
+        if (seenRows.has(rowKey)) continue
+        seenRows.add(rowKey)
       }
+
+      expanded.push({
+        ...result,
+        title: stripMarkdown(link.linkText),
+        titles: link.titles,
+        _linkIndex: linkIndex++,
+        ...(link.tabs?.length ? { tabs: link.tabs } : {}),
+        ...(link.tables?.length ? { tables: link.tables } : {}),
+        ...(link.row ? { row: link.row } : {}),
+        ...(link.related ? { related: link.related } : {}),
+        ...(tooltip
+          ? {
+              tooltip: tooltip.id,
+              tooltipLabel: tooltip.title,
+              tooltipText: tooltip.text
+            }
+          : {})
+      })
     }
   }
 

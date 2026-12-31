@@ -76,6 +76,7 @@ const DEFAULT_SETTINGS: SettingsBackupSettings = {
   searchPreload: 'off',
   searchRibbon: 'list',
   searchDetailedList: true,
+  searchShortPath: false,
   homeCards: defaultHomeState(homeCards).homepage,
   homeCardColumns: 'default',
   homeCardView: 'default'
@@ -132,6 +133,7 @@ describe('settings backup', () => {
     source.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('all'))
     source.setItem('wotaku:local-search-ribbon-style', JSON.stringify('tabs'))
     source.setItem('wotaku:local-search-detailed-list', JSON.stringify(false))
+    source.setItem('wotaku:local-search-short-path', JSON.stringify(true))
     source.setItem(
       'wotaku-home-cards-v3',
       JSON.stringify({ homepage: ['tools', 'websites'] })
@@ -170,6 +172,7 @@ describe('settings backup', () => {
       searchPreload: 'all',
       searchRibbon: 'tabs',
       searchDetailedList: false,
+      searchShortPath: true,
       homeCards: ['tools', 'websites'],
       homeCardColumns: 'max',
       homeCardView: 'mini'
@@ -195,6 +198,7 @@ describe('settings backup', () => {
     expect(target.getItem('preference-mobile-nav-pinned')).toBe('true')
     expect(target.getItem('wotaku:local-search-mode')).toBe('"fuzzy"')
     expect(target.getItem('wotaku:local-search-save-history')).toBe('true')
+    expect(target.getItem('wotaku:local-search-short-path')).toBe('true')
     expect(target.getItem('wotaku-home-cards-v3')).toBe(
       '{"homepage":["tools","websites"]}'
     )

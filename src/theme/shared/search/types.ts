@@ -42,6 +42,10 @@ export interface Result {
   text?: string
   _linkIndex?: number
   related?: string
+  relatedLabel?: string
+  tooltip?: string
+  tooltipLabel?: string
+  tooltipText?: string
 }
 
 export interface PageGroupCount {

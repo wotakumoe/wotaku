@@ -327,6 +327,9 @@ const reapplyHighlightIfNeeded = (panel: HTMLElement) => {
   applyHighlightWithin(panel, highlightTerm)
 }
 
+const getPageContentRoot = () =>
+  document.querySelector<HTMLElement>('.WotakuDoc .wotaku-doc')
+
 const getTargetByHash = (hash: string) => {
   const ids = [hash]
 
@@ -341,7 +344,7 @@ const getTargetByHash = (hash: string) => {
   for (const id of ids) {
     const target = document.getElementById(id)
 
-    if (target) return target
+    if (target && !target.closest('.excerpt')) return target
   }
 }
 
@@ -384,7 +387,10 @@ const getSelectedTabAnchor = (tabs: HTMLElement) =>
 
 const getPanelForTabButton = (button: HTMLButtonElement) => {
   const panelId = button.getAttribute('aria-controls')
-  return panelId ? document.getElementById(panelId) : undefined
+  return panelId
+    ? (getPageContentRoot()?.querySelector<HTMLElement>(`#${CSS.escape(panelId)}`) ??
+        undefined)
+    : undefined
 }
 
 const getTabPathForGroup = (tabs: HTMLElement) => {
@@ -650,13 +656,19 @@ const onTableUrlUpdate = (event: Event) => {
 }
 
 const selectCollapsiblesByPath = async (collapsiblePath: string[]) => {
-  let root: ParentNode = document
+  let root: ParentNode | null = getPageContentRoot()
   let opened: HTMLElement | undefined
 
   for (const anchor of collapsiblePath) {
-    const details = root.querySelector<HTMLDetailsElement>(
-      `details[data-collapsible-anchor="${CSS.escape(anchor)}"]`
-    )
+    const details = await waitForElement(() => {
+      if (!root) root = getPageContentRoot()
+
+      return (
+        root?.querySelector<HTMLDetailsElement>(
+          `details[data-collapsible-anchor="${CSS.escape(anchor)}"]`
+        ) ?? null
+      )
+    })
 
     if (!details) return opened
 
@@ -738,14 +750,37 @@ const rewriteAnchorLinks = () => {
     })
 }
 
+const waitForElement = async <T extends Element>(
+  find: () => T | null | undefined
+): Promise<T | null> => {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const element = find()
+
+    if (element) return element
+
+    if (attempt < 3) {
+      await nextTick()
+      await nextFrame()
+    }
+  }
+
+  return null
+}
+
 const selectTabsByPath = async (tabPath: string[]) => {
-  let root: ParentNode = document
+  let root: ParentNode | null = getPageContentRoot()
   let selectedTabs: HTMLElement | undefined
 
   for (const anchor of tabPath) {
-    const button = root.querySelector<HTMLButtonElement>(
-      `.plugin-tabs--tab[role="tab"][data-tab-anchor="${CSS.escape(anchor)}"]`
-    )
+    const button = await waitForElement(() => {
+      if (!root) root = getPageContentRoot()
+
+      return (
+        root?.querySelector<HTMLButtonElement>(
+          `.plugin-tabs--tab[role="tab"][data-tab-anchor="${CSS.escape(anchor)}"]`
+        ) ?? null
+      )
+    })
 
     if (!button) return selectedTabs
 
@@ -768,7 +803,7 @@ const selectTabsByPath = async (tabPath: string[]) => {
 }
 
 const selectLegacyTabHash = async (hash: string) => {
-  const button = document.querySelector<HTMLButtonElement>(
+  const button = getPageContentRoot()?.querySelector<HTMLButtonElement>(
     `.plugin-tabs--tab[role="tab"][data-tab-anchor="${CSS.escape(hash)}"]`
   )
 
@@ -1650,8 +1685,8 @@ onMounted(() => {
   }
 
   const onTooltipFocus = (e: FocusEvent) => {
-    // Touch opens hints on click instead.
-    if (lastInputType === 'touch') return
+    // Pointer-driven focus (mouse/touch/pen) must not trigger hover hints.
+    if (lastInputType && lastInputType !== 'keyboard') return
 
     const element = e.target as HTMLElement | null
 

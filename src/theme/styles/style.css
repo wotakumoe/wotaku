@@ -1742,7 +1742,6 @@ html.effects-disabled .settings-popup-leave-to {
 }
 .icon-tip-popup.visible {
   opacity: 1;
-  pointer-events: auto;
 }
 
 /* Manual column copy button */

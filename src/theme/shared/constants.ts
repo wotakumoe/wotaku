@@ -41,5 +41,6 @@ export const SearchSaveHistoryStorageKey = 'wotaku:local-search-save-history'
 export const SearchPreloadStorageKey = 'wotaku:local-search-excerpt-preload'
 export const SearchRibbonStorageKey = 'wotaku:local-search-ribbon-style'
 export const SearchDetailedListStorageKey = 'wotaku:local-search-detailed-list'
+export const SearchShortPathStorageKey = 'wotaku:local-search-short-path'
 // local search history entries (not part of settings backups)
 export const SearchHistoryStorageKey = 'wotaku:local-search-history'
