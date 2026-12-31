@@ -253,6 +253,60 @@ test('mobile island hiding uses a gentler exit transition and fully clears the v
   }
 })
 
+test('mobile site footer clears the navigation controls in both navbar styles', async () => {
+  for (const width of [390, 820]) {
+    for (const floating of [true, false]) {
+      const context = await browser.newContext({
+        viewport: { width, height: width >= 768 ? 1180 : 844 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: 'reduce'
+      })
+
+      try {
+        await context.addInitScript((value) => {
+          localStorage.setItem('preference-mobile-nav-floating', value)
+          localStorage.setItem('preference-effects-v2', 'on')
+        }, String(floating))
+        await context.route('https://**', (route) => route.abort())
+        const page = await context.newPage()
+        await page.goto(origin + '/')
+        await page.waitForFunction(
+          () => !document.documentElement.classList.contains('mobile-navigation-pending')
+        )
+        await page.evaluate(() => document.fonts.ready)
+        await page.evaluate(() =>
+          window.scrollTo(0, document.documentElement.scrollHeight)
+        )
+        await page.waitForFunction(
+          () => !document.querySelector('.mobile-island')?.classList.contains('hidden')
+        )
+
+        const layout = await page.evaluate(() => {
+          const footer = document.querySelector<HTMLElement>('.site-footer')!
+          const center = footer.querySelector<HTMLElement>('.footer-center')!
+          const island = document.querySelector<HTMLElement>('.mobile-island')!
+          const centerBox = center.getBoundingClientRect()
+          const islandBox = island.getBoundingClientRect()
+          return {
+            paddingBottom: parseFloat(getComputedStyle(footer).paddingBottom),
+            gap: islandBox.top - centerBox.bottom,
+            islandVisible: !island.classList.contains('hidden')
+          }
+        })
+        expect(layout.paddingBottom).toBe(
+          width >= 768 ? (floating ? 92 : 73) : floating ? 84 : 65
+        )
+        expect(layout.islandVisible).toBe(true)
+        expect(layout.gap).toBeGreaterThanOrEqual(12)
+        expect(layout.gap).toBeLessThanOrEqual(20)
+      } finally {
+        await context.close()
+      }
+    }
+  }
+})
+
 test('prerendered mobile island honors the floating navbar preference before hydration', async () => {
   for (const width of [390, 820]) {
     for (const floating of [true, false]) {

@@ -2057,8 +2057,15 @@ html.effects-disabled .settings-popup-leave-to {
   .Layout:has(> .site-footer) {
     padding-bottom: 0;
   }
-  .site-footer {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  /* Footer clearance is the nav's height, bottom offset, and 16px gap. */
+  :root {
+    --wotaku-mobile-nav-height: 52px;
+    --wotaku-mobile-nav-offset: 16px;
+    --wotaku-mobile-footer-gap: 16px;
+  }
+  html.mobile-nav-bar {
+    --wotaku-mobile-nav-height: 49px;
+    --wotaku-mobile-nav-offset: 0px;
   }
   html.mobile-navigation-pending {
     --nav-pill-item-size: 40px;
@@ -2171,6 +2178,12 @@ html.effects-disabled .settings-popup-leave-to {
   }
 }
 @media (min-width: 768px) and (max-width: 959px) {
+  :root {
+    --wotaku-mobile-nav-height: 60px;
+  }
+  html.mobile-nav-bar {
+    --wotaku-mobile-nav-height: 57px;
+  }
   html.mobile-navigation-pending {
     --nav-pill-item-size: 48px;
     --nav-pill-icon-size: 20px;

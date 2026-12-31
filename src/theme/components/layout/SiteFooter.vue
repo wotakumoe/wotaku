@@ -71,4 +71,13 @@ a {
 a:hover {
   color: var(--wotaku-c-text-1);
 }
+
+@media (max-width: 959px) {
+  .site-footer {
+    padding-bottom: calc(
+      var(--wotaku-mobile-nav-height) + var(--wotaku-mobile-nav-offset) +
+        var(--wotaku-mobile-footer-gap) + env(safe-area-inset-bottom)
+    );
+  }
+}
 </style>
