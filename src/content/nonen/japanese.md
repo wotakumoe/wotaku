@@ -67,4 +67,5 @@ All websites listed here use slow host sites to store files, unless noted otherw
 | Category | Resources {h} |
 |-|-|
 | **Community** | [Annict](https://annict.com/) |
-| **Novels** | [EPUB.moe](https://epub.moe/) |
+| **Novels** | [bunkobon](https://bunkobon.moe/?cat=jp) |
+| ^^ | [EPUB.moe](https://epub.moe/) |
