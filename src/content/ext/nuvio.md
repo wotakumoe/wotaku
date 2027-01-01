@@ -8,10 +8,6 @@ og:
 
 ::: extrepo {scheme=nuvio}
 
-== CENSORED's Plugin
-- url: https://codeberg.org/CENSORED/Nuvio-Plugin
-- raw: https://codeberg.org/CENSORED/Nuvio-Plugin/raw/branch/main/manifest.json
-
 == Eclipsia
 - url: https://codefloe.com/eclipsia/nuvio-plugin-es5
 - raw: https://eclipsia.dpdns.org/manifest.json
