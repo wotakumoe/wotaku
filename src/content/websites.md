@@ -27,6 +27,7 @@ outline: 2
 | [Re:ANIME](https://reanime.cz/home) ==m:https://reindex.to== | ==l:reanime== | :sync::ie::msync: | :yes: | :cc: | :cmnt::frm: |
 | [AnimeStream](https://anime.uniquestream.net/) ==AnimeStream== | ==l:uniquestream== | :msync: | :yes: | :cc::mdub: | :no: |
 | [Gotaku](https://gotaku.to/) ==m:https://igotaku.to/== | ==l:gotaku== | :sync::ie: | :yes: | :oc: | :cmnt::frm: |
+| [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
 
 <more>
 
@@ -36,22 +37,6 @@ outline: 2
 | [AniZone](https://anizone.st/) | ==l:anizone== | :msync: | :no: | :cc::mdub: | :no: |
 | [anv](https://anv.to/) | ==l:anv== | :sync: | :yes: | :cc: | :cmnt::frm: |
 | [KickAssAnime](https://kaa.al/) | ==l:kaa== | :msync: | :yes: | :cc::mdub: | :cmnt: |
-| [MKissa](https://mkissa.to/anime) ==MKissa== | ==l:mkissa== | :msync: | :yes: | :oc: | :cmnt::frm: |
-
-== Donghua
-
-- [Anime4i](https://anime4i.com/) [:tg:](https://t.me/s/anime4iz)
-- [Anime Cube](https://animecube.live/) [:tg:](https://t.me/s/animecubehub)
-- [AnimeKhor](https://animekhor.org/) [:tg:](https://t.me/s/AnimeKhorOfficial)
-- [AnimeXin](https://animexin.dev/)
-- [Chiki Animation 2D](https://chikianimation.com/) [:tg:](https://t.me/s/Donghuanewofficial)
-- [Chiki Animation 3D](https://chikianimation.online/) [:tg:](https://t.me/s/Dimensional_Animation)
-- [Donghua Stream](https://donghuastream.org/) [:d:](https://discord.gg/4zrUguAakG)
-- [Dongsub](https://www.dongsub.net/) [:tg:](https://t.me/s/dongsub)
-- [LM Anime](https://lmanime.com/)
-- [Lucifer Donghua](https://luciferdonghua.in/) [:alt:](https://misterdonghua.com/) [:tg:](https://t.me/s/luciferdonghuaz)
-- [Narul Donghua](https://naruldonghua.com/) [:tg:](https://t.me/Narudonghuachat)
-- [WowTopix](https://wowtopix.com/)
 
 == Download
 
@@ -147,8 +132,8 @@ Some content may not be available depending on your region.
 
 <more>
 
-| [Comix](https://comix.li/) ==m:https://comix.name/== ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [Toonkotsu](https://toonkotsu.com/) ==Toonkotsu== | ==l:toonkotsu== | :sync::ie: | :ms: | :sp::dp::ls: | :cmnt: |
+| [Comix](https://comix.li/) ==m:https://comix.name/== ==Comix== | ==l:comix== | :sync::ie::msync: | :ms::up: | :sp::dp::ls: | :cmnt: |
 | [MangaFire](https://mangafire.to/) ==MangaFire== | ==l:mangafire== | :sync::ie::msync: | :ps: | :sp::dp::ls: | :cmnt: |
 | [MangaK](https://mangak.io/home) | ==l:mangak== | :no: | :ss: | :sp::ls: | :cmnt: |
 | [XComic](https://xcomic.me/) [:alt:](https://comik.to/) ==XComic== | ==l:xcomic== | :no: | :ps: | :ls::lsg: | :no: |
