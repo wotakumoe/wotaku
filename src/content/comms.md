@@ -75,7 +75,7 @@ customDescription: Explore a wide array of otaku communities! From forums and Di
 == Manga & Novels
 - [Atsumaru](https://discord.gg/Tj4QmEF4uV)
 - [BookWalker](https://discord.gg/QvyAYY2H9H)
-- [cyrisia](https://discord.gg/D658v592RV)
+- [cyrisia's cafe](https://discord.gg/D658v592RV)
 - [Doujinshi.info](https://discord.gg/xeZXvEB9uw)
 - [Dynasty Scans](https://discord.gg/e4sbY8S)
 - [Elscione's Library](https://discord.gg/zSpYj4GJVv)
