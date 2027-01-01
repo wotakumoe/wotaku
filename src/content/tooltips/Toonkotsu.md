@@ -1,3 +1,1 @@
-- Uses badly compressed AVIF images.
-- Removes scanlations if there's an official release because the owner is spectacularly short-sighted.
-- Steadily going downhill, just like Comix.
+Large library, but uses bad AVIF compression.
