@@ -37,6 +37,7 @@ export interface Result {
   tabs?: string[]
   tables?: string[]
   row?: string
+  list?: string
   title: string
   titles: string[]
   text?: string
@@ -57,6 +58,7 @@ export interface UrlResult {
   tabs?: string[]
   tables?: string[]
   row?: string
+  list?: string
   mirror?: string
   related?: string
   href: string

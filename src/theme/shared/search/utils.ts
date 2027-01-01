@@ -146,7 +146,8 @@ export function buildResultHref(
   tabs?: string[],
   anchor = '',
   tables?: string[],
-  row?: string
+  row?: string,
+  list?: string
 ) {
   const params: string[] = []
 
@@ -177,6 +178,10 @@ export function buildResultHref(
     params.push(`tb=${encodeURIComponent(row.trim())}`)
   }
 
+  if (list?.trim()) {
+    params.push(`li=${encodeURIComponent(list.trim())}`)
+  }
+
   const query = params.length ? `?${params.join('&')}` : ''
   return `${pageId}${query}${hash}`
 }
@@ -185,14 +190,17 @@ export function getSearchResultHref(item: SearchResult & Result) {
   const id = String(item.id)
   const hashIndex = id.indexOf('#')
 
-  if (hashIndex < 0) return buildResultHref(id, item.tabs, '', item.tables, item.row)
+  if (hashIndex < 0) {
+    return buildResultHref(id, item.tabs, '', item.tables, item.row, item.list)
+  }
 
   return buildResultHref(
     id.slice(0, hashIndex),
     item.tabs,
     id.slice(hashIndex + 1),
     item.tables,
-    item.row
+    item.row,
+    item.list
   )
 }
 

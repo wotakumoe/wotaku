@@ -212,18 +212,23 @@ export function canonicalizeTables(html: string) {
   )
 }
 
+function stripListKeys(html: string) {
+  return html.replace(/\sdata-list-(?:key|parent-key)="[^"]*"/g, '')
+}
+
 function normalizePageDataCode<const T extends Record<string, unknown>>(data: T) {
   const normalized = { ...data }
   delete normalized.lastUpdated
   delete normalized.tableTargets
   delete normalized.tableMoreTargets
+  delete normalized.listTargets
   return normalized
 }
 
 export function normalizeCompiledResult(result: MarkdownCompileResult) {
   return {
-    html: canonicalizeTables(result.html),
-    vueSrc: canonicalizeTables(result.vueSrc).replace(
+    html: stripListKeys(canonicalizeTables(stripListKeys(result.html))),
+    vueSrc: stripListKeys(canonicalizeTables(stripListKeys(result.vueSrc))).replace(
       /export const __pageData = JSON\.parse\(("(?:[^"\\]|\\.)*")\)/,
       (_match, encoded: string) => {
         const data = JSON.parse(JSON.parse(encoded)) as Record<string, unknown>

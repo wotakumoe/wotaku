@@ -13,6 +13,7 @@ import { contentRoot } from '../paths.ts'
 import { renderEmojiShortcodes } from '../markdown/emoji.ts'
 import { readRelated } from '../data/related.ts'
 import { createTableRowKeyTracker } from '../markdown/table.ts'
+import { scanListItems } from '../markdown/list.ts'
 import {
   getCollapsibleHeadingAnchor,
   getTabAnchor,
@@ -38,6 +39,7 @@ export interface PageLink {
   tabs?: string[]
   tables?: string[]
   row?: string
+  list?: string
   mirror?: string
   related?: string
   tooltips?: TooltipInfo[]
@@ -426,8 +428,9 @@ function extractSearchMetadataFromMarkdown(
 
   const getTabsDepth = () => containerStack.filter((name) => name === 'tabs').length
 
-  // Match the Markdown table parser's keys and anchors.
+  // Match the Markdown table/list parsers' keys and anchors.
   const tableRows = scanTableRows(lines)
+  const listItems = scanListItems(lines)
 
   const pushLink = (
     href: string,
@@ -439,8 +442,9 @@ function extractSearchMetadataFromMarkdown(
     const lineInfo = tableRows.get(lineIdx)
     const tables = lineInfo?.tables ?? []
     const row = lineInfo?.row
+    const list = listItems.get(lineIdx)
     const tooltips = getLineTooltips(lineIdx)
-    const key = [href, currentAnchor, tabs.join('/'), row ?? ''].join('\x00')
+    const key = [href, currentAnchor, tabs.join('/'), row ?? '', list ?? ''].join('\x00')
     const existing = seenLinks.get(key)
 
     if (existing) {
@@ -465,6 +469,7 @@ function extractSearchMetadataFromMarkdown(
       }
 
       if (row && !existing.row) existing.row = row
+      if (list && !existing.list) existing.list = list
       if (extra?.mirror && !existing.mirror) existing.mirror = extra.mirror
       if (extra?.related && !existing.related) existing.related = extra.related
 
@@ -480,6 +485,7 @@ function extractSearchMetadataFromMarkdown(
       ...(tabs.length ? { tabs } : {}),
       ...(tables.length ? { tables } : {}),
       ...(row ? { row } : {}),
+      ...(list ? { list } : {}),
       ...(extra?.mirror ? { mirror: extra.mirror } : {}),
       ...(extra?.related ? { related: extra.related } : {}),
       ...(tooltips.length ? { tooltips } : {})
@@ -697,7 +703,8 @@ function getDedupedLinks() {
         link.anchor,
         link.tabs?.join('/') ?? '',
         link.tables?.join('/') ?? '',
-        link.row ?? ''
+        link.row ?? '',
+        link.list ?? ''
       ].join('\x00')
       const idx = seen.get(key)
 

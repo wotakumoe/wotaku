@@ -43,6 +43,7 @@ import { writeClipboard } from '../../shared/clipboard'
 import {
   COLLAPSIBLE_QUERY_PARAM,
   TAB_QUERY_PARAM,
+  LIST_ITEM_QUERY_PARAM,
   TABLE_MORE_QUERY_PARAM,
   TABLE_ROW_QUERY_PARAM,
   buildCurrentUrl,
@@ -56,6 +57,7 @@ import {
   setSelectedTableRowKey,
   type TableUrlUpdateDetail
 } from '../../shared/table-nav'
+import { selectedListItemKey, setSelectedListItemKey } from '../../shared/list-nav'
 
 const route = useRoute()
 const router = useRouter()
@@ -364,9 +366,11 @@ const getRequestedCollapsiblePath = () => getRequestedAnchorPath(COLLAPSIBLE_QUE
 const getRequestedTableMorePath = () => getRequestedAnchorPath(TABLE_MORE_QUERY_PARAM)
 const getRequestedRowKey = () =>
   new URLSearchParams(window.location.search).get(TABLE_ROW_QUERY_PARAM)?.trim() || null
+const getRequestedListKey = () =>
+  new URLSearchParams(window.location.search).get(LIST_ITEM_QUERY_PARAM)?.trim() || null
 
 const buildUrlWithTabs = (tabs: string[], hash = '') =>
-  buildCurrentUrl({ tabs, hash, row: null }, window.location)
+  buildCurrentUrl({ tabs, hash, row: null, list: null }, window.location)
 
 const currentLocationUrl = () =>
   `${window.location.pathname}${window.location.search}${window.location.hash}`
@@ -425,6 +429,44 @@ const getActiveRowKeyForCurrentContent = () => {
   return key
 }
 
+const getListItemElements = (key: string) =>
+  document.querySelectorAll<HTMLElement>(
+    `.WotakuDoc .wotaku-doc li[data-list-key="${CSS.escape(key)}"]`
+  )
+
+const syncSelectedListItemElement = (key: string | null = selectedListItemKey.value) => {
+  document
+    .querySelectorAll<HTMLElement>('.WotakuDoc .wotaku-doc li.li-linked')
+    .forEach((item) => {
+      item.classList.remove('li-linked')
+    })
+
+  if (!key) return
+
+  getListItemElements(key).forEach((item) => {
+    item.classList.add('li-linked')
+  })
+}
+
+const getActiveListKeyForCurrentContent = () => {
+  const key = selectedListItemKey.value
+
+  if (!key) return null
+
+  const items = [...getListItemElements(key)]
+
+  if (!items.length) return null
+
+  const visible = items.find(
+    (item) =>
+      !item.closest('details:not([open])') &&
+      !item.closest('[hidden]') &&
+      item.getClientRects().length > 0
+  )
+
+  return visible ? key : null
+}
+
 const updateQueryForSelectedTab = async (tabs: HTMLElement) => {
   await nextTick()
   await nextFrame()
@@ -436,8 +478,11 @@ const updateQueryForSelectedTab = async (tabs: HTMLElement) => {
   const collapsibles = getOpenCollapsiblePath(tabs)
   const tables = getOpenTableMorePath(tabs)
   const row = getActiveRowKeyForCurrentContent()
+  const list = getActiveListKeyForCurrentContent()
 
   if (!row) setSelectedTableRowKey(null)
+  if (!list) setSelectedListItemKey(null)
+  syncSelectedListItemElement(list)
 
   setRequestedTableMoreAnchors(tables)
   updateLocationUrl(
@@ -446,7 +491,8 @@ const updateQueryForSelectedTab = async (tabs: HTMLElement) => {
         tabs: tabPath,
         collapsibles,
         more: tables,
-        row
+        row,
+        list
       },
       window.location
     )
@@ -586,8 +632,11 @@ const updateQueryForCollapsible = async (details: HTMLElement) => {
   const tabPath = getEnclosingTabPath(details)
   const tables = getOpenTableMorePath()
   const row = getActiveRowKeyForCurrentContent()
+  const list = getActiveListKeyForCurrentContent()
 
   if (!row) setSelectedTableRowKey(null)
+  if (!list) setSelectedListItemKey(null)
+  syncSelectedListItemElement(list)
 
   setRequestedTableMoreAnchors(tables)
   updateLocationUrl(
@@ -596,7 +645,8 @@ const updateQueryForCollapsible = async (details: HTMLElement) => {
         tabs: tabPath,
         collapsibles: collapsiblePath,
         more: tables,
-        row
+        row,
+        list
       },
       window.location
     )
@@ -627,9 +677,12 @@ const updateQueryForTable = async (detail: TableUrlUpdateDetail) => {
   const collapsible = shell.closest<HTMLElement>(COLLAPSIBLE_SELECTOR)
   const collapsiblePath = collapsible ? getOpenCollapsiblePath(collapsible) : undefined
   const row = detail.row ?? null
+  const list = getActiveListKeyForCurrentContent()
 
   if (row) setSelectedTableRowKey(row)
   else if (selectedTableRowKey.value) setSelectedTableRowKey(null)
+  if (!list) setSelectedListItemKey(null)
+  syncSelectedListItemElement(list)
 
   setRequestedTableMoreAnchors(tables)
   const nextUrl = buildCurrentUrl(
@@ -637,7 +690,8 @@ const updateQueryForTable = async (detail: TableUrlUpdateDetail) => {
       ...(tabPath.length ? { tabs: tabPath } : {}),
       ...(collapsiblePath ? { collapsibles: collapsiblePath } : {}),
       more: tables,
-      row
+      row,
+      list
     },
     window.location
   )
@@ -823,7 +877,8 @@ const selectLegacyTabHash = async (hash: string) => {
         {
           tabs: [hash],
           more: getOpenTableMorePath(tabs),
-          row: null
+          row: null,
+          list: null
         },
         window.location
       ),
@@ -912,20 +967,26 @@ const tryOpenAnchoredContent = async () => {
   lastTableStatePath = currentPath
   const requestedRow = getRequestedRowKey()
   const rowTarget = requestedRow ? route.data?.tableTargets?.[requestedRow] : undefined
+  const requestedList = getRequestedListKey()
+  const listTarget = requestedList ? route.data?.listTargets?.[requestedList] : undefined
   const requestedTabs = getRequestedTabPath()
   const requestedCollapsibles = getRequestedCollapsiblePath()
   const requestedTables = getRequestedTableMorePath()
-  const moreTarget = !rowTarget
-    ? requestedTables
-        .map((anchor) => route.data?.tableMoreTargets?.[anchor])
-        .find(Boolean)
-    : undefined
-  const targetTabPath = rowTarget?.tabPath ?? moreTarget?.tabPath
+  const moreTarget =
+    !rowTarget && !listTarget
+      ? requestedTables
+          .map((anchor) => route.data?.tableMoreTargets?.[anchor])
+          .find(Boolean)
+      : undefined
+  const targetTabPath = rowTarget?.tabPath ?? listTarget?.tabPath ?? moreTarget?.tabPath
   const activeTabPath = targetTabPath?.length ? targetTabPath : requestedTabs
   const selectedTabs = activeTabPath.length
     ? await selectTabsByPath(activeTabPath)
     : undefined
-  const targetCollapsiblePath = rowTarget?.collapsiblePath ?? moreTarget?.collapsiblePath
+  const targetCollapsiblePath =
+    rowTarget?.collapsiblePath ??
+    listTarget?.collapsiblePath ??
+    moreTarget?.collapsiblePath
   const activeCollapsiblePath = targetCollapsiblePath?.length
     ? targetCollapsiblePath
     : requestedCollapsibles
@@ -955,6 +1016,19 @@ const tryOpenAnchoredContent = async () => {
     setSelectedTableRowKey(null)
   }
 
+  if (requestedList) {
+    if (listTarget) {
+      setSelectedListItemKey(requestedList)
+    } else {
+      setSelectedListItemKey(null)
+      updateLocationUrl(buildCurrentUrl({ list: null }, window.location), true)
+    }
+  } else if (selectedListItemKey.value) {
+    setSelectedListItemKey(null)
+  }
+
+  syncSelectedListItemElement()
+
   await nextTick()
   await nextFrame()
 
@@ -982,6 +1056,33 @@ const tryOpenAnchoredContent = async () => {
     }
   }
 
+  let openedList: HTMLElement | undefined
+
+  if (requestedList && listTarget) {
+    const findList = () =>
+      [...getListItemElements(requestedList)].find(
+        (item) =>
+          !item.closest('details:not([open])') &&
+          !item.closest('[hidden]') &&
+          item.getClientRects().length > 0
+      )
+
+    openedList = findList()
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const item = openedList ?? findList()
+
+      if (item) {
+        openedList = item
+        break
+      }
+
+      await nextTick()
+      await nextFrame()
+      openedList = findList() ?? item
+    }
+  }
+
   let openedTable: HTMLElement | undefined
 
   if (uniqueMoreAnchors.length) {
@@ -1004,11 +1105,26 @@ const tryOpenAnchoredContent = async () => {
     return
   }
 
+  if (requestedList && listTarget && openedList) {
+    syncSelectedListItemElement(requestedList)
+
+    if (searchNavigated) {
+      highlightSearchResult(openedList)
+      await nextTick()
+      await nextFrame()
+      resetSearchNavigation()
+    }
+
+    scrollToElement(openedList, false, false)
+    return
+  }
+
   const hash = window.location.hash.slice(1)
 
   if (!hash) {
     const scrollTarget =
       openedRow ??
+      openedList ??
       openedCollapsible ??
       (selectedTabs
         ? getSelectedTabScrollTarget(selectedTabs)
@@ -1029,7 +1145,8 @@ const tryOpenAnchoredContent = async () => {
           buildCurrentUrl(
             {
               more: tablePath,
-              row: getActiveRowKeyForCurrentContent()
+              row: getActiveRowKeyForCurrentContent(),
+              list: getActiveListKeyForCurrentContent()
             },
             window.location
           ),
@@ -1042,6 +1159,8 @@ const tryOpenAnchoredContent = async () => {
 
     if (openedRow) {
       scrollToElement(openedRow, false, false)
+    } else if (openedList) {
+      scrollToElement(openedList, false, false)
     } else if (openedCollapsible) {
       scrollToElement(openedCollapsible, false, false)
     } else if (selectedTabs) {
@@ -1786,13 +1905,16 @@ onMounted(() => {
       e.preventDefault()
       e.stopImmediatePropagation()
       setSelectedTableRowKey(null)
+      setSelectedListItemKey(null)
+      syncSelectedListItemElement(null)
       setRequestedTableMoreAnchors([])
       updateLocationUrl(
         buildCurrentUrl(
           {
             tabs: [tabName],
             more: [],
-            row: null
+            row: null,
+            list: null
           },
           window.location
         )

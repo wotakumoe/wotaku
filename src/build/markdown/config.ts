@@ -28,6 +28,7 @@ import { getTooltip } from '../data/tooltips.ts'
 import { emojiRender } from './emoji.ts'
 import { extRepoPlugin } from './ext-repo-plugin.ts'
 import { headersPlugin } from './headers.ts'
+import { listItemPlugin } from './list.ts'
 import { nestedContainersPlugin } from './nested-containers.ts'
 import { compatiblePlugin } from './plugins/compatibility.ts'
 import { scrapeTablePlugin } from './scrape-table-plugin.ts'
@@ -54,6 +55,7 @@ export async function configureMarkdown(md: MarkdownRenderer) {
   renderTooltip(md)
   renderInlineTooltip(md)
   md.use(markdownSteps)
+  md.use(listItemPlugin)
   md.use(dataTablePlugin)
   md.use(scrapeTablePlugin)
   md.use(extRepoPlugin)

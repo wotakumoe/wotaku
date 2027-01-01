@@ -2143,6 +2143,44 @@ test('mobile section menu opens drawer and nested submenu drawers', async () => 
     await expect
       .poll(() => trigger.evaluate((el) => el === document.activeElement))
       .toBe(true)
+
+    const shareListTrigger = root
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Share List Item$/ })
+    const listDrawer = card('Share List Item')
+    const moreListDrawer = card('More')
+    await trigger.tap()
+    await root.waitFor()
+    await shareListTrigger.tap()
+    await listDrawer.waitFor()
+    expect(await root.isVisible()).toBe(true)
+    expect(await shareListTrigger.getAttribute('aria-expanded')).toBe('true')
+    await expect
+      .poll(() => listDrawer.locator('.section-menu-group-label').allTextContents())
+      .toEqual(['General'])
+    await expect
+      .poll(() => listDrawer.locator('.section-menu-item').allTextContents())
+      .toEqual(['General', 'More', 'Others', 'Novels', 'Related resources'])
+    const moreListTrigger = listDrawer
+      .locator('.section-menu-item')
+      .filter({ hasText: /^More$/ })
+    await moreListTrigger.tap()
+    await moreListDrawer.waitFor()
+    expect(await listDrawer.isVisible()).toBe(true)
+    expect(await moreListTrigger.getAttribute('aria-expanded')).toBe('true')
+    await moreListDrawer
+      .locator('.section-menu-item')
+      .filter({ hasText: /^Anime News Network$/ })
+      .tap()
+    await moreListDrawer.waitFor({ state: 'hidden' })
+    await listDrawer.waitFor({ state: 'hidden' })
+    await root.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe(`${origin}/misc?t=general&c=more&li=anime-news-network`)
+    await expect
+      .poll(() => trigger.evaluate((el) => el === document.activeElement))
+      .toBe(true)
   } finally {
     await context.close()
   }
@@ -3774,7 +3812,7 @@ test('section menu shares table rows across tabs, collapsibles and <more> sectio
     await submenu.first().waitFor()
     await expect
       .poll(() => submenu.first().getByRole('menuitem').allTextContents())
-      .toEqual(['Online', 'Donghua', 'Download', 'Legal', 'Others'])
+      .toEqual(['Online', 'Download', 'Legal', 'Others'])
     expect(await submenu.first().locator('.section-menu-group-label').count()).toBe(0)
     expect(
       await submenu
@@ -3794,7 +3832,7 @@ test('section menu shares table rows across tabs, collapsibles and <more> sectio
         'ani.pm',
         'Re:ANIME',
         'AnimeStream',
-        'MKissa',
+        'Gotaku',
         'Anime Nexus',
         'AnimePahe'
       ])
@@ -4050,6 +4088,455 @@ test('table row deep links open tabs, collapsibles and <more> sections', async (
         selected: 'true',
         hidden: false
       })
+  } finally {
+    await context.close()
+  }
+})
+
+test('section menu shares list items in flat and grouped locations', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    const submenu = page.locator('.section-menu-subcontent:visible')
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.goto(origin + '/merch')
+    await ready()
+    await page
+      .getByRole('button', { name: 'Section actions for YouTube', exact: true })
+      .click()
+    await menu.waitFor()
+    const shareList = menu.getByRole('menuitem', {
+      name: 'Share List Item',
+      exact: true
+    })
+    expect(await shareList.isVisible()).toBe(true)
+    expect(await shareList.locator('[class~="i-hugeicons:list"]').count()).toBe(1)
+    expect(await shareList.locator('[class~="i-hugeicons:chevron-right"]').count()).toBe(
+      1
+    )
+    await shareList.click()
+    await submenu.first().waitFor()
+    expect(await submenu.first().locator('.section-menu-group-label').count()).toBe(0)
+    await expect
+      .poll(() => submenu.first().getByRole('menuitem').allTextContents())
+      .toEqual([
+        'Anime Collective',
+        'emgo316',
+        'JobbytheHong',
+        'KenKen',
+        'Mecha Gaikotsu',
+        'Solaris Japan',
+        'Sukima Sangyo',
+        'The Omnibus Collector'
+      ])
+    await submenu
+      .first()
+      .getByRole('menuitem', { name: 'Anime Collective', exact: true })
+      .click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect.poll(clipboard).toBe(`${origin}/merch?li=anime-collective`)
+    await expect
+      .poll(() => page.locator('.copy-toast').textContent())
+      .toContain('Link copied to clipboard')
+
+    await page.goto(origin + '/misc')
+    await ready()
+    await page
+      .getByRole('button', { name: 'Section actions for Database', exact: true })
+      .click()
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share List Item', exact: true }).click()
+    await submenu.first().waitFor()
+    await expect
+      .poll(() => submenu.first().locator('.section-menu-group-label').allTextContents())
+      .toEqual(['General'])
+    await expect
+      .poll(() => submenu.first().getByRole('menuitem').allTextContents())
+      .toEqual(['General', 'More', 'Others', 'Novels', 'Related resources'])
+    expect(
+      await submenu
+        .first()
+        .getByRole('menuitem', { name: 'General', exact: true })
+        .locator('[class~="i-hugeicons:panel-top"]')
+        .count()
+    ).toBe(1)
+    expect(
+      await submenu
+        .first()
+        .getByRole('menuitem', { name: 'More', exact: true })
+        .locator('[class~="i-hugeicons:square-chevron-right"]')
+        .count()
+    ).toBe(1)
+    await submenu.first().getByRole('menuitem', { name: 'More', exact: true }).click()
+    await expect.poll(() => submenu.count()).toBe(2)
+    await expect
+      .poll(async () =>
+        (await submenu.last().getByRole('menuitem').allTextContents()).slice(0, 3)
+      )
+      .toEqual(['Anime News Network', 'Anime Planet', 'aniSearch'])
+    await submenu
+      .last()
+      .getByRole('menuitem', { name: 'Anime News Network', exact: true })
+      .click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(clipboard)
+      .toBe(`${origin}/misc?t=general&c=more&li=anime-news-network`)
+  } finally {
+    await context.close()
+  }
+})
+
+test('list item deep links open tabs and collapsibles without shifting list geometry', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 852 },
+    reducedMotion: 'reduce'
+  })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+
+  try {
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const ready = () =>
+      page.waitForFunction(
+        () => !document.documentElement.classList.contains('mobile-navigation-pending')
+      )
+    const listKey = 'anime-news-network'
+    const selectedSelector = `li[data-list-key="${listKey}"]`
+    const measure = () =>
+      page.evaluate((key) => {
+        const item = document.querySelector<HTMLElement>(`li[data-list-key="${key}"]`)!
+
+        if (!item) return null
+
+        const link = item.querySelector<HTMLElement>('a')!
+        const range = document.createRange()
+        range.selectNodeContents(link)
+        const textRect = range.getBoundingClientRect()
+        const itemRect = item.getBoundingClientRect()
+        const before = getComputedStyle(item, '::before')
+        const after = getComputedStyle(item, '::after')
+        const probe = document.createElement('span')
+        probe.style.color = 'var(--wotaku-c-text-1)'
+        item.append(probe)
+        const textColor = getComputedStyle(probe).color
+        probe.remove()
+        const linked = item.classList.contains('li-linked')
+        const beforeLeft = parseFloat(before.left)
+        const beforeTop = parseFloat(before.top)
+        const beforeWidth = parseFloat(before.width)
+        const beforeHeight = parseFloat(before.height)
+        const accentLeft = itemRect.left + beforeLeft
+        const accentTop = itemRect.top + beforeTop
+        const accentBottom = itemRect.bottom - parseFloat(before.bottom)
+        const accentHeight = accentBottom - accentTop
+        const accentRight = accentLeft + beforeWidth
+        const intersects =
+          accentRight > textRect.left &&
+          accentLeft < textRect.right &&
+          accentBottom > textRect.top &&
+          accentTop < textRect.bottom
+        const markerCenterTop = linked
+          ? beforeTop + (itemRect.height - beforeTop - parseFloat(before.bottom)) / 2
+          : beforeTop + beforeHeight / 2
+
+        return {
+          text: {
+            left: textRect.left,
+            top: textRect.top,
+            width: textRect.width,
+            height: textRect.height
+          },
+          textOffsetLeft: textRect.left - itemRect.left,
+          textOffsetTop: textRect.top - itemRect.top,
+          itemLeft: itemRect.left,
+          itemHeight: itemRect.height,
+          paddingLeft: parseFloat(getComputedStyle(item).paddingLeft),
+          parentPaddingLeft: parseFloat(
+            getComputedStyle(item.parentElement!).paddingLeft
+          ),
+          listStyleType: getComputedStyle(item).listStyleType,
+          markerCenterLeft: beforeLeft + beforeWidth / 2,
+          markerCenterTop,
+          markerBackground: before.backgroundColor,
+          markerContent: before.content,
+          markerWidth: beforeWidth,
+          markerHeight: beforeHeight,
+          accentBackground: before.backgroundColor,
+          accentLeft,
+          accentRight,
+          accentHeight,
+          accentWidth: beforeWidth,
+          accentContent: before.content,
+          textColor,
+          highlightContent: after.content,
+          highlightBackground: after.backgroundColor,
+          highlightLeft: itemRect.left + parseFloat(after.left),
+          highlightRight: itemRect.right - parseFloat(after.right),
+          intersects,
+          linked
+        }
+      }, listKey)
+
+    await page.goto(origin + '/misc?t=general&c=more')
+    await ready()
+    await page.locator(selectedSelector).waitFor({ state: 'visible' })
+    const unselected = await measure()
+    expect(unselected).not.toBeNull()
+
+    await page.goto(origin + '/misc?li=anime-news-network')
+    await ready()
+    const selected = page.locator(selectedSelector)
+    await selected.waitFor({ state: 'visible' })
+    const selectedGeometry = await measure()
+    expect(selectedGeometry).not.toBeNull()
+    expect(selectedGeometry!.linked).toBe(true)
+    expect(unselected!.linked).toBe(false)
+    expect(unselected!.markerContent).toBe('""')
+    expect(unselected!.markerBackground).not.toBe('rgba(0, 0, 0, 0)')
+    expect(unselected!.markerWidth).toBeGreaterThan(0)
+    expect(unselected!.markerHeight).toBeGreaterThan(0)
+    expect(selectedGeometry!.paddingLeft).toBe(unselected!.paddingLeft)
+    expect(selectedGeometry!.accentContent).toBe('""')
+    expect(selectedGeometry!.accentWidth).toBeCloseTo(3, 1)
+    expect(selectedGeometry!.accentBackground).toBe(selectedGeometry!.textColor)
+    expect(selectedGeometry!.accentHeight).toBeCloseTo(
+      selectedGeometry!.itemHeight - 4,
+      1
+    )
+    expect(unselected!.markerCenterLeft).toBeCloseTo(
+      -unselected!.parentPaddingLeft / 2,
+      1
+    )
+    expect(selectedGeometry!.markerCenterLeft).toBeCloseTo(
+      unselected!.markerCenterLeft,
+      1
+    )
+    expect(selectedGeometry!.markerCenterTop).toBeCloseTo(unselected!.markerCenterTop, 1)
+    expect(selectedGeometry!.accentLeft).toBeLessThan(selectedGeometry!.itemLeft)
+    expect(selectedGeometry!.accentRight).toBeLessThanOrEqual(
+      selectedGeometry!.itemLeft - 0.5
+    )
+    expect(selectedGeometry!.highlightContent).toBe('""')
+    expect(selectedGeometry!.highlightBackground).not.toBe('rgba(0, 0, 0, 0)')
+    expect(selectedGeometry!.highlightLeft).toBeLessThan(selectedGeometry!.itemLeft)
+    expect(selectedGeometry!.highlightLeft).toBeCloseTo(selectedGeometry!.accentLeft, 1)
+    expect(selectedGeometry!.highlightRight).toBeGreaterThanOrEqual(
+      selectedGeometry!.accentRight
+    )
+    expect(selectedGeometry!.intersects).toBe(false)
+    expect(selectedGeometry!.textOffsetLeft).toBeCloseTo(unselected!.textOffsetLeft, 1)
+    expect(selectedGeometry!.textOffsetTop).toBeCloseTo(unselected!.textOffsetTop, 1)
+    expect(selectedGeometry!.text.width).toBeCloseTo(unselected!.text.width, 1)
+    expect(selectedGeometry!.text.height).toBeCloseTo(unselected!.text.height, 1)
+
+    const state = await selected.evaluate((item) => {
+      const details = item.closest<HTMLDetailsElement>('details')
+      const rect = item.getBoundingClientRect()
+      return {
+        selectedTab: item
+          .closest('.plugin-tabs')
+          ?.querySelector('.plugin-tabs--tab[aria-selected="true"]')
+          ?.textContent?.trim(),
+        collapsible: details?.dataset.collapsibleAnchor,
+        collapsibleOpen: details?.open,
+        linked: item.classList.contains('li-linked'),
+        focused: document.activeElement === item,
+        inViewport: rect.top >= 0 && rect.bottom <= innerHeight
+      }
+    })
+    expect(state).toMatchObject({
+      selectedTab: 'General',
+      collapsible: 'more',
+      collapsibleOpen: true,
+      linked: true,
+      focused: false,
+      inViewport: true
+    })
+    expect(new URL(page.url()).searchParams.get('li')).toBe(listKey)
+
+    await page.locator('h2#database .section-menu-trigger').click()
+    const menu = page.locator(
+      '.section-menu-content:not(.section-menu-subcontent):visible'
+    )
+    await menu.waitFor()
+    await menu.getByRole('menuitem', { name: 'Share Database', exact: true }).click()
+    await menu.waitFor({ state: 'hidden' })
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(`${origin}/misc?li=${listKey}#database`)
+
+    await page.goto(origin + '/guides/tech/adblock?li=nextdns')
+    await ready()
+    const nested = page.locator('li[data-list-key="nextdns"]')
+    await nested.waitFor({ state: 'visible' })
+    expect(
+      await nested.evaluate((item) => ({
+        selectedTab: item
+          .closest('.plugin-tabs')
+          ?.querySelector('.plugin-tabs--tab[aria-selected="true"]')
+          ?.textContent?.trim(),
+        linked: item.classList.contains('li-linked'),
+        inViewport: item.getBoundingClientRect().top >= 0
+      }))
+    ).toEqual({
+      selectedTab: 'Cloud DNS',
+      linked: true,
+      inViewport: true
+    })
+  } finally {
+    await context.close()
+  }
+})
+
+test('search previews target list items and deep-link scrolling centers them', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  })
+
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('wotaku:local-search-detailed-list', JSON.stringify(true))
+      localStorage.setItem('wotaku:local-search-excerpt-preload', JSON.stringify('off'))
+      localStorage.setItem('preference-effects-v2', 'on')
+    })
+    await context.route('https://**', (route) => route.abort())
+    const page = await context.newPage()
+    const listKey = 'anime-news-network'
+
+    await page.goto(`${origin}/?q=Anime News Network`)
+    const search = page.getByRole('searchbox')
+    await search.waitFor()
+    if ((await search.inputValue()) !== 'Anime News Network') {
+      await search.fill('Anime News Network')
+    }
+    const result = page.locator(`a.result[data-preview-list="${listKey}"]`).first()
+    await result.waitFor()
+    await result.locator('.excerpt li[data-preview-list-key]').first().waitFor()
+    await page.waitForTimeout(700)
+    const preview = await result.evaluate((element, key) => {
+      const excerpt = element.querySelector<HTMLElement>('.excerpt')!
+      const target = excerpt.querySelector<HTMLElement>(
+        `li[data-preview-list-key="${key}"]`
+      )!
+      const excerptRect = excerpt.getBoundingClientRect()
+      const mark = target.querySelector<HTMLElement>('mark[data-markjs="true"]')
+      const markRect = mark?.getBoundingClientRect()
+      const targetRect = target.getBoundingClientRect()
+      const scale =
+        excerpt.offsetHeight > 0 && excerptRect.height > 0
+          ? excerptRect.height / excerpt.offsetHeight
+          : 1
+      const centerDelta =
+        markRect && scale > 0
+          ? (markRect.top + markRect.bottom - excerptRect.top - excerptRect.bottom) /
+            (2 * scale)
+          : 0
+      const accent = getComputedStyle(target, '::before')
+      const highlight = getComputedStyle(target, '::after')
+      const sibling = excerpt.querySelector<HTMLElement>(
+        'li[data-preview-list-key]:not(.preview-target)'
+      )
+      const siblingMarker = sibling ? getComputedStyle(sibling, '::before') : null
+      return {
+        href: element.getAttribute('href'),
+        previewList: (element as HTMLElement).dataset.previewList,
+        targetFound: Boolean(target),
+        linkedClass: target.classList.contains('preview-target'),
+        leakedKeys: excerpt.querySelectorAll('[data-list-key], [data-list-parent-key]')
+          .length,
+        targetText: target.textContent?.trim() ?? '',
+        marker:
+          siblingMarker &&
+          siblingMarker.content === '""' &&
+          parseFloat(siblingMarker.width) > 0 &&
+          siblingMarker.backgroundColor !== 'rgba(0, 0, 0, 0)',
+        highlighted:
+          highlight.content === '""' &&
+          highlight.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+          accent.content === '""' &&
+          parseFloat(accent.width) > 0 &&
+          parseFloat(highlight.left) <= parseFloat(accent.left) + 0.5 &&
+          parseFloat(highlight.left) >= parseFloat(accent.left) - 0.5,
+        markText: mark?.textContent?.toLowerCase() ?? '',
+        markInView:
+          !markRect ||
+          (markRect.top >= excerptRect.top - 1 &&
+            markRect.bottom <= excerptRect.bottom + 1 &&
+            markRect.left >= excerptRect.left - 1 &&
+            markRect.right <= excerptRect.right + 1),
+        targetFitsWidth:
+          targetRect.width > 0 &&
+          targetRect.left >= excerptRect.left - 1 &&
+          targetRect.right <= excerptRect.right + 1,
+        centered: Math.abs(centerDelta) <= 2.5,
+        scrolled: excerpt.scrollTop > 0
+      }
+    }, listKey)
+    expect(preview.href).toBe(`/misc?t=general&c=more&li=${listKey}`)
+    expect(preview.previewList).toBe(listKey)
+    expect(preview.targetFound).toBe(true)
+    expect(preview.linkedClass).toBe(true)
+    expect(preview.leakedKeys).toBe(0)
+    expect(preview.targetText).toContain('Anime News Network')
+    expect(preview.marker).toBe(true)
+    expect(preview.highlighted).toBe(true)
+    expect(preview.markText).toBe('anime')
+    expect(preview.markInView).toBe(true)
+    expect(preview.targetFitsWidth).toBe(true)
+    expect(preview.centered).toBe(true)
+    expect(preview.scrolled).toBe(true)
+
+    await result.click()
+    await page.waitForURL(/\/misc\?.*li=anime-news-network/)
+    await expect
+      .poll(
+        () =>
+          page.evaluate((key) => {
+            const item = document.querySelector<HTMLElement>(
+              `.WotakuDoc li[data-list-key="${key}"]`
+            )
+            if (!item) return null
+            const rect = item.getBoundingClientRect()
+            const details = item.closest<HTMLDetailsElement>('details')
+            return {
+              selectedTab: item
+                .closest('.plugin-tabs')
+                ?.querySelector('[aria-selected="true"]')
+                ?.textContent?.trim(),
+              collapsibleOpen: details?.open,
+              linked: item.classList.contains('li-linked'),
+              top: Math.round(rect.top),
+              bottom: Math.round(rect.bottom),
+              viewport: innerHeight
+            }
+          }, listKey),
+        { timeout: 5_000 }
+      )
+      .toSatisfy(
+        (item) =>
+          item !== null &&
+          item.selectedTab === 'General' &&
+          item.collapsibleOpen === true &&
+          item.linked === true &&
+          item.top >= -1 &&
+          item.bottom <= item.viewport
+      )
   } finally {
     await context.close()
   }

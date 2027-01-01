@@ -10,12 +10,14 @@ export const TAB_QUERY_PARAM = 't'
 export const COLLAPSIBLE_QUERY_PARAM = 'c'
 export const TABLE_MORE_QUERY_PARAM = 'm'
 export const TABLE_ROW_QUERY_PARAM = 'tb'
+export const LIST_ITEM_QUERY_PARAM = 'li'
 
 export interface UrlStateOptions {
   tabs?: string[]
   collapsibles?: string[]
   more?: string[]
   row?: string | null
+  list?: string | null
   hash?: string | null
 }
 
@@ -24,6 +26,7 @@ export interface ShareUrlOptions {
   collapsibles?: string[]
   more?: string[]
   row?: string
+  list?: string
   anchor?: string
 }
 
@@ -58,6 +61,7 @@ export function buildPathUrl(
     collapsibles?: string[]
     more?: string[]
     row?: string
+    list?: string
     hash?: string
   } = {}
 ) {
@@ -67,6 +71,7 @@ export function buildPathUrl(
   appendParam(parts, COLLAPSIBLE_QUERY_PARAM, options.collapsibles ?? [])
   appendParam(parts, TABLE_MORE_QUERY_PARAM, options.more ?? [])
   appendParam(parts, TABLE_ROW_QUERY_PARAM, options.row)
+  appendParam(parts, LIST_ITEM_QUERY_PARAM, options.list)
 
   const query = parts.length ? `?${parts.join('&')}` : ''
   const hash = options.hash ? `#${encodeURIComponent(options.hash)}` : ''
@@ -83,14 +88,16 @@ export function buildCurrentUrl(
     tabs: parseAnchorList(params.get(TAB_QUERY_PARAM)),
     collapsibles: parseAnchorList(params.get(COLLAPSIBLE_QUERY_PARAM)),
     more: parseAnchorList(params.get(TABLE_MORE_QUERY_PARAM)),
-    row: params.get(TABLE_ROW_QUERY_PARAM)?.trim() || null
+    row: params.get(TABLE_ROW_QUERY_PARAM)?.trim() || null,
+    list: params.get(LIST_ITEM_QUERY_PARAM)?.trim() || null
   }
 
   for (const key of [
     TAB_QUERY_PARAM,
     COLLAPSIBLE_QUERY_PARAM,
     TABLE_MORE_QUERY_PARAM,
-    TABLE_ROW_QUERY_PARAM
+    TABLE_ROW_QUERY_PARAM,
+    LIST_ITEM_QUERY_PARAM
   ]) {
     params.delete(key)
   }
@@ -108,6 +115,11 @@ export function buildCurrentUrl(
     parts,
     TABLE_ROW_QUERY_PARAM,
     options.row === undefined ? current.row : options.row
+  )
+  appendParam(
+    parts,
+    LIST_ITEM_QUERY_PARAM,
+    options.list === undefined ? current.list : options.list
   )
 
   const query = parts.length ? `?${parts.join('&')}` : ''

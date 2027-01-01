@@ -6,6 +6,11 @@
  * All rights reserved. This code and its associated files may not be copied, modified, distributed, sublicensed, or used in any form, in whole or in part, without prior written permission from the copyright holder.
  */
 
+.wotaku-doc {
+  /* Default linked-item accent. */
+  --list-linked-accent: var(--wotaku-c-brand-1);
+}
+
 /**
  * Headings
  * -------------------------------------------------------------------------- */
@@ -158,6 +163,11 @@
   list-style: decimal;
 }
 
+.wotaku-doc li {
+  /* Linked accent positioning. */
+  position: relative;
+}
+
 .wotaku-doc li + li {
   margin-top: 8px;
 }
@@ -165,6 +175,78 @@
 .wotaku-doc li > ol,
 .wotaku-doc li > ul {
   margin: 8px 0 0;
+}
+
+/* Custom markers keep bullets, numbers, and the linked line aligned. */
+.wotaku-doc li:where([data-list-key], [data-preview-list-key]) {
+  /* Centered in the 1.25rem list marker area. */
+  --list-marker-center: calc(-1.25rem / 2);
+  --list-marker-size: 4px;
+  --list-accent-width: 3px;
+  --list-marker-left: calc(var(--list-marker-center) - var(--list-marker-size) / 2);
+  --list-accent-left: calc(var(--list-marker-center) - var(--list-accent-width) / 2);
+  position: relative;
+  list-style: none;
+}
+
+.wotaku-doc ul > li:where([data-list-key], [data-preview-list-key])::before {
+  content: '';
+  position: absolute;
+  top: calc(0.5lh - var(--list-marker-size) / 2);
+  left: var(--list-marker-left);
+  width: var(--list-marker-size);
+  height: var(--list-marker-size);
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.wotaku-doc ol > li:where([data-list-key], [data-preview-list-key])::before {
+  content: counter(list-item) '.';
+  position: absolute;
+  top: 0;
+  right: calc(100% + 8px);
+  line-height: inherit;
+  color: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wotaku-doc .custom-block.details {
+  /* Neutral accent inside accent-tinted collapsibles. */
+  --list-linked-accent: var(--wotaku-c-text-1);
+}
+
+.wotaku-doc li.li-linked {
+  --list-linked-bg: color-mix(in srgb, var(--list-linked-accent) 15%, var(--wotaku-c-bg));
+  isolation: isolate;
+}
+
+.wotaku-doc li.li-linked::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--list-accent-left);
+  border-radius: 0 6px 6px 0;
+  background-color: var(--list-linked-bg);
+  pointer-events: none;
+}
+
+.wotaku-doc li.li-linked::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: auto;
+  bottom: 2px;
+  left: var(--list-accent-left);
+  width: var(--list-accent-width);
+  height: auto;
+  border-radius: 999px;
+  background: var(--list-linked-accent);
+  pointer-events: none;
 }
 
 /**

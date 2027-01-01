@@ -22,6 +22,7 @@ interface Result {
   tabs?: string[]
   tables?: string[]
   row?: string
+  list?: string
   title: string
   titles: string[]
   text?: string
@@ -236,15 +237,15 @@ function withLinkPathTitles(results: WorkerSearchResult[], query: string) {
       continue
     }
 
-    const seenRows = new Set<string>()
+    const seenTargets = new Set<string>()
     let linkIndex = 0
 
     for (const { link, tooltip } of matches) {
-      if (link.row) {
-        const rowKey = [result.id, link.row].join('\x00')
+      if (link.row || link.list) {
+        const targetKey = [result.id, link.row ?? '', link.list ?? ''].join('\x00')
 
-        if (seenRows.has(rowKey)) continue
-        seenRows.add(rowKey)
+        if (seenTargets.has(targetKey)) continue
+        seenTargets.add(targetKey)
       }
 
       expanded.push({
@@ -255,6 +256,7 @@ function withLinkPathTitles(results: WorkerSearchResult[], query: string) {
         ...(link.tabs?.length ? { tabs: link.tabs } : {}),
         ...(link.tables?.length ? { tables: link.tables } : {}),
         ...(link.row ? { row: link.row } : {}),
+        ...(link.list ? { list: link.list } : {}),
         ...(link.related ? { related: link.related } : {}),
         ...(tooltip
           ? {

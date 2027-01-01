@@ -10,6 +10,7 @@
 import type { UseDarkOptions } from '@vueuse/core'
 import type { SSRContext } from 'vue/server-renderer'
 import type { DataTableTargets } from '../table-model.ts'
+import type { ListItemTargets } from '../list-model.ts'
 
 export type Awaitable<T> = T | PromiseLike<T>
 
@@ -44,6 +45,7 @@ export interface PageData {
   lastUpdated?: number
   tableTargets?: DataTableTargets
   tableMoreTargets?: DataTableTargets
+  listTargets?: ListItemTargets
 }
 
 /**
@@ -243,4 +245,5 @@ export interface MarkdownEnv {
   localeIndex?: string
   tableTargets?: DataTableTargets
   tableMoreTargets?: DataTableTargets
+  listTargets?: ListItemTargets
 }

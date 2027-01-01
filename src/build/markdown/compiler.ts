@@ -300,7 +300,8 @@ export async function createMarkdownCompiler(): Promise<MarkdownCompiler> {
       relativePath,
       filePath: relativePath,
       ...(env.tableTargets ? { tableTargets: env.tableTargets } : {}),
-      ...(env.tableMoreTargets ? { tableMoreTargets: env.tableMoreTargets } : {})
+      ...(env.tableMoreTargets ? { tableMoreTargets: env.tableMoreTargets } : {}),
+      ...(env.listTargets ? { listTargets: env.listTargets } : {})
     }
 
     if (frontmatter.lastUpdated !== false) {

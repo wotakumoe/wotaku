@@ -305,6 +305,7 @@ const filteredUrlResults = computed((): UrlResult[] => {
       tabs: link.tabs,
       tables: link.tables,
       row: link.row,
+      list: link.list,
       mirror: link.mirror,
       related: link.related,
       highlighted: highlightUrl(link.href, query)
@@ -877,6 +878,46 @@ const cache = new LRUCache<string, Map<string, string>>(120)
 const inFlightExcerpts = new Map<string, Promise<void>>()
 const excerptCache = new LRUCache<string, unknown>(24)
 
+function getPreviewTarget(excerpt: HTMLElement, result: HTMLElement) {
+  const rowKey = result.dataset.previewRow
+
+  if (rowKey) {
+    return excerpt.querySelector<HTMLElement>(
+      `[data-preview-row-key="${CSS.escape(rowKey)}"]`
+    )
+  }
+
+  const listKey = result.dataset.previewList
+
+  if (listKey) {
+    return excerpt.querySelector<HTMLElement>(
+      `li[data-preview-list-key="${CSS.escape(listKey)}"]`
+    )
+  }
+
+  return null
+}
+
+function decoratePreviewTargets() {
+  const root = resultsEl.value
+
+  if (!root) return
+
+  for (const result of root.querySelectorAll<HTMLElement>('.result')) {
+    const excerpt = result.querySelector<HTMLElement>('.excerpt')
+
+    if (!excerpt) continue
+
+    excerpt
+      .querySelectorAll<HTMLElement>('.preview-target')
+      .forEach((target) => target.classList.remove('preview-target'))
+
+    const target = getPreviewTarget(excerpt, result)
+
+    if (target) target.classList.add('preview-target')
+  }
+}
+
 function decorateRelatedPreviews() {
   const root = resultsEl.value
 
@@ -887,12 +928,7 @@ function decorateRelatedPreviews() {
 
     if (!excerpt) continue
 
-    const rowKey = result.dataset.previewRow
-    const scope = rowKey
-      ? (excerpt.querySelector<HTMLElement>(
-          `[data-preview-row-key="${CSS.escape(rowKey)}"]`
-        ) ?? excerpt)
-      : excerpt
+    const scope = getPreviewTarget(excerpt, result) ?? excerpt
 
     scope
       .querySelectorAll<HTMLElement>('.related-preview-tag')
@@ -979,15 +1015,10 @@ function decorateTooltipPreviews() {
 
     if (!result.dataset.tooltip) continue
 
-    const rowKey = result.dataset.previewRow
-    const row = rowKey
-      ? excerpt.querySelector<HTMLElement>(
-          `[data-preview-row-key="${CSS.escape(rowKey)}"]`
-        )
-      : null
-    const scope = row ?? excerpt
+    const target = getPreviewTarget(excerpt, result)
+    const scope = target ?? excerpt
 
-    if (row) row.classList.add('tooltip-preview-row')
+    if (target) target.classList.add('tooltip-preview-row')
 
     const label = result.dataset.tooltipLabel || result.dataset.tooltip
     const snippet = getTooltipPreviewSnippet(
@@ -1015,12 +1046,16 @@ function decorateTooltipPreviews() {
     if (trigger) {
       trigger.after(tag)
     } else {
-      ;(row?.querySelector<HTMLElement>('td') ?? scope).append(tag)
+      const host = target?.matches('li')
+        ? target
+        : (target?.querySelector<HTMLElement>('td') ?? target ?? scope)
+      host.append(tag)
     }
   }
 }
 
 function decoratePreviews() {
+  decoratePreviewTargets()
   decorateRelatedPreviews()
   decorateTooltipPreviews()
 }
@@ -1230,6 +1265,14 @@ function buildDocExcerpt(docId: string): Promise<void> {
       }
 
       const headings = div.querySelectorAll('h1, h2, h3, h4, h5, h6')
+      div.querySelectorAll<HTMLElement>('li[data-list-key]').forEach((item) => {
+        const listKey = item.dataset.listKey
+
+        if (listKey) item.dataset.previewListKey = listKey
+
+        delete item.dataset.listKey
+        delete item.dataset.listParentKey
+      })
       div.querySelectorAll('.dt-row-hidden').forEach((row) => {
         row.classList.remove('dt-row-hidden')
       })
@@ -1503,48 +1546,38 @@ const shouldMarkTextNode = (textNode: Text) => {
   if (!parent) return true
 
   const resultEl = parent.closest('.result') as HTMLElement | null
-
-  if (resultEl?.dataset?.tooltip) {
-    const rowKey = resultEl.dataset.previewRow
-
-    if (!rowKey) return true
-
-    const excerpt = parent.closest('.excerpt') as HTMLElement | null
-
-    if (!excerpt) return true
-
-    const row = excerpt.querySelector<HTMLElement>(
-      `[data-preview-row-key="${CSS.escape(rowKey)}"]`
-    )
-    return row ? row.contains(textNode) : false
-  }
-
-  const linkTitle = resultEl?.dataset?.linkTitle
-
-  if (!linkTitle) return true
-
   const excerpt = parent.closest('.excerpt') as HTMLElement | null
 
-  if (!excerpt) return true
+  if (!resultEl || !excerpt) return true
 
-  const targetLink = findTargetLinkInExcerpt(excerpt, linkTitle)
-  return targetLink ? targetLink.contains(textNode) : true
+  const target = getPreviewTarget(excerpt, resultEl)
+
+  if (resultEl.dataset.tooltip) {
+    if (!resultEl.dataset.previewRow && !resultEl.dataset.previewList) return true
+    return target ? target.contains(textNode) : false
+  }
+
+  const linkTitle = resultEl.dataset.linkTitle
+
+  if (linkTitle) {
+    const targetLink = findTargetLinkInExcerpt(target ?? excerpt, linkTitle)
+
+    if (targetLink) return targetLink.contains(textNode)
+    return target ? target.contains(textNode) : true
+  }
+
+  return target ? target.contains(textNode) : true
 }
 
 function findExcerptMark(excerptElement: HTMLElement) {
   const resultEl = excerptElement.closest('.result') as HTMLElement | null
-  const rowKey = resultEl?.dataset?.previewRow
+  const target = resultEl ? getPreviewTarget(excerptElement, resultEl) : null
 
-  if (rowKey) {
-    const row = excerptElement.querySelector<HTMLElement>(
-      `[data-preview-row-key="${CSS.escape(rowKey)}"]`
-    )
-    if (row) {
-      const mark = [
-        ...row.querySelectorAll<HTMLElement>('mark[data-markjs="true"]')
-      ].find((node) => !node.closest('.dt-cell-merged, .dt-col-rowspan'))
-      return mark ?? row
-    }
+  if (target) {
+    const mark = [
+      ...target.querySelectorAll<HTMLElement>('mark[data-markjs="true"]')
+    ].find((node) => !node.closest('.dt-cell-merged, .dt-col-rowspan'))
+    return mark ?? target
   }
 
   const linkTitle = resultEl?.dataset?.linkTitle
@@ -1834,7 +1867,14 @@ function navigateToUrlResult(item: UrlResult) {
     filterText.value,
     searchMode.value,
     getHistoryPath(getUrlResultPath(item)),
-    buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row),
+    buildResultHref(
+      item.pageId,
+      item.tabs,
+      item.anchor,
+      item.tables,
+      item.row,
+      item.list
+    ),
     item.linkText
   )
   window.dispatchEvent(
@@ -1846,7 +1886,9 @@ function navigateToUrlResult(item: UrlResult) {
       }
     })
   )
-  router.go(buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row))
+  router.go(
+    buildResultHref(item.pageId, item.tabs, item.anchor, item.tables, item.row, item.list)
+  )
   showSearch.value = false
 }
 
@@ -2265,6 +2307,7 @@ function onMouseMove(e: MouseEvent) {
                     :data-index="index + 1"
                     :data-link-title="p._linkIndex != null ? p.title : undefined"
                     :data-preview-row="p.row ?? undefined"
+                    :data-preview-list="p.list ?? undefined"
                     :data-related="p.related ?? undefined"
                     :data-related-label="p.relatedLabel"
                     :data-tooltip="p.tooltip ?? undefined"
@@ -2649,12 +2692,50 @@ html.effects-disabled .search-header-btn:active {
   font-weight: 400;
 }
 
-.excerpt .dt-table .dt-row.tooltip-preview-row {
+.excerpt .dt-table .dt-row.tooltip-preview-row,
+.excerpt .dt-table .dt-row.preview-target {
   background-color: var(--dt-linked-bg) !important;
 }
 
-.excerpt .dt-row.tooltip-preview-row > td:first-child {
+.excerpt .dt-row.tooltip-preview-row > td:first-child,
+.excerpt .dt-row.preview-target > td:first-child {
   box-shadow: inset 3px 0 0 var(--wotaku-c-brand-1);
+}
+
+.excerpt li.tooltip-preview-row,
+.excerpt li.preview-target {
+  /* Accent line replaces the marker. */
+  list-style: none;
+  isolation: isolate;
+}
+
+.excerpt li.tooltip-preview-row::after,
+.excerpt li.preview-target::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--list-accent-left);
+  border-radius: 0 6px 6px 0;
+  background-color: color-mix(in srgb, var(--list-linked-accent) 15%, var(--wotaku-c-bg));
+  pointer-events: none;
+}
+
+.excerpt li.tooltip-preview-row::before,
+.excerpt li.preview-target::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: auto;
+  bottom: 2px;
+  left: var(--list-accent-left);
+  width: var(--list-accent-width);
+  height: auto;
+  border-radius: 999px;
+  background: var(--list-linked-accent);
+  pointer-events: none;
 }
 
 .excerpt .tooltip-preview-tag {
