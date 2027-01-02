@@ -36,7 +36,7 @@ og:
 |------------------|----------------------|
 | Announce | Announcing means that your torrent client is pinging the tracker to send your upload/download stats and receive an updated peerlist for the given torrent. |
 | Availability | Availability indicates the health of the given torrent. Being equal or greater than 1 means that all files are available for download. If it's less than 1, you can't fully download the torrent. |
-| Client           | A program that enables peer-to-peer file sharing via the BitTorrent protocol (qBit, Transmission, etc.) |
+| Client           | A program that enables peer-to-peer file sharing via the BitTorrent protocol (qBit, Retransmission, etc.) |
 | DHT | Full form is Distributed Hash Table. It is a method of finding more peers without depending on a tracker. The client participates in the DHT network to discover peers with the same torrent. Torrent marked as private, do not get distributed here. |
 | Info hash | Unique identifier for a torrent. |
 | PEX | Full form is Peer Exchange. It does not depend on a tracker but requires at least one connected peer. Once connected, it gets a peer list from that peer to find more. Torrent marked as private, do not get distributed here. |

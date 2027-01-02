@@ -88,7 +88,7 @@ og:
 | [Internet Download Manager](https://www.internetdownloadmanager.com/) ==r:internet-download-manager== | :win: | :yes: | :no: | :no: |
 | [JDownloader](https://jdownloader.org/) ==r:jdownloader== | :win::app::lin: | :yes: | :no: | :no: |
 | [qBittorrent](https://www.qbittorrent.org/) [:alt:](https://qbittorrent.github.io/qBittorrent-website/) [:src:](https://github.com/qbittorrent/qBittorrent/) ==r:qbittorrent== | :win::app::lin: | :no: | :yes: | :yes: |
-| [Transmission](https://transmissionbt.com/) [:src:](https://github.com/transmission/transmission) ==r:transmission== | :win::app::lin: | :no: | :yes: | :yes: |
+| [Retransmission](https://retransmission.org/) [:src:](https://github.com/retransmission/retransmission) | :win::app::lin: | :no: | :yes: | :yes: |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) ==r:yt-dlp== | :win::app::lin::cmd: | :yes: | :no: | :yes: |
 
 <more>
