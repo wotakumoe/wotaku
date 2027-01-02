@@ -454,6 +454,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | Software | Platform |
 | :--- | :--- |
 | [Nicotine+](https://nicotine-plus.org/) ==Nicotine== | :win::app::lin: |
+| [am-dl](https://github.com/am-dl/am-dl) | :js: |
 | [TIDDL](https://github.com/oskvr37/tiddl) | :py: |
 | [Zotify](https://github.com/Googolplexed0/zotify) | :py: |
 
@@ -480,7 +481,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | Category | Player {h} | Platform |
 | :--- | :--- | :--- |
 | **General** | [FFmpeg](https://ffmpeg.org/) | :win::app::lin: |
-| ^^ | [SoX](https://sourceforge.net/projects/sox/) | :win::app: |
+| ^^ | [SoX](https://sourceforge.net/projects/sox/) | :win::app::lin: |
 | **Converter** | [CUETools](http://cue.tools/wiki/CUETools) [:src:](https://github.com/gchudov/cuetools.net) | :win: |
 | ^^ | [dBpoweramp](https://www.dbpoweramp.com/) :cs: ||Trialware|| | :win::app: |
 | ^^ | [fre:ac](https://www.freac.org/) [:src:](https://github.com/enzo1982/freac) | :win::app::lin: |
