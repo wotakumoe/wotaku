@@ -22,7 +22,7 @@ Websites may contain adult content, partner with adult sites, or feature adult-t
 - [Manga Raw.best](https://mangaraw.best/) [:alt:](https://mangaraw.xyz/)
 - [RAW 1001](https://raw1001.net/home) ==m:raw1001==
 - [Rawkuma](https://rawkuma.net/)
-- [Raw FREE](https://rawfree.mobi/)
+- [Raw FREE](https://rawfree.cheap/)
 - [RAW LAZY](https://rawlazy.io/)
 - [RawUwU](https://rawuwu.net/) ==m:rawuwu==
 - [Soraraw](https://soraraw.com/)
