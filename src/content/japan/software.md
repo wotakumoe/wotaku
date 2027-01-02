@@ -19,7 +19,6 @@ og:
 | :prev: [FSRS7 fork](https://github.com/JSchoreels/anki) | :win::app::lin: |
 | [AnkiDroid Flashcards](https://play.google.com/store/apps/details?id=com.ichi2.anki) | :and: |
 | [AnkiMobile Flashcards](https://apps.apple.com/app/id373493387) | :ios::paid: |
-| [Ankiconnect Android](https://github.com/KamWithK/AnkiconnectAndroid) | :and: |
 | [KAnki](https://github.com/crizmo/KAnki) | :simple-icons-amazon: |
 
 == Guides
@@ -177,7 +176,6 @@ og:
 == Games/VN
 | Software | Platform |
 | :--- | :--- |
-| [EXSTATIC](https://github.com/KamWithK/exSTATic) | |
 | [Textractor](https://github.com/Artikash/Textractor) [:help:](https://lazyguidejp.github.io/jp-lazy-guide/setupVnOnPC/) | |
 | :prev: [Chenx221's Textractor fork](https://github.com/Chenx221/Textractor) | |
 | :prev: [Kizuna](https://kizuna-texthooker-ui.app/) | :web: |
