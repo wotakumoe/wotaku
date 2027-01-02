@@ -17,7 +17,7 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 :::tabs
 
 == General
-- am-hook :ddl: ==m:amhook==
+- [am-hook](https://music.zhaarey.cn/) :ddl:
 - [Monochrome](https://monochrome.st/) :ddl: [:src:](https://github.com/monochrome-music/monochrome)
 - [popDNSLC](https://pop.dnslc.net/)
 - [Squidify](https://www.squidify.org/) [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
@@ -108,7 +108,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [cyan-dl](https://cyan-dl.pages.dev/) | **Amazon** |
 | [Lucida](https://lucida.to/) | ^^ |
 | [am-dl](https://am-dl.pages.dev/) ==am-dl== | **Apple** |
-| am-hook ==m:amhook== | ^^ |
+| [am-hook](https://music.zhaarey.cn/) | ^^ |
 | [Monochrome](https://monochrome.st/) [:src:](https://github.com/monochrome-music/monochrome) | **Mix** |
 | [Arcod](https://www.arcod.xyz/) :acc: [:src:](https://github.com/fufu-noir/arcod) | **Qobuz** |
 | [Rhythmax](https://tidal.odskyler.com/) [:src:](https://github.com/ODSkyler/tidal-proxy) | **Tidal** |
@@ -448,7 +448,6 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | **Youtube** | [Limusic](https://limusic.app/) [:src:](https://github.com/SimoHypers/limusic) | :win::app::lin: |
 | ^^ | [Pear Desktop](https://github.com/pear-devs/pear-desktop) | :win::app::lin: |
 | ^^ | [ytmdesktop2](https://youtube-music.app/) [:src:](https://github.com/Venipa/ytmdesktop2) | :win::app::lin: |
-
 
 == Downloader
 | Software | Platform |
