@@ -105,8 +105,7 @@ Some content may not be available depending on your region.
 | :--- | :--- |
 | **Fan Edit** | [Gabby's Anime Edits](https://linktr.ee/gabby5202) | 
 | ^^ | [One Pace](https://onepace.carrd.co/) ==r:onepace== |
-| **Rerun Sites** :hd: | [BackWhenTV](https://www.backwhentv.com/tv/) :iarch: |
-| ^^ | [BumpWorthy](https://www.bumpworthy.com/) |
+| **Rerun Sites** :hd: | [BumpWorthy](https://www.bumpworthy.com/) |
 | ^^ | [RetroBlast](https://retroblast.tv/) |
 | ^^ | [Spelunkr](https://spelunkr.tv/) :iarch: |
 | ^^ | [Toonami Aftermath](https://www.toonamiaftermath.com/) |
