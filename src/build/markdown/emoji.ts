@@ -41,7 +41,7 @@ const aliasDefs: Record<string, [string, string?]> = {
   web: ['hugeicons-globe-02', 'Website / Web-based'],
 
   // Program
-  py: ['hugeicons-python', 'Python'],
+  py: ['simple-icons-python', 'Python'],
   js: ['hugeicons-java-script', 'JavaScript'],
   css: ['hugeicons-css-3', 'CSS'],
   dock: ['simple-icons-docker', 'Docker'],
