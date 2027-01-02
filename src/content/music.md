@@ -17,7 +17,7 @@ If you wanna learn about the audio basics, read our [**audio glossary**](/glossa
 :::tabs
 
 == General
-- [am-hook](https://music.zhaarey.cn/) :ddl:
+- [am-hook](https://music.zhaarey.cn/) :ddl: [:src:](https://github.com/itouakirai/am-hook) [:tg:](https://t.me/apple_music_alac)
 - [Monochrome](https://monochrome.st/) :ddl: [:src:](https://github.com/monochrome-music/monochrome)
 - [popDNSLC](https://pop.dnslc.net/)
 - [Squidify](https://www.squidify.org/) [:alt:](https://www.squidify.net/) [:help:](https://docs.squidify.org/)
@@ -108,7 +108,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | [cyan-dl](https://cyan-dl.pages.dev/) | **Amazon** |
 | [Lucida](https://lucida.to/) | ^^ |
 | [am-dl](https://am-dl.pages.dev/) ==am-dl== | **Apple** |
-| [am-hook](https://music.zhaarey.cn/) | ^^ |
+| [am-hook](https://music.zhaarey.cn/) [:src:](https://github.com/itouakirai/am-hook) [:tg:](https://t.me/apple_music_alac) | ^^ |
 | [Monochrome](https://monochrome.st/) [:src:](https://github.com/monochrome-music/monochrome) | **Mix** |
 | [Arcod](https://www.arcod.xyz/) :acc: [:src:](https://github.com/fufu-noir/arcod) | **Qobuz** |
 | [Rhythmax](https://tidal.odskyler.com/) [:src:](https://github.com/ODSkyler/tidal-proxy) | **Tidal** |
@@ -453,6 +453,7 @@ The sources mentioned here are all digital, with their max qualities listed. Qua
 | Software | Platform |
 | :--- | :--- |
 | [Nicotine+](https://nicotine-plus.org/) ==Nicotine== | :win::app::lin: |
+| [AMDL](https://amdl.dev/en/) [:src:](https://github.com/AMDL-Web/apple-music-downloader) | :win::app::lin: |
 | [am-dl](https://github.com/am-dl/am-dl) | :js: |
 | [TIDDL](https://github.com/oskvr37/tiddl) | :py: |
 | [Zotify](https://github.com/Googolplexed0/zotify) | :py: |
